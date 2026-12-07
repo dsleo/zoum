@@ -205,6 +205,17 @@ def _load_and_validate_locale(
                 ValidationIssue("error", "I18N_MISSING", str(locale_path), f"Missing title for {node.id}")
             )
 
+        card = m.get("card")
+        if not isinstance(card, dict) or card.get("kind") not in ("question", "fact") or not card.get("hook") or not card.get("answer") or not card.get("curiosity"):
+            report.errors.append(
+                ValidationIssue(
+                    "error",
+                    "I18N_MISSING",
+                    str(locale_path),
+                    f"{node.id}: missing or incomplete Socratic card (kind/hook/answer/curiosity)",
+                )
+            )
+
         fr_rules = m.get("safety_rules") if isinstance(m.get("safety_rules"), list) else []
         if len(fr_rules) != len(node.safety.rules):
             report.errors.append(

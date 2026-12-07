@@ -18,10 +18,11 @@ import {
   type TrackedObject
 } from "./types.ts";
 import {
-  computeBoxLockedOverlayRect,
   computeNodeDepths,
+  computeStrictObjectOverlayRect,
   escapeHtml,
   formatScienceText,
+  isLiveARTargetVisible,
   resolveCalloutLabel,
   viewportTapToSourceCrop
 } from "./vision/pipeline.ts";
@@ -73,6 +74,9 @@ const state = {
   lastDetectTimeMs: 0,
   inspecting: false,
   liveTrackAR: true,
+  arActive: false,
+  lastLockedSeenMs: null as number | null,
+  targetInFrame: false,
   lockedObjectId: null as string | null,
   lockedBox: null as NormalizedBox | null,
   tracks: [] as TrackedObject[],
@@ -80,7 +84,8 @@ const state = {
   selectedMechanismId: null as string | null,
   selectedTrigger: null as { object: string; state: string; visual_cue: string } | null,
   tierIndex: initialAgeIdx,
-  pinDisplayMode: "focus" as "focus" | "all" | "hidden",
+  answerRevealed: false,
+  activePanel: "none" as "none" | "how" | "curiosity" | "deeper",
   activePinIndex: 0,
   tourRunning: false,
   falsePositiveLog: [] as Array<{ object: string; at: string }>
@@ -114,9 +119,10 @@ const el = {
   btnCaptionSpeak: document.getElementById("btn-caption-speak") as HTMLButtonElement,
   captionNum: document.getElementById("caption-num") as HTMLElement,
   captionText: document.getElementById("caption-text") as HTMLElement,
+  arControlsBar: document.getElementById("ar-controls-bar") as HTMLElement,
   btnLiveTrack: document.getElementById("btn-live-track") as HTMLButtonElement,
   xrayOpacity: document.getElementById("xray-opacity") as HTMLInputElement,
-  btnToggleCallouts: document.getElementById("btn-toggle-callouts") as HTMLButtonElement,
+  btnHideAr: document.getElementById("btn-hide-ar") as HTMLButtonElement,
   statusDot: document.getElementById("status-dot") as HTMLElement,
   statusText: document.getElementById("status-text") as HTMLElement,
   btnHudAge: document.getElementById("btn-hud-age") as HTMLButtonElement,
@@ -149,12 +155,39 @@ const el = {
   dockNodeCount: document.getElementById("dock-node-count") as HTMLElement,
   inspectorSheet: document.getElementById("inspector-sheet") as HTMLElement,
   sheetChrome: document.getElementById("sheet-chrome") as HTMLElement,
+  sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
+  sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
+  cardSwitcher: document.getElementById("card-switcher") as HTMLElement,
   btnExpandSheet: document.getElementById("btn-expand-sheet") as HTMLButtonElement,
   btnWrongObject: document.getElementById("btn-wrong-object") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
-  safetyGate: document.getElementById("safety-gate") as HTMLElement,
+  safetyGate: document.getElementById("safety-gate") as HTMLDetailsElement,
   safetyBadge: document.getElementById("safety-badge") as HTMLElement,
+  safetyPreview: document.getElementById("safety-preview") as HTMLElement,
   safetyList: document.getElementById("safety-list") as HTMLElement,
+  sparkKindPill: document.getElementById("spark-kind-pill") as HTMLElement,
+  cardHook: document.getElementById("card-hook") as HTMLElement,
+  sparkRevealRow: document.getElementById("spark-reveal-row") as HTMLElement,
+  btnRevealAnswer: document.getElementById("btn-reveal-answer") as HTMLButtonElement,
+  cardAnswerBox: document.getElementById("card-answer-box") as HTMLElement,
+  cardAnswerText: document.getElementById("card-answer-text") as HTMLElement,
+  pullChips: document.querySelectorAll<HTMLButtonElement>("#pull-chips .pull-chip"),
+  panelHow: document.getElementById("panel-how") as HTMLElement,
+  panelCuriosity: document.getElementById("panel-curiosity") as HTMLElement,
+  panelDeeper: document.getElementById("panel-deeper") as HTMLElement,
+  panelTierPill: document.getElementById("panel-tier-pill") as HTMLElement,
+  btnToggleAr: document.getElementById("btn-toggle-ar") as HTMLButtonElement,
+  btnToggleArLabel: document.getElementById("btn-toggle-ar-label") as HTMLElement,
+  cardDiagramBox: document.getElementById("card-diagram-box") as HTMLElement,
+  cardDiagramStatus: document.getElementById("card-diagram-status") as HTMLElement,
+  cardSvgImg: document.getElementById("card-svg-img") as HTMLImageElement,
+  cardPinsLayer: document.getElementById("card-pins-layer") as HTMLElement,
+  btnCardPinPrev: document.getElementById("btn-card-pin-prev") as HTMLButtonElement,
+  btnCardPinNext: document.getElementById("btn-card-pin-next") as HTMLButtonElement,
+  btnCardCaptionSpeak: document.getElementById("btn-card-caption-speak") as HTMLButtonElement,
+  cardCaptionNum: document.getElementById("card-caption-num") as HTMLElement,
+  cardCaptionText: document.getElementById("card-caption-text") as HTMLElement,
+  curiosityText: document.getElementById("curiosity-text") as HTMLElement,
   metaDomain: document.getElementById("meta-domain") as HTMLElement,
   metaAudit: document.getElementById("meta-audit") as HTMLElement,
   metaAge: document.getElementById("meta-age") as HTMLElement,
@@ -250,6 +283,7 @@ function applyFrenchOverlay(fr: FrenchBundle): void {
       const fm = fr.mechanisms[node.id];
       if (!fm) continue;
       node.title = fm.title;
+      if (fm.card) node.card = fm.card;
       node.safety.rules = [...fm.safety_rules];
       node.common_myths = [...fm.common_myths];
       node.explanations = { ...node.explanations, ...fm.explanations };
@@ -564,41 +598,82 @@ function scheduleFrameLoop(): void {
   state.rafId = requestAnimationFrame(tick);
 }
 
-/* ---------- Box-Locked 2D AR Positioning ---------- */
+/* ---------- Strict Object-Locked 2D AR Positioning & Presence ---------- */
 
-function positionBoxLockedOverlay(box: NormalizedBox | null): void {
+function syncARLayer(node: MechanismNode | null): void {
   const sheetExpanded = el.inspectorSheet.dataset.snap === "expanded";
-  if (sheetExpanded) {
+  const hasOverlay = Boolean(node?.ar_overlay);
+
+  // Strict spatial AR rule: NEVER show AR overlay or brackets if object is out of frame or sheet is expanded!
+  if (!node || !state.targetInFrame || !state.lockedBox || sheetExpanded) {
     el.arLayer.hidden = true;
+    el.arTargetBox.hidden = true;
+    el.arLockedCard.hidden = true;
+    el.arFocusCaption.hidden = true;
+    el.arControlsBar.hidden = true;
+  } else {
+    el.arLayer.hidden = false;
+    el.arTargetBox.hidden = false;
+    el.arTargetBox.style.left = `${state.lockedBox.x * 100}%`;
+    el.arTargetBox.style.top = `${state.lockedBox.y * 100}%`;
+    el.arTargetBox.style.width = `${state.lockedBox.w * 100}%`;
+    el.arTargetBox.style.height = `${state.lockedBox.h * 100}%`;
+
+    // On-demand AR: schematic only lights up on the camera when user explicitly clicks the CTA!
+    if (state.arActive && hasOverlay) {
+      const rect = computeStrictObjectOverlayRect(state.lockedBox, 0.13, 0.48);
+      el.arLockedCard.style.left = `${rect.x * 100}%`;
+      el.arLockedCard.style.top = `${rect.y * 100}%`;
+      el.arLockedCard.style.width = `${rect.w * 100}%`;
+      el.arLockedCard.style.height = `${rect.h * 100}%`;
+      el.arLockedCard.hidden = false;
+      el.arControlsBar.hidden = false;
+      el.arFocusCaption.hidden = (node.ar_overlay?.callouts.length ?? 0) === 0;
+    } else {
+      el.arLockedCard.hidden = true;
+      el.arControlsBar.hidden = true;
+      el.arFocusCaption.hidden = true;
+    }
+  }
+
+  // Keep CTA button & embedded card diagram status cleanly synchronized
+  if (!node || !hasOverlay) {
+    el.btnToggleAr.hidden = true;
+    el.cardDiagramBox.hidden = true;
     return;
   }
 
-  // Raw optical registration brackets hug the actual detected object box
-  if (box) {
-    el.arTargetBox.hidden = false;
-    el.arTargetBox.style.left = `${box.x * 100}%`;
-    el.arTargetBox.style.top = `${box.y * 100}%`;
-    el.arTargetBox.style.width = `${box.w * 100}%`;
-    el.arTargetBox.style.height = `${box.h * 100}%`;
-  } else {
-    el.arTargetBox.hidden = true;
-  }
+  const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
+  el.btnToggleAr.hidden = !canProjectOnCamera;
+  el.btnToggleAr.classList.toggle("is-playing", state.arActive && canProjectOnCamera);
+  el.btnToggleArLabel.textContent =
+    state.arActive && canProjectOnCamera ? "Masquer rayon X" : "Voir en rayon X";
 
-  // Schematic card locks directly onto the object box while staying cleanly above the focus caption & sheet
-  const rect = computeBoxLockedOverlayRect(box, 0.13, 0.42);
-  el.arLockedCard.style.left = `${rect.x * 100}%`;
-  el.arLockedCard.style.top = `${rect.y * 100}%`;
-  el.arLockedCard.style.width = `${rect.w * 100}%`;
-  el.arLockedCard.style.height = `${rect.h * 100}%`;
+  const pinCount = node.ar_overlay!.callouts.length;
+  if (state.arActive && canProjectOnCamera && !sheetExpanded) {
+    el.cardDiagramStatus.textContent = "Affiché sur l'objet · aussi interactif ici";
+  } else if (state.lockedObjectId && !state.targetInFrame) {
+    el.cardDiagramStatus.textContent = "Objet hors champ · schéma interactif ici";
+  } else {
+    el.cardDiagramStatus.textContent = `Schéma interactif (touchez 1–${pinCount})`;
+  }
 }
 
 function syncLiveLockedOverlay(): void {
   if (!state.lockedObjectId) return;
+  const nowMs = performance.now();
   const match = state.tracks.find((t) => t.ontologyObject === state.lockedObjectId);
   if (match) {
     state.lockedBox = match.box;
-    positionBoxLockedOverlay(state.lockedBox);
+    state.lastLockedSeenMs = nowMs;
+    state.targetInFrame = true;
+  } else {
+    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 700);
   }
+  const node = state.selectedMechanismId
+    ? corpusNodesMap().get(state.selectedMechanismId) ?? null
+    : null;
+  syncARLayer(node);
 }
 
 /* ---------- Anchor Dots & Tap-to-Inspect ---------- */
@@ -935,6 +1010,84 @@ function syncLiveTrackButton(): void {
   el.btnLiveTrack.textContent = state.liveTrackAR ? "AR direct" : "Figé";
 }
 
+function setSheetSnap(snap: "peek" | "expanded"): void {
+  el.inspectorSheet.dataset.snap = snap;
+  el.btnExpandSheet.textContent = snap === "expanded" ? "Réduire" : "Agrandir";
+  const node = state.selectedMechanismId
+    ? corpusNodesMap().get(state.selectedMechanismId) ?? null
+    : null;
+  syncARLayer(node);
+}
+
+function setActivePanel(panel: "none" | "how" | "curiosity" | "deeper"): void {
+  state.activePanel = state.activePanel === panel ? "none" : panel;
+  el.panelHow.hidden = state.activePanel !== "how";
+  el.panelCuriosity.hidden = state.activePanel !== "curiosity";
+  el.panelDeeper.hidden = state.activePanel !== "deeper";
+  el.pullChips.forEach((chip) => {
+    chip.classList.toggle("is-active", chip.dataset.panel === state.activePanel);
+  });
+
+  if (state.activePanel !== "none" && !state.arActive) {
+    setSheetSnap("expanded");
+    const targetPanel =
+      state.activePanel === "how"
+        ? el.panelHow
+        : state.activePanel === "curiosity"
+        ? el.panelCuriosity
+        : el.panelDeeper;
+    window.setTimeout(() => {
+      targetPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  } else if (state.activePanel === "none") {
+    setSheetSnap("peek");
+  }
+}
+
+function renderCardSwitcher(
+  objectId: string | null,
+  activeMechanismId: string,
+  activeState: string | null
+): void {
+  if (!objectId) {
+    el.cardSwitcher.hidden = true;
+    el.cardSwitcher.innerHTML = "";
+    return;
+  }
+  const siblings = getStatesForObject(objectId, true);
+  if (siblings.length <= 1) {
+    el.cardSwitcher.hidden = true;
+    el.cardSwitcher.innerHTML = "";
+    return;
+  }
+  el.cardSwitcher.hidden = false;
+  el.cardSwitcher.innerHTML = siblings
+    .map((cand, idx) => {
+      const isCurrent =
+        cand.mechanism_id === activeMechanismId &&
+        (!activeState || cand.state === activeState);
+      return `<button type="button" class="card-switch-tab${
+        isCurrent ? " is-active" : ""
+      }" data-sibling-idx="${idx}">${idx + 1}/${siblings.length} · ${escapeHtml(
+        stateLabel(cand.state)
+      )}</button>`;
+    })
+    .join("");
+
+  el.cardSwitcher.querySelectorAll<HTMLButtonElement>(".card-switch-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cand = siblings[Number(btn.dataset.siblingIdx)];
+      if (!cand) return;
+      openInspector(
+        cand.mechanism_id,
+        { object: objectId, state: cand.state, visual_cue: cand.visual_cue },
+        state.lockedBox,
+        state.lockedObjectId
+      );
+    });
+  });
+}
+
 function openInspector(
   mechanismId: string,
   trigger: { object: string; state: string; visual_cue: string } | null,
@@ -952,18 +1105,22 @@ function openInspector(
   state.selectedTrigger = trigger;
   state.inspecting = true;
   state.activePinIndex = 0;
+  state.arActive = false; // Strict on-demand AR: never overwhelms camera until user taps CTA
+  state.activePanel = "none";
   stopNarrationUI();
   state.lockedObjectId = lockedObjectId;
   state.lockedBox = anchorBox;
-  // Default to live-follow AR when inspecting from live camera/sim, frozen on static photos/map
+  state.lastLockedSeenMs = anchorBox ? performance.now() : null;
+  state.targetInFrame = anchorBox !== null;
+  // Default to live-follow tracking when inspecting from live camera/sim, frozen on static photos/map
   state.liveTrackAR =
     lockedObjectId !== null && (state.feedMode === "camera" || state.feedMode === "sim");
 
   if (!state.liveTrackAR && state.feedMode === "camera" && !el.cameraVideo.paused) {
     el.cameraVideo.pause();
-    setHudStatus("Image figée · inspection", "paused");
+    setHudStatus("Image figée", "paused");
   } else if (state.liveTrackAR) {
-    setHudStatus("AR direct · verrouillé", "ready");
+    setHudStatus("Objet suivi", "ready");
   }
 
   hideAbstention();
@@ -973,29 +1130,57 @@ function openInspector(
   el.reticlePill.hidden = true;
   renderTracks();
 
-  // Show "Wrong object?" quick dismissal when opened from live detection
+  // Chrome object pill + multi-phenomenon switcher + "Mauvais objet ?"
+  const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
+  el.sheetObjectPill.textContent = objId ? objectLabel(objId) : node.title;
   el.btnWrongObject.hidden = lockedObjectId === null;
+  renderCardSwitcher(objId, mechanismId, trigger?.state ?? null);
 
-  // 1. Safety Gate First
+  // 1. Compact Safety Gate First (always #1 at top; 1-line red/amber strip expandable on tap so hook stays above fold!)
   if (node.safety.level !== "none" && node.safety.rules.length > 0) {
     el.safetyGate.hidden = false;
-    el.safetyGate.classList.toggle("is-hazard", node.safety.level === "hazard");
-    const badgeLabel = node.safety.level === "hazard" ? "DANGER" : "PRUDENCE";
-    el.safetyBadge.innerHTML = `<span>${badgeLabel}</span>`;
+    const isHazard = node.safety.level === "hazard";
+    el.safetyGate.classList.toggle("is-hazard", isHazard);
+    el.safetyGate.open = false;
+    el.safetyBadge.innerHTML = `<span>${isHazard ? "DANGER" : "PRUDENCE"}</span>`;
+    el.safetyPreview.textContent = node.safety.rules[0];
     el.safetyList.innerHTML = node.safety.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
   } else {
     el.safetyGate.hidden = true;
+    el.safetyGate.open = false;
   }
 
-  // 2. Meta & Title
+  // 2. Single-Focus Socratic Spark Card (starts super light: 1 question OR 1 short surprising fact!)
   el.metaDomain.textContent = domainLabel(node.domain);
+  const card = node.card ?? {
+    kind: "fact" as const,
+    hook: node.explanations[TIER_LIST[state.tierIndex].key] ?? node.title,
+    answer: node.explanations[TIER_LIST[state.tierIndex].key] ?? "",
+    curiosity: node.common_myths[0] ?? ""
+  };
+  const isQuestion = card.kind === "question";
+  state.answerRevealed = !isQuestion;
+  el.sparkKindPill.textContent = isQuestion ? "Question" : "Fait étonnant";
+  el.sparkKindPill.classList.toggle("is-fact", !isQuestion);
+  el.cardHook.innerHTML = formatScienceText(card.hook);
+  el.cardAnswerText.innerHTML = formatScienceText(card.answer);
+  el.sparkRevealRow.hidden = !isQuestion;
+  el.cardAnswerBox.hidden = true;
+
+  // Reset progressive disclosure panels (all closed on initial tap!)
+  el.panelHow.hidden = true;
+  el.panelCuriosity.hidden = true;
+  el.panelDeeper.hidden = true;
+  el.pullChips.forEach((chip) => chip.classList.remove("is-active"));
+
+  // Populate Panel A (How it works + Embedded Card Diagram) & on-demand AR assets
+  el.mechTitle.textContent = node.title;
   el.metaAudit.textContent =
     node.audit.status === "reviewed" ? "Validé" : "Brouillon IA";
   el.metaAudit.className = `meta-pill ${
     node.audit.status === "reviewed" ? "is-reviewed" : "is-draft"
   }`;
   el.metaAge.textContent = `Dès ${node.min_age} ans`;
-  el.mechTitle.textContent = node.title;
 
   if (trigger) {
     el.triggerPill.hidden = false;
@@ -1006,16 +1191,17 @@ function openInspector(
     el.triggerPill.hidden = true;
   }
 
-  // 3. Explanation & Box-Locked AR Overlay
   el.inspectorSheet.hidden = false;
   el.inspectorSheet.dataset.snap = "peek";
+  el.sheetScroll.scrollTop = 0;
   el.btnExpandSheet.textContent = "Agrandir";
 
   renderExplanation(node);
   renderAROverlay(node);
   syncLiveTrackButton();
 
-  // 4. Common Myths
+  // Populate Panel B (Le saviez-vous ? / Curiosity + Common Myths)
+  el.curiosityText.innerHTML = formatScienceText(card.curiosity);
   if (node.common_myths.length > 0) {
     el.mythBox.hidden = false;
     el.mythList.innerHTML = node.common_myths
@@ -1025,7 +1211,7 @@ function openInspector(
     el.mythBox.hidden = true;
   }
 
-  // 5. Shared-Mechanism Observables & Wonder Hunt
+  // Populate Panel C (Aller plus loin: Wonder Hunt, Observables, Prerequisite DAG, Sources)
   renderWonderHunt(node);
   el.observableCards.innerHTML = node.observables
     .map((obs) => {
@@ -1040,7 +1226,6 @@ function openInspector(
     })
     .join("");
 
-  // 6. Prerequisites & Unlocks
   if (node.prerequisites.length > 0) {
     el.prereqRow.innerHTML =
       `<span class="dag-row-label">S'appuie sur :</span>` +
@@ -1076,7 +1261,6 @@ function openInspector(
     });
   });
 
-  // 7. Provenance & Sources
   const srcList = node.audit.sources
     .map((s) => {
       const line = [s.title, s.author, s.locator]
@@ -1105,6 +1289,9 @@ function closeInspector(): void {
   el.arLayer.hidden = true;
   state.selectedMechanismId = null;
   state.inspecting = false;
+  state.arActive = false;
+  state.targetInFrame = false;
+  state.lastLockedSeenMs = null;
   state.lockedObjectId = null;
   state.lockedBox = null;
 
@@ -1148,37 +1335,30 @@ function renderWonderHunt(node: MechanismNode): void {
 function renderExplanation(node: MechanismNode): void {
   const tier = TIER_LIST[state.tierIndex];
   const copy = node.explanations[tier.key];
+  el.panelTierPill.textContent = tier.label;
   el.explanationText.innerHTML = copy
     ? formatScienceText(copy)
     : `<em>Aucune explication rédigée pour le niveau ${tier.label}.</em>`;
   el.tierSyncLabel.textContent = node.ar_overlay
-    ? "Points 1–" + node.ar_overlay.callouts.length + " ou curseur"
+    ? "Synchro texte & schéma (1–" + node.ar_overlay.callouts.length + ")"
     : "Texte adapté au niveau";
   const hasPins = Boolean(node.ar_overlay && node.ar_overlay.callouts.length > 0);
   el.btnTourPins.hidden = !hasPins;
   renderWonderHunt(node);
 }
 
-function syncPinToggleLabel(): void {
-  if (state.pinDisplayMode === "focus") {
-    el.btnToggleCallouts.textContent = "Points : Focus";
-  } else if (state.pinDisplayMode === "all") {
-    el.btnToggleCallouts.textContent = "Points : Tous";
-  } else {
-    el.btnToggleCallouts.textContent = "Points : Masqués";
-  }
-}
-
 function renderAROverlay(node: MechanismNode): void {
   if (!node.ar_overlay) {
-    el.arLayer.hidden = true;
+    el.cardDiagramBox.hidden = true;
+    syncARLayer(node);
     return;
   }
-  el.arSvgImg.src = `./${node.ar_overlay.asset}`;
+  const src = `./${node.ar_overlay.asset}`;
+  el.arSvgImg.src = src;
   el.arSvgImg.style.opacity = String(Number(el.xrayOpacity.value) / 100);
-  el.arLayer.hidden = false;
-  syncPinToggleLabel();
-  positionBoxLockedOverlay(state.lockedBox);
+  el.cardSvgImg.src = src;
+  el.cardDiagramBox.hidden = false;
+  syncARLayer(node);
   renderARPins(node);
 }
 
@@ -1187,10 +1367,6 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void 
   if (callouts.length === 0) return;
   const wrapped = ((idx % callouts.length) + callouts.length) % callouts.length;
   state.activePinIndex = wrapped;
-  if (state.pinDisplayMode === "hidden") {
-    state.pinDisplayMode = "focus";
-    syncPinToggleLabel();
-  }
   renderARPins(node);
   if (speak) {
     const label = resolveCalloutLabel(callouts[wrapped], state.tierIndex);
@@ -1206,40 +1382,13 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void 
   }
 }
 
-function renderARPins(node: MechanismNode): void {
-  el.arPinsLayer.innerHTML = "";
-  if (!node.ar_overlay || state.pinDisplayMode === "hidden") {
-    el.arFocusCaption.hidden = true;
-    return;
-  }
-
-  const callouts = node.ar_overlay.callouts;
-  if (callouts.length === 0) {
-    el.arFocusCaption.hidden = true;
-    return;
-  }
-  if (state.activePinIndex >= callouts.length) {
-    state.activePinIndex = 0;
-  }
-
-  // In Focus mode, dock the active pin's label cleanly in #ar-focus-caption so zero sibling pins are ever covered!
-  if (state.pinDisplayMode === "focus") {
-    const activeCallout = callouts[state.activePinIndex];
-    const activeLabel = resolveCalloutLabel(activeCallout, state.tierIndex);
-    el.captionNum.textContent = String(state.activePinIndex + 1);
-    el.captionText.innerHTML = formatScienceText(activeLabel);
-    el.arFocusCaption.hidden = false;
-  } else {
-    el.arFocusCaption.hidden = true;
-  }
-
+function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
+  container.innerHTML = "";
+  const callouts = node.ar_overlay?.callouts ?? [];
   callouts.forEach((callout, idx) => {
     const isActive = idx === state.activePinIndex;
-    const showInlineBubble = state.pinDisplayMode === "all";
-    const alignLeft = callout.position[0] > 0.54;
-
     const pin = document.createElement("div");
-    pin.className = `ar-pin${isActive ? " is-active" : ""}${alignLeft ? " align-left" : ""}`;
+    pin.className = `ar-pin${isActive ? " is-active" : ""}`;
     pin.style.left = `${callout.position[0] * 100}%`;
     pin.style.top = `${callout.position[1] * 100}%`;
     pin.dataset.pinIdx = String(idx);
@@ -1255,20 +1404,40 @@ function renderARPins(node: MechanismNode): void {
       focusAndSpeakPin(node, idx, true);
     });
     pin.appendChild(btn);
-
-    if (showInlineBubble) {
-      const bubble = document.createElement("div");
-      bubble.className = "ar-pin-bubble";
-      bubble.innerHTML = formatScienceText(label);
-      bubble.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        focusAndSpeakPin(node, idx, true);
-      });
-      pin.appendChild(bubble);
-    }
-
-    el.arPinsLayer.appendChild(pin);
+    container.appendChild(pin);
   });
+}
+
+function renderARPins(node: MechanismNode): void {
+  el.arPinsLayer.innerHTML = "";
+  el.cardPinsLayer.innerHTML = "";
+  if (!node.ar_overlay) {
+    el.arFocusCaption.hidden = true;
+    return;
+  }
+
+  const callouts = node.ar_overlay.callouts;
+  if (callouts.length === 0) {
+    el.arFocusCaption.hidden = true;
+    return;
+  }
+  if (state.activePinIndex >= callouts.length) {
+    state.activePinIndex = 0;
+  }
+
+  const activeCallout = callouts[state.activePinIndex];
+  const activeLabel = resolveCalloutLabel(activeCallout, state.tierIndex);
+  const formattedLabel = formatScienceText(activeLabel);
+
+  // Sync both the live AR caption pill AND the embedded card caption bar
+  el.captionNum.textContent = String(state.activePinIndex + 1);
+  el.captionText.innerHTML = formattedLabel;
+  el.cardCaptionNum.textContent = String(state.activePinIndex + 1);
+  el.cardCaptionText.innerHTML = formattedLabel;
+
+  populatePinLayer(el.arPinsLayer, node);
+  populatePinLayer(el.cardPinsLayer, node);
+  syncARLayer(node);
 }
 
 function setTierIndex(idx: number): void {
@@ -1529,15 +1698,7 @@ async function init(): Promise<void> {
 
   el.btnExpandSheet.addEventListener("click", () => {
     const expanded = el.inspectorSheet.dataset.snap === "expanded";
-    el.inspectorSheet.dataset.snap = expanded ? "peek" : "expanded";
-    el.btnExpandSheet.textContent = expanded ? "Agrandir" : "Réduire";
-    if (state.selectedMechanismId) {
-      const node = corpusNodesMap().get(state.selectedMechanismId);
-      if (node?.ar_overlay) {
-        el.arLayer.hidden = !expanded;
-        if (expanded) positionBoxLockedOverlay(state.lockedBox);
-      }
-    }
+    setSheetSnap(expanded ? "peek" : "expanded");
   });
 
   // Touch drag on bottom sheet chrome
@@ -1549,38 +1710,46 @@ async function init(): Promise<void> {
     const endY = e.changedTouches[0]?.clientY ?? touchStartY;
     const dy = endY - touchStartY;
     if (dy < -36) {
-      el.inspectorSheet.dataset.snap = "expanded";
-      el.btnExpandSheet.textContent = "Réduire";
-      el.arLayer.hidden = true;
+      setSheetSnap("expanded");
     } else if (dy > 55) {
       if (el.inspectorSheet.dataset.snap === "expanded") {
-        el.inspectorSheet.dataset.snap = "peek";
-        el.btnExpandSheet.textContent = "Agrandir";
-        if (state.selectedMechanismId && corpusNodesMap().get(state.selectedMechanismId)?.ar_overlay) {
-          el.arLayer.hidden = false;
-          positionBoxLockedOverlay(state.lockedBox);
-        }
+        setSheetSnap("peek");
       } else {
         closeInspector();
       }
     }
   });
 
-  el.btnToggleCallouts.addEventListener("click", () => {
-    state.pinDisplayMode =
-      state.pinDisplayMode === "focus"
-        ? "all"
-        : state.pinDisplayMode === "all"
-        ? "hidden"
-        : "focus";
-    syncPinToggleLabel();
-    if (state.selectedMechanismId) {
-      const node = corpusNodesMap().get(state.selectedMechanismId);
-      if (node) renderARPins(node);
-    }
+  // Socratic "Voir la réponse" reveal button
+  el.btnRevealAnswer.addEventListener("click", () => {
+    state.answerRevealed = true;
+    el.sparkRevealRow.hidden = true;
+    el.cardAnswerBox.hidden = false;
   });
 
-  // Voice Read-Aloud ("Listen") button
+  // Progressive disclosure pull chips ("Comment ça marche ?", "Le saviez-vous ?", "Aller plus loin")
+  el.pullChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const panel = chip.dataset.panel as "how" | "curiosity" | "deeper";
+      setActivePanel(panel);
+    });
+  });
+
+  // On-Demand AR CTA ("Voir en rayon X" / "Masquer rayon X") + AR bar "Masquer AR"
+  const toggleOnDemandAR = (forceOff = false) => {
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId);
+    if (!node || !node.ar_overlay) return;
+    state.arActive = forceOff ? false : !state.arActive;
+    if (state.arActive && state.targetInFrame) {
+      setSheetSnap("peek");
+    }
+    syncARLayer(node);
+  };
+  el.btnToggleAr.addEventListener("click", () => toggleOnDemandAR(false));
+  el.btnHideAr.addEventListener("click", () => toggleOnDemandAR(true));
+
+  // Context-smart Voice Read-Aloud ("Écouter") button
   el.btnListen.addEventListener("click", () => {
     if (narrator.isSpeaking && !state.tourRunning) {
       stopNarrationUI();
@@ -1589,9 +1758,24 @@ async function init(): Promise<void> {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
     if (!node) return;
-    const tier = TIER_LIST[state.tierIndex];
-    const text = node.explanations[tier.key];
-    if (!text) return;
+
+    let spoken = "";
+    if (state.activePanel === "how") {
+      const tier = TIER_LIST[state.tierIndex];
+      spoken = `${node.title}. ${node.explanations[tier.key] ?? ""}`;
+    } else if (state.activePanel === "curiosity") {
+      const parts = [node.card?.curiosity, node.common_myths[0]].filter(Boolean);
+      spoken = parts.join(" ");
+    } else if (node.card) {
+      spoken =
+        node.card.kind === "question" && state.answerRevealed
+          ? `${node.card.hook} ${node.card.answer}`
+          : node.card.hook;
+    } else {
+      const tier = TIER_LIST[state.tierIndex];
+      spoken = `${node.title}. ${node.explanations[tier.key] ?? ""}`;
+    }
+    if (!spoken.trim()) return;
 
     stopNarrationUI();
     el.btnListen.classList.add("is-playing");
@@ -1600,13 +1784,13 @@ async function init(): Promise<void> {
     el.audioStatus.hidden = false;
 
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
-    narrator.speakSingle(`${node.title}. ${text}`, {
+    narrator.speakSingle(spoken, {
       rate,
       onEnd: () => stopNarrationUI()
     });
   });
 
-  // Guided AR Pin Tour button (walks intro + Pin 1 -> Pin N on the schematic)
+  // Guided Pin Tour button (walks intro + Pin 1 -> Pin N on live AR AND/OR embedded card schematic!)
   el.btnTourPins.addEventListener("click", () => {
     if (state.tourRunning) {
       stopNarrationUI();
@@ -1615,16 +1799,6 @@ async function init(): Promise<void> {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
     if (!node || !node.ar_overlay || node.ar_overlay.callouts.length === 0) return;
-
-    // Ensure sheet is in peek mode & Focus pin mode so user sees the pins light up!
-    if (el.inspectorSheet.dataset.snap === "expanded") {
-      el.inspectorSheet.dataset.snap = "peek";
-      el.btnExpandSheet.textContent = "Agrandir";
-      el.arLayer.hidden = false;
-      positionBoxLockedOverlay(state.lockedBox);
-    }
-    state.pinDisplayMode = "focus";
-    syncPinToggleLabel();
 
     const tier = TIER_LIST[state.tierIndex];
     const intro = node.explanations[tier.key] ?? "";
@@ -1651,25 +1825,19 @@ async function init(): Promise<void> {
     });
   });
 
-  // Docked Active Pin Caption navigation (< / speak / >)
-  el.btnPinPrev.addEventListener("click", (e) => {
+  // Docked Active Pin Caption navigation (< / speak / >) — both live AR bar and embedded card bar!
+  const stepPin = (delta: number, e: Event) => {
     e.stopPropagation();
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (node) focusAndSpeakPin(node, state.activePinIndex - 1, true);
-  });
-  el.btnPinNext.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!state.selectedMechanismId) return;
-    const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (node) focusAndSpeakPin(node, state.activePinIndex + 1, true);
-  });
-  el.btnCaptionSpeak.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!state.selectedMechanismId) return;
-    const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (node) focusAndSpeakPin(node, state.activePinIndex, true);
-  });
+    if (node) focusAndSpeakPin(node, state.activePinIndex + delta, true);
+  };
+  el.btnPinPrev.addEventListener("click", (e) => stepPin(-1, e));
+  el.btnPinNext.addEventListener("click", (e) => stepPin(1, e));
+  el.btnCaptionSpeak.addEventListener("click", (e) => stepPin(0, e));
+  el.btnCardPinPrev.addEventListener("click", (e) => stepPin(-1, e));
+  el.btnCardPinNext.addEventListener("click", (e) => stepPin(1, e));
+  el.btnCardCaptionSpeak.addEventListener("click", (e) => stepPin(0, e));
 
   // Wonder Hunt CTA -> return straight to camera to hunt for another object sharing this mechanism!
   el.btnWonderHunt.addEventListener("click", () => {

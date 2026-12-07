@@ -3,8 +3,10 @@ import type { Stage1ObjectEntry, Stage2StateCandidate } from "../types.ts";
 import {
   computeBoxLockedOverlayRect,
   computeCoverSourceCrop,
+  computeStrictObjectOverlayRect,
   evaluateStage2Scores,
   formatScienceText,
+  isLiveARTargetVisible,
   isObjectAllowedForAge,
   mapContainBoxToViewport,
   mapDetectorLabelToOntology,
@@ -191,5 +193,16 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
     const formatted = formatScienceText("Heat $Q_H = Q_C + W$ & <script>");
     expect(formatted).toContain('<span class="math-inline">Q_H = Q_C + W</span>');
     expect(formatted).not.toContain("<script>");
+  });
+
+  it("hides live AR target after grace window and hugs object box strictly", () => {
+    expect(isLiveARTargetVisible(null, 1000, 700)).toBe(false);
+    expect(isLiveARTargetVisible(1000, 1500, 700)).toBe(true);
+    expect(isLiveARTargetVisible(1000, 1701, 700)).toBe(false);
+
+    const rect = computeStrictObjectOverlayRect({ x: 0.05, y: 0.2, w: 0.34, h: 0.4 });
+    expect(rect.x).toBeGreaterThanOrEqual(0.03);
+    expect(rect.w).toBeLessThan(0.5);
+    expect(rect.y + rect.h).toBeLessThanOrEqual(0.56);
   });
 });

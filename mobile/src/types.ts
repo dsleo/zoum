@@ -108,6 +108,13 @@ export interface AROverlay {
   callouts: ARCallout[];
 }
 
+export interface SocraticCard {
+  kind: "question" | "fact";
+  hook: string;
+  answer: string;
+  curiosity: string;
+}
+
 export interface MechanismNode {
   id: string;
   title: string;
@@ -121,6 +128,7 @@ export interface MechanismNode {
   explanations: Partial<Record<ExplanationTier, string | null>>;
   observables: Observable[];
   ar_overlay?: AROverlay | null;
+  card?: SocraticCard;
   audit: AuditInfo;
 }
 
@@ -215,6 +223,7 @@ export type Stage2Decision =
 
 export interface FrenchMechanismOverlay {
   title: string;
+  card?: SocraticCard;
   safety_rules: string[];
   common_myths: string[];
   explanations: Partial<Record<ExplanationTier, string>>;

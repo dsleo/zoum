@@ -200,6 +200,25 @@ Deliver the entire mobile camera explainer in natural, idiomatic, scientifically
 
 ---
 
+## ADR-012: v6 — Progressive Socratic Cards, Strict Object-Locked On-Demand AR & Embedded Card Schematics
+
+**UX Problems Solved (from real iPhone testing of `v5`):**
+1. **Floating AR Ghost on Camera Pan:** When moving the phone away from the detected object, the AR overlay stayed stuck at its last screen coordinates over blank walls.
+2. **Mobile Information Overload:** Opening an object dumped 8 simultaneous UI blocks (AR controls bar, schematic, caption, large safety box, 3 meta pills, depth slider, explanation, myth, wonder hunt, DAG, sources) onto a 390 px screen.
+
+**Decisions Implemented in `v6`:**
+1. **Strict Object-Locked & On-Demand AR (`computeStrictObjectOverlayRect` + `isLiveARTargetVisible`):**
+   - Tapping a detected object keeps the camera viewfinder clean — only delicate optical corner brackets hug the detected bounding box.
+   - The live X-Ray AR overlay only activates when the user explicitly taps the **`Voir en rayon X`** CTA (inside **`Comment ça marche ?`**) and hugs strictly inside the object's live bounding box.
+   - If the user pans away from the object beyond a `700 ms` hysteresis grace window (`isLiveARTargetVisible`), the live AR overlay and brackets hide cleanly from the viewfinder while the embedded interactive schematic (`#card-diagram-box`) remains right inside the bottom card (`Objet hors champ · schéma interactif ici`) so users can lower their phone and still explore pins `1–4` + **`Visite guidée`**.
+2. **Single-Focus Progressive Socratic Cards (`i18n/fr.yaml` `card` schema):**
+   - Every mechanism in [`i18n/fr.yaml`](file:///Users/leodreyfusschmidt/Desktop/Repos/laser/i18n/fr.yaml) now carries a validated `card` (`kind: "question" | "fact"`, short `hook`, crisp `answer`, and `curiosity`), enforced at build time by [`tools/build.py`](file:///Users/leodreyfusschmidt/Desktop/Repos/laser/tools/build.py).
+   - Opening a card shows **one single spark**: a compact 1-line Safety Gate strip (expandable on tap so safety stays #1 above the fold without pushing content off-screen), a Socratic **`Question`** (with **`Voir la réponse`**) or a short **`Fait étonnant`**, a compact **`Écouter`** button, and 3 progressive pull chips (**`Comment ça marche ?`**, **`Le saviez-vous ?`**, **`Aller plus loin`**) that open one focused panel at a time.
+   - Multi-state objects (e.g. `microwave_oven`, `glass_of_water`, `pot_of_water`, `sky`, `plastic_bottle`) display crisp 1-tap topic tabs (`1/2`, `2/2`) at the top of the card so each phenomenon has its own focused card.
+3. **Verification:** `10/10` Python pytest, `30/30` Vitest tests (added `isLiveARTargetVisible` and `computeStrictObjectOverlayRect` unit tests), strict `tsc --noEmit` + Vite build (`21.57 KB` gzip initial JS), Service Worker bumped to `v9`, and iPhone 14 visual E2E QA across Socratic question → reveal → embedded interactive diagram → on-demand strict AR X-Ray → `Fait étonnant` + multi-card tabs (0 console errors).
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |

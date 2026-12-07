@@ -94,6 +94,11 @@ states:
 mechanisms:
   air_is_matter:
     title: "L'air est de la matière (molécules en mouvement)"
+    card:
+      kind: "question"
+      hook: "Une bouteille fermée qui semble vide contient-elle vraiment « rien » ?"
+      answer: "Non ! Elle est pleine de milliards de milliards de molécules d'air qui poussent sur les parois et t'empêchent de l'écraser."
+      curiosity: "L'air dans une chambre normale pèse plus lourd qu'un gros chien (environ 40 à 50 kg) !"
     safety_rules: []
     common_myths:
       - "Une pièce ou une bouteille « vide » ne contient pas « rien » : l'air est fait de vraies molécules qui ont une masse et poussent sur toutes les surfaces."
@@ -109,6 +114,11 @@ mechanisms:
 
   pressure_temperature_link:
     title: "Chauffage par compression & refroidissement par détente"
+    card:
+      kind: "question"
+      hook: "Pourquoi le bout d'une pompe à vélo devient-il chaud quand tu gonfles un pneu ?"
+      answer: "Pas seulement à cause du frottement : en comprimant l'air, tu pousses ses molécules qui rebondissent beaucoup plus vite, donc l'air chauffe."
+      curiosity: "À l'inverse, une bombe aérosol devient glacée quand le gaz se détend brutalement en sortant."
     safety_rules:
       - "Les bombes aérosols sous pression peuvent éclater si elles chauffent : tiens-les loin des flammes et surfaces brûlantes."
       - "Le gaz comprimé qui se détend brutalement hors d'une bombe dépoussiérante peut provoquer des engelures sur la peau."
@@ -126,6 +136,11 @@ mechanisms:
 
   light_travels_straight:
     title: "Propagation rectiligne de la lumière"
+    card:
+      kind: "question"
+      hook: "Pourquoi ne voit-on pas le faisceau d'une lampe de poche dans de l'air parfaitement propre ?"
+      answer: "La lumière voyage tout droit jusqu'au mur : sans poussière ni brume pour la renvoyer vers tes yeux, le rayon reste invisible sur le côté."
+      curiosity: "C'est aussi parce que la lumière va droit que les objets bloquent les rayons et forment des ombres nettes."
     safety_rules:
       - "Ne dirige jamais une lampe très puissante ni un pointeur laser vers les yeux de quelqu'un."
     common_myths:
@@ -141,6 +156,11 @@ mechanisms:
 
   light_as_waves:
     title: "Nature ondulatoire de la lumière & longueur d'onde"
+    card:
+      kind: "fact"
+      hook: "Un CD ne contient aucune peinture arc-en-ciel : ses micro-sillons séparent la lumière blanche comme des vagues."
+      answer: "La lumière se comporte comme une onde dont la longueur fixe la couleur : les sillons du CD dévient chaque couleur dans un angle différent."
+      curiosity: "Deux faisceaux lumineux peuvent s'additionner ou s'annuler, exactement comme deux vagues qui se croisent sur un étang."
     safety_rules: []
     common_myths:
       - "La lumière blanche n'est pas une couleur « sans teinte » : c'est un mélange de toutes les longueurs d'onde visibles, du violet au rouge."
@@ -156,6 +176,11 @@ mechanisms:
 
   magnetism_basics:
     title: "Champs magnétiques & forces ferromagnétiques"
+    card:
+      kind: "question"
+      hook: "Si tu coupes un aimant en deux, obtiens-tu un pôle Nord seul et un pôle Sud seul ?"
+      answer: "Jamais ! Chaque moitié redevient immédiatement un aimant complet avec son propre pôle Nord et son propre pôle Sud."
+      curiosity: "Un aimant colle sur l'acier mais pas sur l'aluminium ni le cuivre : seuls quelques métaux alignent leurs atomes en réponse."
     safety_rules:
       - "Tiens les aimants néodyme puissants hors de portée des jeunes enfants (risque d'ingestion grave) et loin des dispositifs médicaux implantés."
     common_myths:
@@ -171,6 +196,11 @@ mechanisms:
 
   electromagnetic_waves:
     title: "Spectre électromagnétique & ondes radio / micro-ondes"
+    card:
+      kind: "fact"
+      hook: "Le Wi-Fi, la radio et la lumière visible sont le même phénomène physique — seule leur longueur d'onde change."
+      answer: "Ce sont toutes des ondes électromagnétiques filant à 300 000 km/s : les ondes Wi-Fi sont simplement trop longues pour nos yeux, mais traversent les murs."
+      curiosity: "Une onde Wi-Fi à 2,4 GHz mesure environ 12 cm de long, soit 200 000 fois plus qu'une onde de lumière verte."
     safety_rules: []
     common_myths:
       - "Les ondes radio, le Wi-Fi, les micro-ondes et la lumière visible sont exactement la même famille d'ondes — non ionisantes et non radioactives — ne différant que par leur fréquence."
@@ -185,6 +215,11 @@ mechanisms:
 
   heat_conduction:
     title: "Conduction thermique"
+    card:
+      kind: "question"
+      hook: "Pourquoi un carrelage paraît-il plus froid qu'un tapis alors qu'ils sont à la même température ?"
+      answer: "Parce que le carrelage conduit la chaleur beaucoup plus vite : il aspire rapidement la chaleur de ton pied, ce qui donne une sensation de froid."
+      curiosity: "C'est le même effet qui chauffe le manche d'une cuillère en métal oubliée dans une soupe brûlante."
     safety_rules:
       - "Les manches métalliques de poêles et les cuillères laissées dans un liquide brûlant conduisent vite la chaleur : utilise une manique sèche."
     common_myths:
@@ -215,6 +250,11 @@ mechanisms:
 
   convection_and_buoyancy:
     title: "Convection thermique & poussée d'Archimède"
+    card:
+      kind: "question"
+      hook: "Pourquoi les radiateurs sont-ils presque toujours posés en bas des murs et non au plafond ?"
+      answer: "Parce que l'air chauffé se dilate, devient plus léger et monte naturellement : en chauffant par le bas, tout l'air de la pièce circule."
+      curiosity: "C'est exactement la même poussée vers le haut qui fait décoller les montgolfières et tourbillonner l'eau dans une casserole."
     safety_rules:
       - "Les panaches d'air brûlant et de vapeur au-dessus d'une casserole ou d'un radiateur peuvent brûler même à plusieurs centimètres au-dessus."
     common_myths:
@@ -245,6 +285,11 @@ mechanisms:
 
   phase_change_latent_heat:
     title: "Changement d'état & chaleur latente"
+    card:
+      kind: "question"
+      hook: "Quand l'eau bout dans une casserole, sa température monte-t-elle encore si tu mets le feu plus fort ?"
+      answer: "Non ! Elle reste bloquée à 100 °C : toute l'énergie supplémentaire sert à casser les liens entre molécules pour transformer l'eau en vapeur."
+      curiosity: "Les gouttelettes à l'extérieur d'un verre glacé ne traversent pas le verre : c'est la vapeur d'eau de l'air qui se condense au froid."
     safety_rules:
       - "La vapeur d'eau à 100 C brûle beaucoup plus gravement que l'eau liquide à 100 C car en se condensant sur la peau elle libère une énorme chaleur latente."
       - "Garde le visage et les mains loin du bec d'une bouilloire qui siffle et des couvercles brûlants."
@@ -278,6 +323,11 @@ mechanisms:
 
   vapor_compression_cycle:
     title: "Cycle à compression de vapeur"
+    card:
+      kind: "question"
+      hook: "Si tu laisses la porte du frigo ouverte, la cuisine se refroidit-elle ou se réchauffe-t-elle ?"
+      answer: "Elle se réchauffe ! Un frigo ne fabrique pas du froid : il pompe la chaleur de l'intérieur et la rejette derrière lui, plus la chaleur de son moteur."
+      curiosity: "Les climatiseurs et pompes à chaleur utilisent exactement la même boucle de fluide frigorigène."
     safety_rules:
       - "Ne touche pas les tuyaux chauds à l'arrière d'un réfrigérateur ni les pales d'une pompe à chaleur extérieure."
       - "Les conduites de fluide frigorigène sont scellées sous pression : ne les perce et ne les plie jamais."
@@ -322,6 +372,11 @@ mechanisms:
 
   refraction_and_dispersion:
     title: "Réfraction & dispersion chromatique"
+    card:
+      kind: "fact"
+      hook: "Une paille dans un verre d'eau semble cassée parce que la lumière ralentit d'environ 25 % en entrant dans l'eau."
+      answer: "Ce ralentissement dévie les rayons à la surface : ton cerveau prolonge la lumière en ligne droite et voit la paille décalée."
+      curiosity: "Comme la lumière bleue ralentit légèrement plus que la rouge, un prisme ou des gouttes de pluie séparent la lumière blanche en arc-en-ciel."
     safety_rules:
       - "Ne regarde jamais directement le Soleil à travers un prisme, une lentille ou une loupe : la lumière concentrée peut brûler la rétine."
     common_myths:
@@ -352,6 +407,11 @@ mechanisms:
 
   rayleigh_scattering:
     title: "Diffusion de Rayleigh"
+    card:
+      kind: "question"
+      hook: "Pourquoi le même ciel est-il bleu à midi mais rouge-orangé au coucher du soleil ?"
+      answer: "L'air diffuse beaucoup plus le bleu que le rouge. À midi, le bleu arrive de partout ; au coucher, le trajet est si long qu'il ne reste que le rouge."
+      curiosity: "Le ciel bleu n'est pas le reflet des océans : sans atmosphère, le ciel en plein jour serait noir comme sur la Lune."
     safety_rules:
       - "Ne fixe jamais directement le Soleil, même au lever ou au coucher : son rayonnement peut endommager définitivement les yeux."
     common_myths:
@@ -382,6 +442,11 @@ mechanisms:
 
   thin_film_interference:
     title: "Interférences sur lames minces"
+    card:
+      kind: "fact"
+      hook: "Les couleurs d'une bulle de savon mesurent son épaisseur au nanomètre près — bien plus fine qu'un cheveu !"
+      answer: "La lumière rebondit sur les deux faces du film de savon : selon l'épaisseur locale, certaines couleurs s'amplifient et d'autres s'annulent."
+      curiosity: "Juste avant d'éclater, une bulle devient parfois sombre car son film est plus fin qu'une longueur d'onde de lumière."
     safety_rules: []
     common_myths:
       - "Les couleurs arc-en-ciel d'une bulle de savon ou d'une flaque d'huile ne viennent d'aucun pigment : l'eau savonneuse est transparente, ce sont les ondes lumineuses qui interfèrent."
@@ -410,6 +475,11 @@ mechanisms:
 
   dielectric_heating:
     title: "Chauffage diélectrique (four à micro-ondes)"
+    card:
+      kind: "fact"
+      hook: "Un micro-ondes chauffe surtout l'eau des aliments — en faisant pivoter ses molécules 2,45 milliards de fois par seconde !"
+      answer: "Les molécules d'eau ont un côté + et un côté − : le champ électrique les fait tourner sans cesse et leurs chocs chauffent le plat, pas l'assiette sèche."
+      curiosity: "La grille métallique de la porte bloque les ondes de 12 cm mais laisse passer la lumière visible, 200 000 fois plus petite."
     safety_rules:
       - "N'utilise jamais un micro-ondes dont la porte ou le joint est abîmé, et n'ouvre jamais le boîtier (condensateur haute tension dangereux)."
       - "Ne chauffe pas de récipients hermétiques ni d'œufs entiers (risque d'explosion de vapeur) et méfie-toi de l'eau surchauffée."
@@ -449,6 +519,11 @@ mechanisms:
 
   electromagnetic_induction:
     title: "Induction électromagnétique & courants de Foucault"
+    card:
+      kind: "question"
+      hook: "Comment une plaque à induction fait-elle bouillir une casserole alors que sa vitre reste presque froide ?"
+      answer: "Une bobine crée un champ magnétique qui oscille vite et génère un courant électrique directement dans le fond métallique de la casserole."
+      curiosity: "C'est le même principe sans contact qui recharge un téléphone posé sur un chargeur sans fil."
     safety_rules:
       - "La vitre d'une plaque à induction ne chauffe pas directement, mais elle devient brûlante par conduction depuis le fond de la casserole : ne la touche pas juste après la cuisson."
       - "Les personnes porteuses d'un pacemaker doivent respecter la distance de sécurité indiquée par le fabricant."
@@ -479,6 +554,11 @@ mechanisms:
 
   atmospheric_pressure:
     title: "Pression atmosphérique & différences de pression"
+    card:
+      kind: "question"
+      hook: "Quand tu bois avec une paille, est-ce vraiment ta bouche qui « tire » le liquide vers le haut ?"
+      answer: "Non ! En aspirant, tu réduis la pression dans la paille, et c'est le poids de toute l'atmosphère extérieure qui pousse la boisson vers le haut."
+      curiosity: "Même avec une pompe parfaite, impossible de faire monter de l'eau dans une paille de plus de 10 mètres de haut !"
     safety_rules: []
     common_myths:
       - "Une paille ou une ventouse ne « tire » pas par une force d'aspiration magique : en diminuant la pression à l'intérieur, c'est le poids énorme de l'air extérieur qui pousse la boisson vers le haut ou plaque la ventouse sur la vitre."
@@ -509,6 +589,11 @@ mechanisms:
 
   joule_heating_radiation:
     title: "Effet Joule & rayonnement incandescent"
+    card:
+      kind: "fact"
+      hook: "Le fil d'un grille-pain rougit à environ 700 °C uniquement parce que les électrons se cognent en traversant le métal."
+      answer: "La résistance freine le courant et transforme l'électricité en chaleur, qui grille le pain à distance par rayonnement infrarouge."
+      curiosity: "Un sèche-cheveux utilise exactement le même fil résistant, combiné à un ventilateur pour souffler l'air chauffé."
     safety_rules:
       - "Ne glisse jamais de fourchette, de couteau ni les doigts dans un grille-pain : les fils rougeoyants sont sous tension secteur et atteignent ~600–800 C."
       - "Tiens toujours les sèche-cheveux loin des éviers, baignoires et de l'eau (danger d'électrocution)."
@@ -539,6 +624,11 @@ mechanisms:
 
   lcd_polarization:
     title: "Polarisation de la lumière & écrans LCD"
+    card:
+      kind: "fact"
+      hook: "Si tu inclines des lunettes polarisées devant certains écrans, l'image peut devenir totalement noire !"
+      answer: "Un écran LCD émet une lumière polarisée dans un seul plan : des cristaux liquides la font pivoter pour laisser passer ou bloquer chaque pixel."
+      curiosity: "Chaque pixel est en fait un minuscule volet optique commandé par une tension électrique."
     safety_rules: []
     common_myths:
       - "Un écran de télé ou d'ordinateur ne s'assombrit pas avec des lunettes polarisées parce que sa luminosité baisse : l'écran émet une lumière polarisée linéairement, que le filtre des lunettes bloque lorsqu'on le tourne à 90 degrés."
@@ -573,6 +663,11 @@ mechanisms:
 
   aerodynamic_lift:
     title: "Portance aérodynamique & déviation de l'air"
+    card:
+      kind: "question"
+      hook: "Qu'est-ce qui maintient un avion de centaines de tonnes en l'air ?"
+      answer: "Ses ailes accélèrent l'air au-dessus tout en le déviant vers le bas : la dépression au-dessus et la réaction de l'air créent une portance vers le haut."
+      curiosity: "Un cerf-volant utilise exactement la même déviation du vent — la ficelle remplace simplement les moteurs de l'avion."
     safety_rules:
       - "Ne fais jamais voler de cerf-volant près des lignes électriques ou pendant un orage."
     common_myths:

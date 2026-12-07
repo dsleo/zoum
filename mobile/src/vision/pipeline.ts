@@ -279,6 +279,40 @@ export function computeBoxLockedOverlayRect(
 }
 
 /**
+ * Computes a strict object-anchored AR overlay rect hugging the detected object's
+ * actual bounding box on screen (never drifting far from the object).
+ */
+export function computeStrictObjectOverlayRect(
+  box: NormalizedBox,
+  safeTop = 0.08,
+  safeBottom = 0.56
+): NormalizedBox {
+  const maxH = Math.max(0.16, safeBottom - safeTop);
+  const w = Math.min(0.84, Math.max(0.32, box.w * 1.04));
+  const h = Math.min(maxH, Math.max(0.18, box.h * 0.88));
+  const cx = box.x + box.w / 2;
+  const cy = box.y + box.h / 2;
+
+  const x = Math.max(0.03, Math.min(0.97 - w, cx - w / 2));
+  const y = Math.max(safeTop, Math.min(safeBottom - h, cy - h / 2));
+  return { x, y, w, h };
+}
+
+/**
+ * Returns true if the locked live-camera object was seen within the grace window
+ * (`graceMs`, default 700 ms). Once the user moves the camera away beyond the grace
+ * window, live AR hides cleanly instead of floating over an empty wall.
+ */
+export function isLiveARTargetVisible(
+  lastSeenMs: number | null,
+  nowMs: number,
+  graceMs = 700
+): boolean {
+  if (lastSeenMs === null) return false;
+  return nowMs - lastSeenMs <= graceMs;
+}
+
+/**
  * Pads a normalized bounding box by `padRatio` (default 10% per Architecture Spec 3.3)
  * and clamps cleanly to [0..1].
  */
