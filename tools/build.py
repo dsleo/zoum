@@ -11,12 +11,19 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import yaml
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from tools.models import ALL_TIERS, SCHEMA_VERSION, MechanismNode, export_json_schema
-from tools.validate import ValidationReport, print_validation_report, validate_repository
+from tools.validate import (
+    ValidationIssue,
+    ValidationReport,
+    print_validation_report,
+    validate_repository,
+)
 
 
 def compute_content_sha256(nodes_payload: list[dict]) -> str:
@@ -152,6 +159,123 @@ def _write_json(path: Path, payload: object) -> None:
     )
 
 
+def _load_and_validate_locale(
+    locale_path: Path,
+    report: ValidationReport,
+    active_nodes: list[MechanismNode],
+) -> dict | None:
+    """Load an i18n YAML overlay (e.g. i18n/fr.yaml) and verify 100% coverage."""
+    if not locale_path.exists():
+        return None
+
+    raw = yaml.safe_load(locale_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        report.errors.append(
+            ValidationIssue("error", "I18N_INVALID", str(locale_path), "Locale file must be a YAML mapping.")
+        )
+        return None
+
+    domains_map = raw.get("domains") or {}
+    objects_map = raw.get("objects") or {}
+    states_map = raw.get("states") or {}
+    mechs_map = raw.get("mechanisms") or {}
+
+    for domain_id in sorted(report.domains):
+        if not domains_map.get(domain_id):
+            report.errors.append(
+                ValidationIssue("error", "I18N_MISSING", str(locale_path), f"Missing domain translation: {domain_id}")
+            )
+
+    for obj_id in sorted(report.objects):
+        if not objects_map.get(obj_id):
+            report.errors.append(
+                ValidationIssue("error", "I18N_MISSING", str(locale_path), f"Missing object translation: {obj_id}")
+            )
+
+    for node in sorted(active_nodes, key=lambda n: n.id):
+        m = mechs_map.get(node.id)
+        if not isinstance(m, dict):
+            report.errors.append(
+                ValidationIssue("error", "I18N_MISSING", str(locale_path), f"Missing mechanism translation: {node.id}")
+            )
+            continue
+
+        if not m.get("title"):
+            report.errors.append(
+                ValidationIssue("error", "I18N_MISSING", str(locale_path), f"Missing title for {node.id}")
+            )
+
+        fr_rules = m.get("safety_rules") if isinstance(m.get("safety_rules"), list) else []
+        if len(fr_rules) != len(node.safety.rules):
+            report.errors.append(
+                ValidationIssue(
+                    "error",
+                    "I18N_MISMATCH",
+                    str(locale_path),
+                    f"{node.id}: safety_rules count mismatch ({len(fr_rules)} vs {len(node.safety.rules)})",
+                )
+            )
+
+        fr_myths = m.get("common_myths") if isinstance(m.get("common_myths"), list) else []
+        if len(fr_myths) != len(node.common_myths):
+            report.errors.append(
+                ValidationIssue(
+                    "error",
+                    "I18N_MISMATCH",
+                    str(locale_path),
+                    f"{node.id}: common_myths count mismatch ({len(fr_myths)} vs {len(node.common_myths)})",
+                )
+            )
+
+        fr_exps = m.get("explanations") or {}
+        for tier in ALL_TIERS:
+            if getattr(node.explanations, tier) is not None and not fr_exps.get(tier):
+                report.errors.append(
+                    ValidationIssue("error", "I18N_MISSING", str(locale_path), f"{node.id}: missing explanation tier {tier}")
+                )
+
+        fr_obs = m.get("observables") or {}
+        for obs in node.observables:
+            if not states_map.get(obs.state):
+                report.errors.append(
+                    ValidationIssue("error", "I18N_MISSING", str(locale_path), f"Missing state translation: {obs.state}")
+                )
+            key = f"{obs.object}::{obs.state}"
+            if not fr_obs.get(key):
+                report.errors.append(
+                    ValidationIssue("error", "I18N_MISSING", str(locale_path), f"{node.id}: missing observable cue {key}")
+                )
+
+        if node.ar_overlay is not None:
+            fr_callouts = m.get("callouts") or {}
+            for callout in node.ar_overlay.callouts:
+                c_labels = fr_callouts.get(callout.id)
+                if not isinstance(c_labels, dict):
+                    report.errors.append(
+                        ValidationIssue("error", "I18N_MISSING", str(locale_path), f"{node.id}: missing callout {callout.id}")
+                    )
+                    continue
+                for tier in callout.labels:
+                    if not c_labels.get(tier):
+                        report.errors.append(
+                            ValidationIssue(
+                                "error",
+                                "I18N_MISSING",
+                                str(locale_path),
+                                f"{node.id}: missing callout {callout.id}.{tier}",
+                            )
+                        )
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "locale": "fr",
+        "domains": domains_map,
+        "objects": objects_map,
+        "states": states_map,
+        "mechanisms": mechs_map,
+    }
+
+
 def print_audit_coverage_report(report: ValidationReport, observable_index: list[dict]) -> None:
     nodes = [report.nodes[nid] for nid in sorted(report.nodes)]
     print("\n=== Everyday World Mechanism Graph — Audit & Coverage Report ===")
@@ -254,17 +378,31 @@ def build_repository(
     _write_json(stage1_path, stage1_manifest)
     _write_json(stage2_path, stage2_manifest)
 
+    fr_path: Path | None = None
+    fr_yaml = root / "i18n" / "fr.yaml"
+    fr_payload = _load_and_validate_locale(fr_yaml, report, all_active_nodes)
+    if not report.ok:
+        if not quiet:
+            print_validation_report(report)
+        return report, {}
+    if fr_payload is not None:
+        fr_path = dist_dir / "fr.json"
+        _write_json(fr_path, fr_payload)
+
     # Sync immutable Edge Bundle into mobile app public assets if mobile/ exists
     mobile_bundle_dir = root / "mobile" / "public" / "edge-bundle"
     if (root / "mobile").exists():
         mobile_bundle_dir.mkdir(parents=True, exist_ok=True)
-        for src in (
+        bundle_files = [
             canon_path,
             all_path,
             observable_index_path,
             stage1_path,
             stage2_path,
-        ):
+        ]
+        if fr_path is not None:
+            bundle_files.append(fr_path)
+        for src in bundle_files:
             shutil.copy2(src, mobile_bundle_dir / src.name)
         overlays_src = root / "overlays"
         overlays_dst = root / "mobile" / "public" / "overlays"
@@ -294,6 +432,10 @@ def build_repository(
         print(
             f"   {stage2_path.relative_to(root)} (multi-state objects={len(stage2_manifest['multi_state_objects'])})"
         )
+        if fr_path is not None:
+            print(
+                f"   {fr_path.relative_to(root)} (locale=fr, mechanisms={len(fr_payload['mechanisms'])}, objects={len(fr_payload['objects'])})"
+            )
 
     outputs = {
         "schema": schema_path,
@@ -303,6 +445,8 @@ def build_repository(
         "stage1_objects": stage1_path,
         "stage2_states": stage2_path,
     }
+    if fr_path is not None:
+        outputs["fr"] = fr_path
     return report, outputs
 
 

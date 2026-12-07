@@ -94,7 +94,7 @@ export function rankStage1Embedding(
   allScored.sort((a, b) => b.score - a.score);
 
   if (allScored.length === 0) {
-    return { kind: "abstain", reason: "No precompiled embeddings loaded.", topScore: 0 };
+    return { kind: "abstain", reason: "Aucun vecteur précompilé chargé.", topScore: 0 };
   }
 
   const bestOverall = allScored[0];
@@ -102,7 +102,7 @@ export function rankStage1Embedding(
   if (bestOverall.entry.is_background) {
     return {
       kind: "abstain",
-      reason: "Matched everyday background rather than a vetted physics object.",
+      reason: "Ressemble plutôt à l'arrière-plan qu'à un objet scientifique répertorié.",
       topScore: bestOverall.score
     };
   }
@@ -110,7 +110,7 @@ export function rankStage1Embedding(
   if (bestOverall.score < minCosine) {
     return {
       kind: "abstain",
-      reason: "Visual similarity fell below calibrated threshold.",
+      reason: "Ressemblance visuelle insuffisante sous le seuil calibré.",
       topScore: bestOverall.score
     };
   }
@@ -176,7 +176,7 @@ export function rankStage2Embeddings(
   }
 
   if (rawSims.length === 0) {
-    return { kind: "abstain", reason: "No Stage 2 embeddings for this object." };
+    return { kind: "abstain", reason: "Aucun état visuel précompilé pour cet objet." };
   }
 
   // Temperature-scaled softmax over candidate visual states
@@ -233,7 +233,7 @@ export class MobileClipCropMatcher {
     if (this.loadingPromise) return this.loadingPromise;
 
     this.loadingPromise = (async () => {
-      this.onStatus?.("Loading Tap-Scan AI (1st time)…");
+      this.onStatus?.("Chargement scan…");
 
       const [ort, s1MetaRes, s1BinRes, s2MetaRes, s2BinRes] = await Promise.all([
         import("onnxruntime-web/wasm"),

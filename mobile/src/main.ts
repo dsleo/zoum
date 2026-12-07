@@ -8,6 +8,7 @@ import {
   AGE_PROFILES,
   TIER_LIST,
   type AgeProfile,
+  type FrenchBundle,
   type GraphArtifact,
   type MechanismNode,
   type NormalizedBox,
@@ -30,10 +31,10 @@ import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
 const DOMAIN_TITLES: Record<string, string> = {
-  heat_and_matter: "Heat & Matter",
-  light_and_optics: "Light & Optics",
-  electricity_and_magnetism: "Electricity & Magnetism",
-  fluids_and_pressure: "Fluids & Pressure"
+  heat_and_matter: "Chaleur & Matière",
+  light_and_optics: "Lumière & Optique",
+  electricity_and_magnetism: "Électricité & Magnétisme",
+  fluids_and_pressure: "Fluides & Pression"
 };
 
 const AGE_STORAGE_KEY = "mechanism_atlas_age_idx";
@@ -59,6 +60,7 @@ const initialAgeIdx = loadSavedAgeIndex();
 const state = {
   allGraph: null as GraphArtifact | null,
   canonGraph: null as GraphArtifact | null,
+  fr: null as FrenchBundle | null,
   observableIndex: [] as ObservableIndexEntry[],
   stage1Objects: [] as Stage1ObjectEntry[],
   stage2States: {} as Record<string, Stage2StateCandidate[]>,
@@ -228,6 +230,71 @@ function prettySnake(id: string): string {
     .join(" ");
 }
 
+function objectLabel(objectId: string): string {
+  return state.fr?.objects[objectId] ?? prettySnake(objectId);
+}
+
+function stateLabel(stateId: string): string {
+  return state.fr?.states[stateId] ?? prettySnake(stateId);
+}
+
+function domainLabel(domainId: string): string {
+  return state.fr?.domains[domainId] ?? DOMAIN_TITLES[domainId] ?? domainId;
+}
+
+function applyFrenchOverlay(fr: FrenchBundle): void {
+  state.fr = fr;
+  const localizeGraph = (graph: GraphArtifact | null) => {
+    if (!graph) return;
+    for (const node of graph.nodes) {
+      const fm = fr.mechanisms[node.id];
+      if (!fm) continue;
+      node.title = fm.title;
+      node.safety.rules = [...fm.safety_rules];
+      node.common_myths = [...fm.common_myths];
+      node.explanations = { ...node.explanations, ...fm.explanations };
+      for (const obs of node.observables) {
+        const key = `${obs.object}::${obs.state}`;
+        if (fm.observables[key]) {
+          obs.visual_cue = fm.observables[key];
+        }
+      }
+      if (node.ar_overlay && fm.callouts) {
+        for (const callout of node.ar_overlay.callouts) {
+          const translated = fm.callouts[callout.id];
+          if (translated) {
+            callout.labels = { ...callout.labels, ...translated };
+          }
+        }
+      }
+    }
+  };
+
+  localizeGraph(state.allGraph);
+  localizeGraph(state.canonGraph);
+
+  for (const entry of state.observableIndex) {
+    const cue = fr.mechanisms[entry.mechanism_id]?.observables?.[`${entry.object}::${entry.state}`];
+    if (cue) entry.visual_cue = cue;
+  }
+
+  for (const item of state.stage1Objects) {
+    if (fr.objects[item.object]) {
+      item.display_name = fr.objects[item.object];
+    }
+  }
+
+  for (const [objId, candidates] of Object.entries(state.stage2States)) {
+    for (const cand of candidates) {
+      const fm = fr.mechanisms[cand.mechanism_id];
+      if (!fm) continue;
+      cand.mechanism_title = fm.title;
+      const cue = fm.observables?.[`${objId}::${cand.state}`];
+      if (cue) cand.visual_cue = cue;
+    }
+  }
+}
+
 function getStatesForObject(objectId: string, respectAge = true): Stage2StateCandidate[] {
   const nodesMap = corpusNodesMap();
   const maxAge = currentAgeProfile().maxAge;
@@ -278,9 +345,9 @@ function applyAgeProfile(idx: number): void {
   );
 
   const count = ageFilteredNodes(false).length;
-  el.agePickerCount.textContent = `${count} mechanisms`;
+  el.agePickerCount.textContent = `${count} mécanisme${count > 1 ? "s" : ""}`;
   el.agePickerTagline.textContent = profile.tagline;
-  el.agePopoverSummary.textContent = `${profile.label}: ${count} mechanisms active`;
+  el.agePopoverSummary.textContent = `${profile.label} : ${count} mécanismes actifs`;
   el.dockNodeCount.textContent = String(count);
 
   // Reset tracker so dots immediately reflect new age filter
@@ -320,7 +387,7 @@ async function startLiveCamera(): Promise<void> {
   hideAbstention();
   hideStage2Sheet();
   el.agePopover.hidden = true;
-  setHudStatus("Starting rear camera…", "loading");
+  setHudStatus("Démarrage caméra…", "loading");
 
   try {
     state.cameraStream = await openRearCamera(el.cameraVideo);
@@ -330,14 +397,14 @@ async function startLiveCamera(): Promise<void> {
     el.bottomDock.hidden = false;
 
     vision.warmupStage1().catch((err) => {
-      setHudStatus(`AI offline (${String(err).slice(0, 22)})`, "idle");
+      setHudStatus(`IA hors ligne (${String(err).slice(0, 22)})`, "idle");
     });
 
     scheduleFrameLoop();
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Camera access declined";
-    setHudStatus("Camera unavailable", "idle");
-    showAbstention(`${msg}. Use "Snap / Pick Photo" or "Preview with Live Tracker Feed".`);
+    const msg = err instanceof Error ? err.message : "Accès caméra refusé";
+    setHudStatus("Caméra indisponible", "idle");
+    showAbstention(`${msg}. Utilisez « Prendre / choisir une photo » ou « Aperçu avec scène simulée ».`);
   }
 }
 
@@ -350,7 +417,7 @@ function startSimulatedStream(): void {
   el.simCanvas.hidden = false;
   el.launchCard.hidden = true;
   el.bottomDock.hidden = false;
-  setHudStatus(`Tracker · ${currentAgeProfile().shortLabel}`, "ready");
+  setHudStatus(`Scène · ${currentAgeProfile().shortLabel}`, "ready");
   scheduleFrameLoop();
 }
 
@@ -365,14 +432,14 @@ async function analyzeUploadedPhoto(file: File): Promise<void> {
   el.capturedPhoto.src = url;
   await new Promise<void>((resolve, reject) => {
     el.capturedPhoto.onload = () => resolve();
-    el.capturedPhoto.onerror = () => reject(new Error("Could not decode image"));
+    el.capturedPhoto.onerror = () => reject(new Error("Impossible de décoder l'image"));
   });
 
   state.feedMode = "photo";
   el.capturedPhoto.hidden = false;
   el.launchCard.hidden = true;
   el.bottomDock.hidden = false;
-  setHudStatus("Analyzing photo…", "loading");
+  setHudStatus("Analyse de la photo…", "loading");
 
   try {
     const viewRect = el.viewfinder.getBoundingClientRect();
@@ -393,18 +460,21 @@ async function analyzeUploadedPhoto(file: File): Promise<void> {
     renderTracks();
 
     if (confirmed.length === 0) {
-      setHudStatus(`AI ${latencyMs}ms · 0 matches`, "ready");
+      setHudStatus(`IA ${latencyMs} ms · 0 résultat`, "ready");
       showAbstention(
         filteredByAgeCount > 0
-          ? `${filteredByAgeCount} object(s) hidden by your ${currentAgeProfile().label} filter. Tap the age pill above to show advanced items.`
-          : "No vetted ontology object detected above confidence threshold."
+          ? `${filteredByAgeCount} objet(s) masqué(s) par le filtre ${currentAgeProfile().label}. Touchez le badge d'âge en haut pour afficher les niveaux avancés.`
+          : "Aucun objet scientifique détecté automatiquement. Touchez directement un objet sur la photo pour lancer le scan tactile."
       );
     } else {
-      setHudStatus(`AI ${latencyMs}ms · ${confirmed.length} locked`, "ready");
+      setHudStatus(
+        `IA ${latencyMs} ms · ${confirmed.length} détecté${confirmed.length > 1 ? "s" : ""}`,
+        "ready"
+      );
     }
   } catch (err) {
-    setHudStatus("Photo analysis failed", "idle");
-    showAbstention(err instanceof Error ? err.message : "On-device inference error");
+    setHudStatus("Échec de l'analyse", "idle");
+    showAbstention(err instanceof Error ? err.message : "Erreur d'inférence sur l'appareil");
   }
 }
 
@@ -433,9 +503,9 @@ function scheduleFrameLoop(): void {
         } else {
           renderTracks();
           const hiddenNote =
-            filteredByAgeCount > 0 ? ` · ${filteredByAgeCount} hidden` : "";
+            filteredByAgeCount > 0 ? ` · ${filteredByAgeCount} masqué${filteredByAgeCount > 1 ? "s" : ""}` : "";
           setHudStatus(
-            `Tracker · ${state.tracks.length} locked${hiddenNote}`,
+            `Scène · ${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}${hiddenNote}`,
             "ready"
           );
         }
@@ -465,23 +535,23 @@ function scheduleFrameLoop(): void {
 
             if (state.inspecting) {
               syncLiveLockedOverlay();
-              setHudStatus(`Live AR · ${latencyMs}ms`, "ready");
+              setHudStatus(`AR direct · ${latencyMs} ms`, "ready");
             } else {
               renderTracks();
               const summary =
                 state.tracks.length > 0
-                  ? `${state.tracks.length} locked`
+                  ? `${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}`
                   : filteredByAgeCount > 0
-                  ? `${filteredByAgeCount} >${currentAgeProfile().maxAge}y`
+                  ? `${filteredByAgeCount} >${currentAgeProfile().maxAge} ans`
                   : rawLabels.length > 0
-                  ? `saw ${rawLabels[0]}`
-                  : "scanning…";
-              setHudStatus(`AI ${latencyMs}ms · ${summary}`, "ready");
+                  ? "touchez un objet"
+                  : "recherche…";
+              setHudStatus(`IA ${latencyMs} ms · ${summary}`, "ready");
             }
           })
           .catch((err) => {
             const msg = err instanceof Error ? err.message : String(err);
-            setHudStatus(`Err: ${msg.slice(0, 24)}`, "idle");
+            setHudStatus(`Err : ${msg.slice(0, 24)}`, "idle");
           })
           .finally(() => {
             state.detectInFlight = false;
@@ -548,15 +618,16 @@ function renderTracks(): void {
     btn.className = `anchor-dot${isMulti ? " is-multi" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
     btn.style.top = `${track.centerY * 100}%`;
+    const dotLabel = objectLabel(track.ontologyObject);
     btn.dataset.object = track.ontologyObject;
     btn.setAttribute(
       "aria-label",
-      `${track.displayName} ${Math.round(track.score * 100)}%`
+      `${dotLabel} ${Math.round(track.score * 100)}%`
     );
     btn.innerHTML = `
       <span class="anchor-dot-ring"></span>
       <span class="anchor-dot-core"></span>
-      <span class="anchor-dot-tag">${escapeHtml(track.displayName)} · ${Math.round(track.score * 100)}%</span>
+      <span class="anchor-dot-tag">${escapeHtml(dotLabel)} · ${Math.round(track.score * 100)}%</span>
     `;
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -567,10 +638,11 @@ function renderTracks(): void {
 
   if (state.nearestTrack) {
     const states = getStatesForObject(state.nearestTrack.ontologyObject, true);
+    const label = objectLabel(state.nearestTrack.ontologyObject);
     el.reticlePill.textContent =
       states.length > 1
-        ? `${state.nearestTrack.displayName} · ${states.length} states`
-        : `${state.nearestTrack.displayName} · tap to inspect`;
+        ? `${label} · ${states.length} états`
+        : `${label} · toucher pour explorer`;
     el.reticlePill.hidden = false;
   } else {
     el.reticlePill.hidden = true;
@@ -581,12 +653,13 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
   hideAbstention();
   el.agePopover.hidden = true;
   const candidates = getStatesForObject(track.ontologyObject, true);
+  const label = objectLabel(track.ontologyObject);
 
   if (candidates.length === 0) {
     showAbstention(
       state.corpus === "canon"
-        ? `No human-reviewed Canon node covers ${track.displayName} yet.`
-        : `${track.displayName} is above your ${currentAgeProfile().label} age filter.`
+        ? `Aucun nœud validé ne couvre encore : ${label}.`
+        : `${label} dépasse votre filtre d'âge (${currentAgeProfile().label}).`
     );
     return;
   }
@@ -634,7 +707,7 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
         showStage2Sheet(
           track,
           decision.ranked.map((r) => ({ candidate: r.candidate, score: r.score })),
-          `Stage 2 CLIP (${latencyMs}ms) · Choose State`
+          `Scan visuel (${latencyMs} ms) · Choisir l'état`
         );
         return;
       }
@@ -646,7 +719,7 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
   showStage2Sheet(
     track,
     candidates.map((c, idx) => ({ candidate: c, score: idx === 0 ? 0.54 : 0.46 })),
-    "Stage 2 · Choose Visual State"
+    "Étape 2 · Choisir l'état observé"
   );
 }
 
@@ -655,14 +728,15 @@ function showStage2Sheet(
   ranked: Array<{ candidate: Stage2StateCandidate; score: number }>,
   badgeText: string
 ): void {
+  const label = objectLabel(track.ontologyObject);
   el.stage2Badge.textContent = badgeText;
-  el.stage2Heading.textContent = `Which state of ${track.displayName}?`;
+  el.stage2Heading.textContent = `Quel état observez-vous : ${label} ?`;
   el.stage2List.innerHTML = ranked
     .map(
       ({ candidate, score }, idx) => `
       <button type="button" class="stage2-option" data-stage2-idx="${idx}">
         <div class="stage2-option-top">
-          <strong>${escapeHtml(prettySnake(candidate.state))}</strong>
+          <strong>${escapeHtml(stateLabel(candidate.state))}</strong>
           <span class="stage2-score">${Math.round(score * 100)}%</span>
         </div>
         <p>${escapeHtml(candidate.visual_cue)}</p>
@@ -696,17 +770,17 @@ function showTapAnywhereDisambiguation(
   viewportBox: NormalizedBox,
   latencyMs: number
 ): void {
-  el.stage2Badge.textContent = `Tap-Scan CLIP (${latencyMs}ms) · Confirm Object`;
-  el.stage2Heading.textContent = "Which object did you tap?";
+  el.stage2Badge.textContent = `Scan tactile (${latencyMs} ms) · Confirmer`;
+  el.stage2Heading.textContent = "Quel objet avez-vous touché ?";
   el.stage2List.innerHTML = candidates
     .map(
       ({ entry, score }, idx) => `
       <button type="button" class="stage2-option" data-tap-idx="${idx}">
         <div class="stage2-option-top">
-          <strong>${escapeHtml(entry.display_name)}</strong>
+          <strong>${escapeHtml(objectLabel(entry.object))}</strong>
           <span class="stage2-score">${Math.round(score * 100)}%</span>
         </div>
-        <p>Age ${entry.min_age}+ · Tap to inspect its physical mechanism</p>
+        <p>Dès ${entry.min_age} ans · Touchez pour explorer son mécanisme</p>
       </button>`
     )
     .join("");
@@ -718,7 +792,7 @@ function showTapAnywhereDisambiguation(
       const syntheticTrack: TrackedObject = {
         trackId: -1,
         ontologyObject: chosen.object,
-        displayName: chosen.display_name,
+        displayName: objectLabel(chosen.object),
         score: 0.8,
         box: viewportBox,
         centerX: viewportBox.x + viewportBox.w / 2,
@@ -767,14 +841,14 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     fitMode
   );
   if (!mapped) {
-    showAbstention("Tap directly on an object inside the photo.");
+    showAbstention("Touchez directement un objet dans l'image.");
     return;
   }
 
   tapScanInFlight = true;
   el.tapScanRing.style.left = `${tapNormX * 100}%`;
   el.tapScanRing.style.top = `${tapNormY * 100}%`;
-  el.tapScanLabel.textContent = "Scanning crop…";
+  el.tapScanLabel.textContent = "Analyse en cours…";
   el.tapScanRing.hidden = false;
 
   try {
@@ -786,31 +860,33 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     el.tapScanRing.hidden = true;
 
     if (decision.kind === "abstain") {
-      setHudStatus(`Tap-Scan ${latencyMs}ms · unvetted`, "ready");
+      setHudStatus(`Scan tactile ${latencyMs} ms · hors carte`, "ready");
       showAbstention(decision.reason);
       return;
     }
 
     if (decision.kind === "filtered_by_age") {
-      setHudStatus(`Tap-Scan ${latencyMs}ms · age filtered`, "ready");
+      const frName = objectLabel(decision.entry.object);
+      setHudStatus(`Scan tactile ${latencyMs} ms · filtré`, "ready");
       showAbstention(
-        `Looks like ${decision.entry.display_name} (Age ${decision.entry.min_age}+) — hidden by your ${currentAgeProfile().label} filter. Tap the age pill above to unlock.`
+        `Ressemble à : ${frName} (dès ${decision.entry.min_age} ans) — masqué par votre filtre ${currentAgeProfile().label}. Touchez le badge d'âge en haut pour débloquer.`
       );
       return;
     }
 
     if (decision.kind === "disambiguate") {
-      setHudStatus(`Tap-Scan ${latencyMs}ms · choose`, "ready");
+      setHudStatus(`Scan tactile ${latencyMs} ms · choisir`, "ready");
       showTapAnywhereDisambiguation(decision.candidates, mapped.viewportBox, latencyMs);
       return;
     }
 
     // Resolved cleanly! Route through standard single-state vs Stage 2 handler
-    setHudStatus(`Tap-Scan ${latencyMs}ms · ${decision.entry.display_name}`, "ready");
+    const frName = objectLabel(decision.entry.object);
+    setHudStatus(`Scan tactile ${latencyMs} ms · ${frName}`, "ready");
     const syntheticTrack: TrackedObject = {
       trackId: -1,
       ontologyObject: decision.entry.object,
-      displayName: decision.entry.display_name,
+      displayName: frName,
       score: decision.score,
       box: mapped.viewportBox,
       centerX: mapped.viewportBox.x + mapped.viewportBox.w / 2,
@@ -823,8 +899,8 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
   } catch (err) {
     el.tapScanRing.hidden = true;
     const msg = err instanceof Error ? err.message : String(err);
-    setHudStatus(`Tap-Scan err`, "idle");
-    showAbstention(`On-device Tap-Scan unavailable: ${msg.slice(0, 60)}`);
+    setHudStatus(`Erreur scan tactile`, "idle");
+    showAbstention(`Scan tactile indisponible : ${msg.slice(0, 60)}`);
   } finally {
     tapScanInFlight = false;
   }
@@ -840,7 +916,7 @@ function hideStage2Sheet(): void {
 function showAbstention(detail?: string): void {
   hideStage2Sheet();
   el.abstentionDetail.textContent =
-    detail ?? "Tap a pulsing anchor dot or snap a photo of a tracked object.";
+    detail ?? "Touchez un point lumineux ou prenez une photo d'un objet suivi.";
   el.abstentionPill.hidden = false;
 }
 
@@ -856,7 +932,7 @@ function syncLiveTrackButton(): void {
     state.lockedObjectId !== null;
   el.btnLiveTrack.hidden = !canLiveTrack;
   el.btnLiveTrack.classList.toggle("is-live", state.liveTrackAR);
-  el.btnLiveTrack.textContent = state.liveTrackAR ? "Live AR" : "Frozen";
+  el.btnLiveTrack.textContent = state.liveTrackAR ? "AR direct" : "Figé";
 }
 
 function openInspector(
@@ -868,7 +944,7 @@ function openInspector(
   const nodesMap = corpusNodesMap();
   const node = nodesMap.get(mechanismId);
   if (!node) {
-    showAbstention("Mechanism not in active corpus.");
+    showAbstention("Mécanisme absent du corpus actif.");
     return;
   }
 
@@ -885,9 +961,9 @@ function openInspector(
 
   if (!state.liveTrackAR && state.feedMode === "camera" && !el.cameraVideo.paused) {
     el.cameraVideo.pause();
-    setHudStatus("Frozen · inspecting", "paused");
+    setHudStatus("Image figée · inspection", "paused");
   } else if (state.liveTrackAR) {
-    setHudStatus("Live AR · locked", "ready");
+    setHudStatus("AR direct · verrouillé", "ready");
   }
 
   hideAbstention();
@@ -904,27 +980,28 @@ function openInspector(
   if (node.safety.level !== "none" && node.safety.rules.length > 0) {
     el.safetyGate.hidden = false;
     el.safetyGate.classList.toggle("is-hazard", node.safety.level === "hazard");
-    el.safetyBadge.innerHTML = `<span>${node.safety.level.toUpperCase()}</span>`;
+    const badgeLabel = node.safety.level === "hazard" ? "DANGER" : "PRUDENCE";
+    el.safetyBadge.innerHTML = `<span>${badgeLabel}</span>`;
     el.safetyList.innerHTML = node.safety.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
   } else {
     el.safetyGate.hidden = true;
   }
 
   // 2. Meta & Title
-  el.metaDomain.textContent = DOMAIN_TITLES[node.domain] ?? node.domain;
+  el.metaDomain.textContent = domainLabel(node.domain);
   el.metaAudit.textContent =
-    node.audit.status === "reviewed" ? "Vetted Canon" : "AI Draft";
+    node.audit.status === "reviewed" ? "Validé" : "Brouillon IA";
   el.metaAudit.className = `meta-pill ${
     node.audit.status === "reviewed" ? "is-reviewed" : "is-draft"
   }`;
-  el.metaAge.textContent = `Age ${node.min_age}+`;
+  el.metaAge.textContent = `Dès ${node.min_age} ans`;
   el.mechTitle.textContent = node.title;
 
   if (trigger) {
     el.triggerPill.hidden = false;
-    el.triggerPill.innerHTML = `Trigger: <strong>(${escapeHtml(trigger.object)}, ${escapeHtml(
-      trigger.state
-    )})</strong>`;
+    el.triggerPill.innerHTML = `Déclencheur : <strong>${escapeHtml(
+      objectLabel(trigger.object)
+    )} · ${escapeHtml(stateLabel(trigger.state))}</strong>`;
   } else {
     el.triggerPill.hidden = true;
   }
@@ -932,7 +1009,7 @@ function openInspector(
   // 3. Explanation & Box-Locked AR Overlay
   el.inspectorSheet.hidden = false;
   el.inspectorSheet.dataset.snap = "peek";
-  el.btnExpandSheet.textContent = "Expand";
+  el.btnExpandSheet.textContent = "Agrandir";
 
   renderExplanation(node);
   renderAROverlay(node);
@@ -956,8 +1033,8 @@ function openInspector(
         trigger && trigger.object === obs.object && trigger.state === obs.state;
       return `
         <div class="obs-card${active ? " is-active" : ""}">
-          <strong>${escapeHtml(prettySnake(obs.object))}</strong>
-          <span class="obs-state">${escapeHtml(obs.state)}</span>
+          <strong>${escapeHtml(objectLabel(obs.object))}</strong>
+          <span class="obs-state">${escapeHtml(stateLabel(obs.state))}</span>
           <p>${escapeHtml(obs.visual_cue)}</p>
         </div>`;
     })
@@ -966,7 +1043,7 @@ function openInspector(
   // 6. Prerequisites & Unlocks
   if (node.prerequisites.length > 0) {
     el.prereqRow.innerHTML =
-      `<span class="dag-row-label">Builds on:</span>` +
+      `<span class="dag-row-label">S'appuie sur :</span>` +
       node.prerequisites
         .map((pid) => {
           const p = nodesMap.get(pid);
@@ -976,13 +1053,13 @@ function openInspector(
         })
         .join("");
   } else {
-    el.prereqRow.innerHTML = `<span class="dag-row-label">Root prerequisite (Depth 0)</span>`;
+    el.prereqRow.innerHTML = `<span class="dag-row-label">Concept de base (Niveau 0)</span>`;
   }
 
   const unlocks = corpusNodes().filter((n) => n.prerequisites.includes(node.id));
   el.unlocksRow.innerHTML =
     unlocks.length > 0
-      ? `<span class="dag-row-label">Unlocks:</span>` +
+      ? `<span class="dag-row-label">Débloque :</span>` +
         unlocks
           .map(
             (u) =>
@@ -1010,14 +1087,14 @@ function openInspector(
     })
     .join("");
   el.provenanceBody.innerHTML = `
-    <div>ID: <code>${escapeHtml(node.id)}</code>${
+    <div>Identifiant : <code>${escapeHtml(node.id)}</code>${
       node.wikidata_id ? ` · Wikidata <code>${escapeHtml(node.wikidata_id)}</code>` : ""
     }</div>
-    <div>Author: <code>${escapeHtml(node.audit.created_by)}</code> (${escapeHtml(
+    <div>Auteur : <code>${escapeHtml(node.audit.created_by)}</code> (${escapeHtml(
       node.audit.created_at
     )})</div>
-    <div>Reviewer: <code>${escapeHtml(node.audit.reviewed_by ?? "pending human review")}</code></div>
-    <ul>${srcList || "<li>No sources</li>"}</ul>
+    <div>Relecteur : <code>${escapeHtml(node.audit.reviewed_by ?? "en attente de relecture humaine")}</code></div>
+    <ul>${srcList || "<li>Aucune source</li>"}</ul>
   `;
 }
 
@@ -1033,9 +1110,9 @@ function closeInspector(): void {
 
   if (state.feedMode === "camera") {
     el.cameraVideo.play().catch(() => {});
-    setHudStatus("AI scanning…", "ready");
+    setHudStatus("Scan IA en cours…", "ready");
   } else if (state.feedMode === "sim") {
-    setHudStatus(`Tracker · ${currentAgeProfile().shortLabel}`, "ready");
+    setHudStatus(`Scène · ${currentAgeProfile().shortLabel}`, "ready");
   }
 
   if (state.feedMode !== "idle") {
@@ -1048,9 +1125,9 @@ function stopNarrationUI(): void {
   narrator.stop();
   state.tourRunning = false;
   el.btnListen.classList.remove("is-playing");
-  el.btnListenLabel.textContent = "Listen";
+  el.btnListenLabel.textContent = "Écouter";
   el.btnTourPins.classList.remove("is-playing");
-  el.btnTourLabel.textContent = "Tour Pins";
+  el.btnTourLabel.textContent = "Visite guidée";
   el.audioStatus.hidden = true;
 }
 
@@ -1058,7 +1135,7 @@ function renderWonderHunt(node: MechanismNode): void {
   const currentObj = state.selectedTrigger?.object;
   const otherNames = node.observables
     .filter((o) => o.object !== currentObj)
-    .map((o) => prettySnake(o.object));
+    .map((o) => objectLabel(o.object));
   const prompt = buildWonderHuntPrompt(otherNames, state.tierIndex);
   if (prompt) {
     el.wonderHuntText.textContent = prompt;
@@ -1073,10 +1150,10 @@ function renderExplanation(node: MechanismNode): void {
   const copy = node.explanations[tier.key];
   el.explanationText.innerHTML = copy
     ? formatScienceText(copy)
-    : `<em>No explanation authored yet for ${tier.label}.</em>`;
+    : `<em>Aucune explication rédigée pour le niveau ${tier.label}.</em>`;
   el.tierSyncLabel.textContent = node.ar_overlay
-    ? "Tap pins 1–" + node.ar_overlay.callouts.length + " or scrub"
-    : "Text projection";
+    ? "Points 1–" + node.ar_overlay.callouts.length + " ou curseur"
+    : "Texte adapté au niveau";
   const hasPins = Boolean(node.ar_overlay && node.ar_overlay.callouts.length > 0);
   el.btnTourPins.hidden = !hasPins;
   renderWonderHunt(node);
@@ -1084,11 +1161,11 @@ function renderExplanation(node: MechanismNode): void {
 
 function syncPinToggleLabel(): void {
   if (state.pinDisplayMode === "focus") {
-    el.btnToggleCallouts.textContent = "Pins: Focus";
+    el.btnToggleCallouts.textContent = "Points : Focus";
   } else if (state.pinDisplayMode === "all") {
-    el.btnToggleCallouts.textContent = "Pins: All";
+    el.btnToggleCallouts.textContent = "Points : Tous";
   } else {
-    el.btnToggleCallouts.textContent = "Pins: Off";
+    el.btnToggleCallouts.textContent = "Points : Masqués";
   }
 }
 
@@ -1118,9 +1195,9 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void 
   if (speak) {
     const label = resolveCalloutLabel(callouts[wrapped], state.tierIndex);
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
-    el.audioStatus.textContent = `Part ${wrapped + 1} of ${callouts.length}`;
+    el.audioStatus.textContent = `Étape ${wrapped + 1} sur ${callouts.length}`;
     el.audioStatus.hidden = false;
-    narrator.speakSingle(`Part ${wrapped + 1}. ${label}`, {
+    narrator.speakSingle(`Étape ${wrapped + 1}. ${label}`, {
       rate,
       onEnd: () => {
         if (!state.tourRunning) el.audioStatus.hidden = true;
@@ -1172,7 +1249,7 @@ function renderARPins(node: MechanismNode): void {
     btn.type = "button";
     btn.className = "ar-pin-btn";
     btn.textContent = String(idx + 1);
-    btn.setAttribute("aria-label", `Pin ${idx + 1}: ${label}`);
+    btn.setAttribute("aria-label", `Point ${idx + 1} : ${label}`);
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
       focusAndSpeakPin(node, idx, true);
@@ -1224,18 +1301,20 @@ function renderMapSheet(filter = ""): void {
           n.observables.some(
             (o) =>
               o.object.includes(q) ||
+              objectLabel(o.object).toLowerCase().includes(q) ||
               o.state.includes(q) ||
+              stateLabel(o.state).toLowerCase().includes(q) ||
               o.visual_cue.toLowerCase().includes(q)
           )
       )
     : nodes;
 
   const obsCount = nodes.reduce((sum, n) => sum + n.observables.length, 0);
-  const ageLabel = showAllAges ? "All ages" : currentAgeProfile().label;
-  el.mapSheetSubtitle.textContent = `${nodes.length} mechanisms · ${obsCount} states · ${ageLabel}`;
+  const ageLabel = showAllAges ? "Tous les âges" : currentAgeProfile().label;
+  el.mapSheetSubtitle.textContent = `${nodes.length} mécanismes · ${obsCount} états · ${ageLabel}`;
 
   if (filtered.length === 0) {
-    el.mapSheetBody.innerHTML = `<p style="color:var(--ink-mid);font-size:0.88rem;">No matching mechanisms for ${escapeHtml(ageLabel)}. Toggle "Show advanced ages" above to browse all.</p>`;
+    el.mapSheetBody.innerHTML = `<p style="color:var(--ink-mid);font-size:0.88rem;">Aucun mécanisme trouvé pour ${escapeHtml(ageLabel)}. Cochez « Afficher tous les âges » ci-dessus pour tout parcourir.</p>`;
     return;
   }
 
@@ -1251,10 +1330,10 @@ function renderMapSheet(filter = ""): void {
   const sortedDepths = Array.from(byDepth.keys()).sort((a, b) => a - b);
   el.mapSheetBody.innerHTML = sortedDepths
     .map((d) => {
-      const list = byDepth.get(d)!.sort((a, b) => a.title.localeCompare(b.title));
+      const list = byDepth.get(d)!.sort((a, b) => a.title.localeCompare(b.title, "fr"));
       return `
         <div class="depth-group">
-          <h3 class="depth-group-title">DAG Depth ${d}${d === 0 ? " · Root Concepts" : ""}</h3>
+          <h3 class="depth-group-title">Niveau ${d}${d === 0 ? " · Concepts de base" : ""}</h3>
           <div class="map-node-list">
             ${list
               .map(
@@ -1262,10 +1341,10 @@ function renderMapSheet(filter = ""): void {
                 <button type="button" class="map-node-card" data-map-id="${n.id}">
                   <div class="map-node-top">
                     <strong>${escapeHtml(n.title)}</strong>
-                    <span class="map-node-meta">Age ${n.min_age}+${n.ar_overlay ? " · AR" : ""}</span>
+                    <span class="map-node-meta">Dès ${n.min_age} ans${n.ar_overlay ? " · AR" : ""}</span>
                   </div>
                   <p class="map-node-sub">${escapeHtml(
-                    n.observables.map((o) => prettySnake(o.object)).join(", ")
+                    n.observables.map((o) => objectLabel(o.object)).join(", ")
                   )}</p>
                 </button>`
               )
@@ -1290,12 +1369,13 @@ function renderMapSheet(filter = ""): void {
 
 async function init(): Promise<void> {
   try {
-    const [allRes, canonRes, obsRes, s1Res, s2Res] = await Promise.all([
+    const [allRes, canonRes, obsRes, s1Res, s2Res, frRes] = await Promise.all([
       fetch("./edge-bundle/all.json"),
       fetch("./edge-bundle/canon.json"),
       fetch("./edge-bundle/observable_index.json"),
       fetch("./edge-bundle/stage1_objects.json"),
-      fetch("./edge-bundle/stage2_states.json")
+      fetch("./edge-bundle/stage2_states.json"),
+      fetch("./edge-bundle/fr.json")
     ]);
 
     state.allGraph = await allRes.json();
@@ -1304,8 +1384,13 @@ async function init(): Promise<void> {
     state.stage1Objects = (await s1Res.json()).objects ?? [];
     state.stage2States = (await s2Res.json()).multi_state_objects ?? {};
 
+    if (frRes.ok) {
+      const frData = (await frRes.json()) as FrenchBundle;
+      applyFrenchOverlay(frData);
+    }
+
     applyAgeProfile(state.ageProfileIndex);
-    setHudStatus(`Ready · ${ageFilteredNodes(false).length} nodes`, "ready");
+    setHudStatus(`Prêt · ${ageFilteredNodes(false).length} mécanismes`, "ready");
 
     // Staggered sequential background preload:
     // 1. Warm Stage 1 (EfficientDet-Lite0, 4.4 MB) right after launch paint
@@ -1326,7 +1411,7 @@ async function init(): Promise<void> {
         });
     }, 350);
   } catch (err) {
-    setHudStatus("Missing edge-bundle", "idle");
+    setHudStatus("Bundle manquant", "idle");
     console.error(err);
     return;
   }
@@ -1364,7 +1449,7 @@ async function init(): Promise<void> {
     state.feedMode = "idle";
     el.bottomDock.hidden = true;
     el.launchCard.hidden = false;
-    setHudStatus(`Ready · ${ageFilteredNodes(false).length} nodes`, "ready");
+    setHudStatus(`Prêt · ${ageFilteredNodes(false).length} mécanismes`, "ready");
   });
 
   el.reticlePill.addEventListener("click", (e) => {
@@ -1379,7 +1464,7 @@ async function init(): Promise<void> {
       // Tap-anywhere center shutter scan across all 37 ontology objects!
       void handleTapAnywhere(0.5, 0.44);
     } else {
-      showAbstention("Aim near a pulsing anchor dot or raise your age filter.");
+      showAbstention("Visez près d'un point lumineux ou augmentez votre filtre d'âge.");
     }
   });
 
@@ -1419,7 +1504,7 @@ async function init(): Promise<void> {
       });
     }
     closeInspector();
-    showAbstention("Dismissed false detection. Step back or re-center on the object.");
+    showAbstention("Fausse détection ignorée. Reculez légèrement ou recentrez l'objet.");
   });
 
   // Live Track AR vs Freeze Frame toggle
@@ -1429,10 +1514,10 @@ async function init(): Promise<void> {
     if (state.feedMode === "camera") {
       if (state.liveTrackAR) {
         el.cameraVideo.play().catch(() => {});
-        setHudStatus("Live AR · locked", "ready");
+        setHudStatus("AR direct · verrouillé", "ready");
       } else {
         el.cameraVideo.pause();
-        setHudStatus("Frozen · inspecting", "paused");
+        setHudStatus("Image figée · inspection", "paused");
       }
     }
   });
@@ -1445,7 +1530,7 @@ async function init(): Promise<void> {
   el.btnExpandSheet.addEventListener("click", () => {
     const expanded = el.inspectorSheet.dataset.snap === "expanded";
     el.inspectorSheet.dataset.snap = expanded ? "peek" : "expanded";
-    el.btnExpandSheet.textContent = expanded ? "Expand" : "Collapse";
+    el.btnExpandSheet.textContent = expanded ? "Agrandir" : "Réduire";
     if (state.selectedMechanismId) {
       const node = corpusNodesMap().get(state.selectedMechanismId);
       if (node?.ar_overlay) {
@@ -1465,12 +1550,12 @@ async function init(): Promise<void> {
     const dy = endY - touchStartY;
     if (dy < -36) {
       el.inspectorSheet.dataset.snap = "expanded";
-      el.btnExpandSheet.textContent = "Collapse";
+      el.btnExpandSheet.textContent = "Réduire";
       el.arLayer.hidden = true;
     } else if (dy > 55) {
       if (el.inspectorSheet.dataset.snap === "expanded") {
         el.inspectorSheet.dataset.snap = "peek";
-        el.btnExpandSheet.textContent = "Expand";
+        el.btnExpandSheet.textContent = "Agrandir";
         if (state.selectedMechanismId && corpusNodesMap().get(state.selectedMechanismId)?.ar_overlay) {
           el.arLayer.hidden = false;
           positionBoxLockedOverlay(state.lockedBox);
@@ -1510,8 +1595,8 @@ async function init(): Promise<void> {
 
     stopNarrationUI();
     el.btnListen.classList.add("is-playing");
-    el.btnListenLabel.textContent = "Stop";
-    el.audioStatus.textContent = "Reading aloud…";
+    el.btnListenLabel.textContent = "Arrêter";
+    el.audioStatus.textContent = "Lecture en cours…";
     el.audioStatus.hidden = false;
 
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
@@ -1534,7 +1619,7 @@ async function init(): Promise<void> {
     // Ensure sheet is in peek mode & Focus pin mode so user sees the pins light up!
     if (el.inspectorSheet.dataset.snap === "expanded") {
       el.inspectorSheet.dataset.snap = "peek";
-      el.btnExpandSheet.textContent = "Expand";
+      el.btnExpandSheet.textContent = "Agrandir";
       el.arLayer.hidden = false;
       positionBoxLockedOverlay(state.lockedBox);
     }
@@ -1550,7 +1635,7 @@ async function init(): Promise<void> {
 
     state.tourRunning = true;
     el.btnTourPins.classList.add("is-playing");
-    el.btnTourLabel.textContent = "Stop Tour";
+    el.btnTourLabel.textContent = "Arrêter la visite";
     el.audioStatus.hidden = false;
 
     narrator.startGuidedTour(intro, pinLabels, rate, {
@@ -1560,7 +1645,7 @@ async function init(): Promise<void> {
       onPinStep: (pinIdx) => {
         state.activePinIndex = pinIdx;
         renderARPins(node);
-        el.audioStatus.textContent = `Part ${pinIdx + 1} of ${pinLabels.length}`;
+        el.audioStatus.textContent = `Étape ${pinIdx + 1} sur ${pinLabels.length}`;
       },
       onComplete: () => stopNarrationUI()
     });
@@ -1613,8 +1698,8 @@ async function init(): Promise<void> {
     state.corpus = state.corpus === "all" ? "canon" : "all";
     el.btnToggleCorpus.textContent =
       state.corpus === "all"
-        ? "Corpus: All"
-        : `Corpus: Canon (${state.canonGraph?.meta.node_count ?? 0})`;
+        ? "Corpus : Tous"
+        : `Corpus : Validés (${state.canonGraph?.meta.node_count ?? 0})`;
     applyAgeProfile(state.ageProfileIndex);
   });
 

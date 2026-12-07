@@ -18,42 +18,42 @@ export const AGE_PROFILES: ReadonlyArray<AgeProfile> = [
   {
     tier: "age_5_7",
     tierIndex: 0,
-    label: "Ages 5–7",
+    label: "5–7 ans",
     shortLabel: "5–7",
     maxAge: 7,
-    tagline: "Everyday basics (heat, air, straws, magnets, light)"
+    tagline: "Bases du quotidien (chaleur, air, pailles, aimants, lumière)"
   },
   {
     tier: "age_8_10",
     tierIndex: 1,
-    label: "Ages 8–10",
+    label: "8–10 ans",
     shortLabel: "8–10",
     maxAge: 10,
-    tagline: "Adds fridges, boiling, rainbows, sky & induction"
+    tagline: "Ajoute frigo, ébullition, arcs-en-ciel, ciel & induction"
   },
   {
     tier: "age_11_13",
     tierIndex: 2,
-    label: "Ages 11–13",
+    label: "11–13 ans",
     shortLabel: "11–13",
     maxAge: 13,
-    tagline: "Adds microwaves, thin films & full household physics"
+    tagline: "Ajoute micro-ondes, bulles irisées & physique de la maison"
   },
   {
     tier: "high_school",
     tierIndex: 3,
-    label: "High School",
-    shortLabel: "HS",
+    label: "Lycée",
+    shortLabel: "Lycée",
     maxAge: 18,
-    tagline: "Quantitative laws & equations across all mechanisms"
+    tagline: "Lois quantitatives & équations pour tous les mécanismes"
   },
   {
     tier: "undergrad",
     tierIndex: 4,
-    label: "Undergrad",
-    shortLabel: "UG",
+    label: "Université",
+    shortLabel: "Fac",
     maxAge: 99,
-    tagline: "Formal models, thermodynamic cycles & field equations"
+    tagline: "Modèles formels, cycles thermodynamiques & équations de champ"
   }
 ];
 
@@ -212,3 +212,21 @@ export type Stage2Decision =
   | { kind: "resolved"; chosen: Stage2StateCandidate; score: number; ranked: ScoredStage2Candidate[] }
   | { kind: "disambiguate"; ranked: ScoredStage2Candidate[] }
   | { kind: "abstain"; reason: string };
+
+export interface FrenchMechanismOverlay {
+  title: string;
+  safety_rules: string[];
+  common_myths: string[];
+  explanations: Partial<Record<ExplanationTier, string>>;
+  observables: Record<string, string>;
+  callouts?: Record<string, Partial<Record<ExplanationTier, string>>>;
+}
+
+export interface FrenchBundle {
+  schema_version: string;
+  locale: string;
+  domains: Record<string, string>;
+  objects: Record<string, string>;
+  states: Record<string, string>;
+  mechanisms: Record<string, FrenchMechanismOverlay>;
+}

@@ -280,3 +280,19 @@ def test_deterministic_content_sha256_and_canon_filtering(tmp_path: Path) -> Non
     assert all_1["meta"]["built_at"] != all_2["meta"]["built_at"]
     assert all_1["meta"]["content_sha256"] == all_2["meta"]["content_sha256"]
     assert canon_1["meta"]["content_sha256"] == canon_2["meta"]["content_sha256"]
+
+
+def test_french_locale_has_complete_coverage(tmp_path: Path) -> None:
+    repo = tmp_path / "repo_i18n"
+    for folder in ("vocabulary", "mechanisms", "overlays", "i18n"):
+        shutil.copytree(REPO_ROOT / folder, repo / folder)
+
+    report, outputs = build_repository(repo, built_at="2026-12-07T10:00:00Z", quiet=True)
+    assert report.ok, [e.format() for e in report.errors]
+    assert "fr" in outputs
+    fr_data = json.loads(outputs["fr"].read_text(encoding="utf-8"))
+    assert fr_data["locale"] == "fr"
+    assert len(fr_data["mechanisms"]) == len(report.nodes)
+    assert len(fr_data["objects"]) == len(report.objects)
+    assert len(fr_data["domains"]) == len(report.domains)
+

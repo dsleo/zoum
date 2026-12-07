@@ -180,13 +180,33 @@ In `v1–v3`, AR callouts were static (`pointer-events: none`) and all 3–4 tex
 
 ---
 
+## ADR-011: v5 — Full French Localization Overlay (`i18n/fr.yaml` → `fr.json`) with Zero ML Regression
+
+**Goal:**
+Deliver the entire mobile camera explainer in natural, idiomatic, scientifically accurate French (UI chrome, all 19 mechanisms across all 5 explanation tiers, safety rules, common myths, 37 object names, 43 observable state titles & cues, all AR pin callouts, SVG schematic captions, `fr-FR` Web Speech Synthesis read-aloud, Wonder Hunt prompts, and PWA manifest) with zero English leakage on screen and zero degradation to on-device ML accuracy.
+
+**Key Architectural Decisions:**
+1. **English Canonical Ontology & ML Prompts Preserved:**
+   - MediaPipe `EfficientDet-Lite0` outputs English COCO labels, and `MobileCLIP-S0` (`Xenova/mobileclip_s0`) was trained on English image-text pairs. Rather than translating `mechanisms/*.yaml` or recomputing `stage1_embeddings.bin` / `stage2_embeddings.bin` in French (which would weaken CLIP cosine margins), canonical YAML files and binary embeddings remain in English.
+   - All French copy lives in a single authoritative overlay [`i18n/fr.yaml`](file:///Users/leodreyfusschmidt/Desktop/Repos/laser/i18n/fr.yaml).
+2. **Build-Time 100% Coverage Gate (`tools/build.py`):**
+   - `tools/build.py` parses `i18n/fr.yaml` and fails the build if any active domain, object, state, mechanism title, safety rule count, common myth count, explanation tier, observable visual cue, or AR callout tier is missing.
+   - Compiles validated `dist/fr.json` and syncs it into `mobile/public/edge-bundle/fr.json` (precached by Service Worker `v8`).
+3. **Runtime Overlay + `fr-FR` Speech Narration:**
+   - `mobile/src/main.ts` loads `fr.json` alongside the edge bundle and overlays all display strings while keeping internal IDs (`refrigerator`, `vapor_compression_cycle`) and `detector_aliases` / `clip_prompt` intact for MediaPipe + MobileCLIP matching.
+   - Translated all 6 SVG schematics that contained English `<text>` captions (`joule_heating.svg`, `microwave_cavity.svg`, `thermal_conduction.svg`, `thin_film_waves.svg`, `vapor_compression.svg`, `wing_lift.svg`).
+   - Updated `mobile/src/speech.ts` (`utter.lang = "fr-FR"`, French LaTeX-to-speech sanitizer, `"Étape X."` guided tour announcements, and French Wonder Hunt prompts).
+4. **Verification:** `10/10` Python pytest (including `test_french_locale_has_complete_coverage`), `29/29` Vitest tests, strict `tsc --noEmit` + Vite build (`20.25 KB` gzip initial JS), and 5-screen iPhone 14 visual E2E inspection verifying zero English leakage and 0 console errors.
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |
 |---|---|---|
-| Ontology & Schema Validation | `uv run tools/validate.py` | PASS — 16 nodes, 0 errors, 0 warnings |
-| Deterministic Compiler + Mobile Bundle Sync | `uv run tools/build.py` | PASS — `canon.json` (0), `all.json` (16), 36 observables, 5 multi-state objects |
-| Python Pipeline Tests | `uv run pytest -v` | PASS — 9/9 tests |
-| Mobile Vision/Tracker Unit Tests | `npm --prefix mobile test` | PASS — 15/15 Vitest tests (`oneEuroFilter`, `tracker`, `pipeline`) |
-| Strict TypeScript + Vite Production Build | `npm --prefix mobile run build` | PASS — `tsc --noEmit` + Vite production bundle + ONNX Worker/WASM |
-| iPhone 14 Emulated Mobile E2E + Visual Inspection | `agent-browser --session mobileqa set device "iPhone 14"` | PASS — verified launch, live tracker N=3 dots, direct single-state inspect, Safety Gate First, live 5-tier AR pin sync (`11-13` → `UG`), Stage 2 multi-state disambiguation, Calibrated Abstention, Mechanism Map, and 0 console errors |
+| Ontology & Schema Validation | `uv run tools/validate.py` | PASS — 19 nodes, 0 errors, 0 warnings |
+| Deterministic Compiler + i18n + Mobile Bundle Sync | `uv run tools/build.py` | PASS — `all.json` (19), `fr.json` (100% coverage), 37 objects, 43 observables, 5 multi-state objects |
+| Python Pipeline & i18n Coverage Tests | `uv run pytest -v` | PASS — 10/10 tests |
+| Mobile Vision/Tracker/Speech Unit Tests | `npm --prefix mobile test` | PASS — 29/29 Vitest tests (`oneEuroFilter`, `tracker`, `pipeline`, `cropMatcher`, `speech`) |
+| Strict TypeScript + Vite Production Build | `npm --prefix mobile run build` | PASS — `tsc --noEmit` + Vite production bundle + ONNX WASM + French edge bundle |
+| iPhone 14 Emulated Mobile E2E + Visual Inspection | `agent-browser set device "iPhone 14"` | PASS — verified French launch screen, French live tracker dots, French Box-Locked AR cutaway + SVG labels + docked Pin 1 caption, Safety Gate First, 5-tier French explanations + `Idée reçue`, French `Carte des mécanismes`, and 0 console errors |

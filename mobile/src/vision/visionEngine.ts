@@ -79,7 +79,7 @@ export class VisionEngine {
     this.onStatus({
       stage: "stage2",
       state: "ready",
-      detail: "AI + Tap-Scan Ready"
+      detail: "IA + Scan prêts"
     });
   }
 
@@ -95,7 +95,7 @@ export class VisionEngine {
       this.onStatus({
         stage: "stage1",
         state: "loading",
-        detail: "Loading AI (4.4 MB)…"
+        detail: "Chargement IA (4,4 Mo)…"
       });
 
       const { FilesetResolver, ObjectDetector: MPObjectDetector } = await import(
@@ -119,7 +119,7 @@ export class VisionEngine {
         stage: "stage1",
         state: "ready",
         delegate: "CPU",
-        detail: "AI Ready (SIMD)"
+        detail: "IA prête (SIMD)"
       });
       return created;
     })();
@@ -132,7 +132,7 @@ export class VisionEngine {
       this.onStatus({
         stage: "stage1",
         state: "error",
-        detail: `AI error: ${message.slice(0, 28)}`
+        detail: `Erreur IA : ${message.slice(0, 28)}`
       });
       throw err;
     }

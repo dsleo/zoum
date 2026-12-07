@@ -307,7 +307,7 @@ export function evaluateStage2Scores(
   const abstainFloor = options.abstainFloor ?? 0.12;
 
   if (candidates.length === 0) {
-    return { kind: "abstain", reason: "No candidate visual states in active graph corpus." };
+    return { kind: "abstain", reason: "Aucun état visuel candidat dans le graphe actif." };
   }
 
   const ranked: ScoredStage2Candidate[] = candidates
@@ -323,7 +323,7 @@ export function evaluateStage2Scores(
   if (top.score < abstainFloor) {
     return {
       kind: "abstain",
-      reason: "Visual confidence fell below calibrated abstention floor."
+      reason: "Confiance visuelle insuffisante sous le seuil calibré."
     };
   }
 

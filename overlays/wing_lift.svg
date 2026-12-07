@@ -13,5 +13,5 @@
         fill="rgba(244,239,230,0.88)" stroke="#1b2430" stroke-width="2.5"/>
   <!-- Upward Lift Vector -->
   <path d="M 286 176 L 286 78 M 274 94 L 286 76 L 298 94" stroke="#62f2c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="302" y="96" fill="#62f2c8" font-family="system-ui, sans-serif" font-size="14" font-weight="700">LIFT</text>
+  <text x="302" y="96" fill="#62f2c8" font-family="system-ui, sans-serif" font-size="14" font-weight="700">PORTANCE</text>
 </svg>

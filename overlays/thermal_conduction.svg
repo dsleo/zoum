@@ -28,6 +28,6 @@
   <path class="heat-wave" d="M 125 142 L 465 142" stroke="#ffb36b" stroke-width="4" stroke-linecap="round"/>
   <path d="M 452 132 L 470 142 L 452 152" stroke="#ffb36b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Temperature gradient labels -->
-  <text x="108" y="274" fill="#ff9472" font-family="system-ui, sans-serif" font-size="14" font-weight="700">HOT END (T_H)</text>
-  <text x="394" y="274" fill="#8fd3ff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">COOL END (T_C)</text>
+  <text x="102" y="274" fill="#ff9472" font-family="system-ui, sans-serif" font-size="14" font-weight="700">CÔTÉ CHAUD (T_H)</text>
+  <text x="384" y="274" fill="#8fd3ff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">CÔTÉ FROID (T_C)</text>
 </svg>

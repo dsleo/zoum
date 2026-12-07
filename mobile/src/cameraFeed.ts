@@ -230,7 +230,7 @@ export function sampleSimulatedDetections(
 
 export async function openRearCamera(videoEl: HTMLVideoElement): Promise<MediaStream> {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error("Camera API unavailable in this browser context.");
+    throw new Error("API caméra indisponible dans ce navigateur.");
   }
   const stream = await navigator.mediaDevices.getUserMedia({
     video: {

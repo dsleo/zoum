@@ -1,7 +1,8 @@
 {
-  "name": "Everyday Mechanism Atlas",
-  "short_name": "Mechanism Atlas",
-  "description": "Point your phone camera at everyday objects to uncover vetted physical mechanisms across 5 explanation tiers.",
+  "name": "Atlas des Mécanismes du Quotidien",
+  "short_name": "Atlas Mécanismes",
+  "description": "Pointez votre téléphone vers les objets du quotidien pour découvrir les mécanismes physiques à travers 5 niveaux d'explication.",
+  "lang": "fr",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

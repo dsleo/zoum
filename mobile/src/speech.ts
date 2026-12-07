@@ -1,6 +1,6 @@
 /**
  * Pure text sanitizer turning scientific prose & inline LaTeX ($...$) into
- * clear, natural spoken sentences for Web Speech Synthesis read-aloud.
+ * clear, natural spoken French sentences for Web Speech Synthesis read-aloud.
  */
 export function cleanTextForSpeech(raw: string): string {
   return raw
@@ -9,49 +9,49 @@ export function cleanTextForSpeech(raw: string): string {
         .replaceAll("\\text{", "")
         .replaceAll("\\mathbf{", "")
         .replaceAll("\\boldsymbol{", "")
-        .replaceAll("\\frac{1}{2}", "one half ")
-        .replaceAll("\\tfrac{1}{2}", "one half ")
-        .replaceAll("\\frac{1}{3}", "one third ")
+        .replaceAll("\\frac{1}{2}", "un demi ")
+        .replaceAll("\\tfrac{1}{2}", "un demi ")
+        .replaceAll("\\frac{1}{3}", "un tiers ")
         .replaceAll("\\Delta", "delta ")
         .replaceAll("\\delta", "delta ")
-        .replaceAll("\\lambda", "wavelength ")
-        .replaceAll("\\omega", "omega ")
-        .replaceAll("\\theta", "theta ")
-        .replaceAll("\\rho", "density ")
+        .replaceAll("\\lambda", "longueur d'onde ")
+        .replaceAll("\\omega", "oméga ")
+        .replaceAll("\\theta", "thêta ")
+        .replaceAll("\\rho", "masse volumique ")
         .replaceAll("\\alpha", "alpha ")
-        .replaceAll("\\beta", "beta ")
+        .replaceAll("\\beta", "bêta ")
         .replaceAll("\\gamma", "gamma ")
         .replaceAll("\\mu", "mu ")
         .replaceAll("\\nu", "nu ")
         .replaceAll("\\sigma", "sigma ")
         .replaceAll("\\varepsilon", "epsilon ")
         .replaceAll("\\epsilon", "epsilon ")
-        .replaceAll("\\tau", "torque ")
+        .replaceAll("\\tau", "couple ")
         .replaceAll("\\pi", "pi ")
         .replaceAll("\\Phi", "flux ")
-        .replaceAll("\\nabla", "del ")
-        .replaceAll("\\partial", "partial ")
-        .replaceAll("\\times", " times ")
-        .replaceAll("\\cdot", " dot ")
-        .replaceAll("\\approx", " is approximately ")
-        .replaceAll("\\propto", " is proportional to ")
-        .replaceAll("\\le", " is at most ")
-        .replaceAll("\\ll", " is much less than ")
-        .replaceAll("\\gg", " is much greater than ")
-        .replaceAll("\\sim", " about ")
-        .replaceAll("\\rightarrow", " gives ")
-        .replaceAll("\\sqrt", " square root of ")
-        .replaceAll("\\mathcal{E}", "E M F ")
+        .replaceAll("\\nabla", "nabla ")
+        .replaceAll("\\partial", "dérivée partielle ")
+        .replaceAll("\\times", " fois ")
+        .replaceAll("\\cdot", " scalaire ")
+        .replaceAll("\\approx", " est environ égal à ")
+        .replaceAll("\\propto", " est proportionnel à ")
+        .replaceAll("\\le", " est inférieur ou égal à ")
+        .replaceAll("\\ll", " est très inférieur à ")
+        .replaceAll("\\gg", " est très supérieur à ")
+        .replaceAll("\\sim", " environ ")
+        .replaceAll("\\rightarrow", " donne ")
+        .replaceAll("\\sqrt", " racine carrée de ")
+        .replaceAll("\\mathcal{E}", "force électromotrice ")
         .replaceAll("\\,", " ")
         .replaceAll("_", " ")
-        .replaceAll("^", " to the power ")
+        .replaceAll("^", " puissance ")
         .replaceAll("{", "")
         .replaceAll("}", "")
         .replaceAll("\\", "")
-        .replaceAll("=", " equals ")
+        .replaceAll("=", " égale ")
         .replaceAll("+", " plus ")
     )
-    .replace(/(\d+)\s*C\b/g, "$1 degrees Celsius")
+    .replace(/(\d+)\s*°?\s*C\b/g, "$1 degrés Celsius")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -117,7 +117,7 @@ export class SpeechNarrator {
     const utter = new SpeechSynthesisUtterance(cleaned);
     utter.rate = options.rate ?? 0.96;
     utter.pitch = 1.02;
-    utter.lang = "en-US";
+    utter.lang = "fr-FR";
     utter.onend = () => {
       if (this.activeToken !== token) return;
       this.isSpeaking = false;
@@ -152,7 +152,7 @@ export class SpeechNarrator {
     }
     pinLabels.forEach((label, idx) => {
       queue.push({
-        text: `Part ${idx + 1}. ${label}`,
+        text: `Étape ${idx + 1}. ${label}`,
         pinIndex: idx
       });
     });
@@ -189,7 +189,7 @@ export class SpeechNarrator {
       const utter = new SpeechSynthesisUtterance(cleaned);
       utter.rate = rate;
       utter.pitch = 1.02;
-      utter.lang = "en-US";
+      utter.lang = "fr-FR";
       utter.onend = () => {
         if (this.activeToken !== token) return;
         this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 320);
@@ -206,7 +206,7 @@ export class SpeechNarrator {
   }
 }
 
-/** Builds a kid-friendly "Wonder Hunt" prompt from other everyday objects sharing a mechanism. */
+/** Builds a kid-friendly French "Wonder Hunt" prompt from other everyday objects sharing a mechanism. */
 export function buildWonderHuntPrompt(
   otherObjectNames: string[],
   tierIndex: number
@@ -216,13 +216,13 @@ export function buildWonderHuntPrompt(
 
   const list =
     unique.length === 1
-      ? `a ${unique[0]}`
+      ? unique[0]
       : unique.length === 2
-      ? `a ${unique[0]} or ${unique[1]}`
-      : `a ${unique[0]}, ${unique[1]}, or ${unique[2]}`;
+      ? `${unique[0]} ou ${unique[1]}`
+      : `${unique[0]}, ${unique[1]} ou ${unique[2]}`;
 
   if (tierIndex <= 1) {
-    return `Can you spot ${list} nearby? They use this exact same science trick!`;
+    return `Peux-tu repérer ceci autour de toi : ${list} ? Ils utilisent exactement le même secret scientifique !`;
   }
-  return `Try scanning ${list} next — the same physical mechanism explains all of them.`;
+  return `Essaie de scanner ensuite : ${list} — le même mécanisme physique les explique tous.`;
 }

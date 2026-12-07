@@ -15,8 +15,8 @@
   </g>
   <!-- Magnetron & waveguide on right -->
   <rect x="444" y="102" width="90" height="92" rx="10" fill="#2c3948" stroke="#f7b267" stroke-width="2.5"/>
-  <text x="454" y="142" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="11" font-weight="700">MAGNETRON</text>
-  <text x="459" y="160" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="11">2.45 GHz</text>
+  <text x="453" y="142" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="11" font-weight="700">MAGNÉTRON</text>
+  <text x="459" y="160" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="11">2,45 GHz</text>
   <path d="M 444 148 L 408 148" stroke="#f7b267" stroke-width="8"/>
   <!-- Standing 12.2 cm microwave electric field inside cavity -->
   <path class="ewave" d="M 406 168 Q 368 96 330 168 T 254 168 T 178 168 T 102 168" stroke="#ff9f5a" stroke-width="3.8"/>

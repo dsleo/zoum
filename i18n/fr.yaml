@@ -1,0 +1,601 @@
+# Traduction française complète de l'Atlas des Mécanismes du Quotidien.
+# Compilée automatiquement vers dist/fr.json et mobile/public/edge-bundle/fr.json par tools/build.py.
+
+domains:
+  heat_and_matter: "Chaleur & Matière"
+  light_and_optics: "Lumière & Optique"
+  electricity_and_magnetism: "Électricité & Magnétisme"
+  fluids_and_pressure: "Fluides & Pression"
+
+objects:
+  refrigerator: "Réfrigérateur"
+  heat_pump: "Pompe à chaleur"
+  air_conditioner: "Climatiseur"
+  metal_spoon: "Cuillère en métal"
+  cast_iron_pan: "Poêle en fonte"
+  tile_floor: "Carrelage"
+  pot_of_water: "Casserole d'eau"
+  radiator: "Radiateur"
+  hot_air_balloon: "Montgolfière"
+  glass_of_water: "Verre d'eau"
+  wet_skin: "Peau mouillée"
+  tea_kettle: "Bouilloire"
+  bicycle_pump: "Pompe à vélo"
+  aerosol_can: "Bombe aérosol"
+  sky: "Ciel"
+  glass_prism: "Prisme en verre"
+  soap_bubble: "Bulle de savon"
+  oil_puddle: "Flaque d'huile"
+  compact_disc: "Disque compact (CD)"
+  flashlight: "Lampe de poche"
+  pond_surface: "Surface d'un étang"
+  microwave_oven: "Four à micro-ondes"
+  induction_cooktop: "Plaque à induction"
+  wireless_charger: "Chargeur sans fil"
+  radio_antenna: "Routeur Wi-Fi / Radio"
+  bar_magnet: "Aimant"
+  drinking_straw: "Paille"
+  suction_cup: "Ventouse"
+  plastic_bottle: "Bouteille en plastique"
+  party_balloon: "Ballon de baudruche"
+  toaster: "Grille-pain"
+  hair_dryer: "Sèche-cheveux"
+  tv_screen: "Téléviseur / Écran"
+  laptop_screen: "Écran d'ordinateur"
+  sink: "Évier"
+  kite: "Cerf-volant"
+  airplane: "Avion"
+
+states:
+  warm_rear_panel: "Panneau arrière chaud"
+  outdoor_unit_blowing_cold_air: "Unité extérieure soufflant de l'air froid"
+  dripping_condensate_pipe: "Tuyau de condensat qui goutte"
+  warm_handle_in_hot_soup: "Manche chaud dans une soupe brûlante"
+  hot_handle_on_stove: "Poignée chaude sur la cuisinière"
+  feels_colder_than_rug: "Sensation plus froide qu'un tapis"
+  simmering_convection: "Frémissement et courants de convection"
+  rising_warm_air_curtain: "Rideau d'air chaud ascendant"
+  inflated_rising_envelope: "Enveloppe gonflée qui s'élève"
+  condensation_droplets: "Gouttelettes de condensation"
+  rolling_boil: "Ébullition vive"
+  chilly_in_breeze: "Frisson dans le vent"
+  white_mist_above_spout: "Nuage blanc au-dessus du bec"
+  warm_cylinder_after_pumping: "Cylindre chaud après pompage"
+  cold_can_while_spraying: "Bombe froide pendant la pulvérisation"
+  bent_straw: "Paille qui semble cassée"
+  rainbow_band_on_wall: "Arc-en-ciel projeté sur le mur"
+  rainbow_after_rain: "Arc-en-ciel après la pluie"
+  blue_sky: "Ciel bleu dégagé"
+  red_sunset: "Coucher de soleil rouge-orangé"
+  swirling_iridescent_colors: "Reflets irisés tourbillonnants"
+  rainbow_sheen_on_wet_asphalt: "Reflets arc-en-ciel sur le bitume humide"
+  straight_beam_in_dust: "Faisceau rectiligne dans la poussière"
+  rainbow_diffraction_sheen: "Bandes arc-en-ciel par diffraction"
+  overlapping_ripples: "Ondulations qui se croisent"
+  heating_food_while_plate_stays_cool: "Aliment chaud dans une assiette tiède"
+  perforated_door_mesh: "Grille métallique perforée de la porte"
+  boiling_pan_on_cool_glass: "Casserole bouillante sur verre froid"
+  contactless_battery_charging: "Recharge sans contact métallique"
+  wireless_signal_through_wall: "Signal sans fil à travers un mur"
+  sticking_to_steel_surface: "Aimant collé sur de l'acier"
+  liquid_rising_when_sipping: "Liquide qui monte dans la paille"
+  sticking_firmly_to_window: "Ventouse plaquée contre la vitre"
+  crushed_after_descent: "Bouteille écrasée après la descente"
+  draining_water_and_p_trap: "Eau qui s'écoule et siphon"
+  inflated_springy_wall: "Ballon gonflé qui résiste à la pression"
+  capped_resists_crushing: "Bouteille fermée qui résiste"
+  glowing_red_heating_coils: "Fils chauffants rougeoyants"
+  hot_air_nozzle_blast: "Souffle d'air brûlant"
+  darkening_through_polarized_glasses: "Écran noir avec lunettes polarisées"
+  polarized_backlight_display: "Affichage à lumière polarisée"
+  rising_in_wind: "Cerf-volant qui s'élève dans le vent"
+  wings_generating_lift: "Ailes qui soulèvent l'avion"
+
+mechanisms:
+  air_is_matter:
+    title: "L'air est de la matière (molécules en mouvement)"
+    safety_rules: []
+    common_myths:
+      - "Une pièce ou une bouteille « vide » ne contient pas « rien » : l'air est fait de vraies molécules qui ont une masse et poussent sur toutes les surfaces."
+    explanations:
+      age_5_7: "Même si on ne voit pas l'air, il est fait de tout petits grains invisibles qui prennent de la place et poussent quand tu appuies sur un ballon."
+      age_8_10: "L'air est un mélange de particules de gaz qui ont un poids et rebondissent sans arrêt, en poussant vers l'extérieur dans les ballons et les pneus."
+      age_11_13: "L'air est composé surtout de molécules d'azote et d'oxygène qui filent à des centaines de mètres par seconde : leurs chocs contre les parois créent une pression mesurable."
+      high_school: "Selon la théorie cinétique des gaz, l'air possède une masse volumique $\\rho \\approx 1,2\\,\\text{kg/m}^3$ au niveau de la mer, et le transfert de quantité de mouvement lors des chocs moléculaires produit la pression $P = \\frac{1}{3}\\rho v_{\\text{rms}}^2$."
+      undergrad: "Aux conditions usuelles, l'air se comporte presque comme un gaz parfait diatomique vérifiant $PV = Nk_B T$ (distribution de Maxwell-Boltzmann, libre parcours moyen $\\lambda \\approx 68\\,\\text{nm}$), assurant un régime continu ($\\text{Kn} \\ll 1$)."
+    observables:
+      party_balloon::inflated_springy_wall: "Un ballon noué résiste quand on le presse et reprend immédiatement sa forme."
+      plastic_bottle::capped_resists_crushing: "Une bouteille en plastique fermée qui semble vide reste ferme quand on la serre."
+
+  pressure_temperature_link:
+    title: "Chauffage par compression & refroidissement par détente"
+    safety_rules:
+      - "Les bombes aérosols sous pression peuvent éclater si elles chauffent : tiens-les loin des flammes et surfaces brûlantes."
+      - "Le gaz comprimé qui se détend brutalement hors d'une bombe dépoussiérante peut provoquer des engelures sur la peau."
+    common_myths:
+      - "Le tube d'une pompe à vélo chauffe surtout parce qu'on comprime l'air à l'intérieur, pas uniquement à cause du frottement du piston."
+    explanations:
+      age_5_7: "Quand tu écrases l'air dans un petit espace, il devient chaud ; quand de l'air très serré s'échappe d'un coup, il devient tout froid."
+      age_8_10: "En appuyant sur la pompe, tu donnes de l'énergie aux particules d'air qui rebondissent plus vite et chauffent ; en libérant un gaz sous pression, il perd de l'énergie et refroidit."
+      age_11_13: "Comprimer un gaz exerce un travail mécanique sur ses molécules, ce qui augmente leur énergie cinétique moyenne (la température). À l'inverse, détendre rapidement un gaz le refroidit."
+      high_school: "D'après le premier principe ($\\Delta U = Q - W$), une compression rapide quasi adiabatique ($Q \\approx 0$) apporte du travail au gaz ($W < 0$) et élève $T$ ; une détente rapide ($W > 0$) abaisse $T$."
+      undergrad: "Pour une transformation isentropique d'un gaz parfait, $TV^{\\gamma-1} = \\text{const}$ et $T_2/T_1 = (P_2/P_1)^{(\\gamma-1)/\\gamma}$ ; la détente isenthalpique d'un gaz réel fait aussi intervenir le coefficient de Joule-Thomson $\\mu_{\\text{JT}} = (\\partial T/\\partial P)_H$."
+    observables:
+      bicycle_pump::warm_cylinder_after_pumping: "Le bas d'une pompe à vélo devient nettement chaud après plusieurs coups de piston."
+      aerosol_can::cold_can_while_spraying: "Une bombe aérosol devient glacée dans la main lorsqu'on pulvérise en continu."
+
+  light_travels_straight:
+    title: "Propagation rectiligne de la lumière"
+    safety_rules:
+      - "Ne dirige jamais une lampe très puissante ni un pointeur laser vers les yeux de quelqu'un."
+    common_myths:
+      - "Une ombre n'est pas de la « lumière noire » projetée par un objet : c'est simplement la zone où les rayons lumineux en ligne droite sont bloqués."
+    explanations:
+      age_5_7: "La lumière voyage tout droit comme de minuscules flèches très rapides : quand un objet se met devant, une ombre se forme juste derrière."
+      age_8_10: "Dans un air uniforme, la lumière avance en ligne droite depuis sa source jusqu'à rencontrer un obstacle qui la bloque, la réfléchit ou la dévie."
+      age_11_13: "Dans un milieu homogène d'indice optique constant, la lumière se propage selon des rayons rectilignes, ce qui explique les ombres nettes et les faisceaux visibles dans la poussière."
+      high_school: "Selon le principe de Fermat, la lumière suit le chemin de temps minimal entre deux points ; dans un milieu homogène ($n = \\text{const}$), c'est une ligne droite."
+      undergrad: "Dans la limite de l'optique géométrique ($\\lambda \\ll L$), l'équation eikonale $|\\nabla S|^2 = n(\\mathbf{r})^2$ donne $d(n\\,\\mathbf{s})/ds = \\nabla n = 0$ dans un milieu homogène."
+    observables:
+      flashlight::straight_beam_in_dust: "Le faisceau d'une lampe de poche dessine un cône parfaitement droit dans l'air poussiéreux ou brumeux."
+
+  light_as_waves:
+    title: "Nature ondulatoire de la lumière & longueur d'onde"
+    safety_rules: []
+    common_myths:
+      - "La lumière blanche n'est pas une couleur « sans teinte » : c'est un mélange de toutes les longueurs d'onde visibles, du violet au rouge."
+    explanations:
+      age_5_7: "La lumière ondule comme de toutes petites vagues invisibles : les petites vagues serrées paraissent bleues ou violettes, et les grandes vagues allongées paraissent rouges."
+      age_8_10: "La lumière se comporte comme une onde avec des crêtes et des creux. La distance entre deux crêtes — la longueur d'onde — décide de la couleur que nos yeux voient."
+      age_11_13: "La lumière visible rassemble des ondes de 400 nm (violet) à 700 nm (rouge). Quand deux ondes se superposent ou rencontrent de fins sillons, leurs crêtes peuvent s'additionner ou s'annuler."
+      high_school: "La lumière obéit à $c = \\lambda f$. La superposition d'ondes cohérentes produit des interférences constructives ($\\Delta L = m\\lambda$) ou destructives ($\\Delta L = (m + \\tfrac{1}{2})\\lambda$)."
+      undergrad: "Une onde monochromatique s'écrit $\\mathbf{E}(\\mathbf{r}, t) = \\mathbf{E}_0 e^{i(\\mathbf{k}\\cdot\\mathbf{r} - \\omega t)}$ ; la diffraction sur les micro-sillons périodiques d'un CD suit la loi des réseaux $d\\sin\\theta = m\\lambda$."
+    observables:
+      compact_disc::rainbow_diffraction_sheen: "Incliner un CD sous une lampe blanche fait apparaître de vives bandes arc-en-ciel."
+      pond_surface::overlapping_ripples: "Deux séries de vagues sur l'eau se croisent en formant des bosses plus hautes et des zones plates."
+
+  magnetism_basics:
+    title: "Champs magnétiques & forces ferromagnétiques"
+    safety_rules:
+      - "Tiens les aimants néodyme puissants hors de portée des jeunes enfants (risque d'ingestion grave) et loin des dispositifs médicaux implantés."
+    common_myths:
+      - "Un aimant n'attire pas tous les métaux : l'aluminium et le cuivre ne collent pas, seuls les matériaux ferromagnétiques comme le fer, l'acier et le nickel réagissent fortement."
+    explanations:
+      age_5_7: "Un aimant a une zone invisible autour de lui qui attire la porte en acier du frigo et pousse ou tire les autres aimants sans même les toucher."
+      age_8_10: "Chaque aimant possède un pôle nord et un pôle sud entourés d'un champ magnétique : les pôles opposés s'attirent, les mêmes pôles se repoussent, et l'acier s'aimante à proximité."
+      age_11_13: "Les champs magnétiques naissent des charges électriques en mouvement et de l'alignement des spins d'électrons dans les domaines ferromagnétiques."
+      high_school: "Un champ magnétique $\\mathbf{B}$ exerce la force de Lorentz $\\mathbf{F} = q\\mathbf{v}\\times\\mathbf{B}$ sur les charges en mouvement et oriente les domaines magnétiques dans le fer et l'acier."
+      undergrad: "La densité de flux vérifie $\\nabla\\cdot\\mathbf{B} = 0$ (pas de monopôle magnétique) et $\\nabla\\times\\mathbf{H} = \\mathbf{J}_f$, avec une forte perméabilité relative $\\mu_r \\gg 1$ et hystérésis dans les ferromagnétiques."
+    observables:
+      bar_magnet::sticking_to_steel_surface: "Un aimant se plaque brusquement contre une porte en acier à travers un mince espace d'air."
+
+  electromagnetic_waves:
+    title: "Spectre électromagnétique & ondes radio / micro-ondes"
+    safety_rules: []
+    common_myths:
+      - "Les ondes radio, le Wi-Fi, les micro-ondes et la lumière visible sont exactement la même famille d'ondes — non ionisantes et non radioactives — ne différant que par leur fréquence."
+    explanations:
+      age_5_7: "La lumière que tu vois n'est qu'une sorte d'onde invisible qui voyage dans l'air ; la radio, le Wi-Fi et le micro-ondes utilisent des versions plus étirées de ces mêmes ondes."
+      age_8_10: "Des champs électriques et magnétiques qui varient ensemble voyagent dans l'espace : les ondes longues portent la radio et le Wi-Fi, les plus courtes forment les micro-ondes et la lumière."
+      age_11_13: "Toutes les ondes électromagnétiques filent à la vitesse de la lumière ($3 \\times 10^8\\,\\text{m/s}$). Les micro-ondes et le Wi-Fi ont trop peu d'énergie par photon pour ioniser l'ADN."
+      high_school: "Les charges accélérées rayonnent des champs $\\mathbf{E}$ et $\\mathbf{B}$ couplés vérifiant $c = \\lambda f$ et $E = hf$. À $2,45\\,\\text{GHz}$, la longueur d'onde vaut $\\lambda \\approx 12,2\\,\\text{cm}$."
+      undergrad: "Les équations de Maxwell dans un milieu sans sources mènent à $\\nabla^2 \\mathbf{E} = \\mu\\epsilon\\,\\partial^2 \\mathbf{E}/\\partial t^2$, avec un flux d'énergie donné par le vecteur de Poynting $\\mathbf{S} = \\mathbf{E} \\times \\mathbf{H}$."
+    observables:
+      radio_antenna::wireless_signal_through_wall: "Un routeur Wi-Fi ou une radio transmet des données à travers une cloison sans aucun câble."
+
+  heat_conduction:
+    title: "Conduction thermique"
+    safety_rules:
+      - "Les manches métalliques de poêles et les cuillères laissées dans un liquide brûlant conduisent vite la chaleur : utilise une manique sèche."
+    common_myths:
+      - "Un carrelage et un tapis dans la même pièce sont à la même température : le carrelage paraît plus froid uniquement parce qu'il évacue la chaleur de ton pied beaucoup plus vite."
+    explanations:
+      age_5_7: "La chaleur avance dans les objets solides comme un jeu où l'on se passe un frisson : le bout chaud gigote très vite et bouscule son voisin jusqu'à chauffer le manche."
+      age_8_10: "Les particules qui vibrent vite au bout chaud d'une cuillère en métal cognent leurs voisines et les électrons mobiles, transportant la chaleur pas à pas vers ta main."
+      age_11_13: "La conduction transfère l'énergie thermique de proche en proche sans déplacement global de matière. Les métaux conduisent bien mieux que le bois grâce à leurs électrons libres."
+      high_school: "En régime stationnaire 1D, le flux thermique suit la loi de Fourier : $P = k A \\frac{\\Delta T}{L}$. Une forte conductivité $k$ (cuivre, fer) accélère le transfert ; un faible $k$ (air, bois) isole."
+      undergrad: "La densité de flux obéit à $\\mathbf{q} = -k\\nabla T$, d'où l'équation de la chaleur $\\partial T/\\partial t = \\alpha \\nabla^2 T$ ($\\alpha = k/\\rho c_p$). Dans les métaux, la conduction électronique suit la loi de Wiedemann-Franz ($k/\\sigma = LT$)."
+    observables:
+      metal_spoon::warm_handle_in_hot_soup: "Le manche sec d'une cuillère en métal posée dans une soupe fumante devient brûlant."
+      cast_iron_pan::hot_handle_on_stove: "La poignée d'une poêle en fonte chauffe loin du feu."
+      tile_floor::feels_colder_than_rug: "Poser le pied nu d'un tapis sur un carrelage donne une sensation glaciale à température identique."
+    callouts:
+      heat_source:
+        age_5_7: "Bout chaud qui gigote vite"
+        age_8_10: "Les particules chaudes bousculent leurs voisines"
+        age_11_13: "Source d'énergie cinétique élevée"
+        high_school: "Bord chaud ($T_H$)"
+        undergrad: "Bord chaud ; $\\mathbf{q} = -k\\nabla T$"
+      conduction_path:
+        age_5_7: "La chaleur saute le long du métal"
+        age_8_10: "Le métal transporte vite la chaleur"
+        age_11_13: "Les électrons libres portent l'énergie"
+        high_school: "Flux $P = kA\\Delta T / L$"
+        undergrad: "Diffusion thermique ($\\alpha = k/\\rho c_p$)"
+
+  convection_and_buoyancy:
+    title: "Convection thermique & poussée d'Archimède"
+    safety_rules:
+      - "Les panaches d'air brûlant et de vapeur au-dessus d'une casserole ou d'un radiateur peuvent brûler même à plusieurs centimètres au-dessus."
+    common_myths:
+      - "Dire que « la chaleur monte » est imprécis : la chaleur rayonne et conduit dans tous les sens ; ce qui monte, c'est le fluide chaud, moins dense, poussé vers le haut par le fluide froid plus lourd qui descend."
+    explanations:
+      age_5_7: "L'eau chaude et l'air chaud gonflent un peu et deviennent plus légers que l'eau ou l'air froid : ils flottent vers le haut pendant que le froid redescend."
+      age_8_10: "Chauffer un fluide par le bas le dilate et le rend moins dense. La gravité tire le fluide froid plus lourd vers le bas, créant une boucle qui tourne."
+      age_11_13: "La convection naturelle transporte la chaleur par mouvement d'ensemble : le fluide chauffé se dilate ($\\rho$ diminue), subit une poussée d'Archimède vers le haut, refroidit en surface et redescend."
+      high_school: "La dilatation thermique abaisse la masse volumique ($\\Delta \\rho \\approx -\\rho\\beta\\Delta T$), engendrant une accélération de flottabilité $a_b = g\\beta\\Delta T$ qui crée les cellules de convection."
+      undergrad: "Dans l'approximation de Boussinesq, la flottabilité apparaît comme $-\\rho_0 \\beta (T - T_0)\\mathbf{g}$ dans Navier-Stokes ; le déclenchement est gouverné par le nombre de Rayleigh $\\text{Ra} = g\\beta\\Delta T L^3 / (\\nu\\alpha)$."
+    observables:
+      pot_of_water::simmering_convection: "Des volutes mouvantes montent du fond de la casserole chauffée avant même la grosse ébullition."
+      radiator::rising_warm_air_curtain: "Un courant d'air chaud s'élève au-dessus du radiateur et fait bouger les rideaux."
+      hot_air_balloon::inflated_rising_envelope: "Le brûleur chauffe l'air dans l'enveloppe jusqu'à ce que toute la montgolfière décolle."
+    callouts:
+      rising_plume:
+        age_5_7: "Le fluide chaud plus léger monte"
+        age_8_10: "Air ou eau chaude moins dense monte"
+        age_11_13: "Panache ascendant par flottabilité"
+        high_school: "Densité plus faible ($\\Delta\\rho < 0$)"
+        undergrad: "Cœur convectif ($\\text{Ra} > \\text{Ra}_c$)"
+      sinking_return:
+        age_5_7: "Le fluide plus frais redescend"
+        age_8_10: "Le fluide froid plus lourd plonge"
+        age_11_13: "Courant de retour froid"
+        high_school: "Fluide plus dense déplacé vers le bas"
+        undergrad: "Rouleau de recirculation convective"
+
+  phase_change_latent_heat:
+    title: "Changement d'état & chaleur latente"
+    safety_rules:
+      - "La vapeur d'eau à 100 C brûle beaucoup plus gravement que l'eau liquide à 100 C car en se condensant sur la peau elle libère une énorme chaleur latente."
+      - "Garde le visage et les mains loin du bec d'une bouilloire qui siffle et des couvercles brûlants."
+    common_myths:
+      - "La buée sur un verre glacé ne traverse pas le verre : c'est la vapeur d'eau invisible de la pièce qui se condense sur la paroi froide."
+      - "Mettre le feu à fond sous de l'eau qui bout ne la fait pas dépasser 100 C au niveau de la mer : l'énergie supplémentaire transforme juste l'eau en vapeur plus vite."
+    explanations:
+      age_5_7: "Transformer l'eau en vapeur invisible demande beaucoup de chaleur : c'est pour ça que tu as froid en sortant de la piscine quand l'eau sèche sur ta peau."
+      age_8_10: "Libérer les particules d'eau en gaz absorbe une chaleur cachée sans changer la température ; quand la vapeur redevient gouttelettes, elle rend toute cette chaleur."
+      age_11_13: "Pendant la fusion ou la vaporisation, l'énergie sert à rompre les liaisons entre molécules au lieu d'augmenter la température, qui reste donc bloquée sur un palier."
+      high_school: "Changer l'état d'une masse $m$ absorbe ou libère la chaleur latente $Q = mL$ à température constante. La forte enthalpie de vaporisation de l'eau ($L_v \\approx 2,26\\,\\text{MJ/kg}$) rend l'évaporation très rafraîchissante."
+      undergrad: "Les transitions du premier ordre présentent un saut d'entropie molaire $\\Delta s = L/T$ le long de la courbe de coexistence décrite par la relation de Clausius-Clapeyron $dP/dT = L / (T\\Delta v)$."
+    observables:
+      glass_of_water::condensation_droplets: "Des perles d'eau apparaissent à l'extérieur d'un verre glacé par temps humide."
+      pot_of_water::rolling_boil: "De grosses bulles de vapeur traversent l'eau bouillante tandis que le thermomètre reste figé vers 100 C."
+      wet_skin::chilly_in_breeze: "La peau mouillée paraît vite glacée dès qu'une brise accélère l'évaporation."
+      tea_kettle::white_mist_above_spout: "Un espace transparent de vapeur pure sort du bec puis se condense en nuage blanc de micro-gouttelettes."
+    callouts:
+      evaporation_interface:
+        age_5_7: "L'eau s'envole et emporte la chaleur"
+        age_8_10: "Les molécules rapides s'échappent en gaz"
+        age_11_13: "Transition liquide vers vapeur"
+        high_school: "Absorbe la chaleur latente $Q = mL_v$"
+        undergrad: "Saut d'enthalpie $\\Delta h_{\\text{vap}}$ à $T_{\\text{sat}}(P)$"
+      condensation_zone:
+        age_5_7: "La vapeur refroidit en nuage blanc"
+        age_8_10: "Des gouttelettes se forment et chauffent l'air"
+        age_11_13: "La condensation libère la chaleur latente"
+        high_school: "Libère $Q = -mL_v$ dans l'air frais"
+        undergrad: "Nucléation sursaturée et rejet thermique"
+
+  vapor_compression_cycle:
+    title: "Cycle à compression de vapeur"
+    safety_rules:
+      - "Ne touche pas les tuyaux chauds à l'arrière d'un réfrigérateur ni les pales d'une pompe à chaleur extérieure."
+      - "Les conduites de fluide frigorigène sont scellées sous pression : ne les perce et ne les plie jamais."
+    common_myths:
+      - "Un réfrigérateur ne « fabrique » pas du froid : il pompe l'énergie thermique de l'intérieur pour la rejeter dans la pièce derrière lui."
+      - "Laisser la porte du frigo ouverte finit par réchauffer la cuisine, car le compresseur ajoute le travail électrique sous forme de chaleur."
+    explanations:
+      age_5_7: "Un frigo est comme une éponge à chaleur : il attrape la chaleur de tes aliments à l'intérieur et la jette dehors par l'arrière."
+      age_8_10: "Un liquide spécial s'évapore à l'intérieur pour absorber la chaleur, puis est comprimé à l'arrière pour redevenir liquide et rejeter cette chaleur dans la cuisine."
+      age_11_13: "Un compresseur élève la pression et la température du fluide frigorigène pour qu'il se condense dehors en cédant sa chaleur latente ; un détendeur chute la pression pour qu'il s'évapore dedans en absorbant la chaleur."
+      high_school: "Selon le second principe, transférer de la chaleur du froid vers le chaud exige un travail ($W$). Le compresseur chauffe le gaz au-dessus de l'ambiante pour céder $Q_H$ au condenseur ; la détente permet d'absorber $Q_C$ à l'évaporateur ($Q_H = Q_C + W$)."
+      undergrad: "Cycle de Rankine inversé en diagramme $P$-$h$ : compression quasi isentropique ($w = h_2 - h_1$), condensation isobare ($q_H = h_2 - h_3$), détente isenthalpique ($h_4 = h_3$) et évaporation isobare ($q_C = h_1 - h_4$), borné par Carnot $\\text{COP}_{\\text{pac}} \\le T_H / (T_H - T_C)$."
+    observables:
+      refrigerator::warm_rear_panel: "Grille métallique ou paroi tiède à l'arrière d'un réfrigérateur en marche."
+      heat_pump::outdoor_unit_blowing_cold_air: "L'unité extérieure souffle un air glacé pendant qu'elle chauffe l'intérieur de la maison."
+      air_conditioner::dripping_condensate_pipe: "De l'eau goutte régulièrement d'un petit tuyau extérieur lors d'une journée humide."
+    callouts:
+      evaporator:
+        age_5_7: "Éponge la chaleur dedans"
+        age_8_10: "Le liquide s'évapore et refroidit l'air"
+        age_11_13: "Évaporateur (absorbe la chaleur latente)"
+        high_school: "Évaporateur basse P absorbe $Q_C$"
+        undergrad: "Évaporation isobare ($q_C = h_1 - h_4$)"
+      compressor:
+        age_5_7: "Comprime le transporteur de chaleur"
+        age_8_10: "La pompe serre et chauffe le gaz"
+        age_11_13: "Le compresseur monte P et T"
+        high_school: "Le compresseur fournit le travail $W$"
+        undergrad: "Compression quasi isentropique ($w = h_2 - h_1$)"
+      condenser:
+        age_5_7: "Jette la chaleur dehors"
+        age_8_10: "Le gaz chaud redevient liquide"
+        age_11_13: "Condenseur (libère la chaleur latente)"
+        high_school: "Condenseur haute P rejette $Q_H = Q_C + W$"
+        undergrad: "Condensation isobare ($q_H = h_2 - h_3$)"
+      expansion_valve:
+        age_5_7: "Relâche la pression et refroidit"
+        age_8_10: "Valve étroite qui fait chuter la pression"
+        age_11_13: "Le détendeur abaisse le point d'ébullition"
+        high_school: "Détente baisse $P$ et $T$"
+        undergrad: "Détente isenthalpique ($h_4 = h_3$)"
+
+  refraction_and_dispersion:
+    title: "Réfraction & dispersion chromatique"
+    safety_rules:
+      - "Ne regarde jamais directement le Soleil à travers un prisme, une lentille ou une loupe : la lumière concentrée peut brûler la rétine."
+    common_myths:
+      - "Un prisme en verre n'« ajoute » pas de couleurs à la lumière blanche : celle-ci contient déjà toutes les longueurs d'onde, que le verre dévie simplement selon des angles légèrement différents."
+    explanations:
+      age_5_7: "La lumière ralentit quand elle entre dans l'eau ou le verre, ce qui la fait tourner : une paille semble cassée et le soleil s'étale en arc-en-ciel."
+      age_8_10: "En passant de biais de l'air à l'eau ou au verre, la lumière change de vitesse et dévie. Le bleu ralentit et tourne un peu plus que le rouge, ouvrant un arc-en-ciel."
+      age_11_13: "La réfraction vient du ralentissement de la lumière dans l'eau ($n \\approx 1,33$) ou le verre ($n \\approx 1,5$). L'indice dépendant de la longueur d'onde (dispersion), prismes et gouttes séparent les couleurs."
+      high_school: "La déviation suit la loi de Snell-Descartes $n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2$ avec $n(\\lambda) = c / v(\\lambda)$. La dispersion normale ($n(\\text{violet}) > n(\\text{rouge})$) produit le spectre du prisme et de l'arc-en-ciel."
+      undergrad: "Le ralentissement de phase résulte des dipôles électroniques forcés ; loin des résonances, $n^2(\\lambda) = 1 + \\sum_i B_i \\lambda^2 / (\\lambda^2 - C_i)$ (Sellmeier) et la continuité tangentielle de $\\mathbf{E}$ et $\\mathbf{H}$ impose Snell-Descartes."
+    observables:
+      glass_of_water::bent_straw: "Une paille plongée dans un verre d'eau semble brusquement décalée et grossie sous la surface."
+      glass_prism::rainbow_band_on_wall: "Un rayon de soleil traversant un prisme projette un arc-en-ciel du rouge au violet."
+      sky::rainbow_after_rain: "Un arc multicolore apparaît à l'opposé du Soleil lorsque la lumière se réfracte et se réfléchit dans les gouttes de pluie."
+    callouts:
+      incident_ray:
+        age_5_7: "La lumière blanche touche le verre"
+        age_8_10: "Le rayon entre de biais"
+        age_11_13: "Rayon incident de lumière blanche"
+        high_school: "Rayon incident ($n_1 \\approx 1,00, \\theta_1$)"
+        undergrad: "Onde plane polychromatique ($k_0$)"
+      dispersed_spectrum:
+        age_5_7: "Le bleu tourne plus que le rouge !"
+        age_8_10: "Les couleurs s'éventent en arc-en-ciel"
+        age_11_13: "Les courtes longueurs d'onde dévient plus"
+        high_school: "Dispersion : $n(\\lambda_{\\text{violet}}) > n(\\lambda_{\\text{rouge}})$"
+        undergrad: "Dispersion angulaire $d\\theta / d\\lambda$"
+
+  rayleigh_scattering:
+    title: "Diffusion de Rayleigh"
+    safety_rules:
+      - "Ne fixe jamais directement le Soleil, même au lever ou au coucher : son rayonnement peut endommager définitivement les yeux."
+    common_myths:
+      - "Le ciel n'est pas bleu parce qu'il reflète les océans : ce sont les molécules d'air elles-mêmes qui diffusent la lumière bleue du Soleil dans toutes les directions."
+      - "Le ciel ne paraît pas violet (bien que le violet soit encore plus diffusé) car le Soleil émet moins de violet que de bleu et nos yeux y sont beaucoup moins sensibles."
+    explanations:
+      age_5_7: "Les minuscules grains d'air font rebondir les petites vagues bleues du Soleil dans tout le ciel ; le soir, le trajet dans l'air est si long que le bleu s'est déjà dispersé, laissant l'orange et le rouge."
+      age_8_10: "Les molécules d'air sont bien plus petites que les ondes lumineuses et diffusent fortement le bleu. En journée on voit ce bleu diffusé ; au coucher du Soleil, seul le rouge traverse tout l'horizon."
+      age_11_13: "Lorsque la lumière rencontre les molécules d'azote et d'oxygène ($d \\ll \\lambda$), les courtes longueurs d'onde sont beaucoup plus diffusées que les grandes : ciel bleu au zénith, coucher rouge à l'horizon."
+      high_school: "L'intensité diffusée par effet Rayleigh varie en puissance inverse quatrième de la longueur d'onde : $I(\\lambda) \\propto \\lambda^{-4}$. Le bleu ($\\sim 450\\,\\text{nm}$) diffuse environ $4,4\\times$ plus que le rouge ($\\sim 650\\,\\text{nm}$)."
+      undergrad: "Pour $x = 2\\pi a/\\lambda \\ll 1$, le rayonnement dipolaire induit donne $d\\sigma/d\\Omega \\propto \\alpha^2 \\omega^4 (1 + \\cos^2\\theta)/c^4 \\propto \\lambda^{-4}$, expliquant la couleur du ciel et sa forte polarisation linéaire à $90^\\circ$ du Soleil."
+    observables:
+      sky::blue_sky: "Un ciel dégagé en journée brille d'un bleu profond sur toute la voûte céleste."
+      sky::red_sunset: "Près de l'horizon au lever ou au coucher du Soleil, le ciel vire à l'orange et au rouge profond."
+    callouts:
+      blue_scatter:
+        age_5_7: "Le bleu rebondit partout !"
+        age_8_10: "Les molécules d'air diffusent le bleu"
+        age_11_13: "Les courtes ondes diffusent fortement"
+        high_school: "Forte diffusion : $I \\propto \\lambda^{-4}$"
+        undergrad: "Diffusion dipolaire ($d\\sigma/d\\Omega \\propto \\lambda^{-4}$)"
+      red_transmitted:
+        age_5_7: "Le rouge passe tout droit"
+        age_8_10: "Les grandes ondes rouges atteignent l'horizon"
+        age_11_13: "Le rouge survit au long trajet dans l'air"
+        high_school: "Bleu appauvri -> rouge transmis"
+        undergrad: "Épaisseur optique $\\tau(\\lambda) \\propto \\lambda^{-4}$"
+
+  thin_film_interference:
+    title: "Interférences sur lames minces"
+    safety_rules: []
+    common_myths:
+      - "Les couleurs arc-en-ciel d'une bulle de savon ou d'une flaque d'huile ne viennent d'aucun pigment : l'eau savonneuse est transparente, ce sont les ondes lumineuses qui interfèrent."
+    explanations:
+      age_5_7: "La lumière rebondit sur le devant et sur le dos d'une peau de savon très fine : quand les deux vagues s'accordent, une jolie couleur brille et change quand la bulle tourne."
+      age_8_10: "Une bulle de savon n'a que quelques ondes lumineuses d'épaisseur. Les reflets de ses deux faces se superposent : certaines couleurs se renforcent, d'autres s'effacent."
+      age_11_13: "Les rayons réfléchis sur la face avant et la face arrière d'un film nanométrique parcourent des chemins légèrement différents : en phase ils s'additionnent (couleur vive), en opposition ils s'annulent."
+      high_school: "Dans un film de savon ($n \\approx 1,33$, épaisseur $t$), la réflexion avant subit un déphasage $\\pi$ mais pas l'arrière : interférence constructive en incidence normale si $2nt = (m + \\tfrac{1}{2})\\lambda$. Juste avant d'éclater ($t \\ll \\lambda$), le film devient sombre."
+      undergrad: "La différence de marche optique $\\Delta = 2 n t \\cos\\theta_t$ ajoutée aux déphasages de Fresnel détermine la réflectance spectrale $R(\\lambda)$ via la sommation d'Airy."
+    observables:
+      soap_bubble::swirling_iridescent_colors: "Des bandes magenta, cyan et or tourbillonnent sur une bulle puis s'assombrissent juste avant qu'elle n'éclate."
+      oil_puddle::rainbow_sheen_on_wet_asphalt: "Une fine pellicule d'huile sur l'eau de pluie dessine des anneaux irisés."
+    callouts:
+      front_reflection:
+        age_5_7: "Une vague rebondit devant"
+        age_8_10: "Premier reflet sur la face externe"
+        age_11_13: "Onde réfléchie en face avant"
+        high_school: "Réflexion avant (déphasage $\\pi$)"
+        undergrad: "Réflexion de Fresnel air-film ($r_{12} < 0$)"
+      back_reflection:
+        age_5_7: "Une deuxième vague rebondit derrière"
+        age_8_10: "L'onde retardée rejoint la première"
+        age_11_13: "Trajet supplémentaire $2nt$"
+        high_school: "Constructif si $2nt = (m+\\tfrac{1}{2})\\lambda$"
+        undergrad: "Différence de marche $\\Delta = 2nt\\cos\\theta_t$"
+
+  dielectric_heating:
+    title: "Chauffage diélectrique (four à micro-ondes)"
+    safety_rules:
+      - "N'utilise jamais un micro-ondes dont la porte ou le joint est abîmé, et n'ouvre jamais le boîtier (condensateur haute tension dangereux)."
+      - "Ne chauffe pas de récipients hermétiques ni d'œufs entiers (risque d'explosion de vapeur) et méfie-toi de l'eau surchauffée."
+      - "Évite le papier aluminium pointu ou les attaches métalliques qui provoquent des arcs électriques."
+    common_myths:
+      - "Un micro-ondes ne chauffe PAS les aliments grâce à une « fréquence de résonance » de l'eau : la première résonance rotationnelle de la vapeur d'eau est à 22,2 GHz (et l'eau liquide n'a pas de pic fin) ; 2,45 GHz est simplement une bande radio libre ISM qui pénètre quelques centimètres dans les aliments."
+      - "Un micro-ondes ne cuit pas « de l'intérieur vers l'extérieur » : l'onde est absorbée depuis les premiers centimètres externes, puis la conduction réchauffe le cœur."
+      - "Les micro-ondes sont non ionisantes et ne rendent jamais les aliments radioactifs."
+    explanations:
+      age_5_7: "Le four à micro-ondes remplit la boîte de poussées électriques invisibles qui font tourner les petites gouttes d'eau dans le plat jusqu'à ce qu'elles se réchauffent en se bousculant."
+      age_8_10: "Chaque molécule d'eau a un côté positif et un côté négatif comme une boussole. Le champ électrique du four s'inverse des milliards de fois par seconde et les fait pivoter, créant de la chaleur."
+      age_11_13: "Un magnétron envoie des ondes de 2,45 GHz dans une cavité métallique. Les molécules polaires d'eau cherchent à s'aligner sur le champ électrique alternatif, prennent du retard et dissipent cette énergie en chaleur (sans résonance moléculaire)."
+      high_school: "À $f = 2,45\\,\\text{GHz}$, le champ électrique exerce un couple $\\boldsymbol{\\tau} = \\mathbf{p}\\times\\mathbf{E}$ sur les dipôles d'eau. Le retard dû aux liaisons hydrogène crée une perte diélectrique ; 2,45 GHz est une bande ISM choisie pour sa profondeur de pénétration (~1–3 cm), non une résonance."
+      undergrad: "La puissance volumique dissipée vaut $P_v = \\pi f \\varepsilon_0 \\varepsilon''(f) |\\mathbf{E}|^2 = \\frac{1}{2}\\omega\\varepsilon_0\\varepsilon''|\\mathbf{E}_0|^2$ (relaxation de Debye sur-amortie centrée vers $18\\text{–}20\\,\\text{GHz}$ à 20 C). La grille de porte forme un écran de Faraday sous-longueur d'onde ($d \\ll \\lambda \\approx 12,2\\,\\text{cm}$)."
+    observables:
+      microwave_oven::heating_food_while_plate_stays_cool: "Un plat humide devient fumant alors que l'assiette sèche et l'air intérieur restent tièdes."
+      microwave_oven::perforated_door_mesh: "Une fine grille métallique dans la vitre laisse voir les aliments tout en bloquant les ondes de 12 cm."
+    callouts:
+      magnetron:
+        age_5_7: "Fabrique les ondes invisibles"
+        age_8_10: "Générateur d'ondes (magnétron)"
+        age_11_13: "Le magnétron émet à 2,45 GHz"
+        high_school: "Magnétron + guide d'onde ($\\lambda \\approx 12,2\\,\\text{cm}$)"
+        undergrad: "Magnétron à cavités ($f = 2,45\\,\\text{GHz}$ ISM)"
+      polar_water:
+        age_5_7: "L'eau tourne et chauffe"
+        age_8_10: "Les molécules d'eau pivotent et frottent"
+        age_11_13: "Torsion des dipôles (pas de résonance !)"
+        high_school: "Couple $\\boldsymbol{\\tau} = \\mathbf{p}\\times\\mathbf{E}$ chauffe l'eau"
+        undergrad: "Perte de Debye $P_v = \\pi f \\varepsilon_0 \\varepsilon'' |E|^2$"
+      faraday_mesh:
+        age_5_7: "Grille métal garde les ondes dedans"
+        age_8_10: "Les trous bloquent les ondes, laissent la lumière"
+        age_11_13: "Écran de Faraday sous-longueur d'onde"
+        high_school: "Trous ($\\sim 1\\,\\text{mm} \\ll 12,2\\,\\text{cm}$)"
+        undergrad: "Guide d'onde sous coupure (onde évanescente)"
+
+  electromagnetic_induction:
+    title: "Induction électromagnétique & courants de Foucault"
+    safety_rules:
+      - "La vitre d'une plaque à induction ne chauffe pas directement, mais elle devient brûlante par conduction depuis le fond de la casserole : ne la touche pas juste après la cuisson."
+      - "Les personnes porteuses d'un pacemaker doivent respecter la distance de sécurité indiquée par le fabricant."
+    common_myths:
+      - "Une plaque à induction n'utilise pas de « rayons de chaleur » sous le verre : elle crée un champ magnétique alternatif qui fait naître des courants électriques directement dans le fond en acier de la casserole."
+    explanations:
+      age_5_7: "Une bobine cachée fait changer un aimant invisible très vite à travers le verre froid : cela crée des tourbillons d'électricité dans la casserole en acier, et c'est elle qui chauffe !"
+      age_8_10: "Un champ magnétique qui change vite pousse des courants électriques dans le métal voisin sans aucun fil — chauffant une casserole sur induction ou rechargeant un téléphone sans fil."
+      age_11_13: "Selon la loi de Faraday, un champ magnétique oscillant induit des courants circulaires (courants de Foucault) dans un fond métallique conducteur ; la résistance du métal transforme ces courants en chaleur."
+      high_school: "La loi de Faraday donne la force électromotrice induite $\\mathcal{E} = -N\\,d\\Phi_B/dt$. Sur une plaque (20–50 kHz), les courants de Foucault dissipent $P = I^2 R$ dans la casserole ; un chargeur sans fil capte $\\mathcal{E}$ dans une bobine réceptrice."
+      undergrad: "D'après Maxwell-Faraday $\\nabla \\times \\mathbf{E} = -\\partial \\mathbf{B}/\\partial t$, les courants induits se concentrent dans l'épaisseur de peau $\\delta = \\sqrt{2/(\\omega\\mu\\sigma)}$. La forte perméabilité $\\mu$ de l'acier réduit $\\delta$, amplifiant l'effet Joule et les pertes par hystérésis."
+    observables:
+      induction_cooktop::boiling_pan_on_cool_glass: "L'eau bout vite dans une casserole en acier tandis que la vitre juste à côté reste tiède."
+      wireless_charger::contactless_battery_charging: "Un téléphone ou une brosse à dents se recharge à travers du plastique sans contact métallique."
+    callouts:
+      primary_coil:
+        age_5_7: "Bobine cachée qui inverse son aimant"
+        age_8_10: "Bobine de cuivre -> champ magnétique variable"
+        age_11_13: "Bobine AC créant un champ B oscillant"
+        high_school: "Bobine haute fréquence ($20\\text{–}50\\,\\text{kHz}$)"
+        undergrad: "Enroulement primaire pilotant $\\partial\\mathbf{B}/\\partial t$"
+      eddy_currents:
+        age_5_7: "Tourbillons électriques chauffent la poêle"
+        age_8_10: "Courants induits chauffent le fond acier"
+        age_11_13: "Courants de Foucault dissipent $I^2 R$"
+        high_school: "Faraday $\\mathcal{E} = -d\\Phi_B/dt \\rightarrow P = I^2 R$"
+        undergrad: "Courants de peau ($\\delta = \\sqrt{2/\\omega\\mu\\sigma}$)"
+
+  atmospheric_pressure:
+    title: "Pression atmosphérique & différences de pression"
+    safety_rules: []
+    common_myths:
+      - "Une paille ou une ventouse ne « tire » pas par une force d'aspiration magique : en diminuant la pression à l'intérieur, c'est le poids énorme de l'air extérieur qui pousse la boisson vers le haut ou plaque la ventouse sur la vitre."
+    explanations:
+      age_5_7: "Un immense océan d'air au-dessus de nos têtes appuie sur tout : quand tu aspires dans une paille, c'est l'air de dehors qui pousse la boisson jusque dans ta bouche !"
+      age_8_10: "La gravité attire toute la colonne d'atmosphère vers le sol. Quand on enlève de l'air dans une paille ou sous une ventouse, la pression de l'air extérieur pousse plus fort."
+      age_11_13: "Au niveau de la mer, le poids de l'atmosphère exerce environ 101 kPa (~10 N par cm²) dans toutes les directions. Créer une zone de basse pression déclenche une poussée depuis la haute pression."
+      high_school: "La pression atmosphérique ($P_0 \\approx 101,3\\,\\text{kPa}$) équilibre une colonne d'eau maximale $h = P_0 / (\\rho g) \\approx 10,3\\,\\text{m}$. Une ventouse d'aire $A$ subit une force nette $F = (P_0 - P_{\\text{in}})A$."
+      undergrad: "En équilibre hydrostatique, $dP/dz = -\\rho(z)g$ ; pour une atmosphère isotherme parfaite, $P(z) = P_0 e^{-z/H}$ avec $H = k_B T/(mg) \\approx 8,5\\,\\text{km}$, expliquant l'écrasement d'une bouteille fermée en altitude lors de la descente."
+    observables:
+      drinking_straw::liquid_rising_when_sipping: "La boisson monte dans la paille dès que tes poumons abaissent la pression d'air dans le tube."
+      suction_cup::sticking_firmly_to_window: "Une ventouse écrasée contre une vitre lisse tient solidement un poids surprenant."
+      plastic_bottle::crushed_after_descent: "Une bouteille refermée en montagne ou en avion s'enfonce sur elle-même au retour au niveau de la mer."
+      sink::draining_water_and_p_trap: "L'eau tourbillonne dans l'évier tandis que le siphon en U garde un bouchon d'eau qui bloque les odeurs et pressions des canalisations."
+    callouts:
+      ambient_push:
+        age_5_7: "L'air de dehors pousse vers le bas !"
+        age_8_10: "La pression extérieure pousse le liquide"
+        age_11_13: "Pression atmosphérique (~101 kPa)"
+        high_school: "Pression ambiante $P_0 \\approx 101,3\\,\\text{kPa}$"
+        undergrad: "Hydrostatique $P_0 = \\int_0^\\infty \\rho g\\,dz$"
+      low_pressure_zone:
+        age_5_7: "Moins d'air qui pousse dedans"
+        age_8_10: "Pression plus basse -> la boisson monte"
+        age_11_13: "Dépression ($P_{\\text{in}} < P_0$)"
+        high_school: "Poussée nette $\\Delta P = P_0 - P_{\\text{in}}$"
+        undergrad: "Hauteur max $h_{\\max} = P_0 / (\\rho g) \\approx 10,3\\,\\text{m}$"
+
+  joule_heating_radiation:
+    title: "Effet Joule & rayonnement incandescent"
+    safety_rules:
+      - "Ne glisse jamais de fourchette, de couteau ni les doigts dans un grille-pain : les fils rougeoyants sont sous tension secteur et atteignent ~600–800 C."
+      - "Tiens toujours les sèche-cheveux loin des éviers, baignoires et de l'eau (danger d'électrocution)."
+    common_myths:
+      - "Un grille-pain ne dore pas le pain avec de l'air chaud comme un sèche-cheveux : les fils rouges transmettent l'essentiel de leur énergie par rayonnement infrarouge à travers l'air."
+    explanations:
+      age_5_7: "L'électricité se faufile dans des fils très fins et rugueux dans le grille-pain ou le sèche-cheveux : les fils chauffent si fort qu'ils brillent en orange et grillent le pain !"
+      age_8_10: "Des fils métalliques spéciaux freinent les charges électriques et transforment l'électricité en chaleur jusqu'à rougir et rayonner vers le pain."
+      age_11_13: "Quand le courant traverse un fil de Nichrome très résistant, les électrons percutent les atomes du métal (effet Joule), chauffant le fil jusqu'à émettre du rouge visible et de l'infrarouge."
+      high_school: "La puissance dissipée par effet Joule vaut $P = I^2 R = V^2 / R$. Par la loi de Stefan-Boltzmann ($P_{\\text{rad}} = \\epsilon \\sigma A T^4$), un fil porté à $\\sim 900\\,\\text{K}$ rayonne un fort flux infrarouge qui dore le pain."
+      undergrad: "La dissipation ohmique locale vaut $\\mathbf{J}\\cdot\\mathbf{E} = \\sigma |\\mathbf{E}|^2$ (collisions électrons-phonons) et le spectre d'émission suit la loi de Planck $B_\\lambda(T)$ avec un pic $\\lambda_{\\max} = b/T$ (Wien) dans le proche infrarouge."
+    observables:
+      toaster::glowing_red_heating_coils: "Les fins rubans de Nichrome dans les fentes rougissent en quelques secondes dès qu'on abaisse le levier."
+      hair_dryer::hot_air_nozzle_blast: "Un ventilateur pousse l'air sur une résistance chauffante en spirale et projette un jet brûlant."
+    callouts:
+      nichrome_coil:
+        age_5_7: "Le fil serré brille et chauffe fort"
+        age_8_10: "Le fil résistant transforme le courant en chaleur"
+        age_11_13: "Résistance en Nichrome (effet Joule)"
+        high_school: "Dissipation résistive $P = I^2 R$"
+        undergrad: "Chauffage ohmique $\\mathbf{J}\\cdot\\mathbf{E}$ ($T \\approx 900\\,\\text{K}$)"
+      ir_radiation:
+        age_5_7: "La lueur chaude traverse l'air vers le pain"
+        age_8_10: "Des rayons de chaleur invisibles dorent le pain"
+        age_11_13: "Rayonnement thermique infrarouge et rouge"
+        high_school: "Flux rayonné $P \\propto \\epsilon \\sigma A T^4$"
+        undergrad: "Émission de Planck proche IR ($\\lambda_{\\max} \\approx 3\\,\\mu\\text{m}$)"
+
+  lcd_polarization:
+    title: "Polarisation de la lumière & écrans LCD"
+    safety_rules: []
+    common_myths:
+      - "Un écran de télé ou d'ordinateur ne s'assombrit pas avec des lunettes polarisées parce que sa luminosité baisse : l'écran émet une lumière polarisée linéairement, que le filtre des lunettes bloque lorsqu'on le tourne à 90 degrés."
+    explanations:
+      age_5_7: "La lumière d'un écran gigote dans un seul sens, comme une corde à sauter à travers une barrière : si tu tournes des lunettes spéciales sur le côté, la barrière bloque la lumière !"
+      age_8_10: "Les écrans placent de minuscules cristaux liquides entre deux filtres croisés : un petit signal électrique tord les cristaux pixel par pixel pour laisser passer ou bloquer la lumière."
+      age_11_13: "La lumière est une onde transversale. Dans un écran LCD, le rétroéclairage traverse un premier polariseur, une cellule de cristaux liquides qui fait pivoter la polarisation selon la tension, puis un analyseur."
+      high_school: "Lorsque de la lumière polarisée d'intensité $I_0$ traverse un polariseur incliné d'un angle $\\theta$, l'intensité transmise suit la loi de Malus : $I = I_0 \\cos^2\\theta$. À $\\theta = 90^\\circ$, l'écran paraît noir."
+      undergrad: "Les cristaux liquides nématiques torsadés présentent une biréfringence commandée en tension ($\\Delta n = n_e - n_o$), modulant le vecteur de Jones entre polariseurs croisés ($I/I_0 = \\cos^2\\theta$)."
+    observables:
+      tv_screen::darkening_through_polarized_glasses: "Un téléviseur ou moniteur lumineux devient totalement noir vu à travers des lunettes polarisées tournées à 90 degrés."
+      laptop_screen::polarized_backlight_display: "Un écran d'ordinateur plat émet une lumière polarisée contrôlée pixel par pixel."
+    callouts:
+      first_polarizer:
+        age_5_7: "La 1re fente aligne les vagues"
+        age_8_10: "Le filtre ne garde qu'une direction d'onde"
+        age_11_13: "Polariseur linéaire d'entrée"
+        high_school: "Polarisation linéaire selon $\\hat{e}_1$"
+        undergrad: "Polariseur arrière ($\\mathbf{E} \\parallel \\hat{x}$)"
+      liquid_crystal:
+        age_5_7: "Un petit twist électrique tourne la vague"
+        age_8_10: "Les cristaux liquides tordent la lumière"
+        age_11_13: "Cellule à cristaux liquides commandée"
+        high_school: "Fait pivoter l'angle de polarisation $\\theta$"
+        undergrad: "Couche nématique biréfringente ($\\Delta n(V)$)"
+      analyzer:
+        age_5_7: "La 2e fente laisse passer ou bloque"
+        age_8_10: "Le filtre croisé règle la brillance du pixel"
+        age_11_13: "Analyseur polarisant de sortie"
+        high_school: "Loi de Malus : $I = I_0 \\cos^2\\theta$"
+        undergrad: "Analyseur croisé transmet $I_0\\cos^2\\theta$"
+
+  aerodynamic_lift:
+    title: "Portance aérodynamique & déviation de l'air"
+    safety_rules:
+      - "Ne fais jamais voler de cerf-volant près des lignes électriques ou pendant un orage."
+    common_myths:
+      - "L'air qui passe au-dessus et en dessous d'une aile n'a PAS besoin de « se retrouver en même temps » au bord arrière : la portance naît parce que l'aile inclinée et profilée dévie l'air vers le bas tout en créant une dépression au-dessus."
+    explanations:
+      age_5_7: "Un cerf-volant penché ou une aile d'avion pousse l'air vers le bas, et en retour l'air pousse l'aile vers le haut pour la faire voler !"
+      age_8_10: "Quand le vent glisse sur un cerf-volant ou une aile courbe, l'air accélère au-dessus (pression plus basse) et est renvoyé vers le bas derrière l'aile, créant une force qui soulève."
+      age_11_13: "La portance s'explique par deux vues liées du même écoulement : action-réaction de Newton (l'aile dévie l'air vers le bas) et différence de pression (air plus rapide et pression plus faible sur l'extrados)."
+      high_school: "La portance croît avec la masse volumique de l'air $\\rho$, la vitesse au carré $v^2$, la surface $A$ et le coefficient $C_L$ : $L = \\frac{1}{2}\\rho v^2 A C_L$, équilibrant le poids $mg$ en vol horizontal."
+      undergrad: "En écoulement potentiel 2D avec condition de Kutta au bord de fuite, la circulation liée $\\Gamma$ donne la portance par unité d'envergure $L' = \\rho v_\\infty \\Gamma$ (Kutta-Joukowski), associée au flux de quantité de mouvement descendant."
+    observables:
+      kite::rising_in_wind: "Un cerf-volant incliné face au vent tend sa ficelle et s'élève dans le ciel."
+      airplane::wings_generating_lift: "Les ailes profilées portent des avions de plusieurs centaines de tonnes dans les airs."
+    callouts:
+      low_pressure_top:
+        age_5_7: "L'air rapide en haut pousse moins"
+        age_8_10: "Air plus rapide = pression plus basse dessus"
+        age_11_13: "Écoulement accéléré, dépression sur l'extrados"
+        high_school: "Dépression au-dessus ($P_{\\text{haut}} < P_{\\text{bas}}$)"
+        undergrad: "Circulation liée $\\Gamma$ accélère l'extrados"
+      downwash:
+        age_5_7: "L'aile pousse l'air en bas -> l'air la soulève !"
+        age_8_10: "L'air dévié vers le bas crée la portance"
+        age_11_13: "Déviation de quantité de mouvement (downwash)"
+        high_school: "Portance $L = \\frac{1}{2}\\rho v^2 A C_L$"
+        undergrad: "Kutta-Joukowski $L' = \\rho v_\\infty \\Gamma$"

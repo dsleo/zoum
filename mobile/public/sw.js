@@ -1,4 +1,4 @@
-const CACHE_NAME = "mechanism-atlas-mobile-v7";
+const CACHE_NAME = "mechanism-atlas-mobile-v8";
 const MODEL_CACHE = "mechanism-atlas-models-v3";
 
 const PRECACHE = [
@@ -9,7 +9,8 @@ const PRECACHE = [
   "./edge-bundle/canon.json",
   "./edge-bundle/observable_index.json",
   "./edge-bundle/stage1_objects.json",
-  "./edge-bundle/stage2_states.json"
+  "./edge-bundle/stage2_states.json",
+  "./edge-bundle/fr.json"
 ];
 
 self.addEventListener("install", (event) => {

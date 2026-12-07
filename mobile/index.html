@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#11161d" />
-    <title>Mechanism Atlas — Mobile Camera Science Explainer</title>
+    <title>Atlas des Mécanismes — Science en Caméra Mobile</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,9 +22,9 @@
   <body>
     <div class="phone-shell" id="phone-shell">
       <!-- FULL-BLEED CAMERA VIEWFINDER -->
-      <main class="viewfinder" id="viewfinder" aria-label="Camera viewfinder">
+      <main class="viewfinder" id="viewfinder" aria-label="Viseur caméra">
         <video id="camera-video" class="camera-media" playsinline muted hidden></video>
-        <img id="captured-photo" class="camera-media" alt="Captured photo for analysis" hidden />
+        <img id="captured-photo" class="camera-media" alt="Photo capturée pour analyse" hidden />
         <canvas id="sim-canvas" class="camera-media" width="390" height="844" hidden></canvas>
 
         <!-- Center optical reticle -->
@@ -35,7 +35,7 @@
 
         <!-- Tap-Anywhere MobileCLIP optical scan ring -->
         <div class="tap-scan-ring" id="tap-scan-ring" hidden>
-          <span class="tap-scan-label" id="tap-scan-label">Scanning…</span>
+          <span class="tap-scan-label" id="tap-scan-label">Analyse…</span>
         </div>
 
         <!-- True Box-Locked 2D AR Overlay pinned directly onto detected track.box -->
@@ -51,32 +51,32 @@
           <!-- Box-locked schematic card positioned directly over the object -->
           <div class="ar-locked-card" id="ar-locked-card">
             <div class="ar-svg-wrap" id="ar-svg-wrap">
-              <img id="ar-svg-img" class="ar-svg-img" alt="Mechanism AR primitive schematic" />
+              <img id="ar-svg-img" class="ar-svg-img" alt="Schéma AR du mécanisme" />
               <div class="ar-pins-layer" id="ar-pins-layer"></div>
             </div>
           </div>
 
           <!-- Active Pin Caption Pill (zero overlap on schematic in Focus mode!) -->
           <div class="ar-focus-caption" id="ar-focus-caption" hidden>
-            <button type="button" class="caption-nav-btn" id="btn-pin-prev" aria-label="Previous pin">&lsaquo;</button>
+            <button type="button" class="caption-nav-btn" id="btn-pin-prev" aria-label="Point précédent">&lsaquo;</button>
             <button type="button" class="caption-body-btn" id="btn-caption-speak">
               <span class="caption-num" id="caption-num">1</span>
-              <span class="caption-text" id="caption-text">Soaks up heat inside</span>
+              <span class="caption-text" id="caption-text">Absorbe la chaleur à l'intérieur</span>
             </button>
-            <button type="button" class="caption-nav-btn" id="btn-pin-next" aria-label="Next pin">&rsaquo;</button>
+            <button type="button" class="caption-nav-btn" id="btn-pin-next" aria-label="Point suivant">&rsaquo;</button>
           </div>
 
           <!-- Compact floating AR controls bar (Live Track / Freeze + X-Ray Opacity + Pins) -->
           <div class="ar-controls-bar" id="ar-controls-bar">
             <button type="button" class="ar-chip-btn is-live" id="btn-live-track">
-              Live AR
+              AR direct
             </button>
-            <label class="xray-control" aria-label="X-Ray overlay opacity">
-              <span>X-Ray</span>
+            <label class="xray-control" aria-label="Opacité du schéma rayon X">
+              <span>Rayon X</span>
               <input type="range" id="xray-opacity" min="25" max="100" value="88" />
             </label>
             <button type="button" class="ar-chip-btn" id="btn-toggle-callouts">
-              Pins: Focus
+              Points : Focus
             </button>
           </div>
         </div>
@@ -85,7 +85,7 @@
         <header class="top-hud">
           <div class="status-pill" id="status-pill">
             <span class="status-dot" id="status-dot"></span>
-            <span class="status-text" id="status-text">Ready…</span>
+            <span class="status-text" id="status-text">Prêt…</span>
           </div>
 
           <div class="hud-actions">
@@ -93,13 +93,13 @@
               type="button"
               class="hud-age-btn"
               id="btn-hud-age"
-              aria-label="Change explorer age filter"
-              title="Explorer Age Filter"
+              aria-label="Changer l'âge de l'explorateur"
+              title="Filtre d'âge"
             >
               11–13
             </button>
 
-            <label class="hud-icon-btn" for="photo-input" aria-label="Capture or pick photo" title="Analyze Photo">
+            <label class="hud-icon-btn" for="photo-input" aria-label="Prendre ou choisir une photo" title="Analyser une photo">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                 <circle cx="12" cy="13" r="4"/>
@@ -117,8 +117,8 @@
               type="button"
               class="hud-icon-btn"
               id="btn-open-map"
-              aria-label="Open mechanism map"
-              title="Mechanism Map"
+              aria-label="Ouvrir la carte des mécanismes"
+              title="Carte des mécanismes"
             >
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="5" cy="12" r="2.5"/>
@@ -131,67 +131,67 @@
         </header>
 
         <!-- AGE-FIRST ONBOARDING / LAUNCH OVERLAY -->
-        <section class="launch-card" id="launch-card" aria-label="Start camera capture">
+        <section class="launch-card" id="launch-card" aria-label="Démarrer la caméra">
           <div class="launch-mark" aria-hidden="true"></div>
-          <h1 class="launch-title">Everyday Mechanism Atlas</h1>
+          <h1 class="launch-title">Atlas des Mécanismes</h1>
           <p class="launch-copy">
-            Choose an explorer age so your camera only surfaces phenomena that make sense
-            at that level—zero visual overload.
+            Choisissez un âge d'explorateur pour que la caméra ne révèle que les phénomènes
+            adaptés à ce niveau — sans surcharge visuelle.
           </p>
 
           <!-- Age-First Profile Selector -->
-          <div class="age-picker-card" role="group" aria-label="Explorer age band">
+          <div class="age-picker-card" role="group" aria-label="Tranche d'âge de l'explorateur">
             <div class="age-picker-head">
-              <span class="age-picker-eyebrow">Who is exploring?</span>
-              <span class="age-picker-count" id="age-picker-count">– mechanisms</span>
+              <span class="age-picker-eyebrow">Qui explore ?</span>
+              <span class="age-picker-count" id="age-picker-count">– mécanismes</span>
             </div>
             <div class="age-pills" id="launch-age-pills">
               <button type="button" class="age-pill" data-age-idx="0">5–7</button>
               <button type="button" class="age-pill" data-age-idx="1">8–10</button>
               <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
-              <button type="button" class="age-pill" data-age-idx="3">HS</button>
-              <button type="button" class="age-pill" data-age-idx="4">UG</button>
+              <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
+              <button type="button" class="age-pill" data-age-idx="4">Fac</button>
             </div>
             <p class="age-picker-tagline" id="age-picker-tagline">
-              Adds microwaves, thin films &amp; full household physics
+              Ajoute micro-ondes, bulles irisées &amp; physique de la maison
             </p>
           </div>
 
           <div class="launch-actions">
             <button type="button" class="btn-primary" id="btn-start-camera">
-              Start Rear Camera
+              Lancer la caméra arrière
             </button>
             <label class="btn-secondary" for="photo-input">
-              Snap / Pick Photo
+              Prendre / choisir une photo
             </label>
             <button type="button" class="btn-ghost" id="btn-start-sim">
-              Preview with Live Tracker Feed
+              Aperçu avec scène simulée
             </button>
           </div>
           <p class="launch-footnote" id="launch-footnote">
-            Live Stage 1 (15 everyday objects) + Tap-Anywhere MobileCLIP-S0 (all 37 objects) · 100% on-device
+            Détection directe (15 objets) + Scan tactile MobileCLIP-S0 (37 objets) · 100 % sur l'appareil
           </p>
         </section>
 
         <!-- QUICK AGE PICKER POPOVER (from Top HUD) -->
-        <section class="age-popover" id="age-popover" aria-label="Switch explorer age" hidden>
+        <section class="age-popover" id="age-popover" aria-label="Changer l'âge de l'explorateur" hidden>
           <div class="stage2-top">
-            <span class="stage2-badge">Explorer Age Filter</span>
-            <button type="button" class="pill-close" id="btn-close-age-popover" aria-label="Close">&times;</button>
+            <span class="stage2-badge">Filtre d'âge</span>
+            <button type="button" class="pill-close" id="btn-close-age-popover" aria-label="Fermer">&times;</button>
           </div>
           <p class="age-popover-copy">
-            Filters camera dots &amp; sets default explanation depth.
+            Filtre les points caméra et règle la profondeur d'explication par défaut.
           </p>
           <div class="age-pills" id="hud-age-pills">
             <button type="button" class="age-pill" data-age-idx="0">5–7</button>
             <button type="button" class="age-pill" data-age-idx="1">8–10</button>
             <button type="button" class="age-pill" data-age-idx="2">11–13</button>
-            <button type="button" class="age-pill" data-age-idx="3">HS</button>
-            <button type="button" class="age-pill" data-age-idx="4">UG</button>
+            <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
+            <button type="button" class="age-pill" data-age-idx="4">Fac</button>
           </div>
           <div class="age-popover-footer">
-            <span id="age-popover-summary">Showing 16 mechanisms</span>
-            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Corpus: All</button>
+            <span id="age-popover-summary">19 mécanismes affichés</span>
+            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Corpus : Tous</button>
           </div>
         </section>
 
@@ -205,39 +205,39 @@
 
         <!-- CALIBRATED ABSTENTION PILL -->
         <div class="abstention-pill" id="abstention-pill" role="status" hidden>
-          <span class="abstention-tag">Unvetted</span>
+          <span class="abstention-tag">Non répertorié</span>
           <div class="abstention-copy">
-            <strong>Not in the vetted science map yet.</strong>
-            <span id="abstention-detail">Tap a pulsing anchor dot or snap a photo of a tracked object.</span>
+            <strong>Pas encore dans la carte scientifique.</strong>
+            <span id="abstention-detail">Touchez un point lumineux ou prenez une photo d'un objet suivi.</span>
           </div>
-          <button type="button" class="pill-close" id="btn-close-abstention" aria-label="Dismiss">&times;</button>
+          <button type="button" class="pill-close" id="btn-close-abstention" aria-label="Fermer">&times;</button>
         </div>
 
         <!-- STAGE 2 MULTI-STATE DISAMBIGUATION SHEET -->
         <section
           class="stage2-sheet"
           id="stage2-sheet"
-          aria-label="Visual state disambiguation"
+          aria-label="Choix de l'état observé"
           hidden
         >
           <div class="stage2-top">
-            <span class="stage2-badge" id="stage2-badge">Stage 2 · State Match</span>
-            <button type="button" class="pill-close" id="btn-close-stage2" aria-label="Close">&times;</button>
+            <span class="stage2-badge" id="stage2-badge">Étape 2 · État observé</span>
+            <button type="button" class="pill-close" id="btn-close-stage2" aria-label="Fermer">&times;</button>
           </div>
-          <h2 class="stage2-heading" id="stage2-heading">Select what you see</h2>
+          <h2 class="stage2-heading" id="stage2-heading">Choisissez ce que vous voyez</h2>
           <div class="stage2-list" id="stage2-list"></div>
         </section>
 
         <!-- BOTTOM CAMERA CONTROL DOCK -->
         <footer class="bottom-dock" id="bottom-dock" hidden>
           <button type="button" class="dock-btn" id="btn-switch-source">
-            Home
+            Accueil
           </button>
-          <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Inspect centered object">
+          <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Inspecter l'objet au centre">
             <span></span>
           </button>
           <button type="button" class="dock-btn" id="btn-dock-map">
-            Graph (<span id="dock-node-count">16</span>)
+            Carte (<span id="dock-node-count">19</span>)
           </button>
         </footer>
       </main>
@@ -246,16 +246,16 @@
       <aside
         class="inspector-sheet"
         id="inspector-sheet"
-        aria-label="Mechanism explanation"
+        aria-label="Explication du mécanisme"
         data-snap="closed"
         hidden
       >
         <div class="sheet-chrome" id="sheet-chrome">
           <div class="sheet-handle" aria-hidden="true"></div>
           <div class="sheet-chrome-actions">
-            <button type="button" class="sheet-action-btn" id="btn-expand-sheet">Expand</button>
-            <button type="button" class="sheet-ghost-btn" id="btn-wrong-object" hidden>Wrong object?</button>
-            <button type="button" class="sheet-action-btn" id="btn-close-sheet">Close</button>
+            <button type="button" class="sheet-action-btn" id="btn-expand-sheet">Agrandir</button>
+            <button type="button" class="sheet-ghost-btn" id="btn-wrong-object" hidden>Mauvais objet ?</button>
+            <button type="button" class="sheet-action-btn" id="btn-close-sheet">Fermer</button>
           </div>
         </div>
 
@@ -263,39 +263,39 @@
           <!-- 1. SAFETY GATE FIRST -->
           <div class="safety-gate" id="safety-gate" hidden>
             <div class="safety-head">
-              <span class="safety-badge" id="safety-badge">CAUTION</span>
-              <span>Safety Gate First</span>
+              <span class="safety-badge" id="safety-badge">PRUDENCE</span>
+              <span>Sécurité d'abord</span>
             </div>
             <ul class="safety-list" id="safety-list"></ul>
           </div>
 
           <!-- 2. MECHANISM HEADER -->
           <div class="mech-meta">
-            <span class="meta-pill" id="meta-domain">Heat &amp; Matter</span>
-            <span class="meta-pill" id="meta-audit">AI Draft</span>
-            <span class="meta-pill" id="meta-age">Age 10+</span>
+            <span class="meta-pill" id="meta-domain">Chaleur &amp; Matière</span>
+            <span class="meta-pill" id="meta-audit">Brouillon IA</span>
+            <span class="meta-pill" id="meta-age">Dès 10 ans</span>
           </div>
-          <h2 class="mech-title" id="mech-title">Mechanism Title</h2>
+          <h2 class="mech-title" id="mech-title">Titre du mécanisme</h2>
           <p class="trigger-pill" id="trigger-pill" hidden></p>
 
           <!-- Voice Read-Aloud + Guided AR Pin Tour controls (always above fold!) -->
           <div class="audio-bar" id="audio-bar">
             <button type="button" class="audio-btn is-primary" id="btn-listen">
               <span aria-hidden="true">&#128266;</span>
-              <span id="btn-listen-label">Listen</span>
+              <span id="btn-listen-label">Écouter</span>
             </button>
             <button type="button" class="audio-btn" id="btn-tour-pins" hidden>
               <span aria-hidden="true">&#9654;</span>
-              <span id="btn-tour-label">Tour Pins</span>
+              <span id="btn-tour-label">Visite guidée</span>
             </button>
             <span class="audio-status" id="audio-status" hidden></span>
           </div>
 
           <!-- 3. 5-TIER DEPTH SLIDER -->
-          <section class="tier-block" aria-label="5-tier explanation depth">
+          <section class="tier-block" aria-label="Profondeur d'explication à 5 niveaux">
             <div class="tier-block-head">
-              <span class="section-eyebrow">Depth Projection</span>
-              <span class="tier-sync-label" id="tier-sync-label">Live-syncing AR pins &amp; text</span>
+              <span class="section-eyebrow">Niveau d'explication</span>
+              <span class="tier-sync-label" id="tier-sync-label">Synchro points AR &amp; texte</span>
             </div>
             <input
               type="range"
@@ -304,14 +304,14 @@
               max="4"
               step="1"
               value="2"
-              aria-label="Explanation depth tier"
+              aria-label="Curseur de niveau d'explication"
             />
-            <div class="tier-buttons" role="radiogroup" aria-label="Explanation depth tiers">
+            <div class="tier-buttons" role="radiogroup" aria-label="Niveaux d'explication">
               <button type="button" class="tier-btn" data-tier="0">5–7</button>
               <button type="button" class="tier-btn" data-tier="1">8–10</button>
               <button type="button" class="tier-btn is-active" data-tier="2">11–13</button>
-              <button type="button" class="tier-btn" data-tier="3">HS</button>
-              <button type="button" class="tier-btn" data-tier="4">UG</button>
+              <button type="button" class="tier-btn" data-tier="3">Lycée</button>
+              <button type="button" class="tier-btn" data-tier="4">Fac</button>
             </div>
             <article class="explanation-text" id="explanation-text"></article>
           </section>
@@ -319,22 +319,22 @@
           <!-- 4. COMMON MYTH CALLOUT -->
           <details class="myth-box" id="myth-box" open>
             <summary class="myth-head">
-              <span class="myth-pill">Common Myth</span>
-              <span>What actually happens</span>
+              <span class="myth-pill">Idée reçue</span>
+              <span>Ce qui se passe vraiment</span>
             </summary>
             <ul class="myth-list" id="myth-list"></ul>
           </details>
 
           <!-- 5. SHARED-MECHANISM OBSERVABLES & WONDER HUNT -->
           <section class="sheet-section">
-            <h3 class="section-eyebrow">Also Explains</h3>
+            <h3 class="section-eyebrow">Explique aussi</h3>
             <div class="wonder-hunt-card" id="wonder-hunt-card" hidden>
               <div class="wonder-hunt-copy">
-                <span class="wonder-hunt-tag">Find Another One!</span>
+                <span class="wonder-hunt-tag">Trouve un autre exemple !</span>
                 <p id="wonder-hunt-text"></p>
               </div>
               <button type="button" class="wonder-hunt-btn" id="btn-wonder-hunt">
-                Hunt with Camera
+                Chercher à la caméra
               </button>
             </div>
             <div class="observable-cards" id="observable-cards"></div>
@@ -342,38 +342,38 @@
 
           <!-- 6. PREREQUISITES & UNLOCKS -->
           <section class="sheet-section">
-            <h3 class="section-eyebrow">Prerequisite DAG</h3>
+            <h3 class="section-eyebrow">Graphe des prérequis</h3>
             <div class="dag-chip-row" id="prereq-row"></div>
             <div class="dag-chip-row" id="unlocks-row"></div>
           </section>
 
           <!-- 7. PROVENANCE & SOURCES -->
           <details class="provenance-box">
-            <summary>Provenance &amp; Citations</summary>
+            <summary>Sources &amp; vérification</summary>
             <div class="provenance-body" id="provenance-body"></div>
           </details>
         </div>
       </aside>
 
       <!-- FULL-SCREEN MOBILE MECHANISM MAP & SEARCH SHEET -->
-      <section class="map-sheet" id="map-sheet" aria-label="Mechanism graph map" hidden>
+      <section class="map-sheet" id="map-sheet" aria-label="Carte des mécanismes" hidden>
         <header class="map-sheet-header">
           <div>
-            <h2>Mechanism Graph</h2>
-            <p id="map-sheet-subtitle">16 mechanisms · 36 everyday states</p>
+            <h2>Carte des mécanismes</h2>
+            <p id="map-sheet-subtitle">19 mécanismes · 43 états du quotidien</p>
           </div>
-          <button type="button" class="sheet-action-btn" id="btn-close-map">Done</button>
+          <button type="button" class="sheet-action-btn" id="btn-close-map">Terminé</button>
         </header>
         <div class="map-search-wrap">
           <input
             type="search"
             id="map-search-input"
-            placeholder="Search fridge, sky, microwave, straw…"
+            placeholder="Chercher frigo, ciel, micro-ondes, paille…"
             autocomplete="off"
           />
           <label class="map-age-toggle">
             <input type="checkbox" id="map-show-all-ages" />
-            <span>Show advanced ages</span>
+            <span>Afficher tous les âges</span>
           </label>
         </div>
         <div class="map-sheet-body" id="map-sheet-body"></div>

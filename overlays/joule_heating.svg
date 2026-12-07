@@ -17,6 +17,6 @@
   </g>
   <!-- Toasting bread / heated air target -->
   <rect x="468" y="96" width="54" height="206" rx="16" fill="rgba(232,174,108,0.45)" stroke="#f5cfa0" stroke-width="2.5"/>
-  <text x="122" y="340" fill="#ffb18a" font-family="system-ui, sans-serif" font-size="13" font-weight="600">NICHROME COIL (~700 °C)</text>
-  <text x="345" y="340" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="13" font-weight="600">INFRARED RADIATION</text>
+  <text x="110" y="340" fill="#ffb18a" font-family="system-ui, sans-serif" font-size="13" font-weight="600">RÉSISTANCE (~700 °C)</text>
+  <text x="318" y="340" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="13" font-weight="600">RAYONNEMENT INFRAROUGE</text>
 </svg>
