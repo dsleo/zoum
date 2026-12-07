@@ -1,19 +1,19 @@
 {
   "name": "mechanism-atlas-mobile",
   "private": true,
-  "version": "0.3.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Mobile-first camera-capture science explainer with iOS-safe on-device TF.js MobileNetV2 SSD Stage 1 detection, 1-Euro IoU tracking, 2D AR overlays, and 5-tier explanations.",
+  "description": "Mobile-first camera-capture science explainer with MediaPipe EfficientDet-Lite2 Stage 1 detection, age-first filtering, 1-Euro IoU tracking, and box-locked live-follow 2D AR overlays.",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sync:mediapipe": "mkdir -p public/mediapipe && cp -R node_modules/@mediapipe/tasks-vision/wasm/* public/mediapipe/"
   },
   "dependencies": {
-    "@tensorflow-models/coco-ssd": "^2.2.3",
-    "@tensorflow/tfjs": "^4.22.0"
+    "@mediapipe/tasks-vision": "^0.10.21"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

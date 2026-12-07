@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Stage1ObjectEntry, Stage2StateCandidate } from "../types.ts";
 import {
+  computeBoxLockedOverlayRect,
   evaluateStage2Scores,
   formatScienceText,
+  isObjectAllowedForAge,
   mapDetectorLabelToOntology,
   mapVideoBoxToViewport,
   padNormalizedBox,
+  passesDetectionGuard,
   resolveCalloutLabel
 } from "./pipeline.ts";
 
@@ -15,6 +18,7 @@ const SAMPLE_STAGE1: Stage1ObjectEntry[] = [
     display_name: "Refrigerator",
     synonyms: ["fridge"],
     detector_aliases: ["refrigerator"],
+    min_age: 10,
     state_count: 1,
     requires_stage2: false,
     direct_mechanism_id: "vapor_compression_cycle"
@@ -24,9 +28,20 @@ const SAMPLE_STAGE1: Stage1ObjectEntry[] = [
     display_name: "Glass of Water",
     synonyms: ["tumbler", "drinking glass"],
     detector_aliases: ["cup", "wine glass"],
+    min_age: 8,
     state_count: 2,
     requires_stage2: true,
     direct_mechanism_id: null
+  },
+  {
+    object: "metal_spoon",
+    display_name: "Metal Spoon",
+    synonyms: ["soup spoon"],
+    detector_aliases: ["spoon"],
+    min_age: 6,
+    state_count: 1,
+    requires_stage2: false,
+    direct_mechanism_id: "heat_conduction"
   }
 ];
 
@@ -37,6 +52,7 @@ const SAMPLE_STAGE2: Stage2StateCandidate[] = [
     clip_prompt: "a photo of glass of water: straw appears bent at waterline.",
     mechanism_id: "refraction_and_dispersion",
     mechanism_title: "Refraction & Chromatic Dispersion",
+    min_age: 8,
     status: "ai_draft"
   },
   {
@@ -45,15 +61,48 @@ const SAMPLE_STAGE2: Stage2StateCandidate[] = [
     clip_prompt: "a photo of glass of water: water beads on outside of iced glass.",
     mechanism_id: "phase_change_latent_heat",
     mechanism_title: "Phase Change & Latent Heat",
+    min_age: 8,
     status: "ai_draft"
   }
 ];
 
-describe("Stage 1 & Stage 2 Ontology Pipeline", () => {
-  it("maps COCO detector aliases, synonyms, and canonical IDs deterministically", () => {
+describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
+  it("maps tightened COCO detector aliases, synonyms, and canonical IDs deterministically", () => {
     expect(mapDetectorLabelToOntology("cup", SAMPLE_STAGE1)?.object).toBe("glass_of_water");
     expect(mapDetectorLabelToOntology("fridge", SAMPLE_STAGE1)?.object).toBe("refrigerator");
     expect(mapDetectorLabelToOntology("bicycle", SAMPLE_STAGE1)).toBeNull();
+  });
+
+  it("filters objects cleanly by selected Explorer Age profile", () => {
+    const fridge = SAMPLE_STAGE1[0]; // min_age 10
+    const spoon = SAMPLE_STAGE1[2]; // min_age 6
+
+    expect(isObjectAllowedForAge(spoon, 7)).toBe(true);
+    expect(isObjectAllowedForAge(fridge, 7)).toBe(false);
+    expect(isObjectAllowedForAge(fridge, 10)).toBe(true);
+  });
+
+  it("enforces per-class confidence thresholds and geometry priors to cut false positives", () => {
+    // Low-confidence fridge rejected
+    expect(passesDetectionGuard("refrigerator", 0.34, { x: 0.1, y: 0.1, w: 0.3, h: 0.5 })).toBe(
+      false
+    );
+    // Flat horizontal box falsely called fridge rejected (w/h = 3.0 > 2.1)
+    expect(passesDetectionGuard("refrigerator", 0.72, { x: 0.1, y: 0.2, w: 0.6, h: 0.2 })).toBe(
+      false
+    );
+    // Genuine upright fridge passes
+    expect(passesDetectionGuard("refrigerator", 0.65, { x: 0.1, y: 0.1, w: 0.35, h: 0.6 })).toBe(
+      true
+    );
+  });
+
+  it("computes Box-Locked 2D overlay rect hugging the detected object safely above bottom sheet", () => {
+    const rect = computeBoxLockedOverlayRect({ x: 0.08, y: 0.2, w: 0.34, h: 0.4 });
+    expect(rect.x).toBeGreaterThanOrEqual(0.04);
+    expect(rect.y).toBeGreaterThanOrEqual(0.12);
+    expect(rect.y + rect.h).toBeLessThanOrEqual(0.4701);
+    expect(rect.w).toBeGreaterThanOrEqual(0.56);
   });
 
   it("pads bounding boxes by 10% while clamping within [0..1]", () => {
@@ -105,7 +154,6 @@ describe("Stage 1 & Stage 2 Ontology Pipeline", () => {
   });
 
   it("projects landscape camera coordinates accurately onto portrait phone cover viewports", () => {
-    // 1280x720 video displayed in 390x844 portrait container (object-fit: cover crops sides)
     const centered = mapVideoBoxToViewport(
       { x: 0.4, y: 0.3, w: 0.2, h: 0.4 },
       1280,
@@ -113,11 +161,9 @@ describe("Stage 1 & Stage 2 Ontology Pipeline", () => {
       390,
       844
     );
-    // Center stays horizontally centered around 0.5, vertical coordinates stay exact
     expect(centered.x + centered.w / 2).toBeCloseTo(0.5, 2);
     expect(centered.y).toBeCloseTo(0.3, 2);
     expect(centered.h).toBeCloseTo(0.4, 2);
-    // Horizontal width expands relative to cropped viewport width
     expect(centered.w).toBeGreaterThan(0.5);
   });
 

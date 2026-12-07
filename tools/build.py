@@ -69,19 +69,17 @@ def _build_observable_index(nodes: list[MechanismNode]) -> list[dict]:
     return entries
 
 
-# Maps common COCO / Stage 1 detector class names to canonical ontology object IDs.
+# Tight, precision-oriented mapping from COCO detector labels to canonical ontology objects.
 COCO_DETECTOR_ALIASES: dict[str, list[str]] = {
     "refrigerator": ["refrigerator"],
     "microwave_oven": ["microwave"],
     "glass_of_water": ["cup", "wine glass"],
     "plastic_bottle": ["bottle"],
-    "metal_spoon": ["spoon", "fork", "knife"],
+    "metal_spoon": ["spoon"],
     "pot_of_water": ["bowl", "pot"],
     "cast_iron_pan": ["frying pan", "skillet"],
-    "induction_cooktop": ["oven", "stove"],
+    "induction_cooktop": ["oven"],
     "tea_kettle": ["kettle"],
-    "drinking_straw": ["cup", "straw"],
-    "wireless_charger": ["cell phone"],
 }
 
 
@@ -104,6 +102,7 @@ def _build_edge_stage_manifests(
                     "clip_prompt": f"a photo of {display_name.lower()}: {obs.visual_cue.lower()}",
                     "mechanism_id": node.id,
                     "mechanism_title": node.title,
+                    "min_age": node.min_age,
                     "status": node.audit.status,
                 }
             )
@@ -122,6 +121,7 @@ def _build_edge_stage_manifests(
                 "display_name": vocab_entry.get("display_name", obj_id),
                 "synonyms": vocab_entry.get("synonyms", []),
                 "detector_aliases": COCO_DETECTOR_ALIASES.get(obj_id, []),
+                "min_age": min(s["min_age"] for s in states),
                 "state_count": len(states),
                 "requires_stage2": len(states) > 1,
                 "direct_mechanism_id": states[0]["mechanism_id"]

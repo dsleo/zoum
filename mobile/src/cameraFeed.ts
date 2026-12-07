@@ -33,6 +33,11 @@ export const SIMULATED_MOBILE_OBJECTS: SimulatedStreamObject[] = [
     score: 0.82
   },
   {
+    ontologyObject: "metal_spoon",
+    baseBox: { x: 0.41, y: 0.52, w: 0.08, h: 0.14 },
+    score: 0.86
+  },
+  {
     ontologyObject: "sky",
     baseBox: { x: 0.12, y: 0.04, w: 0.76, h: 0.13 },
     score: 0.89
@@ -188,17 +193,23 @@ function roundRect(
  */
 export function sampleSimulatedDetections(
   timeMs: number,
-  stage1Objects: Stage1ObjectEntry[]
-): RawDetection[] {
+  stage1Objects: Stage1ObjectEntry[],
+  maxAge = 99
+): { detections: RawDetection[]; filteredByAgeCount: number } {
   const byId = new Map(stage1Objects.map((o) => [o.object, o]));
   const swayX = (Math.sin(timeMs / 950) * 4.5) / 390;
   const swayY = (Math.cos(timeMs / 1200) * 3.5) / 844;
 
   const detections: RawDetection[] = [];
+  let filteredByAgeCount = 0;
+
   for (const item of SIMULATED_MOBILE_OBJECTS) {
     const entry = byId.get(item.ontologyObject);
     if (!entry) continue;
-    // Inject deterministic high-frequency detector jitter (~±0.6% box noise)
+    if (entry.min_age > maxAge) {
+      filteredByAgeCount += 1;
+      continue;
+    }
     const jitterX = Math.sin(timeMs * 0.043 + item.baseBox.x * 20) * 0.006;
     const jitterY = Math.cos(timeMs * 0.051 + item.baseBox.y * 20) * 0.006;
     detections.push({
@@ -214,7 +225,7 @@ export function sampleSimulatedDetections(
       }
     });
   }
-  return detections;
+  return { detections, filteredByAgeCount };
 }
 
 export async function openRearCamera(videoEl: HTMLVideoElement): Promise<MediaStream> {

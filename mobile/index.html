@@ -33,17 +33,36 @@
         <!-- Stage 1 confirmed pulsing anchor dots -->
         <div class="anchor-layer" id="anchor-layer"></div>
 
-        <!-- Box-locked 2D AR Overlay pinned in upper viewport -->
+        <!-- True Box-Locked 2D AR Overlay pinned directly onto detected track.box -->
         <div class="ar-layer" id="ar-layer" hidden>
-          <div class="ar-card" id="ar-card">
-            <div class="ar-card-header">
-              <span class="ar-primitive-badge" id="ar-primitive-badge">cutaway_schematic · box_2d</span>
-              <button type="button" class="ar-chip-btn" id="btn-toggle-callouts">Hide pins</button>
-            </div>
+          <!-- Subtle optical bracket around the actual detected bounding box -->
+          <div class="ar-target-box" id="ar-target-box" hidden>
+            <span class="bracket tl"></span>
+            <span class="bracket tr"></span>
+            <span class="bracket bl"></span>
+            <span class="bracket br"></span>
+          </div>
+
+          <!-- Box-locked schematic card positioned directly over the object -->
+          <div class="ar-locked-card" id="ar-locked-card">
             <div class="ar-svg-wrap" id="ar-svg-wrap">
               <img id="ar-svg-img" class="ar-svg-img" alt="Mechanism AR primitive schematic" />
               <div class="ar-pins-layer" id="ar-pins-layer"></div>
             </div>
+          </div>
+
+          <!-- Compact floating AR controls bar (Live Track / Freeze + X-Ray Opacity + Pins) -->
+          <div class="ar-controls-bar" id="ar-controls-bar">
+            <button type="button" class="ar-chip-btn is-live" id="btn-live-track">
+              Live AR
+            </button>
+            <label class="xray-control" aria-label="X-Ray overlay opacity">
+              <span>X-Ray</span>
+              <input type="range" id="xray-opacity" min="25" max="100" value="88" />
+            </label>
+            <button type="button" class="ar-chip-btn" id="btn-toggle-callouts">
+              Hide pins
+            </button>
           </div>
         </div>
 
@@ -51,12 +70,22 @@
         <header class="top-hud">
           <div class="status-pill" id="status-pill">
             <span class="status-dot" id="status-dot"></span>
-            <span class="status-text" id="status-text">Initializing Edge Bundle…</span>
+            <span class="status-text" id="status-text">Ready…</span>
           </div>
 
           <div class="hud-actions">
+            <button
+              type="button"
+              class="hud-age-btn"
+              id="btn-hud-age"
+              aria-label="Change explorer age filter"
+              title="Explorer Age Filter"
+            >
+              11–13
+            </button>
+
             <label class="hud-icon-btn" for="photo-input" aria-label="Capture or pick photo" title="Analyze Photo">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg>
@@ -76,33 +105,43 @@
               aria-label="Open mechanism map"
               title="Mechanism Map"
             >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="5" cy="12" r="2.5"/>
                 <circle cx="19" cy="6" r="2.5"/>
                 <circle cx="19" cy="18" r="2.5"/>
                 <path d="M7.5 11.2 16.5 7M7.5 12.8 16.5 17"/>
               </svg>
             </button>
-
-            <button
-              type="button"
-              class="hud-corpus-btn"
-              id="btn-toggle-corpus"
-              aria-label="Toggle All vs Canon corpus"
-            >
-              All
-            </button>
           </div>
         </header>
 
-        <!-- CAMERA ONBOARDING / LAUNCH OVERLAY -->
+        <!-- AGE-FIRST ONBOARDING / LAUNCH OVERLAY -->
         <section class="launch-card" id="launch-card" aria-label="Start camera capture">
           <div class="launch-mark" aria-hidden="true"></div>
           <h1 class="launch-title">Everyday Mechanism Atlas</h1>
           <p class="launch-copy">
-            Point your phone camera at everyday objects to uncover vetted physical mechanisms
-            with on-device AI, 2D AR cutaways, and 5-tier explanations.
+            Choose an explorer age so your camera only surfaces phenomena that make sense
+            at that level—zero visual overload.
           </p>
+
+          <!-- Age-First Profile Selector -->
+          <div class="age-picker-card" role="group" aria-label="Explorer age band">
+            <div class="age-picker-head">
+              <span class="age-picker-eyebrow">Who is exploring?</span>
+              <span class="age-picker-count" id="age-picker-count">– mechanisms</span>
+            </div>
+            <div class="age-pills" id="launch-age-pills">
+              <button type="button" class="age-pill" data-age-idx="0">5–7</button>
+              <button type="button" class="age-pill" data-age-idx="1">8–10</button>
+              <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
+              <button type="button" class="age-pill" data-age-idx="3">HS</button>
+              <button type="button" class="age-pill" data-age-idx="4">UG</button>
+            </div>
+            <p class="age-picker-tagline" id="age-picker-tagline">
+              Adds microwaves, thin films &amp; full household physics
+            </p>
+          </div>
+
           <div class="launch-actions">
             <button type="button" class="btn-primary" id="btn-start-camera">
               Start Rear Camera
@@ -115,11 +154,33 @@
             </button>
           </div>
           <p class="launch-footnote" id="launch-footnote">
-            On-device TF.js MobileNetV2 SSD (~3.5 MB, WebGL) · Zero cloud frame uploads
+            On-device MediaPipe EfficientDet-Lite2 (INT8) · Cached locally · Zero cloud uploads
           </p>
         </section>
 
-        <!-- MINIMAL CENTER-RETICLE PILL (uncluttered viewfinder default) -->
+        <!-- QUICK AGE PICKER POPOVER (from Top HUD) -->
+        <section class="age-popover" id="age-popover" aria-label="Switch explorer age" hidden>
+          <div class="stage2-top">
+            <span class="stage2-badge">Explorer Age Filter</span>
+            <button type="button" class="pill-close" id="btn-close-age-popover" aria-label="Close">&times;</button>
+          </div>
+          <p class="age-popover-copy">
+            Filters camera dots &amp; sets default explanation depth.
+          </p>
+          <div class="age-pills" id="hud-age-pills">
+            <button type="button" class="age-pill" data-age-idx="0">5–7</button>
+            <button type="button" class="age-pill" data-age-idx="1">8–10</button>
+            <button type="button" class="age-pill" data-age-idx="2">11–13</button>
+            <button type="button" class="age-pill" data-age-idx="3">HS</button>
+            <button type="button" class="age-pill" data-age-idx="4">UG</button>
+          </div>
+          <div class="age-popover-footer">
+            <span id="age-popover-summary">Showing 16 mechanisms</span>
+            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Corpus: All</button>
+          </div>
+        </section>
+
+        <!-- MINIMAL CENTER-RETICLE PILL -->
         <button
           type="button"
           class="reticle-pill"
@@ -152,10 +213,10 @@
           <div class="stage2-list" id="stage2-list"></div>
         </section>
 
-        <!-- BOTTOM CAMERA CONTROL DOCK (visible when feed active & sheet closed) -->
+        <!-- BOTTOM CAMERA CONTROL DOCK -->
         <footer class="bottom-dock" id="bottom-dock" hidden>
           <button type="button" class="dock-btn" id="btn-switch-source">
-            Switch Feed
+            Home
           </button>
           <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Inspect centered object">
             <span></span>
@@ -166,7 +227,7 @@
         </footer>
       </main>
 
-      <!-- TAP-TO-INSPECT PEDAGOGICAL BOTTOM SHEET (38% peek -> 86% expanded) -->
+      <!-- TAP-TO-INSPECT PEDAGOGICAL BOTTOM SHEET -->
       <aside
         class="inspector-sheet"
         id="inspector-sheet"
@@ -178,7 +239,8 @@
           <div class="sheet-handle" aria-hidden="true"></div>
           <div class="sheet-chrome-actions">
             <button type="button" class="sheet-action-btn" id="btn-expand-sheet">Expand</button>
-            <button type="button" class="sheet-action-btn" id="btn-close-sheet">Resume Camera</button>
+            <button type="button" class="sheet-ghost-btn" id="btn-wrong-object" hidden>Wrong object?</button>
+            <button type="button" class="sheet-action-btn" id="btn-close-sheet">Close</button>
           </div>
         </div>
 
@@ -205,7 +267,7 @@
           <section class="tier-block" aria-label="5-tier explanation depth">
             <div class="tier-block-head">
               <span class="section-eyebrow">Depth Projection</span>
-              <span class="tier-sync-label" id="tier-sync-label">Syncs AR callout pins</span>
+              <span class="tier-sync-label" id="tier-sync-label">Live-syncing AR pins &amp; text</span>
             </div>
             <input
               type="range"
@@ -256,7 +318,7 @@
         </div>
       </aside>
 
-      <!-- FULL-SCREEN MOBILE MECHANISM MAP & SEARCH MODAL SHEET -->
+      <!-- FULL-SCREEN MOBILE MECHANISM MAP & SEARCH SHEET -->
       <section class="map-sheet" id="map-sheet" aria-label="Mechanism graph map" hidden>
         <header class="map-sheet-header">
           <div>
@@ -272,6 +334,10 @@
             placeholder="Search fridge, sky, microwave, straw…"
             autocomplete="off"
           />
+          <label class="map-age-toggle">
+            <input type="checkbox" id="map-show-all-ages" />
+            <span>Show advanced ages</span>
+          </label>
         </div>
         <div class="map-sheet-body" id="map-sheet-body"></div>
       </section>

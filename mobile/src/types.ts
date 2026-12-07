@@ -5,13 +5,63 @@ export type ExplanationTier =
   | "high_school"
   | "undergrad";
 
-export const TIER_LIST: ReadonlyArray<{ key: ExplanationTier; label: string; shortLabel: string }> = [
-  { key: "age_5_7", label: "Ages 5–7", shortLabel: "5–7" },
-  { key: "age_8_10", label: "Ages 8–10", shortLabel: "8–10" },
-  { key: "age_11_13", label: "Ages 11–13", shortLabel: "11–13" },
-  { key: "high_school", label: "High School", shortLabel: "HS" },
-  { key: "undergrad", label: "Undergrad", shortLabel: "UG" }
+export interface AgeProfile {
+  tier: ExplanationTier;
+  tierIndex: number;
+  label: string;
+  shortLabel: string;
+  maxAge: number;
+  tagline: string;
+}
+
+export const AGE_PROFILES: ReadonlyArray<AgeProfile> = [
+  {
+    tier: "age_5_7",
+    tierIndex: 0,
+    label: "Ages 5–7",
+    shortLabel: "5–7",
+    maxAge: 7,
+    tagline: "Everyday basics (heat, air, straws, magnets, light)"
+  },
+  {
+    tier: "age_8_10",
+    tierIndex: 1,
+    label: "Ages 8–10",
+    shortLabel: "8–10",
+    maxAge: 10,
+    tagline: "Adds fridges, boiling, rainbows, sky & induction"
+  },
+  {
+    tier: "age_11_13",
+    tierIndex: 2,
+    label: "Ages 11–13",
+    shortLabel: "11–13",
+    maxAge: 13,
+    tagline: "Adds microwaves, thin films & full household physics"
+  },
+  {
+    tier: "high_school",
+    tierIndex: 3,
+    label: "High School",
+    shortLabel: "HS",
+    maxAge: 18,
+    tagline: "Quantitative laws & equations across all mechanisms"
+  },
+  {
+    tier: "undergrad",
+    tierIndex: 4,
+    label: "Undergrad",
+    shortLabel: "UG",
+    maxAge: 99,
+    tagline: "Formal models, thermodynamic cycles & field equations"
+  }
 ];
+
+export const TIER_LIST = AGE_PROFILES.map((p) => ({
+  key: p.tier,
+  label: p.label,
+  shortLabel: p.shortLabel
+}));
 
 export type SafetyLevel = "none" | "caution" | "hazard";
 export type AuditStatus = "draft" | "ai_draft" | "reviewed" | "deprecated";
@@ -98,6 +148,7 @@ export interface Stage1ObjectEntry {
   display_name: string;
   synonyms: string[];
   detector_aliases: string[];
+  min_age: number;
   state_count: number;
   requires_stage2: boolean;
   direct_mechanism_id: string | null;
@@ -109,6 +160,7 @@ export interface Stage2StateCandidate {
   clip_prompt: string;
   mechanism_id: string;
   mechanism_title: string;
+  min_age: number;
   status: AuditStatus;
 }
 

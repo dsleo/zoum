@@ -9,6 +9,52 @@ import {
   type Stage2StateCandidate
 } from "../types.ts";
 
+export interface DetectionGuardRule {
+  minScore: number;
+  minArea?: number;
+  maxAspectRatio?: number;
+}
+
+/**
+ * Calibrated per-class thresholds and basic geometry priors to suppress
+ * common COCO false positives (e.g., mistaking doors/cabinets for fridges or plates for pots).
+ */
+export const CLASS_DETECTION_GUARDS: Record<string, DetectionGuardRule> = {
+  refrigerator: { minScore: 0.45, minArea: 0.035, maxAspectRatio: 2.1 },
+  microwave_oven: { minScore: 0.42, minArea: 0.015 },
+  glass_of_water: { minScore: 0.46, minArea: 0.004 },
+  plastic_bottle: { minScore: 0.46, minArea: 0.004 },
+  metal_spoon: { minScore: 0.44, minArea: 0.002 },
+  pot_of_water: { minScore: 0.50, minArea: 0.01 },
+  induction_cooktop: { minScore: 0.48, minArea: 0.02 }
+};
+
+export function passesDetectionGuard(
+  ontologyObject: string,
+  score: number,
+  box: NormalizedBox
+): boolean {
+  const rule = CLASS_DETECTION_GUARDS[ontologyObject] ?? { minScore: 0.44 };
+  if (score < rule.minScore) return false;
+
+  const area = box.w * box.h;
+  if (rule.minArea !== undefined && area < rule.minArea) return false;
+
+  if (rule.maxAspectRatio !== undefined && box.h > 0) {
+    const aspect = box.w / box.h;
+    if (aspect > rule.maxAspectRatio) return false;
+  }
+  return true;
+}
+
+/** Returns true if an ontology object has at least one mechanism appropriate for `maxAge`. */
+export function isObjectAllowedForAge(
+  entry: Stage1ObjectEntry,
+  maxAge: number
+): boolean {
+  return entry.min_age <= maxAge;
+}
+
 /**
  * Maps a raw Stage 1 detector label (e.g., COCO "cup" or open-vocab "fridge")
  * deterministically to a canonical ontology object entry in stage1_objects.json.
@@ -20,13 +66,11 @@ export function mapDetectorLabelToOntology(
   const norm = rawLabel.trim().toLowerCase();
   if (!norm) return null;
 
-  // 1. Exact detector alias match (highest priority)
   for (const entry of stage1Objects) {
     if (entry.detector_aliases.some((a) => a.toLowerCase() === norm)) {
       return entry;
     }
   }
-  // 2. Exact canonical ID or display name match
   for (const entry of stage1Objects) {
     if (
       entry.object.toLowerCase() === norm ||
@@ -36,7 +80,6 @@ export function mapDetectorLabelToOntology(
       return entry;
     }
   }
-  // 3. Synonym match
   for (const entry of stage1Objects) {
     if (entry.synonyms.some((s) => s.toLowerCase() === norm)) {
       return entry;
@@ -48,8 +91,6 @@ export function mapDetectorLabelToOntology(
 /**
  * Projects a normalized bounding box from raw video/image coordinates [0..1]
  * into displayed CSS viewport coordinates [0..1] under `object-fit: cover`.
- * Prevents anchor dots from drifting off-object on tall portrait phone screens
- * displaying landscape (16:9 or 4:3) camera streams.
  */
 export function mapVideoBoxToViewport(
   box: NormalizedBox,
@@ -86,6 +127,35 @@ export function mapVideoBoxToViewport(
 }
 
 /**
+ * Computes a Box-Locked 2D overlay rectangle directly over a detected object's
+ * normalized bounding box while clamping safely between the top HUD and bottom sheet
+ * so schematic labels always remain readable on a mobile screen.
+ */
+export function computeBoxLockedOverlayRect(
+  box: NormalizedBox | null,
+  safeTop = 0.12,
+  safeBottom = 0.47
+): NormalizedBox {
+  const maxH = Math.max(0.2, safeBottom - safeTop);
+  if (!box) {
+    return { x: 0.04, y: safeTop, w: 0.92, h: maxH };
+  }
+
+  // Expand slightly around small objects so 3:2 schematic remains legible,
+  // while keeping its center locked to the detected object.
+  const targetW = Math.min(0.92, Math.max(0.56, box.w * 1.12));
+  const targetH = Math.min(maxH, Math.max(0.24, box.h * 0.92));
+
+  const cx = box.x + box.w / 2;
+  const cy = box.y + box.h / 2;
+
+  const x = Math.max(0.04, Math.min(0.96 - targetW, cx - targetW / 2));
+  const y = Math.max(safeTop, Math.min(safeBottom - targetH, cy - targetH / 2));
+
+  return { x, y, w: targetW, h: targetH };
+}
+
+/**
  * Pads a normalized bounding box by `padRatio` (default 10% per Architecture Spec 3.3)
  * and clamps cleanly to [0..1].
  */
@@ -104,18 +174,13 @@ export function padNormalizedBox(box: NormalizedBox, padRatio = 0.1): Normalized
   };
 }
 
-/**
- * Evaluates Stage 2 visual state scores (e.g., CLIP zero-shot probabilities).
- * Auto-resolves when confidence >= threshold AND margin >= minMargin;
- * presents a disambiguation chip when uncertain; abstains below floor.
- */
 export function evaluateStage2Scores(
   candidates: Stage2StateCandidate[],
   scoresByPrompt: Record<string, number>,
   options: { autoResolveThreshold?: number; minMargin?: number; abstainFloor?: number } = {}
 ): Stage2Decision {
-  const autoResolveThreshold = options.autoResolveThreshold ?? 0.55;
-  const minMargin = options.minMargin ?? 0.14;
+  const autoResolveThreshold = options.autoResolveThreshold ?? 0.68;
+  const minMargin = options.minMargin ?? 0.16;
   const abstainFloor = options.abstainFloor ?? 0.12;
 
   if (candidates.length === 0) {
@@ -147,9 +212,6 @@ export function evaluateStage2Scores(
   return { kind: "disambiguate", ranked: ranked.slice(0, 3) };
 }
 
-/**
- * Resolves the callout label for a given 5-tier slider index with graceful nearest-tier fallback.
- */
 export function resolveCalloutLabel(callout: ARCallout, tierIndex: number): string {
   const clamped = Math.max(0, Math.min(TIER_LIST.length - 1, tierIndex));
   const key = TIER_LIST[clamped].key;
@@ -176,7 +238,6 @@ export function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;");
 }
 
-/** Formats inline $...$ scientific notation cleanly without heavy math runtimes. */
 export function formatScienceText(raw: string): string {
   const escaped = escapeHtml(raw);
   return escaped.replace(/\$([^$]+)\$/g, (_, expr: string) => {

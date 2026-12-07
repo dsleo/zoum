@@ -11,6 +11,8 @@ mobile/dist/
 mobile/node_modules/
 mobile/public/edge-bundle/
 mobile/public/overlays/
+mobile/public/mediapipe/
+mobile/public/models/
 
 # OS / Editor
 .DS_Store

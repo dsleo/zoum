@@ -96,6 +96,33 @@ Testing `v0.2.0` (`@huggingface/transformers` + `Xenova/yolos-tiny` + 21.6 MB OR
 
 ---
 
+## ADR-007: v2 Upgrades — MediaPipe EfficientDet-Lite2, Age-First Filtering & Live Box-Locked AR
+
+**Drivers from v1 Real-Phone Testing:**
+1. Initial JS bundle was 1.9 MB (307 KB gzipped) and TF.js re-fetched model shards from Google Cloud Storage on every cold load.
+2. `lite_mobilenet_v2` at `minScore = 0.25` and `N = 2` produced false positives on kitchen doors/surfaces, amplified by loose COCO aliases.
+3. Showing all household mechanisms to young children overloaded the viewfinder.
+4. AR schematics rendered in a detached upper banner rather than locked over the detected object's bounding box.
+
+**Decisions Implemented in `v2` (`mobile/` v2.0.0):**
+1. **MediaPipe Tasks Vision (`@mediapipe/tasks-vision`) + `EfficientDet-Lite2` (INT8, ~33.9% COCO mAP):**
+   - Dynamically imported (`await import("@mediapipe/tasks-vision")`), cutting initial JS bundle from **307 KB gzip → 14.0 KB gzip** (22× faster initial UI paint) and silently preloading in the background 350 ms after paint.
+   - Self-hosted WASM (`mobile/public/mediapipe/`) and INT8 model (`mobile/public/models/efficientdet_lite2.tflite`) cached with a **Cache-First Service Worker (`sw.js` v3)** for instant repeat loads.
+   - Automatic `GPU` → `CPU` delegate fallback for maximum mobile Safari/Chrome resilience.
+2. **False-Positive Suppression:**
+   - Tightened `COCO_DETECTOR_ALIASES` in `tools/build.py` (dropped `fork`, `knife`, `cell phone`).
+   - Added calibrated per-class thresholds & geometry priors (`passesDetectionGuard()`: e.g., `refrigerator >= 0.45`, `minArea >= 0.035`, `aspect <= 2.1`; `microwave_oven >= 0.42`; `pot_of_water >= 0.50`).
+   - Restored `confirmFrames = 3` (`N=3` / `M=5` hysteresis) and added a one-tap `"Wrong object?"` dismissal button in the bottom sheet.
+3. **Age-First Mode (`min_age` compiled into Edge Bundle):**
+   - Exported `min_age` on `stage1_objects.json` and `stage2_states.json`.
+   - Added an Age-First picker (`5–7`, `8–10`, `11–13`, `HS`, `UG`, persisted in `localStorage`) on both launch screen and top HUD.
+   - Filters live Stage 1 dots, Stage 2 choices, and Mechanism Map by `min_age <= maxAge` and automatically sets the default explanation & AR callout tier.
+4. **True Box-Locked Live-Follow 2D AR Overlay:**
+   - Pins optical corner brackets directly to `track.box` and locks the SVG cutaway schematic (`computeBoxLockedOverlayRect()`) over the detected object above the bottom sheet.
+   - Supports **Live AR** (keeps 1-Euro tracker smoothly following the locked object at ~8 FPS) vs **Frozen** toggle, plus an **X-Ray opacity slider (25%–100%)** to blend the cutaway over the real appliance.
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |

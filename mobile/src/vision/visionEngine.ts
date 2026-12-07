@@ -1,5 +1,4 @@
-import * as tf from "@tensorflow/tfjs";
-import * as cocoSsd from "@tensorflow-models/coco-ssd";
+import type { ObjectDetector } from "@mediapipe/tasks-vision";
 import type {
   NormalizedBox,
   RawDetection,
@@ -9,34 +8,37 @@ import type {
 } from "../types.ts";
 import {
   evaluateStage2Scores,
+  isObjectAllowedForAge,
   mapDetectorLabelToOntology,
   mapVideoBoxToViewport,
-  padNormalizedBox
+  padNormalizedBox,
+  passesDetectionGuard
 } from "./pipeline.ts";
 
 export interface VisionStatus {
   stage: "stage1" | "stage2";
   state: "idle" | "loading" | "ready" | "error";
   detail: string;
-  backend?: string;
+  delegate?: "GPU" | "CPU";
 }
 
 /**
- * iOS-Safari-safe On-Device Vision Engine using TensorFlow.js + MobileNetV2 SSD (~3.5 MB).
- * - Uses WebGL backend on mobile GPUs (~15–35 ms/frame, <40 MB RAM — zero iOS Safari Jetsam crashes).
- * - Enforces a strict singleton loading promise so Stage 1 is never loaded twice concurrently.
- * - Projects raw camera coordinates through `object-fit: cover` so dots land dead-center on screen.
+ * Lazy-loaded MediaPipe Tasks Vision Stage 1 Engine (`EfficientDet-Lite2` INT8).
+ * - Dynamically imports `@mediapipe/tasks-vision` so initial mobile paint is <15 KB gzip.
+ * - Loads self-hosted WASM (`./mediapipe`) + locally cached INT8 TFLite (`./models/efficientdet_lite2.tflite`).
+ * - Applies per-class precision guards, geometry priors, `object-fit: cover` projection, and Age-First filtering.
  */
 export class VisionEngine {
-  private model: cocoSsd.ObjectDetection | null = null;
-  private loadingPromise: Promise<cocoSsd.ObjectDetection> | null = null;
+  private detector: ObjectDetector | null = null;
+  private loadingPromise: Promise<ObjectDetector> | null = null;
   private readonly onStatus: (status: VisionStatus) => void;
   private readonly cropCanvas: HTMLCanvasElement;
   private readonly cropCtx: CanvasRenderingContext2D;
+  private lastVideoTimestampMs = 0;
 
   public stage1Ready = false;
   public lastLatencyMs: number | null = null;
-  public backend = "webgl";
+  public delegate: "GPU" | "CPU" = "GPU";
   public lastRawLabels: string[] = [];
 
   constructor(onStatus: (status: VisionStatus) => void) {
@@ -48,41 +50,59 @@ export class VisionEngine {
   }
 
   public async warmupStage1(): Promise<void> {
-    await this.ensureModel();
+    await this.ensureDetector();
   }
 
-  private async ensureModel(): Promise<cocoSsd.ObjectDetection> {
-    if (this.model) return this.model;
+  private async ensureDetector(): Promise<ObjectDetector> {
+    if (this.detector) return this.detector;
     if (this.loadingPromise) return this.loadingPromise;
 
     this.loadingPromise = (async () => {
       this.onStatus({
         stage: "stage1",
         state: "loading",
-        detail: "Loading AI (~3.5 MB)…"
+        detail: "Loading EfficientDet-Lite2…"
       });
 
-      // Prefer WebGL on iOS/Android GPUs; gracefully fall back to CPU if WebGL is disabled
+      const { FilesetResolver, ObjectDetector: MPObjectDetector } = await import(
+        "@mediapipe/tasks-vision"
+      );
+      const visionFileset = await FilesetResolver.forVisionTasks("./mediapipe");
+
+      let created: ObjectDetector;
       try {
-        await tf.setBackend("webgl");
+        created = await MPObjectDetector.createFromOptions(visionFileset, {
+          baseOptions: {
+            modelAssetPath: "./models/efficientdet_lite2.tflite",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          scoreThreshold: 0.35,
+          maxResults: 10
+        });
+        this.delegate = "GPU";
       } catch {
-        await tf.setBackend("cpu");
+        created = await MPObjectDetector.createFromOptions(visionFileset, {
+          baseOptions: {
+            modelAssetPath: "./models/efficientdet_lite2.tflite",
+            delegate: "CPU"
+          },
+          runningMode: "VIDEO",
+          scoreThreshold: 0.35,
+          maxResults: 10
+        });
+        this.delegate = "CPU";
       }
-      await tf.ready();
-      this.backend = tf.getBackend();
 
-      // lite_mobilenet_v2 is optimized specifically for mobile phone browsers (fast & tiny RAM)
-      const loaded = await cocoSsd.load({ base: "lite_mobilenet_v2" });
-      this.model = loaded;
+      this.detector = created;
       this.stage1Ready = true;
-
       this.onStatus({
         stage: "stage1",
         state: "ready",
-        backend: this.backend,
-        detail: `AI Ready (${this.backend.toUpperCase()})`
+        delegate: this.delegate,
+        detail: `AI Ready (${this.delegate})`
       });
-      return loaded;
+      return created;
     })();
 
     try {
@@ -93,19 +113,30 @@ export class VisionEngine {
       this.onStatus({
         stage: "stage1",
         state: "error",
-        detail: `AI load failed: ${message.slice(0, 32)}`
+        detail: `Detector error: ${message.slice(0, 28)}`
       });
       throw err;
     }
+  }
+
+  private monotonicTimestampMs(): number {
+    const now = Math.floor(performance.now());
+    this.lastVideoTimestampMs = Math.max(now, this.lastVideoTimestampMs + 1);
+    return this.lastVideoTimestampMs;
   }
 
   public async detectFrame(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     stage1Objects: Stage1ObjectEntry[],
     viewportRect: { width: number; height: number },
-    minScore = 0.25
-  ): Promise<{ detections: RawDetection[]; rawLabels: string[]; latencyMs: number }> {
-    const model = await this.ensureModel();
+    maxAge: number
+  ): Promise<{
+    detections: RawDetection[];
+    rawLabels: string[];
+    filteredByAgeCount: number;
+    latencyMs: number;
+  }> {
+    const detector = await this.ensureDetector();
     const srcW =
       source instanceof HTMLVideoElement
         ? source.videoWidth
@@ -120,28 +151,37 @@ export class VisionEngine {
         : source.height;
 
     if (srcW <= 0 || srcH <= 0) {
-      return { detections: [], rawLabels: [], latencyMs: 0 };
+      return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
 
     const t0 = performance.now();
-    const predictions = await model.detect(source, 12, minScore);
+    // MediaPipe VIDEO mode accepts HTMLVideoElement, HTMLImageElement, or HTMLCanvasElement
+    // as long as timestamps are strictly monotonically increasing.
+    const result = detector.detectForVideo(source, this.monotonicTimestampMs());
     const latencyMs = Math.round(performance.now() - t0);
     this.lastLatencyMs = latencyMs;
 
-    const rawLabels = predictions.map((p) => `${p.class} ${Math.round(p.score * 100)}%`);
-    this.lastRawLabels = rawLabels;
-
+    const rawLabels: string[] = [];
     const detections: RawDetection[] = [];
-    for (const pred of predictions) {
-      const mapped = mapDetectorLabelToOntology(pred.class, stage1Objects);
+    let filteredByAgeCount = 0;
+
+    for (const det of result.detections) {
+      const topCat = det.categories?.[0];
+      const bbox = det.boundingBox;
+      if (!topCat || !bbox) continue;
+
+      const label = topCat.categoryName || "";
+      const score = topCat.score ?? 0;
+      rawLabels.push(`${label} ${Math.round(score * 100)}%`);
+
+      const mapped = mapDetectorLabelToOntology(label, stage1Objects);
       if (!mapped) continue;
 
-      const [bx, by, bw, bh] = pred.bbox;
       const rawNorm: NormalizedBox = {
-        x: Math.max(0, Math.min(1, bx / srcW)),
-        y: Math.max(0, Math.min(1, by / srcH)),
-        w: Math.max(0.02, Math.min(1, bw / srcW)),
-        h: Math.max(0.02, Math.min(1, bh / srcH))
+        x: Math.max(0, Math.min(1, bbox.originX / srcW)),
+        y: Math.max(0, Math.min(1, bbox.originY / srcH)),
+        w: Math.max(0.02, Math.min(1, bbox.width / srcW)),
+        h: Math.max(0.02, Math.min(1, bbox.height / srcH))
       };
 
       const projected = mapVideoBoxToViewport(
@@ -152,23 +192,28 @@ export class VisionEngine {
         viewportRect.height
       );
 
+      // Per-class calibrated precision & geometry guard (suppresses false positives)
+      if (!passesDetectionGuard(mapped.object, score, projected)) continue;
+
+      // Age-First filter: only surface objects explainable at the selected age band
+      if (!isObjectAllowedForAge(mapped, maxAge)) {
+        filteredByAgeCount += 1;
+        continue;
+      }
+
       detections.push({
-        rawLabel: pred.class,
+        rawLabel: label,
         ontologyObject: mapped.object,
         displayName: mapped.display_name,
-        score: pred.score,
+        score,
         box: projected
       });
     }
 
-    return { detections, rawLabels, latencyMs };
+    this.lastRawLabels = rawLabels;
+    return { detections, rawLabels, filteredByAgeCount, latencyMs };
   }
 
-  /**
-   * Lightweight Stage 2 crop visual cue analyzer (zero heavy 100 MB CLIP OOM on iOS Safari).
-   * Scores visual cues (contrast/edges/hue cues) on the +10% padded crop and falls back
-   * cleanly to the 2-option Stage 2 Disambiguation Sheet whenever visual certainty is below threshold.
-   */
   public async classifyStage2Crop(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     box: NormalizedBox,
@@ -201,7 +246,6 @@ export class VisionEngine {
       this.cropCtx.drawImage(source, sx, sy, sw, sh, 0, 0, 64, 64);
       const pixels = this.cropCtx.getImageData(0, 0, 64, 64).data;
 
-      // Compute fast RGB summary statistics on the cropped region
       let rSum = 0;
       let gSum = 0;
       let bSum = 0;
@@ -218,8 +262,6 @@ export class VisionEngine {
       const bAvg = bSum / n;
       const brightRatio = brightCount / n;
 
-      // Mildly rank candidate states while keeping margin under auto-resolve threshold
-      // so the user always gets transparent 1-tap disambiguation without hallucinated guesses.
       candidates.forEach((cand, idx) => {
         let score = 0.45 - idx * 0.04;
         if (cand.state === "blue_sky" && bAvg > rAvg + 25) score = 0.72;
@@ -236,17 +278,14 @@ export class VisionEngine {
 
     const latencyMs = Math.max(1, Math.round(performance.now() - t0));
     return {
-      decision: evaluateStage2Scores(candidates, scoresByPrompt, {
-        autoResolveThreshold: 0.68,
-        minMargin: 0.16,
-        abstainFloor: 0.12
-      }),
+      decision: evaluateStage2Scores(candidates, scoresByPrompt),
       latencyMs
     };
   }
 
   public dispose(): void {
-    this.model = null;
+    this.detector?.close();
+    this.detector = null;
     this.loadingPromise = null;
     this.stage1Ready = false;
   }
