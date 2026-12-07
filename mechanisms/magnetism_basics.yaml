@@ -26,6 +26,9 @@ observables:
   - object: bar_magnet
     state: sticking_to_steel_surface
     visual_cue: "A refrigerator magnet snaps firmly onto a painted steel door across a small air gap."
+  - object: refrigerator
+    state: magnetic_door_seal
+    visual_cue: "A flexible magnetic gasket seals the refrigerator door tightly against the steel frame, and fridge magnets cling to the door."
 
 audit:
   status: ai_draft

@@ -27,6 +27,9 @@ observables:
   - object: radio_antenna
     state: wireless_signal_through_wall
     visual_cue: "A Wi-Fi router or radio transmits data and audio cleanly through drywall without visible wires."
+  - object: microwave_oven
+    state: perforated_door_mesh
+    visual_cue: "A fine metal grid embedded in the glass door lets visible light out while trapping 12 cm microwaves safely inside."
 
 audit:
   status: ai_draft

@@ -303,19 +303,6 @@
             </div>
           </section>
 
-          <!-- 3. PROGRESSIVE DISCLOSURE PULL CHIPS (user chooses what to open next!) -->
-          <nav class="pull-chips" id="pull-chips" aria-label="Explorer davantage">
-            <button type="button" class="pull-chip" id="btn-pull-how" data-panel="how">
-              Comment ça marche ?
-            </button>
-            <button type="button" class="pull-chip" id="btn-pull-curiosity" data-panel="curiosity">
-              Le saviez-vous ?
-            </button>
-            <button type="button" class="pull-chip" id="btn-pull-deeper" data-panel="deeper">
-              Aller plus loin
-            </button>
-          </nav>
-
           <!-- PANEL A: COMMENT ÇA MARCHE ? (Explanation + On-Demand AR + Embedded Card Diagram) -->
           <section class="disclosure-panel" id="panel-how" hidden>
             <div class="panel-head">
@@ -430,6 +417,23 @@
             </details>
           </section>
         </div>
+
+        <!-- PINNED PROGRESSIVE DISCLOSURE FOOTER BAR (always visible, never clipped on Safari iOS!) -->
+        <nav class="sheet-footer-bar" id="pull-chips" aria-label="Explorer davantage">
+          <button type="button" class="footer-chip is-xray" id="btn-footer-ar" hidden>
+            <span aria-hidden="true">&#10022;</span>
+            <span id="btn-footer-ar-label">Rayon X</span>
+          </button>
+          <button type="button" class="footer-chip pull-chip" id="btn-pull-how" data-panel="how">
+            Fonctionnement
+          </button>
+          <button type="button" class="footer-chip pull-chip" id="btn-pull-curiosity" data-panel="curiosity">
+            Idée reçue
+          </button>
+          <button type="button" class="footer-chip pull-chip" id="btn-pull-deeper" data-panel="deeper">
+            Plus loin
+          </button>
+        </nav>
       </aside>
 
       <!-- FULL-SCREEN MOBILE MECHANISM MAP & SEARCH SHEET -->

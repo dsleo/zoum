@@ -78,6 +78,8 @@ states:
   contactless_battery_charging: "Recharge sans contact métallique"
   wireless_signal_through_wall: "Signal sans fil à travers un mur"
   sticking_to_steel_surface: "Aimant collé sur de l'acier"
+  magnetic_door_seal: "Porte & joint aimantés"
+  cold_air_sinking_bottom: "Air froid qui descend en bas"
   liquid_rising_when_sipping: "Liquide qui monte dans la paille"
   sticking_firmly_to_window: "Ventouse plaquée contre la vitre"
   crushed_after_descent: "Bouteille écrasée après la descente"
@@ -193,6 +195,7 @@ mechanisms:
       undergrad: "La densité de flux vérifie $\\nabla\\cdot\\mathbf{B} = 0$ (pas de monopôle magnétique) et $\\nabla\\times\\mathbf{H} = \\mathbf{J}_f$, avec une forte perméabilité relative $\\mu_r \\gg 1$ et hystérésis dans les ferromagnétiques."
     observables:
       bar_magnet::sticking_to_steel_surface: "Un aimant se plaque brusquement contre une porte en acier à travers un mince espace d'air."
+      refrigerator::magnetic_door_seal: "Un joint aimanté souple plaque la porte contre le cadre en acier, et les magnets tiennent sur la porte."
 
   electromagnetic_waves:
     title: "Spectre électromagnétique & ondes radio / micro-ondes"
@@ -212,6 +215,7 @@ mechanisms:
       undergrad: "Les équations de Maxwell dans un milieu sans sources mènent à $\\nabla^2 \\mathbf{E} = \\mu\\epsilon\\,\\partial^2 \\mathbf{E}/\\partial t^2$, avec un flux d'énergie donné par le vecteur de Poynting $\\mathbf{S} = \\mathbf{E} \\times \\mathbf{H}$."
     observables:
       radio_antenna::wireless_signal_through_wall: "Un routeur Wi-Fi ou une radio transmet des données à travers une cloison sans aucun câble."
+      microwave_oven::perforated_door_mesh: "Une fine grille métallique dans la vitre laisse voir les aliments tout en bloquant les ondes de 12 cm."
 
   heat_conduction:
     title: "Conduction thermique"
@@ -269,6 +273,7 @@ mechanisms:
       pot_of_water::simmering_convection: "Des volutes mouvantes montent du fond de la casserole chauffée avant même la grosse ébullition."
       radiator::rising_warm_air_curtain: "Un courant d'air chaud s'élève au-dessus du radiateur et fait bouger les rideaux."
       hot_air_balloon::inflated_rising_envelope: "Le brûleur chauffe l'air dans l'enveloppe jusqu'à ce que toute la montgolfière décolle."
+      refrigerator::cold_air_sinking_bottom: "L'air froid plus dense descend vers le bac à légumes et coule vers tes pieds quand on ouvre la porte."
     callouts:
       rising_plume:
         age_5_7: "Le fluide chaud plus léger monte"
@@ -496,7 +501,6 @@ mechanisms:
       undergrad: "La puissance volumique dissipée vaut $P_v = \\pi f \\varepsilon_0 \\varepsilon''(f) |\\mathbf{E}|^2 = \\frac{1}{2}\\omega\\varepsilon_0\\varepsilon''|\\mathbf{E}_0|^2$ (relaxation de Debye sur-amortie centrée vers $18\\text{–}20\\,\\text{GHz}$ à 20 C). La grille de porte forme un écran de Faraday sous-longueur d'onde ($d \\ll \\lambda \\approx 12,2\\,\\text{cm}$)."
     observables:
       microwave_oven::heating_food_while_plate_stays_cool: "Un plat humide devient fumant alors que l'assiette sèche et l'air intérieur restent tièdes."
-      microwave_oven::perforated_door_mesh: "Une fine grille métallique dans la vitre laisse voir les aliments tout en bloquant les ondes de 12 cm."
     callouts:
       magnetron:
         age_5_7: "Fabrique les ondes invisibles"

@@ -178,6 +178,8 @@ const el = {
   panelTierPill: document.getElementById("panel-tier-pill") as HTMLElement,
   btnToggleAr: document.getElementById("btn-toggle-ar") as HTMLButtonElement,
   btnToggleArLabel: document.getElementById("btn-toggle-ar-label") as HTMLElement,
+  btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
+  btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
   cardDiagramBox: document.getElementById("card-diagram-box") as HTMLElement,
   cardDiagramStatus: document.getElementById("card-diagram-status") as HTMLElement,
   cardSvgImg: document.getElementById("card-svg-img") as HTMLImageElement,
@@ -353,6 +355,15 @@ function getStatesForObject(objectId: string, respectAge = true): Stage2StateCan
         min_age: node.min_age,
         status: entry.status
       }
+    );
+  }
+  if (objectId === "refrigerator") {
+    candidates.sort((a, b) =>
+      a.mechanism_id === "vapor_compression_cycle"
+        ? -1
+        : b.mechanism_id === "vapor_compression_cycle"
+        ? 1
+        : 0
     );
   }
   return candidates;
@@ -636,18 +647,23 @@ function syncARLayer(node: MechanismNode | null): void {
     }
   }
 
-  // Keep CTA button & embedded card diagram status cleanly synchronized
+  // Keep CTA buttons (both footer 1-tap Rayon X & inside panel) + embedded card diagram status cleanly synchronized
   if (!node || !hasOverlay) {
     el.btnToggleAr.hidden = true;
+    el.btnFooterAr.hidden = true;
     el.cardDiagramBox.hidden = true;
     return;
   }
 
   const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
+  const isArShowing = state.arActive && canProjectOnCamera;
   el.btnToggleAr.hidden = !canProjectOnCamera;
-  el.btnToggleAr.classList.toggle("is-playing", state.arActive && canProjectOnCamera);
-  el.btnToggleArLabel.textContent =
-    state.arActive && canProjectOnCamera ? "Masquer rayon X" : "Voir en rayon X";
+  el.btnToggleAr.classList.toggle("is-playing", isArShowing);
+  el.btnToggleArLabel.textContent = isArShowing ? "Masquer rayon X" : "Voir en rayon X";
+
+  el.btnFooterAr.hidden = !canProjectOnCamera;
+  el.btnFooterAr.classList.toggle("is-active", isArShowing);
+  el.btnFooterArLabel.textContent = isArShowing ? "AR actif" : "Rayon X";
 
   const pinCount = node.ar_overlay!.callouts.length;
   if (state.arActive && canProjectOnCamera && !sheetExpanded) {
@@ -750,6 +766,19 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
     return;
   }
 
+  // Multi-phenomenon object: use Stage 2 CLIP to rank the best matching card first if available,
+  // then open DIRECTLY into Card 1 with the 1/N switcher tabs at the top (zero modal friction!)
+  let orderedCandidates = [...candidates];
+  if (track.ontologyObject === "refrigerator") {
+    orderedCandidates.sort((a, b) =>
+      a.mechanism_id === "vapor_compression_cycle"
+        ? -1
+        : b.mechanism_id === "vapor_compression_cycle"
+        ? 1
+        : 0
+    );
+  }
+
   const captureSource =
     state.feedMode === "camera"
       ? el.cameraVideo
@@ -759,10 +788,10 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
 
   if (captureSource && vision.stage1Ready) {
     try {
-      const { decision, latencyMs } = await vision.classifyStage2Crop(
+      const { decision } = await vision.classifyStage2Crop(
         captureSource,
         track.box,
-        candidates,
+        orderedCandidates,
         track.ontologyObject
       );
       if (decision.kind === "resolved") {
@@ -778,66 +807,25 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
         );
         return;
       }
-      if (decision.kind === "disambiguate") {
-        showStage2Sheet(
-          track,
-          decision.ranked.map((r) => ({ candidate: r.candidate, score: r.score })),
-          `Scan visuel (${latencyMs} ms) · Choisir l'état`
-        );
-        return;
+      if (decision.kind === "disambiguate" && decision.ranked.length > 0) {
+        orderedCandidates = decision.ranked.map((r) => r.candidate);
       }
     } catch {
-      // Fall through cleanly to disambiguation sheet
+      // Fall through cleanly to top card with sibling switcher
     }
   }
 
-  showStage2Sheet(
-    track,
-    candidates.map((c, idx) => ({ candidate: c, score: idx === 0 ? 0.54 : 0.46 })),
-    "Étape 2 · Choisir l'état observé"
+  const first = orderedCandidates[0];
+  openInspector(
+    first.mechanism_id,
+    {
+      object: track.ontologyObject,
+      state: first.state,
+      visual_cue: first.visual_cue
+    },
+    track.box,
+    track.ontologyObject
   );
-}
-
-function showStage2Sheet(
-  track: TrackedObject,
-  ranked: Array<{ candidate: Stage2StateCandidate; score: number }>,
-  badgeText: string
-): void {
-  const label = objectLabel(track.ontologyObject);
-  el.stage2Badge.textContent = badgeText;
-  el.stage2Heading.textContent = `Quel état observez-vous : ${label} ?`;
-  el.stage2List.innerHTML = ranked
-    .map(
-      ({ candidate, score }, idx) => `
-      <button type="button" class="stage2-option" data-stage2-idx="${idx}">
-        <div class="stage2-option-top">
-          <strong>${escapeHtml(stateLabel(candidate.state))}</strong>
-          <span class="stage2-score">${Math.round(score * 100)}%</span>
-        </div>
-        <p>${escapeHtml(candidate.visual_cue)}</p>
-      </button>`
-    )
-    .join("");
-
-  el.stage2List.querySelectorAll<HTMLButtonElement>(".stage2-option").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const chosen = ranked[Number(btn.dataset.stage2Idx)].candidate;
-      hideStage2Sheet();
-      openInspector(
-        chosen.mechanism_id,
-        {
-          object: track.ontologyObject,
-          state: chosen.state,
-          visual_cue: chosen.visual_cue
-        },
-        track.box,
-        track.ontologyObject
-      );
-    });
-  });
-
-  el.stage2Sheet.hidden = false;
-  el.bottomDock.hidden = true;
 }
 
 function showTapAnywhereDisambiguation(
@@ -1747,6 +1735,7 @@ async function init(): Promise<void> {
     syncARLayer(node);
   };
   el.btnToggleAr.addEventListener("click", () => toggleOnDemandAR(false));
+  el.btnFooterAr.addEventListener("click", () => toggleOnDemandAR(false));
   el.btnHideAr.addEventListener("click", () => toggleOnDemandAR(true));
 
   // Context-smart Voice Read-Aloud ("Écouter") button

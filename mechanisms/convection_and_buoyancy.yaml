@@ -33,6 +33,9 @@ observables:
   - object: hot_air_balloon
     state: inflated_rising_envelope
     visual_cue: "A burner heats air inside a balloon envelope until the whole craft lifts off the ground."
+  - object: refrigerator
+    state: cold_air_sinking_bottom
+    visual_cue: "Denser cold air sinks toward the bottom crisper drawer and spills down toward your feet when the fridge door opens."
 
 ar_overlay:
   primitive: thermal_flow

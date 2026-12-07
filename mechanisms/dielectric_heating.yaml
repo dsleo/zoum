@@ -31,9 +31,6 @@ observables:
   - object: microwave_oven
     state: heating_food_while_plate_stays_cool
     visual_cue: "Moist food steams hot inside a running microwave while a dry ceramic dish and the surrounding air stay comparatively cool."
-  - object: microwave_oven
-    state: perforated_door_mesh
-    visual_cue: "A fine metal grid embedded in the glass door lets visible light out while trapping 12 cm microwaves safely inside."
 
 ar_overlay:
   primitive: cutaway_schematic
