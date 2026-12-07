@@ -74,6 +74,19 @@ export class VisionEngine {
     await this.ensureDetector();
   }
 
+  public async warmupStage2(): Promise<void> {
+    await this.clipMatcher.ensureReady();
+    this.onStatus({
+      stage: "stage2",
+      state: "ready",
+      detail: "AI + Tap-Scan Ready"
+    });
+  }
+
+  public get stage2Ready(): boolean {
+    return this.clipMatcher.ready;
+  }
+
   private async ensureDetector(): Promise<ObjectDetector> {
     if (this.detector) return this.detector;
     if (this.loadingPromise) return this.loadingPromise;

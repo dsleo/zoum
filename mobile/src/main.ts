@@ -166,6 +166,10 @@ const el = {
 };
 
 const vision = new VisionEngine((status) => {
+  // Never overwrite live camera telemetry during silent background Stage 2 preload
+  if (status.stage === "stage2" && state.feedMode !== "idle" && !tapScanInFlight) {
+    return;
+  }
   setHudStatus(
     status.detail,
     status.state === "ready" ? "ready" : status.state === "error" ? "idle" : "loading"
@@ -1170,12 +1174,23 @@ async function init(): Promise<void> {
     applyAgeProfile(state.ageProfileIndex);
     setHudStatus(`Ready · ${ageFilteredNodes(false).length} nodes`, "ready");
 
-    // Preload MediaPipe EfficientDet-Lite2 silently in background after initial paint
-    // so tapping "Start Rear Camera" feels instantaneous without delaying launch UI!
+    // Staggered sequential background preload:
+    // 1. Warm Stage 1 (EfficientDet-Lite0, 4.4 MB) right after launch paint
+    // 2. Once Stage 1 is ready, silently preload Stage 2 (MobileCLIP-S0 FP16, 22 MB)
+    //    so the very first Tap-Anywhere or multi-state tap responds instantly (~350ms)!
     window.setTimeout(() => {
-      vision.warmupStage1().catch(() => {
-        // Silent preload fallback; surfaced if camera starts
-      });
+      vision
+        .warmupStage1()
+        .then(() => {
+          window.setTimeout(() => {
+            vision.warmupStage2().catch(() => {
+              // Silent background preload; will retry on tap if needed
+            });
+          }, 600);
+        })
+        .catch(() => {
+          // Silent preload fallback; surfaced if camera starts
+        });
     }, 350);
   } catch (err) {
     setHudStatus("Missing edge-bundle", "idle");

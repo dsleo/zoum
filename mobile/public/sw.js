@@ -1,4 +1,4 @@
-const CACHE_NAME = "mechanism-atlas-mobile-v5";
+const CACHE_NAME = "mechanism-atlas-mobile-v6";
 const MODEL_CACHE = "mechanism-atlas-models-v3";
 
 const PRECACHE = [
