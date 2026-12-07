@@ -1,5 +1,5 @@
-const CACHE_NAME = "mechanism-atlas-mobile-v4";
-const MODEL_CACHE = "mechanism-atlas-models-v2";
+const CACHE_NAME = "mechanism-atlas-mobile-v5";
+const MODEL_CACHE = "mechanism-atlas-models-v3";
 
 const PRECACHE = [
   "./",
@@ -40,7 +40,11 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Cache-First for immutable heavy ML weights & WASM runtime (instant cold start on repeat visits!)
-  if (url.pathname.includes("/models/") || url.pathname.includes("/mediapipe/")) {
+  if (
+    url.pathname.includes("/models/") ||
+    url.pathname.includes("/mediapipe/") ||
+    url.pathname.includes("/ort/")
+  ) {
     event.respondWith(
       caches.open(MODEL_CACHE).then(async (cache) => {
         const cached = await cache.match(event.request);

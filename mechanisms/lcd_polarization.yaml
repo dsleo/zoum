@@ -1,0 +1,75 @@
+id: lcd_polarization
+title: "Light Polarization & Liquid Crystal Displays"
+wikidata_id: Q83341
+physh_id: null
+domain: light_and_optics
+min_age: 11
+
+prerequisites:
+  - light_as_waves
+
+safety:
+  level: none
+  rules: []
+
+common_myths:
+  - "An LCD TV or laptop screen does not darken when you tilt polarized sunglasses because the battery dims—the screen emits linearly polarized light, and crossing the sunglasses' polarizer at 90 degrees blocks that wave orientation."
+
+explanations:
+  age_5_7: "Light from a TV or laptop screen wiggles in only one direction, like a jump rope shaking up and down through a fence—tilt special sunglasses sideways and the fence blocks the light."
+  age_8_10: "Screens use two crisscrossed light filters with tiny liquid crystals sandwiched between them; electricity twists the crystals pixel-by-pixel to let light pass or block it."
+  age_11_13: "Light is a transverse wave whose electric field oscillates perpendicular to travel. An LCD backlight passes through a first polarizer, a voltage-controlled liquid-crystal layer that rotates polarization, and an analyzer polarizer to control each pixel's brightness."
+  high_school: "When linearly polarized light of intensity $I_0$ meets a polarizer oriented at angle $\\theta$, transmitted intensity follows Malus's law: $I = I_0 \\cos^2\\theta$. At $\\theta = 90^\\circ$ (crossed polarizers), transmission drops to zero."
+  undergrad: "Twisted nematic liquid crystals exhibit voltage-tunable birefringence ($\\Delta n = n_e - n_o$), modulating the Jones vector polarization state between crossed linear polarizers ($I/I_0 = \\cos^2\\theta$)."
+
+observables:
+  - object: tv_screen
+    state: darkening_through_polarized_glasses
+    visual_cue: "A bright TV or monitor screen turns completely black when viewed through polarized sunglasses rotated by 90 degrees."
+  - object: laptop_screen
+    state: polarized_backlight_display
+    visual_cue: "A flat laptop display emits crisp linearly polarized light controllable pixel-by-pixel by liquid crystals."
+
+ar_overlay:
+  primitive: ray_path
+  anchor: box_2d
+  asset: overlays/lcd_polarizer.svg
+  animation: pulse_rays
+  callouts:
+    - id: first_polarizer
+      position: [0.24, 0.50]
+      labels:
+        age_5_7: "First slot lines up light wiggles"
+        age_8_10: "Polarizer lets one wave direction pass"
+        age_11_13: "Input linear polarizer"
+        high_school: "Linear polarization along $\\hat{e}_1$"
+        undergrad: "Backlight polarizer ($\\mathbf{E} \\parallel \\hat{x}$)"
+    - id: liquid_crystal
+      position: [0.54, 0.44]
+      labels:
+        age_5_7: "Tiny electric twist turns the wave"
+        age_8_10: "Liquid crystals twist light with voltage"
+        age_11_13: "Voltage-controlled liquid crystal cell"
+        high_school: "Twists polarization angle $\\theta$"
+        undergrad: "Birefringent nematic layer ($\\Delta n(V)$)"
+    - id: analyzer
+      position: [0.80, 0.50]
+      labels:
+        age_5_7: "Second slot lets light out or blocks it"
+        age_8_10: "Crossed filter controls pixel brightness"
+        age_11_13: "Output analyzer polarizer"
+        high_school: "Malus's law: $I = I_0 \\cos^2\\theta$"
+        undergrad: "Crossed analyzer transmits $I_0\\cos^2\\theta$"
+
+audit:
+  status: ai_draft
+  created_by: "ai:v3-coco-expansion"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 14: Optics & Liquid Crystal Displays"
+      url: null
+  notes: "Expands live COCO Stage 1 coverage to tv and laptop screens."

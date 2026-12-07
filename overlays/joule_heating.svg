@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .glow { stroke-dasharray: 10 8; animation: rad 1.4s linear infinite; }
+    @keyframes rad { to { stroke-dashoffset: -36; } }
+  </style>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(18,20,28,0.56)" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+  <!-- Glowing Nichrome heating coil -->
+  <path d="M 160 88 L 220 112 L 160 136 L 220 160 L 160 184 L 220 208 L 160 232 L 220 256 L 160 280 L 220 304"
+        stroke="#ff5e2b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+  <path d="M 160 88 L 220 112 L 160 136 L 220 160 L 160 184 L 220 208 L 160 232 L 220 256 L 160 280 L 220 304"
+        stroke="#ff964f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Infrared + red thermal radiation waves flying across air gap -->
+  <g class="glow" stroke="#ff7a45" stroke-width="3.5" stroke-linecap="round">
+    <path d="M 244 132 Q 280 116 316 132 T 388 132 T 456 132"/>
+    <path d="M 244 198 Q 280 182 316 198 T 388 198 T 456 198"/>
+    <path d="M 244 264 Q 280 248 316 264 T 388 264 T 456 264"/>
+  </g>
+  <!-- Toasting bread / heated air target -->
+  <rect x="468" y="96" width="54" height="206" rx="16" fill="rgba(232,174,108,0.45)" stroke="#f5cfa0" stroke-width="2.5"/>
+  <text x="122" y="340" fill="#ffb18a" font-family="system-ui, sans-serif" font-size="13" font-weight="600">NICHROME COIL (~700 °C)</text>
+  <text x="345" y="340" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="13" font-weight="600">INFRARED RADIATION</text>
+</svg>

@@ -140,6 +140,28 @@ Testing `v2` (`efficientdet_lite2` INT8 + `delegate: "GPU"`) on a real kitchen p
 
 ---
 
+## ADR-009: v3 — 15 Live Auto-Detected Objects + Precompiled MobileCLIP-S0 Tap-Anywhere & Real Stage 2
+
+**Goals:**
+1. Expand live Stage 1 pulsing dots beyond the original ~7 COCO classes without adding heavy runtime models.
+2. Unlock **all 37 ontology objects + real Stage 2 visual state matching** via Tap-Anywhere using precompiled binary embeddings and a vision-only encoder on the phone (zero text encoder on device).
+
+**Decisions Implemented in `v3` (`mobile/` v3.0.0):**
+1. **Live Auto-Detection Expanded from 7 → 15 Everyday Objects:**
+   - Added 3 high-frequency everyday mechanisms with animated SVG overlays (`joule_heating_radiation` → `toaster`, `hair_dryer`; `lcd_polarization` → `tv_screen`, `laptop_screen`; `aerodynamic_lift` → `kite`, `airplane`) plus `sink` on `atmospheric_pressure`, lifting live COCO Stage 1 from 7 → 14 objects with zero retraining.
+   - Added a **~1 ms live Sky/Sunset pixel-band detector (`skyDetector.ts`)** running directly on the 384px frame canvas, giving live pulsing dots on `blue_sky` / `red_sunset` (`rayleigh_scattering`) outdoors.
+2. **Build-Time Precompiled Embeddings (`tools/compile_embeddings.py`):**
+   - Uses lightweight Python `onnxruntime` + `tokenizers` (no PyTorch) with `Xenova/mobileclip_s0` **FP16 text encoder** to precompute L2-normalized 512-dim Float32 embeddings into:
+     - `dist/stage1_embeddings.bin` (86 KB: 37 ontology objects + 6 calibrated negative background prompts `__bg_wall__`, `__bg_floor__`, `__bg_table__`, `__bg_person__`, `__bg_furniture__`, `__bg_clutter__`).
+     - `dist/stage2_embeddings.bin` (22 KB: all 11 visual states across the 5 multi-state objects).
+   - **Key empirical finding:** Benchmarking `vision_model_int8.onnx` vs `vision_model_fp16.onnx` on real kitchen crops proved INT8 quantization on MobileOne RepConv destroys zero-shot cosine alignment (misfiring `microwave_crop` as `radiator 0.156`), whereas **FP16 (`22.9 MB`)** scored 4/4 bullseyes (`microwave_oven 0.285` vs `0.196`, `pot_of_water 0.257`, `blank_cabinet -> __bg_wall__ 0.262`, `blue_sky -> sky 0.231`).
+3. **On-Tap Vision-Only `MobileClipCropMatcher` (`cropMatcher.ts`):**
+   - Dynamically imports `onnxruntime-web/wasm` (`25.5 KB` gzip JS + single-threaded `numThreads = 1` SIMD WASM cached Cache-First in SW `v5`), keeping initial mobile paint at **17.1 KB gzip**.
+   - Tapping **anywhere** on the viewfinder (or pressing the center shutter button when no dot is locked) crops around the tap point, runs MobileCLIP-S0 in **~340–600 ms once on tap**, checks calibrated negative backgrounds + Explorer Age filter, and either opens the Box-Locked AR overlay directly, opens a Top-3 confirmation sheet, or abstains honestly (`Unvetted`).
+   - Verified end-to-end in iPhone 14 browser WASM: blank kitchen wall → `Tap-Scan 604ms · unvetted` (`__bg_wall__`), stove/pot tap → `Tap-Scan 342ms · Induction Cooktop` → `Electromagnetic Induction & Eddy Currents` AR overlay + Safety Gate (`27/27` Vitest tests, `9/9` pytest).
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |

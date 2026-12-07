@@ -32,6 +32,9 @@ observables:
   - object: plastic_bottle
     state: crushed_after_descent
     visual_cue: "A sealed bottle closed on a mountain or airplane cabin caves inward after descending to sea level."
+  - object: sink
+    state: draining_water_and_p_trap
+    visual_cue: "Water swirls down a sink drain while a curved P-trap underneath holds a water barrier blocking sewer air pressure."
 
 ar_overlay:
   primitive: thermal_flow

@@ -7,6 +7,10 @@ import type {
   Stage2StateCandidate
 } from "../types.ts";
 import {
+  MobileClipCropMatcher,
+  type TapAnywhereDecision
+} from "./cropMatcher.ts";
+import {
   computeCoverSourceCrop,
   evaluateStage2Scores,
   isObjectAllowedForAge,
@@ -15,6 +19,7 @@ import {
   padNormalizedBox,
   passesDetectionGuard
 } from "./pipeline.ts";
+import { detectLiveSkyFromCanvas } from "./skyDetector.ts";
 
 export interface VisionStatus {
   stage: "stage1" | "stage2";
@@ -40,6 +45,7 @@ export class VisionEngine {
   private readonly frameCtx: CanvasRenderingContext2D;
   private readonly cropCanvas: HTMLCanvasElement;
   private readonly cropCtx: CanvasRenderingContext2D;
+  private readonly clipMatcher: MobileClipCropMatcher;
   private lastVideoTimestampMs = 0;
 
   public stage1Ready = false;
@@ -58,6 +64,10 @@ export class VisionEngine {
     const cCtx = this.cropCanvas.getContext("2d", { willReadFrequently: true });
     if (!cCtx) throw new Error("2D crop canvas unavailable");
     this.cropCtx = cCtx;
+
+    this.clipMatcher = new MobileClipCropMatcher((msg) => {
+      this.onStatus({ stage: "stage2", state: "loading", detail: msg });
+    });
   }
 
   public async warmupStage1(): Promise<void> {
@@ -244,15 +254,52 @@ export class VisionEngine {
       });
     }
 
+    // Live Sky / Sunset atmospheric pixel-band detector (~1 ms, zero extra ML model)
+    if (!isContainPhoto) {
+      const skyHit = detectLiveSkyFromCanvas(
+        this.frameCtx,
+        dstW,
+        dstH,
+        stage1Objects,
+        maxAge
+      );
+      if (skyHit.filteredByAge) {
+        filteredByAgeCount += 1;
+      } else if (skyHit.detection) {
+        detections.push(skyHit.detection);
+      }
+    }
+
     this.lastRawLabels = rawLabels;
     return { detections, rawLabels, filteredByAgeCount, latencyMs };
+  }
+
+  /**
+   * Tap-Anywhere Precompiled MobileCLIP-S0 Crop Matcher (all 37 ontology objects + calibrated background abstention).
+   */
+  public async matchTapAnywhere(
+    source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
+    sourceCrop: NormalizedBox,
+    maxAge: number
+  ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
+    return this.clipMatcher.matchTapAnywhere(source, sourceCrop, maxAge);
   }
 
   public async classifyStage2Crop(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     box: NormalizedBox,
-    candidates: Stage2StateCandidate[]
+    candidates: Stage2StateCandidate[],
+    objectId?: string
   ): Promise<{ decision: Stage2Decision; latencyMs: number }> {
+    // Prefer real precompiled MobileCLIP-S0 Stage 2 embeddings whenever available
+    if (objectId) {
+      try {
+        return await this.clipMatcher.matchStage2State(source, box, objectId, candidates);
+      } catch {
+        // Gracefully fall back to fast RGB heuristic if offline before CLIP cache warmed
+      }
+    }
+
     const t0 = performance.now();
     const srcW =
       source instanceof HTMLVideoElement

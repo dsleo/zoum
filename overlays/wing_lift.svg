@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .air { stroke-dasharray: 12 8; animation: flow 1.3s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -40; } }
+  </style>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(14,22,34,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Streamlines accelerating over top & deflecting downward behind trailing edge -->
+  <path class="air" d="M 64 166 C 170 164, 240 104, 345 124 C 425 140, 475 186, 540 226" stroke="#7ce0ff" stroke-width="4" stroke-linecap="round"/>
+  <path class="air" d="M 64 198 C 160 198, 232 140, 345 154 C 422 164, 472 212, 540 256" stroke="#7ce0ff" stroke-width="3.5" stroke-linecap="round"/>
+  <path class="air" d="M 64 236 C 175 236, 265 244, 380 254 C 446 260, 488 278, 540 302" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Airfoil wing cross-section -->
+  <path d="M 164 204 C 195 154, 295 154, 412 218 C 330 222, 224 226, 164 204 Z"
+        fill="rgba(244,239,230,0.88)" stroke="#1b2430" stroke-width="2.5"/>
+  <!-- Upward Lift Vector -->
+  <path d="M 286 176 L 286 78 M 274 94 L 286 76 L 298 94" stroke="#62f2c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="302" y="96" fill="#62f2c8" font-family="system-ui, sans-serif" font-size="14" font-weight="700">LIFT</text>
+</svg>

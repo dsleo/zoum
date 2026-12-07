@@ -21,8 +21,10 @@ import {
   computeNodeDepths,
   escapeHtml,
   formatScienceText,
-  resolveCalloutLabel
+  resolveCalloutLabel,
+  viewportTapToSourceCrop
 } from "./vision/pipeline.ts";
+import type { Stage1EmbeddingEntry } from "./vision/cropMatcher.ts";
 import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
@@ -92,6 +94,8 @@ const el = {
   capturedPhoto: document.getElementById("captured-photo") as HTMLImageElement,
   simCanvas: document.getElementById("sim-canvas") as HTMLCanvasElement,
   anchorLayer: document.getElementById("anchor-layer") as HTMLElement,
+  tapScanRing: document.getElementById("tap-scan-ring") as HTMLElement,
+  tapScanLabel: document.getElementById("tap-scan-label") as HTMLElement,
   arLayer: document.getElementById("ar-layer") as HTMLElement,
   arTargetBox: document.getElementById("ar-target-box") as HTMLElement,
   arLockedCard: document.getElementById("ar-locked-card") as HTMLElement,
@@ -328,6 +332,7 @@ function startSimulatedStream(): void {
 }
 
 async function analyzeUploadedPhoto(file: File): Promise<void> {
+  if (state.inspecting) closeInspector();
   stopFeed();
   hideAbstention();
   hideStage2Sheet();
@@ -586,7 +591,8 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
       const { decision, latencyMs } = await vision.classifyStage2Crop(
         captureSource,
         track.box,
-        candidates
+        candidates,
+        track.ontologyObject
       );
       if (decision.kind === "resolved") {
         openInspector(
@@ -605,7 +611,7 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
         showStage2Sheet(
           track,
           decision.ranked.map((r) => ({ candidate: r.candidate, score: r.score })),
-          `Stage 2 (${latencyMs}ms) · Choose State`
+          `Stage 2 CLIP (${latencyMs}ms) · Choose State`
         );
         return;
       }
@@ -660,6 +666,145 @@ function showStage2Sheet(
 
   el.stage2Sheet.hidden = false;
   el.bottomDock.hidden = true;
+}
+
+function showTapAnywhereDisambiguation(
+  candidates: Array<{ entry: Stage1EmbeddingEntry; score: number }>,
+  viewportBox: NormalizedBox,
+  latencyMs: number
+): void {
+  el.stage2Badge.textContent = `Tap-Scan CLIP (${latencyMs}ms) · Confirm Object`;
+  el.stage2Heading.textContent = "Which object did you tap?";
+  el.stage2List.innerHTML = candidates
+    .map(
+      ({ entry, score }, idx) => `
+      <button type="button" class="stage2-option" data-tap-idx="${idx}">
+        <div class="stage2-option-top">
+          <strong>${escapeHtml(entry.display_name)}</strong>
+          <span class="stage2-score">${Math.round(score * 100)}%</span>
+        </div>
+        <p>Age ${entry.min_age}+ · Tap to inspect its physical mechanism</p>
+      </button>`
+    )
+    .join("");
+
+  el.stage2List.querySelectorAll<HTMLButtonElement>(".stage2-option").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const chosen = candidates[Number(btn.dataset.tapIdx)].entry;
+      hideStage2Sheet();
+      const syntheticTrack: TrackedObject = {
+        trackId: -1,
+        ontologyObject: chosen.object,
+        displayName: chosen.display_name,
+        score: 0.8,
+        box: viewportBox,
+        centerX: viewportBox.x + viewportBox.w / 2,
+        centerY: viewportBox.y + viewportBox.h / 2,
+        hits: 1,
+        missed: 0,
+        confirmed: true
+      };
+      void handleTrackTap(syntheticTrack);
+    });
+  });
+
+  el.stage2Sheet.hidden = false;
+  el.bottomDock.hidden = true;
+}
+
+let tapScanInFlight = false;
+
+async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<void> {
+  if (tapScanInFlight) return;
+  hideAbstention();
+  hideStage2Sheet();
+  el.agePopover.hidden = true;
+
+  // In simulated feed mode, empty taps demonstrate calibrated abstention directly
+  if (state.feedMode !== "camera" && state.feedMode !== "photo") {
+    showAbstention();
+    return;
+  }
+
+  const source = state.feedMode === "camera" ? el.cameraVideo : el.capturedPhoto;
+  const mediaW =
+    source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+  const mediaH =
+    source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+  const viewRect = el.viewfinder.getBoundingClientRect();
+  const fitMode = state.feedMode === "camera" ? "cover" : "contain";
+
+  const mapped = viewportTapToSourceCrop(
+    tapNormX,
+    tapNormY,
+    mediaW,
+    mediaH,
+    viewRect.width || 390,
+    viewRect.height || 844,
+    fitMode
+  );
+  if (!mapped) {
+    showAbstention("Tap directly on an object inside the photo.");
+    return;
+  }
+
+  tapScanInFlight = true;
+  el.tapScanRing.style.left = `${tapNormX * 100}%`;
+  el.tapScanRing.style.top = `${tapNormY * 100}%`;
+  el.tapScanLabel.textContent = "Scanning crop…";
+  el.tapScanRing.hidden = false;
+
+  try {
+    const { decision, latencyMs } = await vision.matchTapAnywhere(
+      source,
+      mapped.sourceCrop,
+      currentAgeProfile().maxAge
+    );
+    el.tapScanRing.hidden = true;
+
+    if (decision.kind === "abstain") {
+      setHudStatus(`Tap-Scan ${latencyMs}ms · unvetted`, "ready");
+      showAbstention(decision.reason);
+      return;
+    }
+
+    if (decision.kind === "filtered_by_age") {
+      setHudStatus(`Tap-Scan ${latencyMs}ms · age filtered`, "ready");
+      showAbstention(
+        `Looks like ${decision.entry.display_name} (Age ${decision.entry.min_age}+) — hidden by your ${currentAgeProfile().label} filter. Tap the age pill above to unlock.`
+      );
+      return;
+    }
+
+    if (decision.kind === "disambiguate") {
+      setHudStatus(`Tap-Scan ${latencyMs}ms · choose`, "ready");
+      showTapAnywhereDisambiguation(decision.candidates, mapped.viewportBox, latencyMs);
+      return;
+    }
+
+    // Resolved cleanly! Route through standard single-state vs Stage 2 handler
+    setHudStatus(`Tap-Scan ${latencyMs}ms · ${decision.entry.display_name}`, "ready");
+    const syntheticTrack: TrackedObject = {
+      trackId: -1,
+      ontologyObject: decision.entry.object,
+      displayName: decision.entry.display_name,
+      score: decision.score,
+      box: mapped.viewportBox,
+      centerX: mapped.viewportBox.x + mapped.viewportBox.w / 2,
+      centerY: mapped.viewportBox.y + mapped.viewportBox.h / 2,
+      hits: 1,
+      missed: 0,
+      confirmed: true
+    };
+    await handleTrackTap(syntheticTrack);
+  } catch (err) {
+    el.tapScanRing.hidden = true;
+    const msg = err instanceof Error ? err.message : String(err);
+    setHudStatus(`Tap-Scan err`, "idle");
+    showAbstention(`On-device Tap-Scan unavailable: ${msg.slice(0, 60)}`);
+  } finally {
+    tapScanInFlight = false;
+  }
 }
 
 function hideStage2Sheet(): void {
@@ -1082,12 +1227,15 @@ async function init(): Promise<void> {
   el.btnInspectReticle.addEventListener("click", () => {
     if (state.nearestTrack) {
       void handleTrackTap(state.nearestTrack);
+    } else if (state.feedMode === "camera" || state.feedMode === "photo") {
+      // Tap-anywhere center shutter scan across all 37 ontology objects!
+      void handleTapAnywhere(0.5, 0.44);
     } else {
       showAbstention("Aim near a pulsing anchor dot or raise your age filter.");
     }
   });
 
-  // Tapping empty viewfinder -> Calibrated Abstention
+  // Tapping anywhere on live camera / photo runs MobileCLIP-S0 Tap-Anywhere crop matcher!
   el.viewfinder.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
     if (
@@ -1104,7 +1252,10 @@ async function init(): Promise<void> {
     ) {
       return;
     }
-    showAbstention();
+    const rect = el.viewfinder.getBoundingClientRect();
+    const tapNormX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const tapNormY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    void handleTapAnywhere(tapNormX, tapNormY);
   });
 
   el.btnCloseAbstention.addEventListener("click", () => hideAbstention());

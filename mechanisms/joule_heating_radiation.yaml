@@ -1,0 +1,69 @@
+id: joule_heating_radiation
+title: "Resistive (Joule) Heating & Incandescent Glow"
+wikidata_id: Q214063
+physh_id: null
+domain: electricity_and_magnetism
+min_age: 7
+
+prerequisites:
+  - heat_conduction
+
+safety:
+  level: hazard
+  rules:
+    - "Never insert forks, knives, or fingers into a toaster—the glowing Nichrome coils carry live mains voltage and reach ~600–800 C."
+    - "Keep hair dryers away from sinks, tubs, and water to prevent electric shock."
+
+common_myths:
+  - "A toaster does not cook bread by blowing hot air like a hair dryer; the glowing red wires transfer most of their energy via infrared and red thermal radiation directly across the air gap."
+
+explanations:
+  age_5_7: "Electricity squeezes through thin, bumpy wires inside a toaster or hair dryer, making the wires heat up so much they glow orange-red and toast your bread."
+  age_8_10: "Special high-resistance metal wires slow down moving electric charges, turning electrical energy into heat so hot that the wire glows cherry-red and radiates warmth."
+  age_11_13: "When electric current passes through high-resistance Nichrome wire, electrons collide repeatedly with metal atoms, transferring kinetic energy as thermal energy (Joule heating) until the hot wire emits visible red and infrared radiation."
+  high_school: "Electrical power dissipated as heat in a resistor obeys $P = I^2 R = V^2 / R$. By Stefan-Boltzmann's law ($P_{\\text{rad}} = \\epsilon \\sigma A T^4$), heating Nichrome coils to $\\sim 900\\,\\text{K}$ radiates strong infrared and dull-red visible light that browns bread."
+  undergrad: "Local resistive dissipation follows $\\mathbf{J}\\cdot\\mathbf{E} = \\sigma |\\mathbf{E}|^2$ (Drude electron-phonon scattering), while radiative heat flux follows Planck's blackbody spectrum $B_\\lambda(T)$ with peak wavelength $\\lambda_{\\max} = b/T$ (Wien's displacement law) in the near-infrared."
+
+observables:
+  - object: toaster
+    state: glowing_red_heating_coils
+    visual_cue: "Thin Nichrome wire strips inside the slots glow bright orange-red within seconds of pressing the lever."
+  - object: hair_dryer
+    state: hot_air_nozzle_blast
+    visual_cue: "A fan blows room air past a glowing coiled heating element inside the barrel, expelling a fast warm jet."
+
+ar_overlay:
+  primitive: cutaway_schematic
+  anchor: world_2_5d
+  asset: overlays/joule_heating.svg
+  animation: oscillate_field
+  callouts:
+    - id: nichrome_coil
+      position: [0.34, 0.46]
+      labels:
+        age_5_7: "Squeezed electricity makes wire glow hot"
+        age_8_10: "High-resistance wire turns power to heat"
+        age_11_13: "Nichrome coil (Joule heating)"
+        high_school: "Resistive dissipation $P = I^2 R$"
+        undergrad: "Ohmic heating $\\mathbf{J}\\cdot\\mathbf{E}$ ($T \\approx 900\\,\\text{K}$)"
+    - id: ir_radiation
+      position: [0.68, 0.50]
+      labels:
+        age_5_7: "Warm glow flies across to toast bread"
+        age_8_10: "Invisible heat rays brown the surface"
+        age_11_13: "Infrared + red thermal radiation"
+        high_school: "Radiant flux $P \\propto \\epsilon \\sigma A T^4$"
+        undergrad: "Near-IR Planck emission ($\\lambda_{\\max} \\approx 3\\,\\mu\\text{m}$)"
+
+audit:
+  status: ai_draft
+  created_by: "ai:v3-coco-expansion"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 7: Incandescent Lightbulbs & Ch. 10: Flashlights"
+      url: null
+  notes: "Expands live COCO Stage 1 coverage to toaster and hair drier."

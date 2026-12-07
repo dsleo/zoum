@@ -80,6 +80,13 @@ COCO_DETECTOR_ALIASES: dict[str, list[str]] = {
     "cast_iron_pan": ["frying pan", "skillet"],
     "induction_cooktop": ["oven"],
     "tea_kettle": ["kettle"],
+    "toaster": ["toaster"],
+    "hair_dryer": ["hair drier"],
+    "tv_screen": ["tv"],
+    "laptop_screen": ["laptop"],
+    "sink": ["sink"],
+    "kite": ["kite"],
+    "airplane": ["airplane"],
 }
 
 

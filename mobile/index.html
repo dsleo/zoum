@@ -33,6 +33,11 @@
         <!-- Stage 1 confirmed pulsing anchor dots -->
         <div class="anchor-layer" id="anchor-layer"></div>
 
+        <!-- Tap-Anywhere MobileCLIP optical scan ring -->
+        <div class="tap-scan-ring" id="tap-scan-ring" hidden>
+          <span class="tap-scan-label" id="tap-scan-label">Scanning…</span>
+        </div>
+
         <!-- True Box-Locked 2D AR Overlay pinned directly onto detected track.box -->
         <div class="ar-layer" id="ar-layer" hidden>
           <!-- Subtle optical bracket around the actual detected bounding box -->
@@ -154,7 +159,7 @@
             </button>
           </div>
           <p class="launch-footnote" id="launch-footnote">
-            On-device MediaPipe EfficientDet-Lite0 (INT8 SIMD, 4.4 MB) · Cached locally · Zero cloud uploads
+            Live Stage 1 (15 everyday objects) + Tap-Anywhere MobileCLIP-S0 (all 37 objects) · 100% on-device
           </p>
         </section>
 

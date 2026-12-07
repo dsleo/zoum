@@ -90,3 +90,24 @@ objects:
   - id: party_balloon
     display_name: "Balloon"
     synonyms: ["rubber balloon", "inflated balloon", "latex balloon"]
+  - id: toaster
+    display_name: "Toaster"
+    synonyms: ["pop-up toaster", "bread toaster", "toaster oven"]
+  - id: hair_dryer
+    display_name: "Hair Dryer"
+    synonyms: ["blow dryer", "hair drier", "handheld dryer"]
+  - id: tv_screen
+    display_name: "TV & Monitor"
+    synonyms: ["television", "tv", "flat-screen monitor", "LCD screen"]
+  - id: laptop_screen
+    display_name: "Laptop Screen"
+    synonyms: ["laptop", "notebook display", "computer screen"]
+  - id: sink
+    display_name: "Sink"
+    synonyms: ["kitchen sink", "bathroom basin", "washbasin"]
+  - id: kite
+    display_name: "Kite"
+    synonyms: ["flying kite", "diamond kite", "wind kite"]
+  - id: airplane
+    display_name: "Airplane"
+    synonyms: ["aircraft", "jet plane", "airliner wing"]

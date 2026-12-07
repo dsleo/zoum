@@ -26,7 +26,14 @@ export const CLASS_DETECTION_GUARDS: Record<string, DetectionGuardRule> = {
   plastic_bottle: { minScore: 0.40, minArea: 0.003 },
   metal_spoon: { minScore: 0.38, minArea: 0.0015 },
   pot_of_water: { minScore: 0.45, minArea: 0.004 },
-  induction_cooktop: { minScore: 0.40, minArea: 0.01 }
+  induction_cooktop: { minScore: 0.40, minArea: 0.01 },
+  toaster: { minScore: 0.42, minArea: 0.008 },
+  hair_dryer: { minScore: 0.42, minArea: 0.006 },
+  tv_screen: { minScore: 0.46, minArea: 0.015 },
+  laptop_screen: { minScore: 0.46, minArea: 0.015 },
+  sink: { minScore: 0.44, minArea: 0.015 },
+  kite: { minScore: 0.42, minArea: 0.006 },
+  airplane: { minScore: 0.42, minArea: 0.006 }
 };
 
 export function passesDetectionGuard(
@@ -141,6 +148,66 @@ export function mapContainBoxToViewport(
     y: (box.y * renderedH + offsetY) / viewH,
     w: Math.max(0.02, (box.w * renderedW) / viewW),
     h: Math.max(0.02, (box.h * renderedH) / viewH)
+  };
+}
+
+/**
+ * Maps a viewport tap point (nx, ny in [0..1]) into a square crop box in the
+ * underlying source media's normalized [0..1] coordinates (accounting for cover vs contain).
+ */
+export function viewportTapToSourceCrop(
+  tapNormX: number,
+  tapNormY: number,
+  mediaW: number,
+  mediaH: number,
+  viewW: number,
+  viewH: number,
+  fitMode: "cover" | "contain",
+  cropFraction = 0.42
+): { sourceCrop: NormalizedBox; viewportBox: NormalizedBox } | null {
+  if (mediaW <= 0 || mediaH <= 0 || viewW <= 0 || viewH <= 0) return null;
+
+  const scale =
+    fitMode === "cover"
+      ? Math.max(viewW / mediaW, viewH / mediaH)
+      : Math.min(viewW / mediaW, viewH / mediaH);
+  const renderedW = mediaW * scale;
+  const renderedH = mediaH * scale;
+  const offsetX = (viewW - renderedW) / 2;
+  const offsetY = (viewH - renderedH) / 2;
+
+  const tapPxX = tapNormX * viewW;
+  const tapPxY = tapNormY * viewH;
+
+  // Reject taps on black letterbox bars outside an uploaded photo
+  if (
+    fitMode === "contain" &&
+    (tapPxX < offsetX ||
+      tapPxX > offsetX + renderedW ||
+      tapPxY < offsetY ||
+      tapPxY > offsetY + renderedH)
+  ) {
+    return null;
+  }
+
+  const mediaCenterX = (tapPxX - offsetX) / renderedW;
+  const mediaCenterY = (tapPxY - offsetY) / renderedH;
+
+  const boxPx = Math.min(renderedW, renderedH) * cropFraction;
+  const normW = Math.min(0.85, boxPx / renderedW);
+  const normH = Math.min(0.85, boxPx / renderedH);
+
+  const sx = Math.max(0, Math.min(1 - normW, mediaCenterX - normW / 2));
+  const sy = Math.max(0, Math.min(1 - normH, mediaCenterY - normH / 2));
+
+  const viewWFrac = Math.min(0.8, boxPx / viewW);
+  const viewHFrac = Math.min(0.6, boxPx / viewH);
+  const vx = Math.max(0.04, Math.min(0.96 - viewWFrac, tapNormX - viewWFrac / 2));
+  const vy = Math.max(0.1, Math.min(0.86 - viewHFrac, tapNormY - viewHFrac / 2));
+
+  return {
+    sourceCrop: { x: sx, y: sy, w: normW, h: normH },
+    viewportBox: { x: vx, y: vy, w: viewWFrac, h: viewHFrac }
   };
 }
 
@@ -305,6 +372,8 @@ export function formatScienceText(raw: string): string {
       .replaceAll("\\tfrac{1}{2}", "½")
       .replaceAll("\\frac{1}{3}", "⅓")
       .replaceAll("\\Delta", "Δ")
+      .replaceAll("\\delta", "δ")
+      .replaceAll("\\sqrt", "√")
       .replaceAll("\\lambda", "λ")
       .replaceAll("\\omega", "ω")
       .replaceAll("\\theta", "θ")

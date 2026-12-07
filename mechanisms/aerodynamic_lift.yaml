@@ -1,0 +1,72 @@
+id: aerodynamic_lift
+title: "Aerodynamic Lift & Downwash Momentum"
+wikidata_id: Q191928
+physh_id: null
+domain: fluids_and_pressure
+min_age: 8
+
+prerequisites:
+  - air_is_matter
+
+safety:
+  level: caution
+  rules:
+    - "Never fly kites near overhead power lines or during thunderstorms."
+
+common_myths:
+  - "Air parcels split at the front of a wing do NOT have to 'meet again at the exact same time' at the trailing edge (the equal-transit-time fallacy); lift arises because the angled, curved wing deflects air downward, creating both higher pressure underneath and lower pressure above."
+
+explanations:
+  age_5_7: "A tilted kite or airplane wing pushes rushing air downward, and by pushing air down, the air pushes the wing right back up into the sky."
+  age_8_10: "When wind flows across a tilted kite or curved airplane wing, air speeds up over the top (lower pressure) and gets pushed downward behind the wing, creating an upward lifting force."
+  age_11_13: "Lift comes from two linked views of the same fluid flow: Newton's third law (the wing deflects airflow downward, producing upward reaction force) and pressure difference (faster flow over the upper surface has lower static pressure than slower flow below)."
+  high_school: "Airfoil lift scales with air density $\\rho$, airspeed squared $v^2$, wing area $A$, and angle-dependent lift coefficient $C_L$: $L = \\frac{1}{2}\\rho v^2 A C_L$, balancing weight $mg$ in steady level flight."
+  undergrad: "In inviscid 2D potential flow with the Kutta condition enforcing smooth trailing-edge separation, net bound circulation $\\Gamma$ yields lift per unit span $L' = \\rho v_\\infty \\Gamma$ (Kutta-Joukowski theorem), accompanied by downward momentum flux (downwash)."
+
+observables:
+  - object: kite
+    state: rising_in_wind
+    visual_cue: "A tethered kite tilts into moving wind and pulls taut upward against its string."
+  - object: airplane
+    state: wings_generating_lift
+    visual_cue: "Broad sculpted aircraft wings carry heavy airliners smoothly through the sky."
+
+ar_overlay:
+  primitive: thermal_flow
+  anchor: box_2d
+  asset: overlays/wing_lift.svg
+  animation: loop_flow
+  callouts:
+    - id: low_pressure_top
+      position: [0.46, 0.28]
+      labels:
+        age_5_7: "Fast air on top pushes less"
+        age_8_10: "Faster airflow = lower pressure above"
+        age_11_13: "Accelerated flow, lower static pressure"
+        high_school: "Low pressure above ($P_{\\text{top}} < P_{\\text{bot}}$)"
+        undergrad: "Bound circulation $\\Gamma$ accelerates upper flow"
+    - id: downwash
+      position: [0.76, 0.62]
+      labels:
+        age_5_7: "Wing pushes air down -> air pushes up!"
+        age_8_10: "Air deflected downward creates lift"
+        age_11_13: "Downward momentum deflection (downwash)"
+        high_school: "Lift $L = \\frac{1}{2}\\rho v^2 A C_L$"
+        undergrad: "Kutta-Joukowski $L' = \\rho v_\\infty \\Gamma$ + downwash"
+
+audit:
+  status: ai_draft
+  created_by: "ai:v3-coco-expansion"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 6: Airplanes"
+      url: null
+    - title: "NASA Glenn Research Center — Beginner's Guide to Aerodynamics"
+      author: "NASA"
+      locator: "Incorrect Lift Theory (Equal Transit Time)"
+      url: "https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/wrong1.html"
+  notes: "Explicitly debunks the equal-transit-time wing fallacy; expands live COCO coverage to kite and airplane."

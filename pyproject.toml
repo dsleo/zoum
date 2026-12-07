@@ -13,6 +13,12 @@ dependencies = [
 dev = [
     "pytest>=8.0",
 ]
+ml = [
+    "numpy>=2.0",
+    "onnxruntime>=1.19",
+    "pillow>=11.0",
+    "tokenizers>=0.20",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
