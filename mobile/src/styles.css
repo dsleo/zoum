@@ -763,33 +763,134 @@ body {
 .ar-pin {
   position: absolute;
   transform: translate(-50%, -50%);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.ar-pin.is-active {
+  z-index: 6;
+}
+
+.ar-pin-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #131a23;
+  background: rgba(255, 244, 224, 0.94);
+  color: #131a23;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+  transition: transform 180ms var(--ease-out), background 180ms ease, box-shadow 180ms ease;
+}
+
+.ar-pin.is-active .ar-pin-btn {
+  transform: scale(1.18);
+  background: #ffd166;
+  border-color: #131a23;
+  box-shadow: 0 0 0 5px rgba(255, 209, 102, 0.42), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.ar-pin-bubble {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 7px);
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 162px;
+  background: rgba(14, 20, 28, 0.94);
+  color: #faf6ee;
+  border: 1px solid rgba(255, 214, 128, 0.55);
+  border-radius: 9px;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.68rem;
+  line-height: 1.28;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+}
+
+.ar-pin.align-left .ar-pin-bubble {
+  left: auto;
+  right: calc(100% + 7px);
+}
+
+.ar-pin-bubble .math-inline {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffd98a;
+  padding: 0 3px;
+}
+
+/* Docked Active Pin Caption Bar (sits cleanly above bottom sheet, zero schematic overlap!) */
+.ar-focus-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(50dvh + 10px);
+  z-index: 21;
   display: flex;
   align-items: center;
-  gap: 5px;
-  max-width: 158px;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 14px;
+  background: rgba(14, 20, 28, 0.92);
+  border: 1px solid rgba(255, 214, 128, 0.45);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
 }
 
-.ar-pin-dot {
-  width: 9px;
-  height: 9px;
+.caption-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #faf6ee;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.caption-body-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #faf6ee;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.28;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.caption-num {
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: #ffd166;
-  border: 2px solid #131a23;
+  color: #131a23;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.32);
 }
 
-.ar-pin-label {
-  background: rgba(14, 20, 28, 0.92);
-  color: #faf6ee;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 7px;
-  padding: 0.18rem 0.42rem;
-  font-size: 0.66rem;
-  line-height: 1.24;
-}
-
-.ar-pin-label .math-inline {
+.caption-text .math-inline {
   background: rgba(255, 255, 255, 0.14);
   color: #ffd98a;
   padding: 0 3px;
@@ -1061,6 +1162,91 @@ body {
   background: var(--ink-dark);
   color: var(--ink-light);
   font-weight: 600;
+}
+
+/* Voice Read-Aloud & Guided AR Pin Tour Bar */
+.audio-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.audio-btn {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-sheet);
+  background: var(--bg-sheet-card);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.audio-btn.is-primary {
+  background: var(--accent-copper);
+  border-color: var(--accent-copper);
+  color: #fffcf5;
+}
+
+.audio-btn.is-playing {
+  background: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: #ffd89b;
+}
+
+.audio-status {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent-cobalt);
+}
+
+/* Wonder Hunt ("Find Another One!") Card */
+.wonder-hunt-card {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: oklch(95.5% 0.035 76);
+  border: 1px solid oklch(80% 0.08 68);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wonder-hunt-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: oklch(40% 0.12 45);
+}
+
+.wonder-hunt-copy p {
+  margin: 3px 0 0;
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--ink-dark);
+}
+
+.wonder-hunt-btn {
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--ink-dark);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .explanation-text {

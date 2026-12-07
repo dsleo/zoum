@@ -25,6 +25,7 @@ import {
   viewportTapToSourceCrop
 } from "./vision/pipeline.ts";
 import type { Stage1EmbeddingEntry } from "./vision/cropMatcher.ts";
+import { buildWonderHuntPrompt, SpeechNarrator } from "./speech.ts";
 import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
@@ -77,9 +78,13 @@ const state = {
   selectedMechanismId: null as string | null,
   selectedTrigger: null as { object: string; state: string; visual_cue: string } | null,
   tierIndex: initialAgeIdx,
-  showCallouts: true,
+  pinDisplayMode: "focus" as "focus" | "all" | "hidden",
+  activePinIndex: 0,
+  tourRunning: false,
   falsePositiveLog: [] as Array<{ object: string; at: string }>
 };
+
+const narrator = new SpeechNarrator();
 
 // N=2 consecutive frame confirmation (~200 ms at ~100 ms/frame CPU SIMD) eliminates single-frame flicker
 const tracker = new IoUTracker({
@@ -101,6 +106,12 @@ const el = {
   arLockedCard: document.getElementById("ar-locked-card") as HTMLElement,
   arSvgImg: document.getElementById("ar-svg-img") as HTMLImageElement,
   arPinsLayer: document.getElementById("ar-pins-layer") as HTMLElement,
+  arFocusCaption: document.getElementById("ar-focus-caption") as HTMLElement,
+  btnPinPrev: document.getElementById("btn-pin-prev") as HTMLButtonElement,
+  btnPinNext: document.getElementById("btn-pin-next") as HTMLButtonElement,
+  btnCaptionSpeak: document.getElementById("btn-caption-speak") as HTMLButtonElement,
+  captionNum: document.getElementById("caption-num") as HTMLElement,
+  captionText: document.getElementById("caption-text") as HTMLElement,
   btnLiveTrack: document.getElementById("btn-live-track") as HTMLButtonElement,
   xrayOpacity: document.getElementById("xray-opacity") as HTMLInputElement,
   btnToggleCallouts: document.getElementById("btn-toggle-callouts") as HTMLButtonElement,
@@ -150,9 +161,17 @@ const el = {
   tierRange: document.getElementById("tier-range") as HTMLInputElement,
   tierButtons: document.querySelectorAll<HTMLButtonElement>(".tier-btn"),
   tierSyncLabel: document.getElementById("tier-sync-label") as HTMLElement,
+  btnListen: document.getElementById("btn-listen") as HTMLButtonElement,
+  btnListenLabel: document.getElementById("btn-listen-label") as HTMLElement,
+  btnTourPins: document.getElementById("btn-tour-pins") as HTMLButtonElement,
+  btnTourLabel: document.getElementById("btn-tour-label") as HTMLElement,
+  audioStatus: document.getElementById("audio-status") as HTMLElement,
   explanationText: document.getElementById("explanation-text") as HTMLElement,
   mythBox: document.getElementById("myth-box") as HTMLElement,
   mythList: document.getElementById("myth-list") as HTMLElement,
+  wonderHuntCard: document.getElementById("wonder-hunt-card") as HTMLElement,
+  wonderHuntText: document.getElementById("wonder-hunt-text") as HTMLElement,
+  btnWonderHunt: document.getElementById("btn-wonder-hunt") as HTMLButtonElement,
   observableCards: document.getElementById("observable-cards") as HTMLElement,
   prereqRow: document.getElementById("prereq-row") as HTMLElement,
   unlocksRow: document.getElementById("unlocks-row") as HTMLElement,
@@ -495,8 +514,8 @@ function positionBoxLockedOverlay(box: NormalizedBox | null): void {
     el.arTargetBox.hidden = true;
   }
 
-  // Schematic card locks directly onto the object box while staying readable above bottom sheet
-  const rect = computeBoxLockedOverlayRect(box, 0.13, 0.48);
+  // Schematic card locks directly onto the object box while staying cleanly above the focus caption & sheet
+  const rect = computeBoxLockedOverlayRect(box, 0.13, 0.42);
   el.arLockedCard.style.left = `${rect.x * 100}%`;
   el.arLockedCard.style.top = `${rect.y * 100}%`;
   el.arLockedCard.style.width = `${rect.w * 100}%`;
@@ -856,6 +875,8 @@ function openInspector(
   state.selectedMechanismId = mechanismId;
   state.selectedTrigger = trigger;
   state.inspecting = true;
+  state.activePinIndex = 0;
+  stopNarrationUI();
   state.lockedObjectId = lockedObjectId;
   state.lockedBox = anchorBox;
   // Default to live-follow AR when inspecting from live camera/sim, frozen on static photos/map
@@ -927,7 +948,8 @@ function openInspector(
     el.mythBox.hidden = true;
   }
 
-  // 5. Shared-Mechanism Observables
+  // 5. Shared-Mechanism Observables & Wonder Hunt
+  renderWonderHunt(node);
   el.observableCards.innerHTML = node.observables
     .map((obs) => {
       const active =
@@ -1000,6 +1022,7 @@ function openInspector(
 }
 
 function closeInspector(): void {
+  stopNarrationUI();
   el.inspectorSheet.hidden = true;
   el.inspectorSheet.dataset.snap = "closed";
   el.arLayer.hidden = true;
@@ -1021,6 +1044,30 @@ function closeInspector(): void {
   renderTracks();
 }
 
+function stopNarrationUI(): void {
+  narrator.stop();
+  state.tourRunning = false;
+  el.btnListen.classList.remove("is-playing");
+  el.btnListenLabel.textContent = "Listen";
+  el.btnTourPins.classList.remove("is-playing");
+  el.btnTourLabel.textContent = "Tour Pins";
+  el.audioStatus.hidden = true;
+}
+
+function renderWonderHunt(node: MechanismNode): void {
+  const currentObj = state.selectedTrigger?.object;
+  const otherNames = node.observables
+    .filter((o) => o.object !== currentObj)
+    .map((o) => prettySnake(o.object));
+  const prompt = buildWonderHuntPrompt(otherNames, state.tierIndex);
+  if (prompt) {
+    el.wonderHuntText.textContent = prompt;
+    el.wonderHuntCard.hidden = false;
+  } else {
+    el.wonderHuntCard.hidden = true;
+  }
+}
+
 function renderExplanation(node: MechanismNode): void {
   const tier = TIER_LIST[state.tierIndex];
   const copy = node.explanations[tier.key];
@@ -1028,8 +1075,21 @@ function renderExplanation(node: MechanismNode): void {
     ? formatScienceText(copy)
     : `<em>No explanation authored yet for ${tier.label}.</em>`;
   el.tierSyncLabel.textContent = node.ar_overlay
-    ? "Live-syncing AR pins & text"
+    ? "Tap pins 1–" + node.ar_overlay.callouts.length + " or scrub"
     : "Text projection";
+  const hasPins = Boolean(node.ar_overlay && node.ar_overlay.callouts.length > 0);
+  el.btnTourPins.hidden = !hasPins;
+  renderWonderHunt(node);
+}
+
+function syncPinToggleLabel(): void {
+  if (state.pinDisplayMode === "focus") {
+    el.btnToggleCallouts.textContent = "Pins: Focus";
+  } else if (state.pinDisplayMode === "all") {
+    el.btnToggleCallouts.textContent = "Pins: All";
+  } else {
+    el.btnToggleCallouts.textContent = "Pins: Off";
+  }
 }
 
 function renderAROverlay(node: MechanismNode): void {
@@ -1040,29 +1100,102 @@ function renderAROverlay(node: MechanismNode): void {
   el.arSvgImg.src = `./${node.ar_overlay.asset}`;
   el.arSvgImg.style.opacity = String(Number(el.xrayOpacity.value) / 100);
   el.arLayer.hidden = false;
+  syncPinToggleLabel();
   positionBoxLockedOverlay(state.lockedBox);
   renderARPins(node);
 }
 
-function renderARPins(node: MechanismNode): void {
-  el.arPinsLayer.innerHTML = "";
-  if (!node.ar_overlay || !state.showCallouts) return;
-
-  for (const callout of node.ar_overlay.callouts) {
-    const pin = document.createElement("div");
-    pin.className = "ar-pin";
-    pin.style.left = `${callout.position[0] * 100}%`;
-    pin.style.top = `${callout.position[1] * 100}%`;
-    const label = resolveCalloutLabel(callout, state.tierIndex);
-    pin.innerHTML = `
-      <span class="ar-pin-dot"></span>
-      <span class="ar-pin-label">${formatScienceText(label)}</span>
-    `;
-    el.arPinsLayer.appendChild(pin);
+function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void {
+  const callouts = node.ar_overlay?.callouts ?? [];
+  if (callouts.length === 0) return;
+  const wrapped = ((idx % callouts.length) + callouts.length) % callouts.length;
+  state.activePinIndex = wrapped;
+  if (state.pinDisplayMode === "hidden") {
+    state.pinDisplayMode = "focus";
+    syncPinToggleLabel();
+  }
+  renderARPins(node);
+  if (speak) {
+    const label = resolveCalloutLabel(callouts[wrapped], state.tierIndex);
+    const rate = state.tierIndex === 0 ? 0.9 : 0.98;
+    el.audioStatus.textContent = `Part ${wrapped + 1} of ${callouts.length}`;
+    el.audioStatus.hidden = false;
+    narrator.speakSingle(`Part ${wrapped + 1}. ${label}`, {
+      rate,
+      onEnd: () => {
+        if (!state.tourRunning) el.audioStatus.hidden = true;
+      }
+    });
   }
 }
 
+function renderARPins(node: MechanismNode): void {
+  el.arPinsLayer.innerHTML = "";
+  if (!node.ar_overlay || state.pinDisplayMode === "hidden") {
+    el.arFocusCaption.hidden = true;
+    return;
+  }
+
+  const callouts = node.ar_overlay.callouts;
+  if (callouts.length === 0) {
+    el.arFocusCaption.hidden = true;
+    return;
+  }
+  if (state.activePinIndex >= callouts.length) {
+    state.activePinIndex = 0;
+  }
+
+  // In Focus mode, dock the active pin's label cleanly in #ar-focus-caption so zero sibling pins are ever covered!
+  if (state.pinDisplayMode === "focus") {
+    const activeCallout = callouts[state.activePinIndex];
+    const activeLabel = resolveCalloutLabel(activeCallout, state.tierIndex);
+    el.captionNum.textContent = String(state.activePinIndex + 1);
+    el.captionText.innerHTML = formatScienceText(activeLabel);
+    el.arFocusCaption.hidden = false;
+  } else {
+    el.arFocusCaption.hidden = true;
+  }
+
+  callouts.forEach((callout, idx) => {
+    const isActive = idx === state.activePinIndex;
+    const showInlineBubble = state.pinDisplayMode === "all";
+    const alignLeft = callout.position[0] > 0.54;
+
+    const pin = document.createElement("div");
+    pin.className = `ar-pin${isActive ? " is-active" : ""}${alignLeft ? " align-left" : ""}`;
+    pin.style.left = `${callout.position[0] * 100}%`;
+    pin.style.top = `${callout.position[1] * 100}%`;
+    pin.dataset.pinIdx = String(idx);
+
+    const label = resolveCalloutLabel(callout, state.tierIndex);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ar-pin-btn";
+    btn.textContent = String(idx + 1);
+    btn.setAttribute("aria-label", `Pin ${idx + 1}: ${label}`);
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      focusAndSpeakPin(node, idx, true);
+    });
+    pin.appendChild(btn);
+
+    if (showInlineBubble) {
+      const bubble = document.createElement("div");
+      bubble.className = "ar-pin-bubble";
+      bubble.innerHTML = formatScienceText(label);
+      bubble.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        focusAndSpeakPin(node, idx, true);
+      });
+      pin.appendChild(bubble);
+    }
+
+    el.arPinsLayer.appendChild(pin);
+  });
+}
+
 function setTierIndex(idx: number): void {
+  stopNarrationUI();
   state.tierIndex = Math.max(0, Math.min(TIER_LIST.length - 1, idx));
   el.tierRange.value = String(state.tierIndex);
   el.tierButtons.forEach((btn) => {
@@ -1349,12 +1482,113 @@ async function init(): Promise<void> {
   });
 
   el.btnToggleCallouts.addEventListener("click", () => {
-    state.showCallouts = !state.showCallouts;
-    el.btnToggleCallouts.textContent = state.showCallouts ? "Hide pins" : "Show pins";
+    state.pinDisplayMode =
+      state.pinDisplayMode === "focus"
+        ? "all"
+        : state.pinDisplayMode === "all"
+        ? "hidden"
+        : "focus";
+    syncPinToggleLabel();
     if (state.selectedMechanismId) {
       const node = corpusNodesMap().get(state.selectedMechanismId);
       if (node) renderARPins(node);
     }
+  });
+
+  // Voice Read-Aloud ("Listen") button
+  el.btnListen.addEventListener("click", () => {
+    if (narrator.isSpeaking && !state.tourRunning) {
+      stopNarrationUI();
+      return;
+    }
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId);
+    if (!node) return;
+    const tier = TIER_LIST[state.tierIndex];
+    const text = node.explanations[tier.key];
+    if (!text) return;
+
+    stopNarrationUI();
+    el.btnListen.classList.add("is-playing");
+    el.btnListenLabel.textContent = "Stop";
+    el.audioStatus.textContent = "Reading aloud…";
+    el.audioStatus.hidden = false;
+
+    const rate = state.tierIndex === 0 ? 0.9 : 0.98;
+    narrator.speakSingle(`${node.title}. ${text}`, {
+      rate,
+      onEnd: () => stopNarrationUI()
+    });
+  });
+
+  // Guided AR Pin Tour button (walks intro + Pin 1 -> Pin N on the schematic)
+  el.btnTourPins.addEventListener("click", () => {
+    if (state.tourRunning) {
+      stopNarrationUI();
+      return;
+    }
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId);
+    if (!node || !node.ar_overlay || node.ar_overlay.callouts.length === 0) return;
+
+    // Ensure sheet is in peek mode & Focus pin mode so user sees the pins light up!
+    if (el.inspectorSheet.dataset.snap === "expanded") {
+      el.inspectorSheet.dataset.snap = "peek";
+      el.btnExpandSheet.textContent = "Expand";
+      el.arLayer.hidden = false;
+      positionBoxLockedOverlay(state.lockedBox);
+    }
+    state.pinDisplayMode = "focus";
+    syncPinToggleLabel();
+
+    const tier = TIER_LIST[state.tierIndex];
+    const intro = node.explanations[tier.key] ?? "";
+    const pinLabels = node.ar_overlay.callouts.map((c) =>
+      resolveCalloutLabel(c, state.tierIndex)
+    );
+    const rate = state.tierIndex === 0 ? 0.9 : 0.98;
+
+    state.tourRunning = true;
+    el.btnTourPins.classList.add("is-playing");
+    el.btnTourLabel.textContent = "Stop Tour";
+    el.audioStatus.hidden = false;
+
+    narrator.startGuidedTour(intro, pinLabels, rate, {
+      onIntroStart: () => {
+        el.audioStatus.textContent = "Intro…";
+      },
+      onPinStep: (pinIdx) => {
+        state.activePinIndex = pinIdx;
+        renderARPins(node);
+        el.audioStatus.textContent = `Part ${pinIdx + 1} of ${pinLabels.length}`;
+      },
+      onComplete: () => stopNarrationUI()
+    });
+  });
+
+  // Docked Active Pin Caption navigation (< / speak / >)
+  el.btnPinPrev.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId);
+    if (node) focusAndSpeakPin(node, state.activePinIndex - 1, true);
+  });
+  el.btnPinNext.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId);
+    if (node) focusAndSpeakPin(node, state.activePinIndex + 1, true);
+  });
+  el.btnCaptionSpeak.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId);
+    if (node) focusAndSpeakPin(node, state.activePinIndex, true);
+  });
+
+  // Wonder Hunt CTA -> return straight to camera to hunt for another object sharing this mechanism!
+  el.btnWonderHunt.addEventListener("click", () => {
+    closeInspector();
   });
 
   el.tierRange.addEventListener("input", () => setTierIndex(Number(el.tierRange.value)));

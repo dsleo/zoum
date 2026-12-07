@@ -56,6 +56,16 @@
             </div>
           </div>
 
+          <!-- Active Pin Caption Pill (zero overlap on schematic in Focus mode!) -->
+          <div class="ar-focus-caption" id="ar-focus-caption" hidden>
+            <button type="button" class="caption-nav-btn" id="btn-pin-prev" aria-label="Previous pin">&lsaquo;</button>
+            <button type="button" class="caption-body-btn" id="btn-caption-speak">
+              <span class="caption-num" id="caption-num">1</span>
+              <span class="caption-text" id="caption-text">Soaks up heat inside</span>
+            </button>
+            <button type="button" class="caption-nav-btn" id="btn-pin-next" aria-label="Next pin">&rsaquo;</button>
+          </div>
+
           <!-- Compact floating AR controls bar (Live Track / Freeze + X-Ray Opacity + Pins) -->
           <div class="ar-controls-bar" id="ar-controls-bar">
             <button type="button" class="ar-chip-btn is-live" id="btn-live-track">
@@ -66,7 +76,7 @@
               <input type="range" id="xray-opacity" min="25" max="100" value="88" />
             </label>
             <button type="button" class="ar-chip-btn" id="btn-toggle-callouts">
-              Hide pins
+              Pins: Focus
             </button>
           </div>
         </div>
@@ -268,6 +278,19 @@
           <h2 class="mech-title" id="mech-title">Mechanism Title</h2>
           <p class="trigger-pill" id="trigger-pill" hidden></p>
 
+          <!-- Voice Read-Aloud + Guided AR Pin Tour controls (always above fold!) -->
+          <div class="audio-bar" id="audio-bar">
+            <button type="button" class="audio-btn is-primary" id="btn-listen">
+              <span aria-hidden="true">&#128266;</span>
+              <span id="btn-listen-label">Listen</span>
+            </button>
+            <button type="button" class="audio-btn" id="btn-tour-pins" hidden>
+              <span aria-hidden="true">&#9654;</span>
+              <span id="btn-tour-label">Tour Pins</span>
+            </button>
+            <span class="audio-status" id="audio-status" hidden></span>
+          </div>
+
           <!-- 3. 5-TIER DEPTH SLIDER -->
           <section class="tier-block" aria-label="5-tier explanation depth">
             <div class="tier-block-head">
@@ -302,9 +325,18 @@
             <ul class="myth-list" id="myth-list"></ul>
           </details>
 
-          <!-- 5. SHARED-MECHANISM OBSERVABLES -->
+          <!-- 5. SHARED-MECHANISM OBSERVABLES & WONDER HUNT -->
           <section class="sheet-section">
             <h3 class="section-eyebrow">Also Explains</h3>
+            <div class="wonder-hunt-card" id="wonder-hunt-card" hidden>
+              <div class="wonder-hunt-copy">
+                <span class="wonder-hunt-tag">Find Another One!</span>
+                <p id="wonder-hunt-text"></p>
+              </div>
+              <button type="button" class="wonder-hunt-btn" id="btn-wonder-hunt">
+                Hunt with Camera
+              </button>
+            </div>
             <div class="observable-cards" id="observable-cards"></div>
           </section>
 

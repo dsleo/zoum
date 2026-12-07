@@ -1,7 +1,7 @@
 {
   "name": "mechanism-atlas-mobile",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "type": "module",
   "description": "Mobile-first camera-capture science explainer with MediaPipe EfficientDet-Lite0 (14+ COCO classes), live Sky detector, precompiled MobileCLIP-S0 Tap-Anywhere & Stage 2 Crop Matcher, Age-First mode, and Live Box-Locked AR.",
   "scripts": {

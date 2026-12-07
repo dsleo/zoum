@@ -162,6 +162,24 @@ Testing `v2` (`efficientdet_lite2` INT8 + `delegate: "GPU"`) on a real kitchen p
 
 ---
 
+## ADR-010: v4 — Interactive Numbered AR Pins, Voice Read-Aloud Guided Tour & Wonder Hunt
+
+**UX Problem Solved:**
+In `v1–v3`, AR callouts were static (`pointer-events: none`) and all 3–4 text bubbles rendered simultaneously over the schematic, crowding small `390px` phone screens and providing no audio path for 5–7-year-old non-fluent readers.
+
+**Decisions Implemented in `v4` (`mobile/` v4.0.0):**
+1. **Interactive Numbered Pins (`1`, `2`, `3`, `4`) + Docked Active Pin Caption (`#ar-focus-caption`):**
+   - Defaults to **Pins: Focus** mode (cycleable `Pins: Focus` → `Pins: All` → `Pins: Off`).
+   - E2E interactive testing on iPhone 14 caught that an inline horizontal callout bubble beside Pin `1` spanned across and blocked clicks on Pin `3` on narrow box-locked schematics. Moving the active pin label into a docked `<  1  Label  >` caption pill cleanly above the bottom sheet guarantees **zero pin overlap** on any diagram size, full tappability for every numbered pin, and clean prev/next stepping.
+2. **Offline Voice Read-Aloud + Guided Pin Tour (`mobile/src/speech.ts`):**
+   - Uses built-in Web Speech Synthesis (`0 KB` download, works offline) with `cleanTextForSpeech()` stripping inline `$...$` LaTeX into natural spoken English and slowing slightly (`rate = 0.90`) for `age_5_7`.
+   - **Listen** reads the current tier explanation aloud; **Tour Pins** walks sequentially through intro + `Pin 1 → Pin N`, pulsing each numbered pin on the AR schematic as it speaks; tapping any individual pin immediately speaks just that part.
+3. **"Find Another One!" Wonder Hunt Card:**
+   - Surfaces age-tailored scavenger hunt prompts from the mechanism's other everyday observables (`buildWonderHuntPrompt()`) with a 1-tap **Hunt with Camera** button back to the live viewfinder.
+4. **Verification:** `9/9` Python pytest, `29/29` Vitest unit tests (`speech.test.ts` added), strict `tsc --noEmit` + Vite build (`19.36 KB` gzip initial JS), and iPhone 14 interactive E2E + visual screenshot QA (0 console errors).
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |
