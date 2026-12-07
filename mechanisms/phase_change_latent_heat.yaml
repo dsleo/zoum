@@ -1,0 +1,80 @@
+id: phase_change_latent_heat
+title: "Phase Change & Latent Heat"
+wikidata_id: Q207067
+physh_id: null
+domain: heat_and_matter
+min_age: 8
+
+prerequisites:
+  - heat_conduction
+
+safety:
+  level: hazard
+  rules:
+    - "Live steam at 100 C causes far worse burns than liquid water at 100 C because condensing steam dumps huge latent heat onto skin."
+    - "Keep faces and hands clear of whistling kettle spouts and newly opened pot lids."
+
+common_myths:
+  - "Sweat on a cold drink glass does not leak through the glass wall—invisible water vapor from the room condenses on the cold exterior surface."
+  - "Boiling water more vigorously on a higher stove setting does not raise the water temperature above 100 C at sea level; the extra energy only converts liquid to vapor faster."
+
+explanations:
+  age_5_7: "Turning water into invisible vapor takes lots of heat energy, which is why stepping out of a pool feels chilly as water dries off your skin."
+  age_8_10: "Breaking liquid water particles free into gas absorbs hidden heat without raising temperature, while vapor turning back into water droplets releases that heat again."
+  age_11_13: "During melting or vaporization, added thermal energy breaks intermolecular attractions instead of increasing molecular speed, so temperature pauses at a plateau until the phase change finishes."
+  high_school: "Changing phase of mass $m$ requires latent heat $Q = mL$ at constant temperature and pressure. Water's large enthalpy of vaporization ($L_v \\approx 2.26\\,\\text{MJ/kg}$) makes evaporative cooling highly effective and steam condensation intensely energetic."
+  undergrad: "First-order phase transitions involve a discontinuous jump in molar entropy $\\Delta s = L/T$ along the coexistence curve described by the Clausius-Clapeyron relation $dP/dT = L / (T\\Delta v)$."
+
+observables:
+  - object: glass_of_water
+    state: condensation_droplets
+    visual_cue: "Beads of liquid water form on the outside of an iced glass on a humid day."
+  - object: pot_of_water
+    state: rolling_boil
+    visual_cue: "Vigorous vapor bubbles form throughout boiling water while a thermometer stays pinned near 100 C."
+  - object: wet_skin
+    state: chilly_in_breeze
+    visual_cue: "Damp skin feels sharply cooler as a breeze speeds up evaporation."
+  - object: tea_kettle
+    state: white_mist_above_spout
+    visual_cue: "A clear invisible gap of pure steam leaves the spout, then condenses into a white cloud of tiny liquid droplets."
+
+ar_overlay:
+  primitive: thermal_flow
+  anchor: box_2d
+  asset: overlays/latent_heat_phase.svg
+  animation: loop_flow
+  callouts:
+    - id: evaporation_interface
+      position: [0.50, 0.48]
+      labels:
+        age_5_7: "Water escapes & carries away heat"
+        age_8_10: "Fastest molecules escape as vapor"
+        age_11_13: "Liquid-to-vapor phase transition"
+        high_school: "Absorbs latent heat $Q = mL_v$"
+        undergrad: "Enthalpy jump $\\Delta h_{\\text{vap}}$ at $T_{\\text{sat}}(P)$"
+    - id: condensation_zone
+      position: [0.52, 0.22]
+      labels:
+        age_5_7: "Vapor cools into visible mist"
+        age_8_10: "Droplets form and release heat"
+        age_11_13: "Condensation releases latent heat"
+        high_school: "Releases $Q = -mL_v$ to cooler air"
+        undergrad: "Supersaturated nucleation & heat release"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 7: Water, Steam, and Ice"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 4: Boiling, Steam, and Evaporation"
+      url: null
+  notes: "Key prerequisite for vapor_compression_cycle."

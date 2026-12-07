@@ -1,0 +1,41 @@
+id: magnetism_basics
+title: "Magnetic Fields & Ferromagnetic Forces"
+wikidata_id: Q3294789
+physh_id: null
+domain: electricity_and_magnetism
+min_age: 6
+
+prerequisites: []
+
+safety:
+  level: caution
+  rules:
+    - "Keep strong neodymium magnets away from young children (swallowing hazard) and implanted medical devices."
+
+common_myths:
+  - "Magnets do not stick to all metals—aluminum foil and copper coins are non-ferromagnetic, while iron, steel, and nickel respond strongly."
+
+explanations:
+  age_5_7: "A magnet has an invisible push-and-pull zone around it that grabs steel fridge doors and pulls or pushes other magnets without touching."
+  age_8_10: "Every magnet has a north and south pole surrounded by a magnetic field; opposite poles attract, matching poles repel, and steel objects temporarily become magnetized nearby."
+  age_11_13: "Magnetic fields arise from moving electric charges and aligned electron spins inside ferromagnetic domains. Field lines loop out of a magnet's north pole and back into its south pole."
+  high_school: "A magnetic field $\\mathbf{B}$ exerts a Lorentz force $\\mathbf{F} = q\\mathbf{v}\\times\\mathbf{B}$ on moving charges and aligns microscopic magnetic domains in ferromagnetic materials like iron and steel."
+  undergrad: "Magnetic flux density satisfies $\\nabla\\cdot\\mathbf{B} = 0$ (no magnetic monopoles) and $\\nabla\\times\\mathbf{H} = \\mathbf{J}_f$, where ferromagnetic materials exhibit high relative permeability $\\mu_r \\gg 1$ and domain hysteresis."
+
+observables:
+  - object: bar_magnet
+    state: sticking_to_steel_surface
+    visual_cue: "A refrigerator magnet snaps firmly onto a painted steel door across a small air gap."
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "Next Generation Science Standards (NGSS)"
+      author: "NGSS Lead States"
+      locator: "3-PS2-3 & MS-PS2-3: Electric and Magnetic Forces"
+      url: "https://www.nextgenscience.org/pe/ms-ps2-3-motion-and-stability-forces-and-interactions"
+  notes: "Root magnetism prerequisite for electromagnetic induction and electromagnetic waves."

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .ray { stroke-dasharray: 10 8; animation: move 1.8s linear infinite; }
+    @keyframes move { to { stroke-dashoffset: -36; } }
+  </style>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(14,22,38,0.48)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Incoming sunlight beam -->
+  <line x1="60" y1="205" x2="220" y2="205" stroke="#fff7dc" stroke-width="7" stroke-linecap="round"/>
+  <!-- Air molecule cluster (N2 / O2) -->
+  <circle cx="235" cy="205" r="14" fill="rgba(130,200,255,0.25)" stroke="#89d0ff" stroke-width="2"/>
+  <circle cx="231" cy="205" r="4.5" fill="#d8f0ff"/>
+  <circle cx="240" cy="205" r="4.5" fill="#d8f0ff"/>
+  <!-- Scattered blue rays in all directions -->
+  <g class="ray" stroke="#58b4ff" stroke-width="3" stroke-linecap="round">
+    <line x1="235" y1="186" x2="210" y2="82"/>
+    <line x1="246" y1="190" x2="318" y2="96"/>
+    <line x1="224" y1="192" x2="148" y2="112"/>
+    <line x1="235" y1="224" x2="205" y2="312"/>
+    <line x1="246" y1="220" x2="305" y2="318"/>
+  </g>
+  <!-- Second air scatterer -->
+  <circle cx="360" cy="205" r="11" fill="rgba(130,200,255,0.2)" stroke="#89d0ff" stroke-width="1.8"/>
+  <path class="ray" d="M 360 192 L 395 104 M 360 218 L 385 305" stroke="#58b4ff" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Transmitted long-wavelength red/amber sunset light -->
+  <path class="ray" d="M 252 205 L 535 248" stroke="#ff7a45" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 520 237 L 538 248 L 518 256" stroke="#ff7a45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

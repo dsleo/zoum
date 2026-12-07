@@ -1,0 +1,108 @@
+# Implementation Decisions & Engineering Record
+
+This document records the concrete architectural, algorithmic, mobile UX, and testing choices made while building the **Everyday World Mechanism Graph** and its **Mobile Camera-Capture App (`mobile/`)**.
+
+---
+
+## ADR-001: Mobile Delivery Stack (Mobile-First PWA + Capacitor-Ready Shell vs. Native Swift/Kotlin)
+
+**Context & Host Environment Verification:**
+- The target product is a **smartphone camera-capture application** (`390×844` / portrait `100dvh`, rear-facing camera, thumb-zone interaction).
+- Environment audit on this host machine found:
+  - `/Applications/Xcode.app` is an empty stub directory (no `xcodebuild`, no iOS SDK, no `simctl` iOS Simulator).
+  - No Android SDK, `adb`, Gradle, Flutter, or React Native CLI is installed.
+  - Installed and verified: `uv 0.10.12`, Python 3.13/3.14, Node.js `v25.9.0`, `npm 11.12.1`, and `agent-browser` (Chromium CDP with iPhone 14 device emulation).
+
+**Decision:**
+- Build the mobile phone app in `mobile/` as a **strictly mobile-first TypeScript + Vite installable PWA** with **on-device ONNX Runtime Web ML (`@huggingface/transformers`)** and a ready-to-wrap **Capacitor configuration (`mobile/capacitor.config.ts`)**.
+- Keep the compiled **Edge Bundle** (`dist/` → synced automatically by `tools/build.py` into `mobile/public/edge-bundle/` and `mobile/public/overlays/`) completely platform-agnostic so a future Native iOS (`Swift + CoreML + ARKit`) or Native Android (`Kotlin + LiteRT + ARCore`) shell consumes the exact same artifacts with zero ontology changes.
+
+**Trade-offs & Future Path:**
+- **Gain:** Runs directly on real iOS Safari / Android Chrome today (no App Store signing needed), supports standalone Home Screen installation (`manifest.webmanifest` + `sw.js`), runs real on-device neural networks with zero cloud uploads, and is 100% unit- and E2E-testable on this machine right now.
+- **Limitation:** Tier-2 3D world-anchored ARKit/ARCore raycasting requires native Swift/Kotlin (or Capacitor native plugin) once Xcode / Android Studio are installed. Today, Tier-2 appliance mechanisms gracefully degrade to Tier-1 freeze-frame + Box-Locked 2D AR overlays (explicitly following Section 4.1 Fallback Rule in `docs/capture-ar-architecture.md`).
+
+---
+
+## ADR-002: Build-Time Edge Bundle Compilation & Ontology Boundary
+
+**Decision:**
+- `tools/build.py` acts as the single deterministic compiler from `mechanisms/*.yaml` + `vocabulary/*.yaml` → immutable runtime Edge Bundle:
+  - `all.json` (all non-deprecated nodes with explicit `audit.status`)
+  - `canon.json` (strictly `status == "reviewed"` nodes; starts at 0 until human review)
+  - `observable_index.json` (flat sorted `(object, state) -> mechanism_id` index)
+  - `stage1_objects.json` (unique ontology objects with `synonyms`, `detector_aliases` mapping COCO detector outputs to canonical ontology IDs, `requires_stage2`, and `direct_mechanism_id`)
+  - `stage2_states.json` (multi-state objects paired with compiled `clip_prompt` strings for Stage 2 zero-shot visual state matching)
+  - `overlays/*.svg` (reusable mechanism-level primitives)
+- Whenever `mobile/` exists, `tools/build.py` automatically syncs the compiled Edge Bundle and SVG overlays into `mobile/public/` (gitignored as generated artifacts).
+
+---
+
+## ADR-003: On-Device Two-Stage Vision Pipeline (`mobile/src/vision/`)
+
+**Decision:**
+- All neural network inference runs inside a **dedicated ES Module Web Worker (`mlWorker.ts`)** so the 60 FPS mobile camera preview never stalls.
+- **Backend selection:** Auto-detects WebGPU (`navigator.gpu.requestAdapter()`) with automatic fallback to quantized `q8` ONNX Runtime WASM.
+- **Stage 1 (Live Object Detection):** `Xenova/yolos-tiny` (`dtype: "q8"`), fed downscaled frames (`maxDim = 416px`) throttled to `>= 65 ms` (~15 FPS max) with strict single-in-flight backpressure.
+  - Raw detector labels are mapped deterministically to canonical ontology IDs via `mapDetectorLabelToOntology()` (`detector_aliases` → canonical ID/display name → `synonyms`). Unknown labels are ignored rather than fabricated.
+- **Stage 2 (Tap-Triggered Visual State Matching):** `Xenova/clip-vit-base-patch32` (`dtype: "q8"`), **lazy-loaded only on tap** and **bypassed completely** for single-state objects (`refrigerator`, `induction_cooktop`, etc.) for instant `<50 ms` response.
+  - Crops the tapped object bounding box with `+10%` context padding (`padNormalizedBox(box, 0.1)`), resized to `224px`.
+  - Evaluates candidate visual state prompts via `evaluateStage2Scores()`:
+    - Auto-resolves if `topScore >= 0.55` AND `margin >= 0.14`.
+    - Shows the mobile Stage 2 Disambiguation Sheet if `topScore >= 0.12` without clear margin.
+    - Triggers Calibrated Abstention (`Unvetted`) below `0.12`.
+- **Thermal Throttling Mitigation:** Opening the explanation bottom sheet immediately pauses the Stage 1 loop (`pausedForSheet = true`) and pauses the camera video element, resuming cleanly when the user taps **Resume Camera**.
+
+---
+
+## ADR-004: Temporal Smoothing & Track Persistence (`oneEuroFilter.ts`, `tracker.ts`)
+
+**Decision:**
+- Implemented an **IoU multi-object tracker (`IoUTracker`)** + **1-Euro adaptive low-pass filter (`BoxOneEuroFilter`)** + **N/M hysteresis** matching Architecture Spec Section 3.2:
+  - `iouThreshold = 0.25` (same-class greedy highest-IoU matching)
+  - `confirmFrames (N) = 3` consecutive frames before rendering a pulsing dot
+  - `maxMissedFrames (M) = 5` missed frames tolerated before removing a confirmed dot
+  - `minCutoff = 1.2 Hz`, `dCutoff = 1.0 Hz`, **`beta = 4.5`**
+- **Key bug caught during unit testing:** Initial `beta = 0.08` (a typical pixel-space default) caused lag during fast pans because our boxes are normalized to `[0..1]` where pan velocities are ~`1.4 / s` instead of `~1400 px / s`. Rescaling `beta = 4.5` for normalized coordinates eliminated pan lag (`> 0.75` tracking on a `0.1 -> 0.8` sweep) while keeping stationary jitter reduction under 50% of input spread.
+
+---
+
+## ADR-005: Mobile-First Ergonomics & Visual QA Findings
+
+**Design Choices:**
+- Full-bleed `100dvh` portrait camera viewfinder (`viewport-fit=cover`, safe-area padding) with zero neon bounding boxes or confidence clutter.
+- Pulsing anchor dots use `48×48px` hit targets (exceeding Apple HIG 44pt minimum) with solid rings for single-state objects and dashed rings for multi-state objects.
+- Draggable/snap-height bottom sheet (`52dvh` peek ↔ `86dvh` expanded) pins **Safety Gate First** at top, keeps the **5-tier depth slider** synced in real time with both explanation prose and Box-Locked 2D AR callout pins in the upper `39dvh` frame, and surfaces **Common Myths**, **Also Explains**, and **Prerequisite DAG** navigation.
+- Three capture entry modes: **Start Rear Camera** (`facingMode: { ideal: "environment" }`), **Snap / Pick Photo** (`<input type="file" accept="image/*" capture="environment">` running live ONNX Stage 1/2), and **Preview with Live Tracker Feed** (an animated handheld-jitter portrait canvas feeding the exact same `IoUTracker` + `1-Euro Filter` + `N=3/M=5` pipeline for offline testing and headless E2E QA).
+
+**Defects Caught & Fixed During Real iPhone 14 Browser E2E Verification (`agent-browser`):**
+1. **`[hidden]` CSS specificity override:** Explicit `display: flex` rules on `.map-sheet`, `.inspector-sheet`, and `.ar-layer` overrode the HTML `hidden` attribute on initial load. Fixed globally with `[hidden] { display: none !important; }`.
+2. **Dark AR callout equation contrast:** In Undergrad tier (`UG`), `.math-inline` inside dark `.ar-pin-label` pills inherited the light bottom-sheet background, creating white-on-cream unreadable formulas. Fixed with `.ar-pin-label .math-inline { background: rgba(255, 255, 255, 0.14); color: #ffd98a; }`.
+3. **Top HUD status pill clipping & peek fold:** Added proper inner `.status-text` ellipsis, tightened HUD copy, adjusted peek height (`52dvh`) vs AR layer (`39dvh`) so explanation copy peeks above the fold, and prevented `Age 7+ · AR` wrapping in the Mechanism Map sheet.
+
+---
+
+## ADR-006: Real-Phone iOS Safari Field Test Fix (TF.js MobileNetV2 SSD + Cover Projection)
+
+**Real-Device Field Report:**
+Testing `v0.2.0` (`@huggingface/transformers` + `Xenova/yolos-tiny` + 21.6 MB ORT WASM) on a real smartphone via `trycloudflare.com` revealed two critical mobile bugs:
+1. **Repeated Safari tab reloads (iOS Jetsam OOM):** `startLiveCamera()` started `warmupStage1()` and `scheduleFrameLoop()` concurrently without an in-flight singleton promise guard, causing two copies of `yolos-tiny` + ORT WASM to load simultaneously and exceed iOS Safari's ~300–500 MB WebContent memory ceiling.
+2. **Missed fridge/microwave detections & off-screen drift:** `yolos-tiny` ViT inference was too slow/heavy on mobile WASM, `confirmFrames = 3` at high latency stalled dot confirmation, and raw 16:9 camera bounding boxes were not projected through CSS `object-fit: cover` onto tall portrait phone screens.
+
+**Fixes Implemented (`v0.3.0`):**
+1. **Swapped Stage 1 to `@tensorflow/tfjs` + `@tensorflow-models/coco-ssd` (`base: "lite_mobilenet_v2"`):** ~3.5 MB weights, ~25–40 MB RAM footprint, ~15–35 ms inference on mobile WebGL GPUs (eliminating the 21.6 MB ORT WASM download and iOS Safari Jetsam crashes).
+2. **Strict singleton loader + readiness gate:** `VisionEngine.ensureModel()` deduplicates concurrent loads via `loadingPromise`, and `scheduleFrameLoop()` strictly requires `vision.stage1Ready === true` before invoking `detectFrame()`.
+3. **`object-fit: cover` coordinate projection (`mapVideoBoxToViewport`):** Added and unit-tested exact cover-crop coordinate projection in `mobile/src/vision/pipeline.ts` so pulsing dots land dead-center on appliances in portrait viewports.
+4. **Live HUD diagnostics & responsive tracking:** Reduced `confirmFrames` from 3 to 2, tuned confidence threshold to `0.25`, bumped SW cache to `v2`, and surfaced live latency + raw class telemetry in the top HUD (`AI · 24ms · 1 locked` or `AI · 24ms · saw oven 48%`).
+
+---
+
+## Verification Summary
+
+| Suite | Command | Result |
+|---|---|---|
+| Ontology & Schema Validation | `uv run tools/validate.py` | PASS — 16 nodes, 0 errors, 0 warnings |
+| Deterministic Compiler + Mobile Bundle Sync | `uv run tools/build.py` | PASS — `canon.json` (0), `all.json` (16), 36 observables, 5 multi-state objects |
+| Python Pipeline Tests | `uv run pytest -v` | PASS — 9/9 tests |
+| Mobile Vision/Tracker Unit Tests | `npm --prefix mobile test` | PASS — 15/15 Vitest tests (`oneEuroFilter`, `tracker`, `pipeline`) |
+| Strict TypeScript + Vite Production Build | `npm --prefix mobile run build` | PASS — `tsc --noEmit` + Vite production bundle + ONNX Worker/WASM |
+| iPhone 14 Emulated Mobile E2E + Visual Inspection | `agent-browser --session mobileqa set device "iPhone 14"` | PASS — verified launch, live tracker N=3 dots, direct single-state inspect, Safety Gate First, live 5-tier AR pin sync (`11-13` → `UG`), Stage 2 multi-state disambiguation, Calibrated Abstention, Mechanism Map, and 0 console errors |

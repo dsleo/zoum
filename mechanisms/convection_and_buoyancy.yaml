@@ -1,0 +1,75 @@
+id: convection_and_buoyancy
+title: "Thermal Convection & Buoyancy"
+wikidata_id: Q160329
+physh_id: null
+domain: heat_and_matter
+min_age: 7
+
+prerequisites:
+  - heat_conduction
+
+safety:
+  level: caution
+  rules:
+    - "Rising hot air and steam plumes above boiling pots or radiators can cause scalds even several inches above the surface."
+
+common_myths:
+  - "'Heat rises' is imprecise—thermal energy conducts and radiates in all directions; what actually rises is warmer, less-dense fluid pushed upward by cooler, denser fluid sinking around it under gravity."
+
+explanations:
+  age_5_7: "Warm water and warm air puff up a little so they become lighter than cool water or cool air, floating upward while cooler fluid sinks to take their place."
+  age_8_10: "Heating a fluid at the bottom makes it expand and become less dense. Gravity pulls the heavier cool fluid down underneath it, setting up a rising-and-sinking circulation loop."
+  age_11_13: "Natural convection transfers thermal energy via bulk fluid movement driven by density differences: heated fluid expands ($\\rho$ decreases), experiences upward buoyant force, rises, cools near the top, and sinks back down."
+  high_school: "Thermal expansion lowers fluid density ($\\Delta \\rho \\approx -\\rho\\beta\\Delta T$), creating a net buoyant acceleration $a_b = g\\beta\\Delta T$ that drives circulating convection cells in water pots, rooms, and Earth's atmosphere."
+  undergrad: "In the Boussinesq approximation, buoyancy enters the Navier-Stokes momentum equation as $-\\rho_0 \\beta (T - T_0)\\mathbf{g}$; natural convection onset is governed by the Rayleigh number $\\text{Ra} = g\\beta\\Delta T L^3 / (\\nu\\alpha)$."
+
+observables:
+  - object: pot_of_water
+    state: simmering_convection
+    visual_cue: "Shimmering plumes and rising currents circulate from the heated pot bottom before a full boil."
+  - object: radiator
+    state: rising_warm_air_curtain
+    visual_cue: "Warm air streams upward above a wall radiator, gently fluttering nearby curtains."
+  - object: hot_air_balloon
+    state: inflated_rising_envelope
+    visual_cue: "A burner heats air inside a balloon envelope until the whole craft lifts off the ground."
+
+ar_overlay:
+  primitive: thermal_flow
+  anchor: box_2d
+  asset: overlays/convection_plume.svg
+  animation: loop_flow
+  callouts:
+    - id: rising_plume
+      position: [0.50, 0.34]
+      labels:
+        age_5_7: "Lighter warm fluid floats up"
+        age_8_10: "Warm, less-dense fluid rises"
+        age_11_13: "Buoyant rising plume"
+        high_school: "Lower density ($\\Delta\\rho < 0$) rises"
+        undergrad: "Buoyant core ($\\text{Ra} > \\text{Ra}_c$)"
+    - id: sinking_return
+      position: [0.80, 0.58]
+      labels:
+        age_5_7: "Cooler fluid sinks back down"
+        age_8_10: "Heavier cool fluid sinks along sides"
+        age_11_13: "Cool return current completes cell"
+        high_school: "Denser fluid displaced downward"
+        undergrad: "Recirculating convective roll"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 7: Woodstoves (Convection) & Ch. 5: Balloons"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 4: Boiling, Convection, and Plumes"
+      url: null
+  notes: "Paired with pot_of_water simmering_convection for multi-state Stage 2 disambiguation."

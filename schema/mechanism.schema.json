@@ -1,0 +1,466 @@
+{
+  "$defs": {
+    "ARCallout": {
+      "additionalProperties": false,
+      "description": "Interactive callout pin attached to a mechanism's AR schematic overlay.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "age_5_7",
+              "age_8_10",
+              "age_11_13",
+              "high_school",
+              "undergrad"
+            ]
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "position": {
+          "description": "Normalized [x, y] coordinates in [0.0, 1.0] on the overlay schematic.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "labels"
+      ],
+      "title": "ARCallout",
+      "type": "object"
+    },
+    "AROverlay": {
+      "additionalProperties": false,
+      "description": "Declarative mechanism-level AR primitive metadata.",
+      "properties": {
+        "anchor": {
+          "enum": [
+            "box_2d",
+            "world_2_5d"
+          ],
+          "title": "Anchor",
+          "type": "string"
+        },
+        "animation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Animation"
+        },
+        "asset": {
+          "minLength": 1,
+          "title": "Asset",
+          "type": "string"
+        },
+        "callouts": {
+          "items": {
+            "$ref": "#/$defs/ARCallout"
+          },
+          "title": "Callouts",
+          "type": "array"
+        },
+        "primitive": {
+          "enum": [
+            "thermal_flow",
+            "ray_path",
+            "cutaway_schematic",
+            "wave_or_field"
+          ],
+          "title": "Primitive",
+          "type": "string"
+        }
+      },
+      "required": [
+        "primitive",
+        "anchor",
+        "asset"
+      ],
+      "title": "AROverlay",
+      "type": "object"
+    },
+    "AuditInfo": {
+      "additionalProperties": false,
+      "description": "Provenance, review status, and verifiable citations for a node.",
+      "properties": {
+        "created_at": {
+          "format": "date",
+          "title": "Created At",
+          "type": "string"
+        },
+        "created_by": {
+          "minLength": 1,
+          "title": "Created By",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed At"
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed By"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceReference"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "ai_draft",
+            "reviewed",
+            "deprecated"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "created_by",
+        "created_at"
+      ],
+      "title": "AuditInfo",
+      "type": "object"
+    },
+    "Explanations": {
+      "additionalProperties": false,
+      "description": "Five-tier depth projection attached to a single mechanism node.",
+      "properties": {
+        "age_11_13": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age 11 13"
+        },
+        "age_5_7": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age 5 7"
+        },
+        "age_8_10": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age 8 10"
+        },
+        "high_school": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High School"
+        },
+        "undergrad": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Undergrad"
+        }
+      },
+      "title": "Explanations",
+      "type": "object"
+    },
+    "Observable": {
+      "additionalProperties": false,
+      "description": "An (object, observable_state) trigger that maps to a mechanism.",
+      "properties": {
+        "object": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Object",
+          "type": "string"
+        },
+        "state": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "State",
+          "type": "string"
+        },
+        "visual_cue": {
+          "minLength": 1,
+          "title": "Visual Cue",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "state",
+        "visual_cue"
+      ],
+      "title": "Observable",
+      "type": "object"
+    },
+    "SafetyInfo": {
+      "additionalProperties": false,
+      "description": "First-class safety gate surfaced before explanations.",
+      "properties": {
+        "level": {
+          "enum": [
+            "none",
+            "caution",
+            "hazard"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "title": "SafetyInfo",
+      "type": "object"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "description": "Verifiable textbook, paper, or curriculum source citation.",
+      "properties": {
+        "author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Author"
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Locator"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Canonical schema for mechanisms/<id>.yaml.",
+  "properties": {
+    "ar_overlay": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AROverlay"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "audit": {
+      "$ref": "#/$defs/AuditInfo"
+    },
+    "common_myths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Common Myths",
+      "type": "array"
+    },
+    "domain": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Domain",
+      "type": "string"
+    },
+    "explanations": {
+      "$ref": "#/$defs/Explanations"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "min_age": {
+      "maximum": 18,
+      "minimum": 4,
+      "title": "Min Age",
+      "type": "integer"
+    },
+    "observables": {
+      "items": {
+        "$ref": "#/$defs/Observable"
+      },
+      "minItems": 1,
+      "title": "Observables",
+      "type": "array"
+    },
+    "physh_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Physh Id"
+    },
+    "prerequisites": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Prerequisites",
+      "type": "array"
+    },
+    "safety": {
+      "$ref": "#/$defs/SafetyInfo"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "wikidata_id": {
+      "anyOf": [
+        {
+          "pattern": "^Q\\d+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wikidata Id"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "domain",
+    "min_age",
+    "safety",
+    "explanations",
+    "observables",
+    "audit"
+  ],
+  "title": "MechanismNode",
+  "type": "object"
+}

@@ -1,0 +1,58 @@
+# Starter template for a Mechanism Node.
+# Save as mechanisms/<id>.yaml where <id> matches the `id` field below.
+# Validate with: uv run tools/validate.py
+
+id: example_mechanism_id            # snake_case, must match filename stem
+title: "Human-Readable Mechanism Title"
+wikidata_id: null                   # Optional, format: ^Q\d+$ (e.g. Q1756206)
+physh_id: null                      # Optional APS PhySH URI or concept ID
+domain: heat_and_matter             # Must exist in vocabulary/domains.yaml
+min_age: 8                          # Earliest age (4-18) for core mechanism
+
+prerequisites: []                   # List of existing mechanism IDs (acyclic; recommended max depth 3)
+
+safety:
+  level: none                       # none | caution | hazard
+  rules: []                         # REQUIRED non-empty list if level is caution or hazard
+
+common_myths:
+  - "State a common misconception and clarify what physically happens instead."
+
+explanations:                       # At least one tier required; populate all 5 for complete coverage
+  age_5_7: "Simple, concrete analogy grounded in everyday experience."
+  age_8_10: "Cause-and-effect explanation naming the key physical actors."
+  age_11_13: "Mechanistic explanation using standard middle-school science vocabulary."
+  high_school: "Quantitative/law-based explanation; inline LaTeX allowed (e.g., $Q = mc\\Delta T$)."
+  undergrad: "Formal physical/mathematical model with governing equations and approximations."
+
+observables:                        # Minimum 1 (object, state) pair
+  - object: refrigerator            # Must exist in vocabulary/objects.yaml
+    state: example_observable_state # snake_case observable state
+    visual_cue: "Short description of what the user sees in the real world."
+
+# Optional AR overlay metadata (Capture & AR Rendering Architecture)
+ar_overlay:
+  primitive: thermal_flow           # thermal_flow | ray_path | cutaway_schematic | wave_or_field
+  anchor: box_2d                    # box_2d | world_2_5d
+  asset: overlays/example.svg       # Relative path to reusable SVG asset
+  animation: loop_flow              # Optional animation preset
+  callouts:
+    - id: primary_region
+      position: [0.5, 0.5]          # Normalized [x, y] coordinates in [0.0, 1.0]
+      labels:
+        age_5_7: "Short young-learner callout"
+        age_11_13: "Middle-school callout"
+        undergrad: "Formal technical callout"
+
+audit:
+  status: draft                     # draft | ai_draft | reviewed | deprecated
+  created_by: "human:your-handle"   # Author identifier
+  created_at: "2026-12-07"          # ISO 8601 date (YYYY-MM-DD)
+  reviewed_by: null                 # REQUIRED non-null if status == "reviewed"
+  reviewed_at: null                 # REQUIRED ISO date if status == "reviewed"
+  sources:                          # Minimum 1 verifiable source REQUIRED if status == "reviewed"
+    - title: "Textbook or Curriculum Reference Title"
+      author: "Author Name"
+      locator: "Chapter / Section / Standard ID"
+      url: null
+  notes: "Optional review notes."

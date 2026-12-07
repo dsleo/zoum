@@ -1,0 +1,245 @@
+import {
+  TIER_LIST,
+  type ARCallout,
+  type MechanismNode,
+  type NormalizedBox,
+  type ScoredStage2Candidate,
+  type Stage1ObjectEntry,
+  type Stage2Decision,
+  type Stage2StateCandidate
+} from "../types.ts";
+
+/**
+ * Maps a raw Stage 1 detector label (e.g., COCO "cup" or open-vocab "fridge")
+ * deterministically to a canonical ontology object entry in stage1_objects.json.
+ */
+export function mapDetectorLabelToOntology(
+  rawLabel: string,
+  stage1Objects: Stage1ObjectEntry[]
+): Stage1ObjectEntry | null {
+  const norm = rawLabel.trim().toLowerCase();
+  if (!norm) return null;
+
+  // 1. Exact detector alias match (highest priority)
+  for (const entry of stage1Objects) {
+    if (entry.detector_aliases.some((a) => a.toLowerCase() === norm)) {
+      return entry;
+    }
+  }
+  // 2. Exact canonical ID or display name match
+  for (const entry of stage1Objects) {
+    if (
+      entry.object.toLowerCase() === norm ||
+      entry.object.replaceAll("_", " ") === norm ||
+      entry.display_name.toLowerCase() === norm
+    ) {
+      return entry;
+    }
+  }
+  // 3. Synonym match
+  for (const entry of stage1Objects) {
+    if (entry.synonyms.some((s) => s.toLowerCase() === norm)) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+/**
+ * Projects a normalized bounding box from raw video/image coordinates [0..1]
+ * into displayed CSS viewport coordinates [0..1] under `object-fit: cover`.
+ * Prevents anchor dots from drifting off-object on tall portrait phone screens
+ * displaying landscape (16:9 or 4:3) camera streams.
+ */
+export function mapVideoBoxToViewport(
+  box: NormalizedBox,
+  mediaW: number,
+  mediaH: number,
+  viewW: number,
+  viewH: number
+): NormalizedBox {
+  if (mediaW <= 0 || mediaH <= 0 || viewW <= 0 || viewH <= 0) {
+    return box;
+  }
+  const scale = Math.max(viewW / mediaW, viewH / mediaH);
+  const renderedW = mediaW * scale;
+  const renderedH = mediaH * scale;
+  const offsetX = (viewW - renderedW) / 2;
+  const offsetY = (viewH - renderedH) / 2;
+
+  const px1 = box.x * renderedW + offsetX;
+  const py1 = box.y * renderedH + offsetY;
+  const px2 = (box.x + box.w) * renderedW + offsetX;
+  const py2 = (box.y + box.h) * renderedH + offsetY;
+
+  const x1 = Math.max(0, Math.min(1, px1 / viewW));
+  const y1 = Math.max(0, Math.min(1, py1 / viewH));
+  const x2 = Math.max(0, Math.min(1, px2 / viewW));
+  const y2 = Math.max(0, Math.min(1, py2 / viewH));
+
+  return {
+    x: x1,
+    y: y1,
+    w: Math.max(0.02, x2 - x1),
+    h: Math.max(0.02, y2 - y1)
+  };
+}
+
+/**
+ * Pads a normalized bounding box by `padRatio` (default 10% per Architecture Spec 3.3)
+ * and clamps cleanly to [0..1].
+ */
+export function padNormalizedBox(box: NormalizedBox, padRatio = 0.1): NormalizedBox {
+  const padX = box.w * padRatio;
+  const padY = box.h * padRatio;
+  const x1 = Math.max(0, box.x - padX);
+  const y1 = Math.max(0, box.y - padY);
+  const x2 = Math.min(1, box.x + box.w + padX);
+  const y2 = Math.min(1, box.y + box.h + padY);
+  return {
+    x: x1,
+    y: y1,
+    w: Math.max(0.02, x2 - x1),
+    h: Math.max(0.02, y2 - y1)
+  };
+}
+
+/**
+ * Evaluates Stage 2 visual state scores (e.g., CLIP zero-shot probabilities).
+ * Auto-resolves when confidence >= threshold AND margin >= minMargin;
+ * presents a disambiguation chip when uncertain; abstains below floor.
+ */
+export function evaluateStage2Scores(
+  candidates: Stage2StateCandidate[],
+  scoresByPrompt: Record<string, number>,
+  options: { autoResolveThreshold?: number; minMargin?: number; abstainFloor?: number } = {}
+): Stage2Decision {
+  const autoResolveThreshold = options.autoResolveThreshold ?? 0.55;
+  const minMargin = options.minMargin ?? 0.14;
+  const abstainFloor = options.abstainFloor ?? 0.12;
+
+  if (candidates.length === 0) {
+    return { kind: "abstain", reason: "No candidate visual states in active graph corpus." };
+  }
+
+  const ranked: ScoredStage2Candidate[] = candidates
+    .map((candidate) => ({
+      candidate,
+      score: scoresByPrompt[candidate.clip_prompt] ?? scoresByPrompt[candidate.state] ?? 0
+    }))
+    .sort((a, b) => b.score - a.score);
+
+  const top = ranked[0];
+  const second = ranked[1];
+
+  if (top.score < abstainFloor) {
+    return {
+      kind: "abstain",
+      reason: "Visual confidence fell below calibrated abstention floor."
+    };
+  }
+
+  const margin = second ? top.score - second.score : 1.0;
+  if (top.score >= autoResolveThreshold && margin >= minMargin) {
+    return { kind: "resolved", chosen: top.candidate, score: top.score, ranked };
+  }
+
+  return { kind: "disambiguate", ranked: ranked.slice(0, 3) };
+}
+
+/**
+ * Resolves the callout label for a given 5-tier slider index with graceful nearest-tier fallback.
+ */
+export function resolveCalloutLabel(callout: ARCallout, tierIndex: number): string {
+  const clamped = Math.max(0, Math.min(TIER_LIST.length - 1, tierIndex));
+  const key = TIER_LIST[clamped].key;
+  if (callout.labels[key]) return callout.labels[key]!;
+
+  for (let delta = 1; delta < TIER_LIST.length; delta++) {
+    if (clamped - delta >= 0) {
+      const lower = callout.labels[TIER_LIST[clamped - delta].key];
+      if (lower) return lower;
+    }
+    if (clamped + delta < TIER_LIST.length) {
+      const higher = callout.labels[TIER_LIST[clamped + delta].key];
+      if (higher) return higher;
+    }
+  }
+  return Object.values(callout.labels)[0] ?? callout.id;
+}
+
+export function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+/** Formats inline $...$ scientific notation cleanly without heavy math runtimes. */
+export function formatScienceText(raw: string): string {
+  const escaped = escapeHtml(raw);
+  return escaped.replace(/\$([^$]+)\$/g, (_, expr: string) => {
+    const pretty = expr
+      .replaceAll("\\text{", "")
+      .replaceAll("\\mathbf{", "")
+      .replaceAll("\\boldsymbol{", "")
+      .replaceAll("\\frac{1}{2}", "½")
+      .replaceAll("\\tfrac{1}{2}", "½")
+      .replaceAll("\\frac{1}{3}", "⅓")
+      .replaceAll("\\Delta", "Δ")
+      .replaceAll("\\lambda", "λ")
+      .replaceAll("\\omega", "ω")
+      .replaceAll("\\theta", "θ")
+      .replaceAll("\\rho", "ρ")
+      .replaceAll("\\alpha", "α")
+      .replaceAll("\\beta", "β")
+      .replaceAll("\\gamma", "γ")
+      .replaceAll("\\mu", "μ")
+      .replaceAll("\\nu", "ν")
+      .replaceAll("\\sigma", "σ")
+      .replaceAll("\\varepsilon", "ε")
+      .replaceAll("\\epsilon", "ε")
+      .replaceAll("\\tau", "τ")
+      .replaceAll("\\pi", "π")
+      .replaceAll("\\Phi", "Φ")
+      .replaceAll("\\Omega", "Ω")
+      .replaceAll("\\nabla", "∇")
+      .replaceAll("\\partial", "∂")
+      .replaceAll("\\times", "×")
+      .replaceAll("\\cdot", "·")
+      .replaceAll("\\approx", "≈")
+      .replaceAll("\\propto", "∝")
+      .replaceAll("\\le", "≤")
+      .replaceAll("\\ll", "≪")
+      .replaceAll("\\gg", "≫")
+      .replaceAll("\\sim", "~")
+      .replaceAll("\\rightarrow", "→")
+      .replaceAll("\\mathcal{E}", "ℰ")
+      .replaceAll("\\,", " ")
+      .replaceAll("{", "")
+      .replaceAll("}", "");
+    return `<span class="math-inline">${pretty}</span>`;
+  });
+}
+
+export function computeNodeDepths(nodes: MechanismNode[]): Map<string, number> {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const memo = new Map<string, number>();
+
+  function depthOf(id: string): number {
+    const cached = memo.get(id);
+    if (cached !== undefined) return cached;
+    const node = byId.get(id);
+    if (!node || node.prerequisites.length === 0) {
+      memo.set(id, 0);
+      return 0;
+    }
+    const d = 1 + Math.max(...node.prerequisites.map((p) => (byId.has(p) ? depthOf(p) : 0)));
+    memo.set(id, d);
+    return d;
+  }
+
+  for (const n of nodes) depthOf(n.id);
+  return memo;
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .field { stroke-dasharray: 8 6; animation: flux 1.4s linear infinite; }
+    @keyframes flux { to { stroke-dashoffset: -28; } }
+  </style>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(16,22,32,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Ceramic glass top -->
+  <rect x="84" y="216" width="432" height="18" rx="4" fill="rgba(180,220,255,0.22)" stroke="rgba(220,242,255,0.65)" stroke-width="1.5"/>
+  <!-- Ferromagnetic steel pan base -->
+  <path d="M 156 122 L 156 206 Q 156 214 166 214 L 434 214 Q 444 214 444 206 L 444 122"
+        fill="rgba(255,130,85,0.22)" stroke="#ffb18a" stroke-width="3"/>
+  <!-- Induced swirling eddy currents inside pan base -->
+  <ellipse class="field" cx="300" cy="186" rx="108" ry="18" stroke="#ff7a45" stroke-width="4"/>
+  <ellipse class="field" cx="300" cy="186" rx="64" ry="11" stroke="#ffd166" stroke-width="3"/>
+  <!-- Alternating magnetic field loops crossing the cool glass -->
+  <path class="field" d="M 220 296 C 172 260, 176 164, 232 142 C 266 130, 276 172, 274 296" stroke="#6cc8ff" stroke-width="2.8"/>
+  <path class="field" d="M 380 296 C 428 260, 424 164, 368 142 C 334 130, 324 172, 326 296" stroke="#6cc8ff" stroke-width="2.8"/>
+  <!-- Copper induction coil beneath glass -->
+  <g stroke="#e89a54" stroke-width="6" stroke-linecap="round">
+    <line x1="168" y1="286" x2="432" y2="286"/>
+    <line x1="196" y1="302" x2="404" y2="302"/>
+    <line x1="224" y1="318" x2="376" y2="318"/>
+  </g>
+</svg>

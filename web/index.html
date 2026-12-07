@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Everyday World Mechanism Atlas — Prototype 1</title>
+    <meta
+      name="description"
+      content="Ontology-driven real-world science explainer with Stage 1/2 state disambiguation, 2D AR overlays, safety gates, and 5-tier explanations."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#1c2631" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="instrument-bar">
+      <div class="brand-block">
+        <span class="optical-mark" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Everyday Mechanism Atlas</h1>
+          <p class="brand-subtitle">Vetted Science Graph · Tier-1 AR Prototype</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace mode">
+        <button
+          class="mode-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-mode="viewfinder"
+          id="tab-viewfinder"
+        >
+          Viewfinder
+        </button>
+        <button
+          class="mode-tab"
+          role="tab"
+          aria-selected="false"
+          data-mode="graph"
+          id="tab-graph"
+        >
+          Mechanism Map
+        </button>
+      </nav>
+
+      <div class="toolbar-controls">
+        <label class="search-field" aria-label="Search objects or mechanisms">
+          <input
+            type="search"
+            id="global-search"
+            placeholder="Search fridge, sky, microwave, conduction…"
+            autocomplete="off"
+          />
+          <div class="search-results" id="search-results" hidden></div>
+        </label>
+
+        <div class="corpus-toggle" role="group" aria-label="Graph corpus filter">
+          <button class="corpus-btn is-active" data-corpus="all" id="btn-corpus-all">
+            All <span id="count-all">–</span>
+          </button>
+          <button class="corpus-btn" data-corpus="canon" id="btn-corpus-canon">
+            Canon <span id="count-canon">–</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Primary Stage: Viewfinder OR Mechanism Map -->
+      <section class="stage-column" aria-live="polite">
+        <!-- VIEWFINDER PANEL -->
+        <div id="viewfinder-panel" class="viewfinder-panel">
+          <div class="scene-strip">
+            <div class="scene-buttons" role="group" aria-label="Scene selector">
+              <button class="scene-btn is-active" data-scene="kitchen">Kitchen &amp; Stove</button>
+              <button class="scene-btn" data-scene="window_sky">Sky &amp; Patio</button>
+              <button class="scene-btn" data-scene="camera">Live Camera</button>
+            </div>
+            <div class="stage-telemetry" id="stage-telemetry">
+              Stage 1 active · tap any pulsing dot
+            </div>
+          </div>
+
+          <div class="viewfinder-frame" id="viewfinder-frame">
+            <!-- Curated illustrated scene OR live camera video -->
+            <div class="scene-canvas" id="scene-canvas"></div>
+            <video id="camera-video" class="camera-video" playsinline muted hidden></video>
+
+            <!-- Subtle center optical reticle -->
+            <div class="reticle" aria-hidden="true">
+              <span></span>
+            </div>
+
+            <!-- Stage 1 tracked pulsing anchor dots -->
+            <div class="anchor-layer" id="anchor-layer"></div>
+
+            <!-- Minimal pill for hovered/active object -->
+            <div class="reticle-pill" id="reticle-pill" hidden></div>
+
+            <!-- Stage 2 multi-state disambiguation chip -->
+            <div class="stage2-popover" id="stage2-popover" hidden></div>
+
+            <!-- Calibrated abstention notice -->
+            <div class="abstention-toast" id="abstention-toast" hidden>
+              <div class="abstention-badge">Unvetted</div>
+              <div>
+                <strong>Not in the vetted science map yet.</strong>
+                <p>No ontology object was detected at that tap. Tap a pulsing anchor dot to inspect a tracked physical mechanism.</p>
+              </div>
+              <button class="icon-close" id="close-abstention" aria-label="Dismiss">&times;</button>
+            </div>
+
+            <!-- Box-locked 2D AR Overlay container -->
+            <div class="ar-overlay-layer" id="ar-overlay-layer" hidden>
+              <div class="ar-frame" id="ar-frame">
+                <div class="ar-frame-bar">
+                  <span class="ar-meta-chip" id="ar-meta-chip">cutaway_schematic · box_2d</span>
+                  <div class="ar-frame-actions">
+                    <button class="ar-ghost-btn" id="toggle-callouts" type="button">Hide labels</button>
+                    <button class="ar-ghost-btn" id="close-overlay" type="button">Clear AR</button>
+                  </div>
+                </div>
+                <div class="ar-stage" id="ar-stage">
+                  <img id="ar-svg-img" class="ar-svg-img" alt="Mechanism AR schematic overlay" />
+                  <div class="ar-callouts-layer" id="ar-callouts-layer"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live camera object launcher bar (only in camera mode) -->
+            <div class="camera-dock" id="camera-dock" hidden>
+              <span class="camera-dock-label">Pin overlay on live feed:</span>
+              <div class="camera-dock-chips" id="camera-dock-chips"></div>
+            </div>
+          </div>
+
+          <footer class="viewfinder-footnote">
+            <span>
+              <strong>Design principle:</strong> States trigger phenomena, not bare objects —
+              objects with multiple states (<em>Sky</em>, <em>Pot of Water</em>, <em>Glass of Water</em>) trigger Stage 2 state disambiguation.
+            </span>
+          </footer>
+        </div>
+
+        <!-- MECHANISM MAP PANEL -->
+        <div id="graph-panel" class="graph-panel" hidden>
+          <div class="graph-header">
+            <div>
+              <h2>Prerequisite DAG &amp; Shared-Mechanism Map</h2>
+              <p>
+                Every node holds one invariant physical mechanism with 5 explanation projections.
+                Depth 0 roots feed higher mechanisms (max depth &le; 3).
+              </p>
+            </div>
+            <div class="domain-legend" id="domain-legend"></div>
+          </div>
+          <div class="dag-viewport" id="dag-viewport">
+            <svg class="dag-edges-svg" id="dag-edges-svg" aria-hidden="true"></svg>
+            <div class="dag-columns" id="dag-columns"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Pedagogical Inspector Drawer -->
+      <aside class="inspector-drawer" id="inspector-drawer" aria-label="Mechanism explainer">
+        <div id="inspector-empty" class="inspector-empty">
+          <p class="eyebrow">Ready to inspect</p>
+          <h2>Tap any pulsing dot in the viewfinder</h2>
+          <p>
+            Select an everyday object in the scene—or choose a mechanism from the DAG—to explore
+            its safety gate, animated 2D AR primitive, 5-tier explanation slider, and shared everyday triggers.
+          </p>
+          <div class="quick-picks">
+            <p class="eyebrow">Suggested entry points</p>
+            <div class="quick-pick-list" id="quick-pick-list"></div>
+          </div>
+        </div>
+
+        <div id="inspector-content" class="inspector-content" hidden>
+          <!-- 1. SAFETY GATE FIRST -->
+          <div class="safety-gate" id="safety-gate" hidden>
+            <div class="safety-gate-header">
+              <span class="safety-level-tag" id="safety-level-tag">CAUTION</span>
+              <span class="safety-gate-title">Safety Gate First</span>
+            </div>
+            <ul class="safety-rules-list" id="safety-rules-list"></ul>
+          </div>
+
+          <!-- 2. HEADER & AUDIT BADGE -->
+          <div class="inspector-header">
+            <div class="inspector-meta-row">
+              <span class="domain-chip" id="inspector-domain">Heat &amp; Matter</span>
+              <span class="audit-chip" id="inspector-audit">ai_draft</span>
+              <span class="age-chip" id="inspector-min-age">Age 10+</span>
+            </div>
+            <h2 class="inspector-title" id="inspector-title">Vapor-Compression Cycle</h2>
+            <p class="trigger-context" id="trigger-context" hidden></p>
+          </div>
+
+          <!-- 3. 5-TIER DEPTH SLIDER -->
+          <section class="tier-section" aria-label="Explanation depth">
+            <div class="tier-header">
+              <span class="eyebrow">Explanation Depth</span>
+              <span class="tier-sync-hint" id="tier-sync-hint">Syncs text &amp; AR callouts</span>
+            </div>
+            <div class="tier-slider-wrap">
+              <input
+                type="range"
+                id="tier-range"
+                min="0"
+                max="4"
+                step="1"
+                value="2"
+                aria-label="Pedagogical depth tier"
+              />
+              <div class="tier-stops" id="tier-stops" role="radiogroup" aria-label="Depth tiers">
+                <button type="button" class="tier-stop" data-tier-index="0">5–7</button>
+                <button type="button" class="tier-stop" data-tier-index="1">8–10</button>
+                <button type="button" class="tier-stop is-active" data-tier-index="2">11–13</button>
+                <button type="button" class="tier-stop" data-tier-index="3">High School</button>
+                <button type="button" class="tier-stop" data-tier-index="4">Undergrad</button>
+              </div>
+            </div>
+            <article class="explanation-body" id="explanation-body"></article>
+          </section>
+
+          <!-- 4. COMMON MYTH CALLOUT -->
+          <details class="myth-card" id="myth-card" open>
+            <summary class="myth-summary">
+              <span class="myth-tag">Common Myth</span>
+              <span class="myth-toggle-text">Misconceptions addressed</span>
+            </summary>
+            <ul class="myth-list" id="myth-list"></ul>
+          </details>
+
+          <!-- 5. SHARED-MECHANISM OBSERVABLES -->
+          <section class="linked-section">
+            <h3 class="eyebrow">Also Explains (Observable States)</h3>
+            <div class="observable-list" id="observable-list"></div>
+          </section>
+
+          <!-- 6. PREREQUISITE GRAPH NAVIGATION -->
+          <section class="linked-section">
+            <h3 class="eyebrow">Conceptual Prerequisites &amp; Unlocks</h3>
+            <div class="prereq-group" id="prereq-group"></div>
+            <div class="prereq-group" id="unlocks-group"></div>
+          </section>
+
+          <!-- 7. PROVENANCE & SOURCES -->
+          <details class="audit-details" id="audit-details">
+            <summary>Provenance, Citations &amp; Audit Metadata</summary>
+            <div class="audit-body" id="audit-body"></div>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

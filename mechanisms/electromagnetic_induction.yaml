@@ -1,0 +1,73 @@
+id: electromagnetic_induction
+title: "Electromagnetic Induction & Eddy Currents"
+wikidata_id: Q988780
+physh_id: null
+domain: electricity_and_magnetism
+min_age: 10
+
+prerequisites:
+  - magnetism_basics
+
+safety:
+  level: caution
+  rules:
+    - "An induction cooktop glass surface does not generate heat directly, but it still becomes hot from conduction back from the heated pan—do not touch right after cooking."
+    - "People with pacemakers or implanted medical electronics should check manufacturer clearance distances for induction stoves."
+
+common_myths:
+  - "An induction stove does not use invisible 'heat rays' or flames under the glass; it generates a rapidly alternating magnetic field that induces electric eddy currents directly inside the ferromagnetic pan base."
+
+explanations:
+  age_5_7: "A hidden coil makes a fast-flipping magnetic field that reaches right through the cool glass and stirs up tiny electric swirls inside a steel pan to make the pan itself heat up."
+  age_8_10: "A changing magnetic field pushes electric currents in nearby metal without any wires touching—heating a steel cooking pot on an induction stove or charging a phone on a wireless pad."
+  age_11_13: "According to Faraday's law, a rapidly oscillating magnetic field induces circular electric currents (eddy currents) inside conductive cookware or a receiver coil. Electrical resistance in the pan converts those induced currents directly into heat."
+  high_school: "Faraday's law states that a time-varying magnetic flux induces an electromotive force $\\mathcal{E} = -N\\,d\\Phi_B/dt$. In an induction burner (~20–50 kHz), induced eddy currents dissipate Joule heat $P = I^2 R$ directly in the pan bottom; in wireless chargers, a secondary coil captures $\\mathcal{E}$ to charge a battery."
+  undergrad: "From Maxwell-Faraday's law $\\nabla \\times \\mathbf{E} = -\\partial \\mathbf{B}/\\partial t$, high-frequency magnetic flux induces eddy currents confined to the electromagnetic skin depth $\\delta = \\sqrt{2/(\\omega\\mu\\sigma)}$. High permeability $\\mu$ in ferromagnetic steel shrinks $\\delta$, raising effective resistance and adding hysteresis losses."
+
+observables:
+  - object: induction_cooktop
+    state: boiling_pan_on_cool_glass
+    visual_cue: "Water boils rapidly inside a steel pot while the glass cooktop just centimeters outside the rim stays cool enough to touch."
+  - object: wireless_charger
+    state: contactless_battery_charging
+    visual_cue: "A phone or electric toothbrush charges through sealed plastic casing with zero exposed metal contacts."
+
+ar_overlay:
+  primitive: wave_or_field
+  anchor: world_2_5d
+  asset: overlays/induction_coil.svg
+  animation: oscillate_field
+  callouts:
+    - id: primary_coil
+      position: [0.50, 0.76]
+      labels:
+        age_5_7: "Hidden coil flips magnetism fast"
+        age_8_10: "Copper coil makes changing magnetic field"
+        age_11_13: "AC coil generates oscillating B-field"
+        high_school: "High-frequency coil ($20\\text{–}50\\,\\text{kHz}$)"
+        undergrad: "Primary winding driving $\\partial\\mathbf{B}/\\partial t$"
+    - id: eddy_currents
+      position: [0.50, 0.34]
+      labels:
+        age_5_7: "Swirling electricity warms the pan"
+        age_8_10: "Induced currents heat the steel base"
+        age_11_13: "Eddy currents dissipate $I^2 R$ heat"
+        high_school: "Faraday $\\mathcal{E} = -d\\Phi_B/dt \\rightarrow P = I^2 R$"
+        undergrad: "Skin-depth eddy currents ($\\delta = \\sqrt{2/\\omega\\mu\\sigma}$)"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 11: Electric Power Distribution & Induction"
+      url: null
+    - title: "Next Generation Science Standards (NGSS)"
+      author: "NGSS Lead States"
+      locator: "HS-PS2-5 & HS-PS3-5: Electromagnetic Induction"
+      url: "https://www.nextgenscience.org/pe/hs-ps2-5-motion-and-stability-forces-and-interactions"
+  notes: "Covers both induction cookware heating and inductive wireless charging."

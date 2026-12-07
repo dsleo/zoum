@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#11161d" />
+    <title>Mechanism Atlas — Mobile Camera Science Explainer</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="phone-shell" id="phone-shell">
+      <!-- FULL-BLEED CAMERA VIEWFINDER -->
+      <main class="viewfinder" id="viewfinder" aria-label="Camera viewfinder">
+        <video id="camera-video" class="camera-media" playsinline muted hidden></video>
+        <img id="captured-photo" class="camera-media" alt="Captured photo for analysis" hidden />
+        <canvas id="sim-canvas" class="camera-media" width="390" height="844" hidden></canvas>
+
+        <!-- Center optical reticle -->
+        <div class="optical-reticle" aria-hidden="true"></div>
+
+        <!-- Stage 1 confirmed pulsing anchor dots -->
+        <div class="anchor-layer" id="anchor-layer"></div>
+
+        <!-- Box-locked 2D AR Overlay pinned in upper viewport -->
+        <div class="ar-layer" id="ar-layer" hidden>
+          <div class="ar-card" id="ar-card">
+            <div class="ar-card-header">
+              <span class="ar-primitive-badge" id="ar-primitive-badge">cutaway_schematic · box_2d</span>
+              <button type="button" class="ar-chip-btn" id="btn-toggle-callouts">Hide pins</button>
+            </div>
+            <div class="ar-svg-wrap" id="ar-svg-wrap">
+              <img id="ar-svg-img" class="ar-svg-img" alt="Mechanism AR primitive schematic" />
+              <div class="ar-pins-layer" id="ar-pins-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP SAFE-AREA FLOATING HUD -->
+        <header class="top-hud">
+          <div class="status-pill" id="status-pill">
+            <span class="status-dot" id="status-dot"></span>
+            <span class="status-text" id="status-text">Initializing Edge Bundle…</span>
+          </div>
+
+          <div class="hud-actions">
+            <label class="hud-icon-btn" for="photo-input" aria-label="Capture or pick photo" title="Analyze Photo">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </label>
+            <input
+              id="photo-input"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+            />
+
+            <button
+              type="button"
+              class="hud-icon-btn"
+              id="btn-open-map"
+              aria-label="Open mechanism map"
+              title="Mechanism Map"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="5" cy="12" r="2.5"/>
+                <circle cx="19" cy="6" r="2.5"/>
+                <circle cx="19" cy="18" r="2.5"/>
+                <path d="M7.5 11.2 16.5 7M7.5 12.8 16.5 17"/>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="hud-corpus-btn"
+              id="btn-toggle-corpus"
+              aria-label="Toggle All vs Canon corpus"
+            >
+              All
+            </button>
+          </div>
+        </header>
+
+        <!-- CAMERA ONBOARDING / LAUNCH OVERLAY -->
+        <section class="launch-card" id="launch-card" aria-label="Start camera capture">
+          <div class="launch-mark" aria-hidden="true"></div>
+          <h1 class="launch-title">Everyday Mechanism Atlas</h1>
+          <p class="launch-copy">
+            Point your phone camera at everyday objects to uncover vetted physical mechanisms
+            with on-device AI, 2D AR cutaways, and 5-tier explanations.
+          </p>
+          <div class="launch-actions">
+            <button type="button" class="btn-primary" id="btn-start-camera">
+              Start Rear Camera
+            </button>
+            <label class="btn-secondary" for="photo-input">
+              Snap / Pick Photo
+            </label>
+            <button type="button" class="btn-ghost" id="btn-start-sim">
+              Preview with Live Tracker Feed
+            </button>
+          </div>
+          <p class="launch-footnote" id="launch-footnote">
+            On-device TF.js MobileNetV2 SSD (~3.5 MB, WebGL) · Zero cloud frame uploads
+          </p>
+        </section>
+
+        <!-- MINIMAL CENTER-RETICLE PILL (uncluttered viewfinder default) -->
+        <button
+          type="button"
+          class="reticle-pill"
+          id="reticle-pill"
+          hidden
+        ></button>
+
+        <!-- CALIBRATED ABSTENTION PILL -->
+        <div class="abstention-pill" id="abstention-pill" role="status" hidden>
+          <span class="abstention-tag">Unvetted</span>
+          <div class="abstention-copy">
+            <strong>Not in the vetted science map yet.</strong>
+            <span id="abstention-detail">Tap a pulsing anchor dot or snap a photo of a tracked object.</span>
+          </div>
+          <button type="button" class="pill-close" id="btn-close-abstention" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <!-- STAGE 2 MULTI-STATE DISAMBIGUATION SHEET -->
+        <section
+          class="stage2-sheet"
+          id="stage2-sheet"
+          aria-label="Visual state disambiguation"
+          hidden
+        >
+          <div class="stage2-top">
+            <span class="stage2-badge" id="stage2-badge">Stage 2 · State Match</span>
+            <button type="button" class="pill-close" id="btn-close-stage2" aria-label="Close">&times;</button>
+          </div>
+          <h2 class="stage2-heading" id="stage2-heading">Select what you see</h2>
+          <div class="stage2-list" id="stage2-list"></div>
+        </section>
+
+        <!-- BOTTOM CAMERA CONTROL DOCK (visible when feed active & sheet closed) -->
+        <footer class="bottom-dock" id="bottom-dock" hidden>
+          <button type="button" class="dock-btn" id="btn-switch-source">
+            Switch Feed
+          </button>
+          <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Inspect centered object">
+            <span></span>
+          </button>
+          <button type="button" class="dock-btn" id="btn-dock-map">
+            Graph (<span id="dock-node-count">16</span>)
+          </button>
+        </footer>
+      </main>
+
+      <!-- TAP-TO-INSPECT PEDAGOGICAL BOTTOM SHEET (38% peek -> 86% expanded) -->
+      <aside
+        class="inspector-sheet"
+        id="inspector-sheet"
+        aria-label="Mechanism explanation"
+        data-snap="closed"
+        hidden
+      >
+        <div class="sheet-chrome" id="sheet-chrome">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-chrome-actions">
+            <button type="button" class="sheet-action-btn" id="btn-expand-sheet">Expand</button>
+            <button type="button" class="sheet-action-btn" id="btn-close-sheet">Resume Camera</button>
+          </div>
+        </div>
+
+        <div class="sheet-scroll" id="sheet-scroll">
+          <!-- 1. SAFETY GATE FIRST -->
+          <div class="safety-gate" id="safety-gate" hidden>
+            <div class="safety-head">
+              <span class="safety-badge" id="safety-badge">CAUTION</span>
+              <span>Safety Gate First</span>
+            </div>
+            <ul class="safety-list" id="safety-list"></ul>
+          </div>
+
+          <!-- 2. MECHANISM HEADER -->
+          <div class="mech-meta">
+            <span class="meta-pill" id="meta-domain">Heat &amp; Matter</span>
+            <span class="meta-pill" id="meta-audit">AI Draft</span>
+            <span class="meta-pill" id="meta-age">Age 10+</span>
+          </div>
+          <h2 class="mech-title" id="mech-title">Mechanism Title</h2>
+          <p class="trigger-pill" id="trigger-pill" hidden></p>
+
+          <!-- 3. 5-TIER DEPTH SLIDER -->
+          <section class="tier-block" aria-label="5-tier explanation depth">
+            <div class="tier-block-head">
+              <span class="section-eyebrow">Depth Projection</span>
+              <span class="tier-sync-label" id="tier-sync-label">Syncs AR callout pins</span>
+            </div>
+            <input
+              type="range"
+              id="tier-range"
+              min="0"
+              max="4"
+              step="1"
+              value="2"
+              aria-label="Explanation depth tier"
+            />
+            <div class="tier-buttons" role="radiogroup" aria-label="Explanation depth tiers">
+              <button type="button" class="tier-btn" data-tier="0">5–7</button>
+              <button type="button" class="tier-btn" data-tier="1">8–10</button>
+              <button type="button" class="tier-btn is-active" data-tier="2">11–13</button>
+              <button type="button" class="tier-btn" data-tier="3">HS</button>
+              <button type="button" class="tier-btn" data-tier="4">UG</button>
+            </div>
+            <article class="explanation-text" id="explanation-text"></article>
+          </section>
+
+          <!-- 4. COMMON MYTH CALLOUT -->
+          <details class="myth-box" id="myth-box" open>
+            <summary class="myth-head">
+              <span class="myth-pill">Common Myth</span>
+              <span>What actually happens</span>
+            </summary>
+            <ul class="myth-list" id="myth-list"></ul>
+          </details>
+
+          <!-- 5. SHARED-MECHANISM OBSERVABLES -->
+          <section class="sheet-section">
+            <h3 class="section-eyebrow">Also Explains</h3>
+            <div class="observable-cards" id="observable-cards"></div>
+          </section>
+
+          <!-- 6. PREREQUISITES & UNLOCKS -->
+          <section class="sheet-section">
+            <h3 class="section-eyebrow">Prerequisite DAG</h3>
+            <div class="dag-chip-row" id="prereq-row"></div>
+            <div class="dag-chip-row" id="unlocks-row"></div>
+          </section>
+
+          <!-- 7. PROVENANCE & SOURCES -->
+          <details class="provenance-box">
+            <summary>Provenance &amp; Citations</summary>
+            <div class="provenance-body" id="provenance-body"></div>
+          </details>
+        </div>
+      </aside>
+
+      <!-- FULL-SCREEN MOBILE MECHANISM MAP & SEARCH MODAL SHEET -->
+      <section class="map-sheet" id="map-sheet" aria-label="Mechanism graph map" hidden>
+        <header class="map-sheet-header">
+          <div>
+            <h2>Mechanism Graph</h2>
+            <p id="map-sheet-subtitle">16 mechanisms · 36 everyday states</p>
+          </div>
+          <button type="button" class="sheet-action-btn" id="btn-close-map">Done</button>
+        </header>
+        <div class="map-search-wrap">
+          <input
+            type="search"
+            id="map-search-input"
+            placeholder="Search fridge, sky, microwave, straw…"
+            autocomplete="off"
+          />
+        </div>
+        <div class="map-sheet-body" id="map-sheet-body"></div>
+      </section>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

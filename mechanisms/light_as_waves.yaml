@@ -1,0 +1,48 @@
+id: light_as_waves
+title: "Wave Nature of Light & Wavelength"
+wikidata_id: Q179807
+physh_id: null
+domain: light_and_optics
+min_age: 9
+
+prerequisites:
+  - light_travels_straight
+
+safety:
+  level: none
+  rules: []
+
+common_myths:
+  - "White light is not a single 'colorless' wavelength—it is a mixture of many different wavelengths spanning violet through red."
+
+explanations:
+  age_5_7: "Light ripples like tiny invisible water waves; short choppy ripples look blue or violet, and longer stretched-out ripples look red."
+  age_8_10: "Light behaves like a wave with crests and valleys. The spacing between crests—called wavelength—determines which color our eyes see."
+  age_11_13: "Visible light consists of waves with wavelengths from about 400 nm (violet) to 700 nm (red). When light waves overlap or meet tiny grooves, crests can add together or cancel out."
+  high_school: "Light obeys the wave relation $c = \\lambda f$. Superposition of coherent waves with path-length differences comparable to $\\lambda$ produces constructive ($\\Delta L = m\\lambda$) and destructive ($\\Delta L = (m + \\tfrac{1}{2})\\lambda$) interference."
+  undergrad: "Monochromatic light can be represented by a complex scalar or vector field $\\mathbf{E}(\\mathbf{r}, t) = \\mathbf{E}_0 e^{i(\\mathbf{k}\\cdot\\mathbf{r} - \\omega t)}$; diffraction from periodic micro-structures follows the grating equation $d\\sin\\theta = m\\lambda$."
+
+observables:
+  - object: compact_disc
+    state: rainbow_diffraction_sheen
+    visual_cue: "Tilting a compact disc under white light splits reflections into vivid rainbow bands."
+  - object: pond_surface
+    state: overlapping_ripples
+    visual_cue: "Two sets of water ripples cross each other, creating taller peaks and flat spots—a macroscopic analog of wave interference."
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "Next Generation Science Standards (NGSS)"
+      author: "NGSS Lead States"
+      locator: "MS-PS4-1 & HS-PS4-3: Waves and Electromagnetic Radiation"
+      url: "https://www.nextgenscience.org/pe/hs-ps4-3-waves-and-their-applications-technologies-information-transfer"
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 14: Optics and Optical Recording"
+      url: null
+  notes: "Bridge prerequisite for Rayleigh scattering, thin-film interference, and electromagnetic waves."

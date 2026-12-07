@@ -1,0 +1,14 @@
+# Controlled vocabulary of scientific domains for the Everyday World Mechanism Graph.
+domains:
+  - id: heat_and_matter
+    title: "Heat & Matter"
+    description: "Thermal energy transfer, phase changes, thermodynamic cycles, and material thermal behavior."
+  - id: light_and_optics
+    title: "Light & Optics"
+    description: "Propagation, refraction, dispersion, scattering, and wave interference of light."
+  - id: electricity_and_magnetism
+    title: "Electricity & Magnetism"
+    description: "Electromagnetic waves, dielectric interactions, magnetic fields, and electromagnetic induction."
+  - id: fluids_and_pressure
+    title: "Fluids & Pressure"
+    description: "Atmospheric pressure, gas behavior, and macroscopic fluid forces in everyday settings."

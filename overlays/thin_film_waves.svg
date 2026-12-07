@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(16,22,34,0.48)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Thin soap film layer -->
+  <rect x="74" y="186" width="452" height="72" fill="rgba(124,218,255,0.22)" stroke="rgba(190,240,255,0.75)" stroke-width="2"/>
+  <text x="86" y="227" fill="#bcecff" font-family="system-ui, sans-serif" font-size="13" font-weight="600">THIN FILM (t ~ 100–600 nm, n ≈ 1.33)</text>
+  <!-- Incident wave -->
+  <line x1="120" y1="68" x2="232" y2="186" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <!-- Front-surface reflected wave -->
+  <path d="M 232 186 Q 252 146 272 152 T 312 114 T 352 76" stroke="#ff82d6" stroke-width="3.8" stroke-linecap="round"/>
+  <!-- Transmitted into film & reflected off back surface -->
+  <line x1="232" y1="186" x2="296" y2="258" stroke="#85e6ff" stroke-width="3.2"/>
+  <line x1="296" y1="258" x2="360" y2="186" stroke="#85e6ff" stroke-width="3.2"/>
+  <!-- Back-surface exiting wave (interferes with front wave) -->
+  <path d="M 360 186 Q 380 146 400 152 T 440 114 T 480 76" stroke="#62f2c8" stroke-width="3.8" stroke-linecap="round"/>
+  <!-- Constructive overlap highlight -->
+  <ellipse cx="412" cy="116" rx="58" ry="26" fill="rgba(98,242,200,0.16)" stroke="#62f2c8" stroke-dasharray="4 4" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,74 @@
+id: atmospheric_pressure
+title: "Atmospheric Pressure & Pressure Differentials"
+wikidata_id: Q81809
+physh_id: null
+domain: fluids_and_pressure
+min_age: 7
+
+prerequisites:
+  - air_is_matter
+
+safety:
+  level: none
+  rules: []
+
+common_myths:
+  - "Drinking straws and suction cups do not 'pull' liquids or walls with an active suction force; lowering pressure inside allows the heavy weight of the outside atmosphere to push fluid up the straw or press the cup firmly against glass."
+
+explanations:
+  age_5_7: "A giant ocean of air sits over us and pushes on everything; when you sip through a straw, outside air pushes the drink right up into your mouth."
+  age_8_10: "Gravity pulls the column of Earth's atmosphere downward, pressing on every surface. Removing air from inside a straw or suction cup lets the higher outside air pressure push inward."
+  age_11_13: "At sea level, the weight of the atmosphere exerts about 101 kPa (~10 N per square centimeter) in all directions. Creating a lower-pressure zone creates an unbalanced force pushing from high pressure toward low pressure."
+  high_school: "Atmospheric pressure ($P_0 \\approx 101.3\\,\\text{kPa}$) balances a water column of maximum height $h = P_0 / (\\rho g) \\approx 10.3\\,\\text{m}$. A suction cup of area $A$ evacuated to $P_{\\text{in}}$ is held by net normal force $F = (P_0 - P_{\\text{in}})A$."
+  undergrad: "In hydrostatic equilibrium, $dP/dz = -\\rho(z)g$; for an isothermal ideal atmosphere $P(z) = P_0 e^{-z/H}$ with scale height $H = k_B T/(mg) \\approx 8.5\\,\\text{km}$, explaining why sealed plastic bottles sealed at altitude buckle on descent."
+
+observables:
+  - object: drinking_straw
+    state: liquid_rising_when_sipping
+    visual_cue: "Drink rises smoothly up a clear straw as you expand your lungs and lower air pressure inside the tube."
+  - object: suction_cup
+    state: sticking_firmly_to_window
+    visual_cue: "A pressed rubber suction hook clings tightly to smooth glass and holds surprising weight."
+  - object: plastic_bottle
+    state: crushed_after_descent
+    visual_cue: "A sealed bottle closed on a mountain or airplane cabin caves inward after descending to sea level."
+
+ar_overlay:
+  primitive: thermal_flow
+  anchor: box_2d
+  asset: overlays/atmospheric_column.svg
+  animation: loop_flow
+  callouts:
+    - id: ambient_push
+      position: [0.24, 0.56]
+      labels:
+        age_5_7: "Outside air pushes down!"
+        age_8_10: "Higher air pressure pushes liquid"
+        age_11_13: "Atmospheric pressure (~101 kPa)"
+        high_school: "Ambient pressure $P_0 \\approx 101.3\\,\\text{kPa}$"
+        undergrad: "Hydrostatic ambient $P_0 = \\int_0^\\infty \\rho g\\,dz$"
+    - id: low_pressure_zone
+      position: [0.64, 0.34]
+      labels:
+        age_5_7: "Less air pushing inside"
+        age_8_10: "Lower pressure lets drink rise"
+        age_11_13: "Pressure drop ($P_{\\text{in}} < P_0$)"
+        high_school: "Net upward push $\\Delta P = P_0 - P_{\\text{in}}$"
+        undergrad: "Max lift head $h_{\\max} = P_0 / (\\rho g) \\approx 10.3\\,\\text{m}$"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 5: Balloons & Water Distribution"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 4: Drinking Straws and Suction Cups"
+      url: null
+  notes: "Core mechanism for fluids_and_pressure; shares plastic_bottle with air_is_matter for multi-state lookup."

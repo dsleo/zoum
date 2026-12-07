@@ -1,0 +1,46 @@
+id: electromagnetic_waves
+title: "Electromagnetic Spectrum & Radio/Microwave Fields"
+wikidata_id: Q11386
+physh_id: null
+domain: electricity_and_magnetism
+min_age: 10
+
+prerequisites:
+  - light_as_waves
+  - magnetism_basics
+
+safety:
+  level: none
+  rules: []
+
+common_myths:
+  - "Radio waves, Wi-Fi, microwaves, and visible light are all the same kind of electromagnetic wave—not ionizing nuclear radiation—differing only in frequency and photon energy."
+
+explanations:
+  age_5_7: "Visible light is just one kind of invisible wavy energy that flies through air; radios, Wi-Fi, and microwave ovens use stretched-out versions of those same waves."
+  age_8_10: "Changing electric and magnetic fields travel together through space as electromagnetic waves. Longer waves carry radio and Wi-Fi signals, while shorter waves include microwaves and visible light."
+  age_11_13: "All electromagnetic waves travel at the speed of light in vacuum ($3 \\times 10^8\\,\\text{m/s}$). Microwaves and radio waves have much lower frequency and photon energy than visible or ultraviolet light, so they cannot ionize DNA."
+  high_school: "Accelerating charges radiate coupled oscillating $\\mathbf{E}$ and $\\mathbf{B}$ fields perpendicular to propagation, obeying $c = \\lambda f$ and carrying energy quantized as $E = hf$. At $2.45\\,\\text{GHz}$, $\\lambda \\approx 12.2\\,\\text{cm}$."
+  undergrad: "Maxwell's equations in source-free media combine into the wave equation $\\nabla^2 \\mathbf{E} = \\mu\\epsilon\\,\\partial^2 \\mathbf{E}/\\partial t^2$, with energy flux given by the Poynting vector $\\mathbf{S} = \\mathbf{E} \\times \\mathbf{H}$."
+
+observables:
+  - object: radio_antenna
+    state: wireless_signal_through_wall
+    visual_cue: "A Wi-Fi router or radio transmits data and audio cleanly through drywall without visible wires."
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 13: Radio & Microwave Ovens"
+      url: null
+    - title: "Next Generation Science Standards (NGSS)"
+      author: "NGSS Lead States"
+      locator: "HS-PS4-4: Effects of Electromagnetic Radiation on Matter"
+      url: "https://www.nextgenscience.org/pe/hs-ps4-4-waves-and-their-applications-technologies-information-transfer"
+  notes: "Prerequisite for dielectric_heating."

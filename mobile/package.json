@@ -1,0 +1,23 @@
+{
+  "name": "mechanism-atlas-mobile",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Mobile-first camera-capture science explainer with iOS-safe on-device TF.js MobileNetV2 SSD Stage 1 detection, 1-Euro IoU tracking, 2D AR overlays, and 5-tier explanations.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@tensorflow-models/coco-ssd": "^2.2.3",
+    "@tensorflow/tfjs": "^4.22.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}

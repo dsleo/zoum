@@ -1,0 +1,71 @@
+id: thin_film_interference
+title: "Thin-Film Interference"
+wikidata_id: Q2142626
+physh_id: null
+domain: light_and_optics
+min_age: 11
+
+prerequisites:
+  - light_as_waves
+
+safety:
+  level: none
+  rules: []
+
+common_myths:
+  - "The swirling rainbow colors on a soap bubble or oil slick do not come from colored pigments or dyes—both soap water and motor oil are nearly clear, and the colors emerge purely from light waves interfering."
+
+explanations:
+  age_5_7: "Light bounces off both the front and back of a super-thin soap skin; where the two light ripples line up, one bright color shines out, and swirling thickness changes the color."
+  age_8_10: "A soap film is only a few light-waves thick. Reflections from its outer and inner surfaces overlap—boosting some colors and canceling others depending on exact film thickness."
+  age_11_13: "Light reflecting from the front and back faces of a nanometer-thin film travels slightly different distances. Where the two waves arrive in step (constructive interference), that wavelength appears bright; where out of step, it cancels."
+  high_school: "For a soap film in air ($n \\approx 1.33$, thickness $t$), the front reflection undergoes a $\\pi$ phase shift while the back reflection does not, giving constructive interference at normal incidence when $2nt = (m + \\tfrac{1}{2})\\lambda$. Just before popping ($t \\ll \\lambda$), all colors cancel and the film looks dark."
+  undergrad: "Oblique incidence optical path difference $\\Delta = 2 n t \\cos\\theta_t$ plus Fresnel reflection phase shifts determines spectral reflectance $R(\\lambda)$ via the Airy summation for multiple internal reflections."
+
+observables:
+  - object: soap_bubble
+    state: swirling_iridescent_colors
+    visual_cue: "Shifting magenta, cyan, and gold bands swirl across a floating soap bubble and turn dark right before it pops."
+  - object: oil_puddle
+    state: rainbow_sheen_on_wet_asphalt
+    visual_cue: "A paper-thin film of oil floating on rainwater displays vivid iridescent rings."
+
+ar_overlay:
+  primitive: ray_path
+  anchor: box_2d
+  asset: overlays/thin_film_waves.svg
+  animation: pulse_rays
+  callouts:
+    - id: front_reflection
+      position: [0.34, 0.28]
+      labels:
+        age_5_7: "Wave bounces off front"
+        age_8_10: "First reflection from outer surface"
+        age_11_13: "Front-surface reflected wave"
+        high_school: "Front reflection ($\\pi$ phase flip)"
+        undergrad: "Air-to-film Fresnel reflection ($r_{12} < 0$)"
+    - id: back_reflection
+      position: [0.68, 0.56]
+      labels:
+        age_5_7: "Second wave bounces off back"
+        age_8_10: "Delayed wave meets first wave"
+        age_11_13: "Back-surface wave adds path $2nt$"
+        high_school: "Constructive when $2nt = (m+\\tfrac{1}{2})\\lambda$"
+        undergrad: "Optical path difference $\\Delta = 2nt\\cos\\theta_t$"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 14: Soap Bubbles and Thin Films"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 6: Soap Bubbles and Oil Slicks"
+      url: null
+  notes: "Verify dark-film condition right before bubble rupture."

@@ -1,0 +1,10 @@
+{
+  "name": "Everyday World Mechanism Atlas",
+  "short_name": "Mechanism Atlas",
+  "description": "Ontology-driven real-world science explainer with 5-tier explanations, safety gates, and 2D AR mechanism overlays.",
+  "start_url": "/web/",
+  "display": "standalone",
+  "background_color": "#f6f2ea",
+  "theme_color": "#1c2631",
+  "icons": []
+}

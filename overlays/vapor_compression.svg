@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .flow-cold { stroke-dasharray: 10 8; animation: dash 1.8s linear infinite; }
+    .flow-hot { stroke-dasharray: 10 8; animation: dash 1.5s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -36; } }
+  </style>
+  <!-- Subtle technical blueprint frame -->
+  <rect x="28" y="24" width="544" height="352" rx="18" fill="rgba(16,24,32,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Indoor/Cold side vs Outdoor/Hot side divider -->
+  <line x1="300" y1="36" x2="300" y2="364" stroke="rgba(255,255,255,0.25)" stroke-dasharray="5 6" stroke-width="1.5"/>
+  <text x="72" y="54" fill="#8fd3ff" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2">LOW PRESSURE · COLD SIDE</text>
+  <text x="348" y="54" fill="#ffb18a" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2">HIGH PRESSURE · HOT SIDE</text>
+
+  <!-- Refrigerant loop path -->
+  <!-- Left (Evaporator, cold) -->
+  <path d="M 270 80 L 160 80 Q 130 80 130 110 L 130 150 Q 170 165 130 185 Q 170 205 130 225 Q 170 245 130 265 L 130 295 Q 130 320 160 320 L 265 320"
+        stroke="#4cc3ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+  <path class="flow-cold" d="M 270 80 L 160 80 Q 130 80 130 110 L 130 150 Q 170 165 130 185 Q 170 205 130 225 Q 170 245 130 265 L 130 295 Q 130 320 160 320 L 265 320"
+        stroke="#7ce0ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right (Condenser, hot) -->
+  <path d="M 335 320 L 440 320 Q 470 320 470 295 L 470 260 Q 430 245 470 225 Q 430 205 470 185 Q 430 165 470 145 L 470 110 Q 470 80 440 80 L 330 80"
+        stroke="#ff6b3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+  <path class="flow-hot" d="M 335 320 L 440 320 Q 470 320 470 295 L 470 260 Q 430 245 470 225 Q 430 205 470 185 Q 430 165 470 145 L 470 110 Q 470 80 440 80 L 330 80"
+        stroke="#ff9666" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Heat Absorption Arrows (Q_C in) -->
+  <g stroke="#7ce0ff" stroke-width="2.5" stroke-linecap="round">
+    <path d="M 64 175 L 112 175 M 102 167 L 112 175 L 102 183"/>
+    <path d="M 64 215 L 112 215 M 102 207 L 112 215 L 102 223"/>
+  </g>
+  <!-- Heat Rejection Arrows (Q_H out) -->
+  <g stroke="#ff8a5b" stroke-width="2.5" stroke-linecap="round">
+    <path d="M 488 175 L 536 175 M 526 167 L 536 175 L 526 183"/>
+    <path d="M 488 215 L 536 215 M 526 207 L 536 215 L 526 223"/>
+  </g>
+
+  <!-- Top: Expansion Valve (position [0.50, 0.20] -> (300, 80)) -->
+  <g transform="translate(300,80)">
+    <polygon points="-24,-14 0,0 -24,14" fill="#ff8a5b" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"/>
+    <polygon points="24,-14 0,0 24,14" fill="#63d1ff" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"/>
+  </g>
+
+  <!-- Bottom: Compressor (position [0.50, 0.80] -> (300, 320)) -->
+  <g transform="translate(300,320)">
+    <circle r="30" fill="#1d2834" stroke="#f7b267" stroke-width="3"/>
+    <path d="M -14 10 L 14 0 L -14 -10 Z" fill="#f7b267"/>
+  </g>
+</svg>

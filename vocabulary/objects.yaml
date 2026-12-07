@@ -1,0 +1,92 @@
+# Canonical everyday object IDs and synonyms for Stage 1 detection and ontology validation.
+objects:
+  - id: refrigerator
+    display_name: "Refrigerator"
+    synonyms: ["fridge", "kitchen refrigerator", "freezer unit"]
+  - id: heat_pump
+    display_name: "Heat Pump"
+    synonyms: ["outdoor heat pump", "mini-split outdoor unit", "air-source heat pump"]
+  - id: air_conditioner
+    display_name: "Air Conditioner"
+    synonyms: ["AC unit", "window AC", "aircon condenser"]
+  - id: metal_spoon
+    display_name: "Metal Spoon"
+    synonyms: ["stainless steel spoon", "soup spoon", "silver spoon"]
+  - id: cast_iron_pan
+    display_name: "Cast-Iron Pan"
+    synonyms: ["skillet", "frying pan", "metal pan"]
+  - id: tile_floor
+    display_name: "Tile Floor"
+    synonyms: ["ceramic floor", "stone tile", "bathroom tile"]
+  - id: pot_of_water
+    display_name: "Pot of Water"
+    synonyms: ["saucepan", "boiling pot", "cooking pot"]
+  - id: radiator
+    display_name: "Room Radiator"
+    synonyms: ["baseboard heater", "space heater", "wall radiator"]
+  - id: hot_air_balloon
+    display_name: "Hot Air Balloon"
+    synonyms: ["thermal balloon", "balloon envelope"]
+  - id: glass_of_water
+    display_name: "Glass of Water"
+    synonyms: ["drinking glass", "tumbler", "iced water glass"]
+  - id: wet_skin
+    display_name: "Wet Skin"
+    synonyms: ["damp hand", "sweaty arm", "swimmer exiting pool"]
+  - id: tea_kettle
+    display_name: "Tea Kettle"
+    synonyms: ["stovetop kettle", "electric kettle", "boiling kettle"]
+  - id: bicycle_pump
+    display_name: "Bicycle Pump"
+    synonyms: ["tire pump", "floor pump", "hand air pump"]
+  - id: aerosol_can
+    display_name: "Aerosol Can"
+    synonyms: ["spray can", "compressed air duster", "deodorant spray"]
+  - id: sky
+    display_name: "Sky"
+    synonyms: ["open sky", "horizon", "atmosphere", "daytime sky"]
+  - id: glass_prism
+    display_name: "Glass Prism"
+    synonyms: ["triangular prism", "crystal suncatcher", "beveled window glass"]
+  - id: soap_bubble
+    display_name: "Soap Bubble"
+    synonyms: ["bubble", "dish soap film", "floating bubble"]
+  - id: oil_puddle
+    display_name: "Oil Puddle"
+    synonyms: ["wet asphalt sheen", "gasoline slick", "rainbow puddle"]
+  - id: compact_disc
+    display_name: "Compact Disc"
+    synonyms: ["CD", "DVD", "optical disc"]
+  - id: flashlight
+    display_name: "Flashlight"
+    synonyms: ["torch", "pocket flashlight", "beam lamp"]
+  - id: pond_surface
+    display_name: "Pond Surface"
+    synonyms: ["water ripples", "puddle surface", "bathtub water"]
+  - id: microwave_oven
+    display_name: "Microwave Oven"
+    synonyms: ["microwave", "countertop microwave"]
+  - id: induction_cooktop
+    display_name: "Induction Cooktop"
+    synonyms: ["induction stove", "induction hob", "induction burner"]
+  - id: wireless_charger
+    display_name: "Wireless Charger"
+    synonyms: ["Qi charging pad", "electric toothbrush charger", "inductive charger"]
+  - id: radio_antenna
+    display_name: "Radio & Wi-Fi Router"
+    synonyms: ["Wi-Fi router", "car antenna", "portable radio"]
+  - id: bar_magnet
+    display_name: "Magnet"
+    synonyms: ["fridge magnet", "bar magnet", "compass needle"]
+  - id: drinking_straw
+    display_name: "Drinking Straw"
+    synonyms: ["straw", "beverage straw"]
+  - id: suction_cup
+    display_name: "Suction Cup"
+    synonyms: ["rubber suction hook", "window suction mount"]
+  - id: plastic_bottle
+    display_name: "Plastic Bottle"
+    synonyms: ["water bottle", "PET bottle", "sealed bottle"]
+  - id: party_balloon
+    display_name: "Balloon"
+    synonyms: ["rubber balloon", "inflated balloon", "latex balloon"]

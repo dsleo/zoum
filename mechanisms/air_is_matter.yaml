@@ -1,0 +1,47 @@
+id: air_is_matter
+title: "Air Is Matter (Gas Molecules in Motion)"
+wikidata_id: Q3230
+physh_id: null
+domain: fluids_and_pressure
+min_age: 5
+
+prerequisites: []
+
+safety:
+  level: none
+  rules: []
+
+common_myths:
+  - "Empty rooms and deflated bottles are not filled with 'nothing'—air is made of real molecules that have mass and push on every surface they touch."
+
+explanations:
+  age_5_7: "Even though you cannot see air, it is made of tiny invisible pieces that take up space and push back when you squeeze a balloon."
+  age_8_10: "Air is a mixture of gas particles that have weight and bounce around constantly, pushing outward on the inside of balloons and tires."
+  age_11_13: "Air consists mainly of nitrogen and oxygen molecules moving at hundreds of meters per second; their collisions with surfaces exert measurable force per unit area."
+  high_school: "By the kinetic theory of gases, air has mass density $\\rho \\approx 1.2\\,\\text{kg/m}^3$ at sea level, and molecular momentum transfer during elastic wall collisions produces macroscopic pressure $P = \\frac{1}{3}\\rho v_{\\text{rms}}^2$."
+  undergrad: "At standard conditions air behaves closely as an ideal diatomic gas obeying $PV = Nk_B T$ with Maxwell-Boltzmann speed distribution and mean free path $\\lambda \\approx 68\\,\\text{nm}$, giving continuum fluid behavior at macroscopic length scales ($\\text{Kn} \\ll 1$)."
+
+observables:
+  - object: party_balloon
+    state: inflated_springy_wall
+    visual_cue: "A tied balloon resists squeezing and springs back when pressed."
+  - object: plastic_bottle
+    state: capped_resists_crushing
+    visual_cue: "An apparently empty capped plastic bottle stays firm when squeezed."
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "Next Generation Science Standards (NGSS)"
+      author: "NGSS Lead States"
+      locator: "5-PS1-1: Structure and Properties of Matter"
+      url: "https://www.nextgenscience.org/pe/5-ps1-1-matter-and-its-interactions"
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 5: Balloons"
+      url: null
+  notes: "Root prerequisite node supporting atmospheric pressure, gas compression, and atmospheric scattering."

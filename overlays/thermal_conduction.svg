@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <linearGradient id="condGrad" x1="15%" y1="50%" x2="85%" y2="50%">
+      <stop offset="0%" stop-color="#ff5a2f"/>
+      <stop offset="50%" stop-color="#f4a259"/>
+      <stop offset="100%" stop-color="#5ab4e8"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .heat-wave { stroke-dasharray: 12 8; animation: slide 1.4s linear infinite; }
+    @keyframes slide { to { stroke-dashoffset: -40; } }
+  </style>
+  <rect x="36" y="48" width="528" height="304" rx="18" fill="rgba(16,24,32,0.46)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+  <!-- Conducting metal bar / handle -->
+  <rect x="86" y="176" width="428" height="58" rx="29" fill="url(#condGrad)" fill-opacity="0.72" stroke="#fff" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Lattice vibration nodes -->
+  <g fill="#fff" fill-opacity="0.85">
+    <circle cx="132" cy="205" r="7"/>
+    <circle cx="182" cy="205" r="6"/>
+    <circle cx="232" cy="205" r="5.5"/>
+    <circle cx="282" cy="205" r="5"/>
+    <circle cx="332" cy="205" r="4.5"/>
+    <circle cx="382" cy="205" r="4"/>
+    <circle cx="432" cy="205" r="3.5"/>
+    <circle cx="478" cy="205" r="3"/>
+  </g>
+  <!-- Energy flow arrows above bar -->
+  <path class="heat-wave" d="M 125 142 L 465 142" stroke="#ffb36b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 452 132 L 470 142 L 452 152" stroke="#ffb36b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Temperature gradient labels -->
+  <text x="108" y="274" fill="#ff9472" font-family="system-ui, sans-serif" font-size="14" font-weight="700">HOT END (T_H)</text>
+  <text x="394" y="274" fill="#8fd3ff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">COOL END (T_C)</text>
+</svg>

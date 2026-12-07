@@ -1,0 +1,50 @@
+id: pressure_temperature_link
+title: "Gas Compression Heating & Expansion Cooling"
+wikidata_id: Q178998
+physh_id: null
+domain: heat_and_matter
+min_age: 8
+
+prerequisites:
+  - air_is_matter
+
+safety:
+  level: caution
+  rules:
+    - "Pressurized aerosol cans can burst if heated; keep them away from open flames or hot surfaces."
+    - "Rapidly expanding compressed gas from spray dusters can cause frostbite if directed at skin."
+
+common_myths:
+  - "A bicycle pump barrel gets hot mainly from compressing the air inside, not just from rubber-on-metal friction."
+
+explanations:
+  age_5_7: "When you squish air into a smaller space, the air gets warm; when squished air bursts out and spreads out, it feels cold."
+  age_8_10: "Pushing a pump piston adds energy to the trapped air particles so they bounce faster and heat up; letting pressurized gas expand out of a can makes it lose energy and cool down."
+  age_11_13: "Compressing a gas does mechanical work on its molecules, raising their average kinetic energy (temperature). Expanding a gas against surrounding air or through a nozzle cools it as internal energy is spent."
+  high_school: "From the first law of thermodynamics ($\\Delta U = Q - W$), rapid (near-adiabatic, $Q \\approx 0$) compression does work on the gas ($W < 0$), increasing internal energy and temperature; rapid expansion does work ($W > 0$), lowering $T$."
+  undergrad: "For reversible adiabatic (isentropic) compression of an ideal gas, $TV^{\\gamma-1} = \\text{const}$ and $T_2/T_1 = (P_2/P_1)^{(\\gamma-1)/\\gamma}$; real-gas throttling across a valve additionally involves the Joule-Thomson coefficient $\\mu_{\\text{JT}} = (\\partial T/\\partial P)_H$."
+
+observables:
+  - object: bicycle_pump
+    state: warm_cylinder_after_pumping
+    visual_cue: "The lower barrel of a bicycle tire pump feels noticeably warm after several strokes."
+  - object: aerosol_can
+    state: cold_can_while_spraying
+    visual_cue: "A pressurized spray can turns chilly in your hand during continuous spraying."
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 8: Air Conditioners (Compressing and Expanding Gases)"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 4: Heat and Thermodynamics"
+      url: null
+  notes: "Prerequisite for vapor_compression_cycle; verify distinction between adiabatic expansion and Joule-Thomson throttling during human review."

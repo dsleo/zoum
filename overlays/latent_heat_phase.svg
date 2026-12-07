@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .vap { stroke-dasharray: 8 7; animation: rise 1.6s linear infinite; }
+    @keyframes rise { to { stroke-dashoffset: -30; } }
+  </style>
+  <rect x="44" y="34" width="512" height="332" rx="18" fill="rgba(16,24,32,0.46)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Liquid body -->
+  <path d="M 88 215 Q 190 198 300 215 T 512 215 L 512 330 Q 512 342 500 342 L 100 342 Q 88 342 88 330 Z"
+        fill="#3993dd" fill-opacity="0.34" stroke="#76c7ff" stroke-width="2.5"/>
+  <!-- Rising vapor bubbles & escaping molecules -->
+  <g stroke="#b8e6ff" stroke-width="2" fill="rgba(184,230,255,0.25)">
+    <circle cx="220" cy="292" r="10"/>
+    <circle cx="290" cy="264" r="13"/>
+    <circle cx="362" cy="284" r="9"/>
+    <circle cx="315" cy="228" r="11"/>
+  </g>
+  <!-- Latent heat upward arrows -->
+  <path class="vap" d="M 215 204 C 205 162, 225 130, 215 86" stroke="#ff9f68" stroke-width="3.5" stroke-linecap="round"/>
+  <path class="vap" d="M 300 202 C 290 158, 312 126, 300 80" stroke="#ff9f68" stroke-width="4" stroke-linecap="round"/>
+  <path class="vap" d="M 385 204 C 375 162, 395 130, 385 86" stroke="#ff9f68" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Condensation mist zone at top -->
+  <g fill="#e4f4ff" fill-opacity="0.32" stroke="#d0ecff" stroke-width="1.5">
+    <ellipse cx="265" cy="88" rx="44" ry="20"/>
+    <ellipse cx="322" cy="82" rx="52" ry="24"/>
+    <ellipse cx="372" cy="92" rx="38" ry="18"/>
+  </g>
+</svg>

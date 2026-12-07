@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .ewave { stroke-dasharray: 12 6; animation: osc 1.2s linear infinite; }
+    @keyframes osc { to { stroke-dashoffset: -36; } }
+  </style>
+  <!-- Microwave cavity frame -->
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(16,22,30,0.56)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+  <!-- Metal cavity interior -->
+  <rect x="76" y="74" width="332" height="252" rx="10" fill="rgba(255,255,255,0.05)" stroke="#9ab3c9" stroke-width="2.5"/>
+  <!-- Sub-wavelength Faraday mesh indicator on left wall -->
+  <g stroke="#7be0c3" stroke-width="1.5" opacity="0.7">
+    <line x1="92" y1="88" x2="92" y2="312" stroke-dasharray="3 6"/>
+    <line x1="104" y1="88" x2="104" y2="312" stroke-dasharray="3 6"/>
+    <line x1="116" y1="88" x2="116" y2="312" stroke-dasharray="3 6"/>
+  </g>
+  <!-- Magnetron & waveguide on right -->
+  <rect x="444" y="102" width="90" height="92" rx="10" fill="#2c3948" stroke="#f7b267" stroke-width="2.5"/>
+  <text x="454" y="142" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="11" font-weight="700">MAGNETRON</text>
+  <text x="459" y="160" fill="#ffd6a5" font-family="system-ui, sans-serif" font-size="11">2.45 GHz</text>
+  <path d="M 444 148 L 408 148" stroke="#f7b267" stroke-width="8"/>
+  <!-- Standing 12.2 cm microwave electric field inside cavity -->
+  <path class="ewave" d="M 406 168 Q 368 96 330 168 T 254 168 T 178 168 T 102 168" stroke="#ff9f5a" stroke-width="3.8"/>
+  <path class="ewave" d="M 406 232 Q 368 304 330 232 T 254 232 T 178 232 T 102 232" stroke="#ff9f5a" stroke-width="3.8" opacity="0.75"/>
+  <!-- Food bowl & twisting polar water dipoles -->
+  <path d="M 192 262 Q 254 298 316 262 Z" fill="rgba(255,255,255,0.22)" stroke="#e5eef7" stroke-width="2"/>
+  <g transform="translate(232,226)">
+    <circle cx="0" cy="0" r="9" fill="#ff6b57"/>
+    <circle cx="-10" cy="8" r="5" fill="#8fd3ff"/>
+    <circle cx="10" cy="8" r="5" fill="#8fd3ff"/>
+    <path d="M -18 -10 A 20 20 0 0 1 18 -10" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(284,218) rotate(35)">
+    <circle cx="0" cy="0" r="9" fill="#ff6b57"/>
+    <circle cx="-10" cy="8" r="5" fill="#8fd3ff"/>
+    <circle cx="10" cy="8" r="5" fill="#8fd3ff"/>
+    <path d="M -18 -10 A 20 20 0 0 1 18 -10" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

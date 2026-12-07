@@ -1,0 +1,84 @@
+id: dielectric_heating
+title: "Dielectric Heating (Microwave Dipole Torque)"
+wikidata_id: Q902496
+physh_id: null
+domain: electricity_and_magnetism
+min_age: 11
+
+prerequisites:
+  - electromagnetic_waves
+
+safety:
+  level: hazard
+  rules:
+    - "Never run a microwave oven with a damaged door seal or latch, and never attempt to service the internal high-voltage capacitor or magnetron."
+    - "Do not heat sealed containers or whole eggs (steam explosion hazard), and watch for superheated water erupting when disturbed."
+    - "Avoid sharp metal foils or twist-ties that concentrate electric fields and cause electrical arcing."
+
+common_myths:
+  - "Microwave ovens do NOT heat food by hitting a special 'resonant frequency' of water molecules. The lowest rotational resonance of an isolated gas-phase water molecule is at 22.2 GHz (and liquid water has no sharp microwave resonance at all); 2.45 GHz is simply an unlicensed ISM radio band chosen so waves penetrate a few centimeters into food while twisting polar molecules."
+  - "Microwave ovens do NOT cook food 'from the inside out'; energy is absorbed exponentially from the outer centimeters inward, while thermal conduction warms the core."
+  - "Microwaves are non-ionizing radiation and cannot make food radioactive."
+
+explanations:
+  age_5_7: "A microwave oven fills the box with invisible back-and-forth electric pushes that make water molecules in your food twist and bump into neighbors until the food gets hot."
+  age_8_10: "Water molecules have a positive side and a negative side like tiny compasses. A microwave oven's fast-flipping electric field twists those molecules billions of times per second, creating friction-like heat."
+  age_11_13: "A magnetron sends 2.45 GHz electromagnetic waves into a metal cavity. Polar molecules such as water try to align with the rapidly alternating electric field, lagging behind and dissipating electromagnetic energy as heat via molecular collisions—not molecular resonance."
+  high_school: "At $f = 2.45\\,\\text{GHz}$, the oscillating electric field exerts torque $\\boldsymbol{\\tau} = \\mathbf{p}\\times\\mathbf{E}$ on polar molecules (primarily liquid water). Because hydrogen-bonded molecules lag the field, dielectric loss converts field energy into thermal energy; 2.45 GHz is an ISM band chosen for balanced penetration depth (~1–3 cm), not a water resonance."
+  undergrad: "Volumetric dielectric heating power density is $P_v = \\pi f \\varepsilon_0 \\varepsilon''(f) |\\mathbf{E}|^2 = \\frac{1}{2}\\omega\\varepsilon_0\\varepsilon''|\\mathbf{E}_0|^2$, where liquid water's Debye relaxation peak lies near $18\\text{–}20\\,\\text{GHz}$ at room temperature (broad, overdamped relaxation—not a sharp resonance). The metal mesh door acts as a sub-wavelength Faraday screen ($d \\ll \\lambda \\approx 12.2\\,\\text{cm}$)."
+
+observables:
+  - object: microwave_oven
+    state: heating_food_while_plate_stays_cool
+    visual_cue: "Moist food steams hot inside a running microwave while a dry ceramic dish and the surrounding air stay comparatively cool."
+  - object: microwave_oven
+    state: perforated_door_mesh
+    visual_cue: "A fine metal grid embedded in the glass door lets visible light out while trapping 12 cm microwaves safely inside."
+
+ar_overlay:
+  primitive: cutaway_schematic
+  anchor: world_2_5d
+  asset: overlays/microwave_cavity.svg
+  animation: oscillate_field
+  callouts:
+    - id: magnetron
+      position: [0.80, 0.36]
+      labels:
+        age_5_7: "Makes invisible waves"
+        age_8_10: "Wave generator (magnetron)"
+        age_11_13: "Magnetron emits 2.45 GHz waves"
+        high_school: "Magnetron + waveguide ($\\lambda \\approx 12.2\\,\\text{cm}$)"
+        undergrad: "Cavity magnetron source ($f = 2.45\\,\\text{GHz}$ ISM)"
+    - id: polar_water
+      position: [0.44, 0.56]
+      labels:
+        age_5_7: "Water bits twist & warm up"
+        age_8_10: "Polar water molecules spin & bump"
+        age_11_13: "Dipole twisting (not resonance!)"
+        high_school: "Torque $\\boldsymbol{\\tau} = \\mathbf{p}\\times\\mathbf{E}$ heats food"
+        undergrad: "Debye dielectric loss $P_v = \\pi f \\varepsilon_0 \\varepsilon'' |E|^2$"
+    - id: faraday_mesh
+      position: [0.22, 0.32]
+      labels:
+        age_5_7: "Metal screen keeps waves inside"
+        age_8_10: "Holes block big waves, pass light"
+        age_11_13: "Sub-wavelength Faraday screen"
+        high_school: "Mesh holes ($\\sim 1\\,\\text{mm} \\ll 12.2\\,\\text{cm}$)"
+        undergrad: "Evanescent waveguide cutoff screen"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 13: Microwave Ovens"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 5: Microwave Ovens"
+      url: null
+  notes: "Explicitly debunks the 2.45 GHz water-resonance myth across myths, 11-13, high_school, and undergrad tiers."

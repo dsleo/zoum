@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Generated build artifacts
+dist/
+mobile/dist/
+mobile/node_modules/
+mobile/public/edge-bundle/
+mobile/public/overlays/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

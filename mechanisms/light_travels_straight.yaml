@@ -1,0 +1,41 @@
+id: light_travels_straight
+title: "Rectilinear Propagation of Light"
+wikidata_id: Q9128
+physh_id: null
+domain: light_and_optics
+min_age: 5
+
+prerequisites: []
+
+safety:
+  level: caution
+  rules:
+    - "Never shine bright flashlights or laser pointers directly into anyone's eyes."
+
+common_myths:
+  - "Dark shadows are not 'black light' projected by an object; a shadow is simply the region where straight-traveling light rays are blocked."
+
+explanations:
+  age_5_7: "Light travels in straight lines like tiny super-fast arrows, so when something stands in the way, a dark shadow forms behind it."
+  age_8_10: "In uniform air, light moves straight from a source until it hits an object that blocks, reflects, or bends it."
+  age_11_13: "In a homogeneous medium with constant refractive index, light propagates along straight rays, which explains sharp shadows, pinhole cameras, and visible dust beams."
+  high_school: "By Fermat's principle of least time, light takes the stationary-time path between two points; in a uniform medium ($n = \\text{const}$), the minimum-time path is a straight line."
+  undergrad: "In the geometric optics limit ($\\lambda \\ll L$), the eikonal equation $|\\nabla S|^2 = n(\\mathbf{r})^2$ yields straight ray trajectories $d(n\\,\\mathbf{s})/ds = \\nabla n = 0$ in homogeneous media."
+
+observables:
+  - object: flashlight
+    state: straight_beam_in_dust
+    visual_cue: "A bright flashlight beam forms a crisp straight cone through dusty or misty air."
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "Next Generation Science Standards (NGSS)"
+      author: "NGSS Lead States"
+      locator: "4-PS4-2 & MS-PS4-2: Wave Properties and Electromagnetic Radiation"
+      url: "https://www.nextgenscience.org/pe/ms-ps4-2-waves-and-their-applications-technologies-information-transfer"
+  notes: "Root optics prerequisite for refraction and wave optics."

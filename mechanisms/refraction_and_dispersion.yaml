@@ -1,0 +1,75 @@
+id: refraction_and_dispersion
+title: "Refraction & Chromatic Dispersion"
+wikidata_id: Q72277
+physh_id: null
+domain: light_and_optics
+min_age: 8
+
+prerequisites:
+  - light_travels_straight
+
+safety:
+  level: caution
+  rules:
+    - "Never look directly at the Sun through prisms, lenses, or magnifying glasses—focused sunlight can permanently damage eyes."
+
+common_myths:
+  - "A glass prism does not 'add color' to white sunlight; white light already contains all visible wavelengths, and glass merely bends each wavelength by a slightly different angle."
+
+explanations:
+  age_5_7: "Light slows down when it enters water or glass, which makes it bend—making a straw look broken and spreading sunlight into a rainbow."
+  age_8_10: "When light crosses at an angle from air into water or glass, it changes speed and bends. Blue light slows down and bends slightly more than red light, fanning white light into a spectrum."
+  age_11_13: "Refraction occurs because light travels slower in denser optical media like water ($n \\approx 1.33$) or glass ($n \\approx 1.5$). Because refractive index depends slightly on wavelength (dispersion), prisms and raindrops separate white light by color."
+  high_school: "Ray bending obeys Snell's law, $n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2$, where $n(\\lambda) = c / v(\\lambda)$. Normal glass dispersion gives $n(\\text{violet}) > n(\\text{red})$, producing angular color separation in prisms and rainbows (with internal reflection in raindrops)."
+  undergrad: "Phase velocity reduction arises from forced dipole oscillation of bound electrons; away from absorption resonances, refractive index dispersion follows the Sellmeier equation $n^2(\\lambda) = 1 + \\sum_i B_i \\lambda^2 / (\\lambda^2 - C_i)$, while boundary continuity of tangential $\\mathbf{E}$ and $\\mathbf{H}$ enforces Snell's law."
+
+observables:
+  - object: glass_of_water
+    state: bent_straw
+    visual_cue: "A drinking straw standing in a clear glass of water looks abruptly offset and magnified below the waterline."
+  - object: glass_prism
+    state: rainbow_band_on_wall
+    visual_cue: "Sunlight passing through a triangular glass prism or beveled window edge casts a vivid red-to-violet spectrum."
+  - object: sky
+    state: rainbow_after_rain
+    visual_cue: "A multicolored arc appears opposite the Sun when sunlight refracts and reflects inside falling raindrops."
+
+ar_overlay:
+  primitive: ray_path
+  anchor: box_2d
+  asset: overlays/refraction_prism.svg
+  animation: pulse_rays
+  callouts:
+    - id: incident_ray
+      position: [0.18, 0.44]
+      labels:
+        age_5_7: "White sunlight hits glass"
+        age_8_10: "Light enters at an angle"
+        age_11_13: "Incident white light ray"
+        high_school: "Incident ray ($n_1 \\approx 1.00, \\theta_1$)"
+        undergrad: "Polychromatic plane wave ($k_0$)"
+    - id: dispersed_spectrum
+      position: [0.80, 0.56]
+      labels:
+        age_5_7: "Blue bends more than red!"
+        age_8_10: "Colors fan out into a rainbow"
+        age_11_13: "Shorter wavelengths bend more"
+        high_school: "Dispersion: $n(\\lambda_{\\text{violet}}) > n(\\lambda_{\\text{red}})$"
+        undergrad: "Chromatic angular spread $d\\theta / d\\lambda$"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 14: Sunlight (Refraction and Rainbows)"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 6: Optics (Rainbows & Bent Straws)"
+      url: null
+  notes: "Shares `sky` and `glass_of_water` objects with other mechanisms to exercise Stage 2 multi-state disambiguation."

@@ -1,0 +1,74 @@
+id: rayleigh_scattering
+title: "Rayleigh Scattering"
+wikidata_id: Q193709
+physh_id: null
+domain: light_and_optics
+min_age: 10
+
+prerequisites:
+  - light_as_waves
+  - air_is_matter
+
+safety:
+  level: caution
+  rules:
+    - "Never stare directly at the Sun—even during sunrise or sunset, intense solar radiation can injure the retina."
+
+common_myths:
+  - "The daytime sky is not blue because it reflects the ocean; air molecules themselves scatter short-wavelength blue sunlight in every direction."
+  - "The sky is not violet despite violet scattering even more strongly than blue because sunlight emits less violet than blue and human cone cells are far less sensitive to violet."
+
+explanations:
+  age_5_7: "Tiny air particles bounce short blue light waves in every direction across the sky; at sunset, sunlight travels so far through air that most blue has already bounced away, leaving reds and oranges."
+  age_8_10: "Air molecules are much smaller than light waves, so they scatter short blue wavelengths far more strongly than long red wavelengths. Overhead we see scattered blue; at sunset we see the leftover red light."
+  age_11_13: "When sunlight meets nitrogen and oxygen molecules ($d \\ll \\lambda$), shorter wavelengths scatter much more intensely than longer ones. Looking away from the Sun shows scattered blue light; through a long horizon path at sunset, blue is depleted, leaving amber and crimson."
+  high_school: "Rayleigh scattering intensity scales inversely with the fourth power of wavelength: $I(\\lambda) \\propto \\lambda^{-4}$. Blue light ($\\sim 450\\,\\text{nm}$) scatters roughly $(650/450)^4 \\approx 4.4\\times$ more strongly than red light ($\\sim 650\\,\\text{nm}$)."
+  undergrad: "For particles with size parameter $x = 2\\pi a/\\lambda \\ll 1$, induced molecular dipole radiation yields differential cross-section $d\\sigma/d\\Omega \\propto \\alpha^2 \\omega^4 (1 + \\cos^2\\theta)/c^4 \\propto \\lambda^{-4}$, explaining both sky hue and strong linear polarization $90^\\circ$ from the Sun."
+
+observables:
+  - object: sky
+    state: blue_sky
+    visual_cue: "A clear daytime sky glows rich blue across the dome away from the Sun."
+  - object: sky
+    state: red_sunset
+    visual_cue: "Near the horizon at sunrise or sunset, the Sun and surrounding sky shift to deep orange and red."
+
+ar_overlay:
+  primitive: ray_path
+  anchor: box_2d
+  asset: overlays/rayleigh_sky.svg
+  animation: pulse_rays
+  callouts:
+    - id: blue_scatter
+      position: [0.36, 0.34]
+      labels:
+        age_5_7: "Blue bounces everywhere!"
+        age_8_10: "Air molecules scatter blue light"
+        age_11_13: "Short wavelengths scatter strongly"
+        high_school: "Strong scattering: $I \\propto \\lambda^{-4}$"
+        undergrad: "Dipole scatter ($d\\sigma/d\\Omega \\propto \\lambda^{-4}$)"
+    - id: red_transmitted
+      position: [0.76, 0.62]
+      labels:
+        age_5_7: "Red passes straight through"
+        age_8_10: "Long red waves reach sunset horizon"
+        age_11_13: "Red survives long atmospheric path"
+        high_school: "Depleted blue leaves transmitted red"
+        undergrad: "Optical depth $\\tau(\\lambda) \\propto \\lambda^{-4}$ along limb path"
+
+audit:
+  status: ai_draft
+  created_by: "ai:initial-seed"
+  created_at: "2026-12-07"
+  reviewed_by: null
+  reviewed_at: null
+  sources:
+    - title: "How Things Work: The Physics of Everyday Life"
+      author: "Louis A. Bloomfield"
+      locator: "Ch. 14: Sunlight (Rayleigh Scattering)"
+      url: null
+    - title: "The Flying Circus of Physics"
+      author: "Jearl Walker"
+      locator: "Ch. 6: Blue Sky and Red Sunsets"
+      url: null
+  notes: "Core multi-state mechanism on `sky` alongside refraction_and_dispersion (rainbow_after_rain)."

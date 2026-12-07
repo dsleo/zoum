@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <style>
+    .rise { stroke-dasharray: 10 8; animation: up 1.5s linear infinite; }
+    .sink { stroke-dasharray: 10 8; animation: down 1.9s linear infinite; }
+    @keyframes up { to { stroke-dashoffset: -36; } }
+    @keyframes down { to { stroke-dashoffset: -36; } }
+  </style>
+  <rect x="44" y="34" width="512" height="332" rx="18" fill="rgba(16,24,32,0.44)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Bottom heat source -->
+  <rect x="170" y="328" width="260" height="14" rx="7" fill="#ff6b3d" fill-opacity="0.9"/>
+  <!-- Central rising warm plume -->
+  <path class="rise" d="M 300 315 C 286 250, 314 190, 300 92" stroke="#ff8c5a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 288 110 L 300 88 L 312 110" stroke="#ff8c5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left convection loop -->
+  <path class="sink" d="M 278 100 C 180 86, 128 135, 134 224 C 140 292, 200 314, 272 308" stroke="#6cc8ff" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 122 214 L 134 232 L 146 214" stroke="#6cc8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right convection loop -->
+  <path class="sink" d="M 322 100 C 420 86, 472 135, 466 224 C 460 292, 400 314, 328 308" stroke="#6cc8ff" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 454 214 L 466 232 L 478 214" stroke="#6cc8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
