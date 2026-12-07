@@ -76,6 +76,11 @@ body {
   display: block;
 }
 
+#captured-photo {
+  object-fit: contain;
+  background: #0f141b;
+}
+
 /* Subtle Optical Reticle */
 .optical-reticle {
   position: absolute;

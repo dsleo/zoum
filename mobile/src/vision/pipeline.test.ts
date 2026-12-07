@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { Stage1ObjectEntry, Stage2StateCandidate } from "../types.ts";
 import {
   computeBoxLockedOverlayRect,
+  computeCoverSourceCrop,
   evaluateStage2Scores,
   formatScienceText,
   isObjectAllowedForAge,
+  mapContainBoxToViewport,
   mapDetectorLabelToOntology,
   mapVideoBoxToViewport,
   padNormalizedBox,
@@ -165,6 +167,24 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
     expect(centered.y).toBeCloseTo(0.3, 2);
     expect(centered.h).toBeCloseTo(0.4, 2);
     expect(centered.w).toBeGreaterThan(0.5);
+  });
+
+  it("computes exact cover source crop and contain viewport projection", () => {
+    const crop = computeCoverSourceCrop(1280, 720, 390, 844);
+    expect(crop.sh).toBe(720);
+    expect(crop.sw).toBeCloseTo(720 * (390 / 844), 1);
+    expect(crop.sx).toBeGreaterThan(0);
+
+    const contain = mapContainBoxToViewport(
+      { x: 0.75, y: 0.35, w: 0.2, h: 0.25 },
+      640,
+      382,
+      390,
+      844
+    );
+    expect(contain.x).toBeCloseTo(0.75, 2);
+    expect(contain.y).toBeGreaterThan(0.35);
+    expect(contain.y + contain.h).toBeLessThan(0.65);
   });
 
   it("formats inline LaTeX cleanly and escapes HTML safely", () => {

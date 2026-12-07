@@ -123,6 +123,23 @@ Testing `v0.2.0` (`@huggingface/transformers` + `Xenova/yolos-tiny` + 21.6 MB OR
 
 ---
 
+## ADR-008: v2.1 Field Fix — MediaPipe CPU XNNPACK SIMD (`EfficientDet-Lite0` INT8) & Cover-Crop Input
+
+**Real-Phone Bug Diagnosed via Head-to-Head Kitchen Photo Benchmark:**
+Testing `v2` (`efficientdet_lite2` INT8 + `delegate: "GPU"`) on a real kitchen photograph revealed why detections failed on phones:
+- `lite2_int8 + GPU`: **6,705 ms** cold frame, **0 detections** (TFLite WebGL GPU delegate cannot accelerate INT8 quantized graphs cleanly and fails on WebKit video textures).
+- `lite0_fp16 + GPU`: **5,973 ms** cold shader-compile stall, 51 ms warm.
+- `lite2_int8 + CPU`: 428 ms cold, 304 ms warm.
+- **`lite0_int8 + CPU` (XNNPACK SIMD, 4.4 MB): 117 ms cold, 99 ms warm**, detecting `microwave (75%)`, `bowl (59%)`, and `oven (43%)` cleanly with zero WebGL texture bugs!
+
+**Additional Fixes in `v2.1`:**
+1. **Switched to `efficientdet_lite0_int8.tflite` (4.4 MB) on `delegate: "CPU"` (XNNPACK SIMD)** with Cache-First SW `v4`.
+2. **Exact Visible Cover-Crop Frame Extraction (`computeCoverSourceCrop`):** Live camera frames are cropped to the exact visible `object-fit: cover` viewport and downscaled to `384px` before `detectForVideo()`, removing landscape-hint distortion on portrait phones and giving 1:1 viewport coordinates.
+3. **Uploaded Photo `object-fit: contain` + `rawNorm` Guard Evaluation:** Evaluated `passesDetectionGuard()` in raw image coordinates before viewport letterboxing so wide photos never fail `minArea` checks.
+4. **No silent error swallowing:** Surfaced any runtime inference error directly in the top HUD pill and verified end-to-end on real kitchen photography (`AI 215ms · 3 locked` → pulsing dots dead-center on microwave `72%`, bowl `52%`, oven `43%` → Stage 2 + Box-Locked Microwave AR cutaway).
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |

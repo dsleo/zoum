@@ -1,5 +1,5 @@
-const CACHE_NAME = "mechanism-atlas-mobile-v3";
-const MODEL_CACHE = "mechanism-atlas-models-v1";
+const CACHE_NAME = "mechanism-atlas-mobile-v4";
+const MODEL_CACHE = "mechanism-atlas-models-v2";
 
 const PRECACHE = [
   "./",

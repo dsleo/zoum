@@ -79,10 +79,10 @@ const state = {
   falsePositiveLog: [] as Array<{ object: string; at: string }>
 };
 
-// Restored N=3 consecutive frame confirmation with EfficientDet-Lite2 to suppress flicker
+// N=2 consecutive frame confirmation (~200 ms at ~100 ms/frame CPU SIMD) eliminates single-frame flicker
 const tracker = new IoUTracker({
   iouThreshold: 0.25,
-  confirmFrames: 3,
+  confirmFrames: 2,
   maxMissedFrames: 5
 });
 
@@ -451,8 +451,9 @@ function scheduleFrameLoop(): void {
               setHudStatus(`AI ${latencyMs}ms · ${summary}`, "ready");
             }
           })
-          .catch(() => {
-            // Keep preview running gracefully
+          .catch((err) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            setHudStatus(`Err: ${msg.slice(0, 24)}`, "idle");
           })
           .finally(() => {
             state.detectInFlight = false;

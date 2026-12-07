@@ -234,9 +234,7 @@ export async function openRearCamera(videoEl: HTMLVideoElement): Promise<MediaSt
   }
   const stream = await navigator.mediaDevices.getUserMedia({
     video: {
-      facingMode: { ideal: "environment" },
-      width: { ideal: 1280 },
-      height: { ideal: 720 }
+      facingMode: { ideal: "environment" }
     },
     audio: false
   });

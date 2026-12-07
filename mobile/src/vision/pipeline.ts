@@ -20,13 +20,13 @@ export interface DetectionGuardRule {
  * common COCO false positives (e.g., mistaking doors/cabinets for fridges or plates for pots).
  */
 export const CLASS_DETECTION_GUARDS: Record<string, DetectionGuardRule> = {
-  refrigerator: { minScore: 0.45, minArea: 0.035, maxAspectRatio: 2.1 },
-  microwave_oven: { minScore: 0.42, minArea: 0.015 },
-  glass_of_water: { minScore: 0.46, minArea: 0.004 },
-  plastic_bottle: { minScore: 0.46, minArea: 0.004 },
-  metal_spoon: { minScore: 0.44, minArea: 0.002 },
-  pot_of_water: { minScore: 0.50, minArea: 0.01 },
-  induction_cooktop: { minScore: 0.48, minArea: 0.02 }
+  refrigerator: { minScore: 0.40, minArea: 0.02, maxAspectRatio: 2.2 },
+  microwave_oven: { minScore: 0.40, minArea: 0.008 },
+  glass_of_water: { minScore: 0.42, minArea: 0.003 },
+  plastic_bottle: { minScore: 0.40, minArea: 0.003 },
+  metal_spoon: { minScore: 0.38, minArea: 0.0015 },
+  pot_of_water: { minScore: 0.45, minArea: 0.004 },
+  induction_cooktop: { minScore: 0.40, minArea: 0.01 }
 };
 
 export function passesDetectionGuard(
@@ -86,6 +86,62 @@ export function mapDetectorLabelToOntology(
     }
   }
   return null;
+}
+
+/**
+ * Computes the exact pixel source rectangle (sx, sy, sw, sh) visible on screen
+ * when a media element of size (mediaW, mediaH) fills (viewW, viewH) via `object-fit: cover`.
+ * Feeding ONLY this visible crop into Stage 1 gives maximum pixel resolution on screen objects
+ * and makes detector output coordinates 1:1 with the phone viewport.
+ */
+export function computeCoverSourceCrop(
+  mediaW: number,
+  mediaH: number,
+  viewW: number,
+  viewH: number
+): { sx: number; sy: number; sw: number; sh: number } {
+  if (mediaW <= 0 || mediaH <= 0 || viewW <= 0 || viewH <= 0) {
+    return { sx: 0, sy: 0, sw: Math.max(1, mediaW), sh: Math.max(1, mediaH) };
+  }
+  const mediaAspect = mediaW / mediaH;
+  const viewAspect = viewW / viewH;
+
+  if (mediaAspect > viewAspect) {
+    // Media is wider than viewport -> crop left/right symmetrically
+    const sw = mediaH * viewAspect;
+    return { sx: (mediaW - sw) / 2, sy: 0, sw, sh: mediaH };
+  }
+  // Media is taller than viewport -> crop top/bottom symmetrically
+  const sh = mediaW / viewAspect;
+  return { sx: 0, sy: (mediaH - sh) / 2, sw: mediaW, sh };
+}
+
+/**
+ * Projects a normalized bounding box from a media element rendered via `object-fit: contain`
+ * (e.g., uploaded photos) into displayed viewport coordinates [0..1].
+ */
+export function mapContainBoxToViewport(
+  box: NormalizedBox,
+  mediaW: number,
+  mediaH: number,
+  viewW: number,
+  viewH: number
+): NormalizedBox {
+  if (mediaW <= 0 || mediaH <= 0 || viewW <= 0 || viewH <= 0) {
+    return box;
+  }
+  const scale = Math.min(viewW / mediaW, viewH / mediaH);
+  const renderedW = mediaW * scale;
+  const renderedH = mediaH * scale;
+  const offsetX = (viewW - renderedW) / 2;
+  const offsetY = (viewH - renderedH) / 2;
+
+  return {
+    x: (box.x * renderedW + offsetX) / viewW,
+    y: (box.y * renderedH + offsetY) / viewH,
+    w: Math.max(0.02, (box.w * renderedW) / viewW),
+    h: Math.max(0.02, (box.h * renderedH) / viewH)
+  };
 }
 
 /**
