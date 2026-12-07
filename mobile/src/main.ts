@@ -31,13 +31,6 @@ import { buildWonderHuntPrompt, SpeechNarrator } from "./speech.ts";
 import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
-const DOMAIN_TITLES: Record<string, string> = {
-  heat_and_matter: "Chaleur & Matière",
-  light_and_optics: "Lumière & Optique",
-  electricity_and_magnetism: "Électricité & Magnétisme",
-  fluids_and_pressure: "Fluides & Pression"
-};
-
 const AGE_STORAGE_KEY = "mechanism_atlas_age_idx";
 type FeedMode = "idle" | "camera" | "photo" | "sim";
 
@@ -120,8 +113,6 @@ const el = {
   captionNum: document.getElementById("caption-num") as HTMLElement,
   captionText: document.getElementById("caption-text") as HTMLElement,
   arControlsBar: document.getElementById("ar-controls-bar") as HTMLElement,
-  btnLiveTrack: document.getElementById("btn-live-track") as HTMLButtonElement,
-  xrayOpacity: document.getElementById("xray-opacity") as HTMLInputElement,
   btnHideAr: document.getElementById("btn-hide-ar") as HTMLButtonElement,
   statusDot: document.getElementById("status-dot") as HTMLElement,
   statusText: document.getElementById("status-text") as HTMLElement,
@@ -161,10 +152,6 @@ const el = {
   btnExpandSheet: document.getElementById("btn-expand-sheet") as HTMLButtonElement,
   btnWrongObject: document.getElementById("btn-wrong-object") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
-  safetyGate: document.getElementById("safety-gate") as HTMLDetailsElement,
-  safetyBadge: document.getElementById("safety-badge") as HTMLElement,
-  safetyPreview: document.getElementById("safety-preview") as HTMLElement,
-  safetyList: document.getElementById("safety-list") as HTMLElement,
   sparkKindPill: document.getElementById("spark-kind-pill") as HTMLElement,
   cardHook: document.getElementById("card-hook") as HTMLElement,
   sparkRevealRow: document.getElementById("spark-reveal-row") as HTMLElement,
@@ -175,9 +162,6 @@ const el = {
   panelHow: document.getElementById("panel-how") as HTMLElement,
   panelCuriosity: document.getElementById("panel-curiosity") as HTMLElement,
   panelDeeper: document.getElementById("panel-deeper") as HTMLElement,
-  panelTierPill: document.getElementById("panel-tier-pill") as HTMLElement,
-  btnToggleAr: document.getElementById("btn-toggle-ar") as HTMLButtonElement,
-  btnToggleArLabel: document.getElementById("btn-toggle-ar-label") as HTMLElement,
   btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
   cardDiagramBox: document.getElementById("card-diagram-box") as HTMLElement,
@@ -190,18 +174,12 @@ const el = {
   cardCaptionNum: document.getElementById("card-caption-num") as HTMLElement,
   cardCaptionText: document.getElementById("card-caption-text") as HTMLElement,
   curiosityText: document.getElementById("curiosity-text") as HTMLElement,
-  metaDomain: document.getElementById("meta-domain") as HTMLElement,
-  metaAudit: document.getElementById("meta-audit") as HTMLElement,
-  metaAge: document.getElementById("meta-age") as HTMLElement,
   mechTitle: document.getElementById("mech-title") as HTMLElement,
-  triggerPill: document.getElementById("trigger-pill") as HTMLElement,
   tierRange: document.getElementById("tier-range") as HTMLInputElement,
   tierButtons: document.querySelectorAll<HTMLButtonElement>(".tier-btn"),
   tierSyncLabel: document.getElementById("tier-sync-label") as HTMLElement,
   btnListen: document.getElementById("btn-listen") as HTMLButtonElement,
-  btnListenLabel: document.getElementById("btn-listen-label") as HTMLElement,
   btnTourPins: document.getElementById("btn-tour-pins") as HTMLButtonElement,
-  btnTourLabel: document.getElementById("btn-tour-label") as HTMLElement,
   audioStatus: document.getElementById("audio-status") as HTMLElement,
   explanationText: document.getElementById("explanation-text") as HTMLElement,
   mythBox: document.getElementById("myth-box") as HTMLElement,
@@ -271,10 +249,6 @@ function objectLabel(objectId: string): string {
 
 function stateLabel(stateId: string): string {
   return state.fr?.states[stateId] ?? prettySnake(stateId);
-}
-
-function domainLabel(domainId: string): string {
-  return state.fr?.domains[domainId] ?? DOMAIN_TITLES[domainId] ?? domainId;
 }
 
 function applyFrenchOverlay(fr: FrenchBundle): void {
@@ -611,6 +585,13 @@ function scheduleFrameLoop(): void {
 
 /* ---------- Strict Object-Locked 2D AR Positioning & Presence ---------- */
 
+function canLiveTrackObject(objectId: string | null): boolean {
+  if (!objectId) return false;
+  if (objectId === "sky") return true;
+  const entry = state.stage1Objects.find((o) => o.object === objectId);
+  return Boolean(entry && entry.detector_aliases.length > 0);
+}
+
 function syncARLayer(node: MechanismNode | null): void {
   const sheetExpanded = el.inspectorSheet.dataset.snap === "expanded";
   const hasOverlay = Boolean(node?.ar_overlay);
@@ -630,9 +611,9 @@ function syncARLayer(node: MechanismNode | null): void {
     el.arTargetBox.style.width = `${state.lockedBox.w * 100}%`;
     el.arTargetBox.style.height = `${state.lockedBox.h * 100}%`;
 
-    // On-demand AR: schematic only lights up on the camera when user explicitly clicks the CTA!
+    // On-demand AR: schematic only lights up on the camera when user clicks the AR CTA!
     if (state.arActive && hasOverlay) {
-      const rect = computeStrictObjectOverlayRect(state.lockedBox, 0.13, 0.48);
+      const rect = computeStrictObjectOverlayRect(state.lockedBox, 0.11, 0.48);
       el.arLockedCard.style.left = `${rect.x * 100}%`;
       el.arLockedCard.style.top = `${rect.y * 100}%`;
       el.arLockedCard.style.width = `${rect.w * 100}%`;
@@ -647,36 +628,31 @@ function syncARLayer(node: MechanismNode | null): void {
     }
   }
 
-  // Keep CTA buttons (both footer 1-tap Rayon X & inside panel) + embedded card diagram status cleanly synchronized
+  // Keep footer AR icon tab ALWAYS visible whenever a schematic exists!
   if (!node || !hasOverlay) {
-    el.btnToggleAr.hidden = true;
     el.btnFooterAr.hidden = true;
     el.cardDiagramBox.hidden = true;
     return;
   }
 
   const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
-  const isArShowing = state.arActive && canProjectOnCamera;
-  el.btnToggleAr.hidden = !canProjectOnCamera;
-  el.btnToggleAr.classList.toggle("is-playing", isArShowing);
-  el.btnToggleArLabel.textContent = isArShowing ? "Masquer rayon X" : "Voir en rayon X";
-
-  el.btnFooterAr.hidden = !canProjectOnCamera;
+  const isArShowing = state.arActive && canProjectOnCamera && !sheetExpanded;
+  el.btnFooterAr.hidden = false;
   el.btnFooterAr.classList.toggle("is-active", isArShowing);
-  el.btnFooterArLabel.textContent = isArShowing ? "AR actif" : "Rayon X";
+  el.btnFooterArLabel.textContent = isArShowing ? "AR" : canProjectOnCamera ? "AR" : "Schéma";
 
   const pinCount = node.ar_overlay!.callouts.length;
-  if (state.arActive && canProjectOnCamera && !sheetExpanded) {
-    el.cardDiagramStatus.textContent = "Affiché sur l'objet · aussi interactif ici";
+  if (isArShowing) {
+    el.cardDiagramStatus.textContent = "Sur l'objet · aussi ici";
   } else if (state.lockedObjectId && !state.targetInFrame) {
-    el.cardDiagramStatus.textContent = "Objet hors champ · schéma interactif ici";
+    el.cardDiagramStatus.textContent = "Hors champ · schéma ici";
   } else {
-    el.cardDiagramStatus.textContent = `Schéma interactif (touchez 1–${pinCount})`;
+    el.cardDiagramStatus.textContent = `Schéma (1–${pinCount})`;
   }
 }
 
 function syncLiveLockedOverlay(): void {
-  if (!state.lockedObjectId) return;
+  if (!state.lockedObjectId || !state.liveTrackAR) return;
   const nowMs = performance.now();
   const match = state.tracks.find((t) => t.ontologyObject === state.lockedObjectId);
   if (match) {
@@ -684,7 +660,8 @@ function syncLiveLockedOverlay(): void {
     state.lastLockedSeenMs = nowMs;
     state.targetInFrame = true;
   } else {
-    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 700);
+    // Generous 2000 ms hysteresis absorbs real-phone detector dips while still hiding AR cleanly when panning away!
+    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 2000);
   }
   const node = state.selectedMechanismId
     ? corpusNodesMap().get(state.selectedMechanismId) ?? null
@@ -695,36 +672,55 @@ function syncLiveLockedOverlay(): void {
 /* ---------- Anchor Dots & Tap-to-Inspect ---------- */
 
 function renderTracks(): void {
-  el.anchorLayer.innerHTML = "";
   if (state.inspecting) {
+    el.anchorLayer.innerHTML = "";
     el.reticlePill.hidden = true;
     return;
   }
 
+  const activeObjects = new Set(state.tracks.map((t) => t.ontologyObject));
+  // Remove dots for objects that left the frame
+  el.anchorLayer.querySelectorAll<HTMLButtonElement>(".anchor-dot").forEach((node) => {
+    if (!activeObjects.has(node.dataset.object ?? "")) {
+      node.remove();
+    }
+  });
+
+  // Reuse existing DOM nodes in-place so pointerdown->click is NEVER dropped mid-frame on iPhone Safari!
   for (const track of state.tracks) {
     const states = getStatesForObject(track.ontologyObject, true);
     const isMulti = states.length > 1;
-    const btn = document.createElement("button");
-    btn.type = "button";
+    const dotLabel = objectLabel(track.ontologyObject);
+    let btn = el.anchorLayer.querySelector<HTMLButtonElement>(
+      `.anchor-dot[data-object="${track.ontologyObject}"]`
+    );
+
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.object = track.ontologyObject;
+      btn.innerHTML = `
+        <span class="anchor-dot-ring"></span>
+        <span class="anchor-dot-core"></span>
+        <span class="anchor-dot-tag"></span>
+      `;
+      const objId = track.ontologyObject;
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const latest = state.tracks.find((t) => t.ontologyObject === objId);
+        if (latest) void handleTrackTap(latest);
+      });
+      el.anchorLayer.appendChild(btn);
+    }
+
     btn.className = `anchor-dot${isMulti ? " is-multi" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
     btn.style.top = `${track.centerY * 100}%`;
-    const dotLabel = objectLabel(track.ontologyObject);
-    btn.dataset.object = track.ontologyObject;
-    btn.setAttribute(
-      "aria-label",
-      `${dotLabel} ${Math.round(track.score * 100)}%`
-    );
-    btn.innerHTML = `
-      <span class="anchor-dot-ring"></span>
-      <span class="anchor-dot-core"></span>
-      <span class="anchor-dot-tag">${escapeHtml(dotLabel)} · ${Math.round(track.score * 100)}%</span>
-    `;
-    btn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      void handleTrackTap(track);
-    });
-    el.anchorLayer.appendChild(btn);
+    btn.setAttribute("aria-label", `${dotLabel} ${Math.round(track.score * 100)}%`);
+    const tagEl = btn.querySelector(".anchor-dot-tag");
+    if (tagEl) {
+      tagEl.textContent = `${dotLabel} · ${Math.round(track.score * 100)}%`;
+    }
   }
 
   if (state.nearestTrack) {
@@ -732,8 +728,8 @@ function renderTracks(): void {
     const label = objectLabel(state.nearestTrack.ontologyObject);
     el.reticlePill.textContent =
       states.length > 1
-        ? `${label} · ${states.length} états`
-        : `${label} · toucher pour explorer`;
+        ? `${label} · ${states.length} cartes`
+        : `${label} · toucher`;
     el.reticlePill.hidden = false;
   } else {
     el.reticlePill.hidden = true;
@@ -989,18 +985,10 @@ function hideAbstention(): void {
 
 /* ---------- AR Overlay & Mobile Bottom Sheet ---------- */
 
-function syncLiveTrackButton(): void {
-  const canLiveTrack =
-    (state.feedMode === "camera" || state.feedMode === "sim") &&
-    state.lockedObjectId !== null;
-  el.btnLiveTrack.hidden = !canLiveTrack;
-  el.btnLiveTrack.classList.toggle("is-live", state.liveTrackAR);
-  el.btnLiveTrack.textContent = state.liveTrackAR ? "AR direct" : "Figé";
-}
-
 function setSheetSnap(snap: "peek" | "expanded"): void {
   el.inspectorSheet.dataset.snap = snap;
-  el.btnExpandSheet.textContent = snap === "expanded" ? "Réduire" : "Agrandir";
+  el.btnExpandSheet.setAttribute("aria-label", snap === "expanded" ? "Réduire" : "Agrandir");
+  el.btnExpandSheet.setAttribute("title", snap === "expanded" ? "Réduire" : "Agrandir");
   const node = state.selectedMechanismId
     ? corpusNodesMap().get(state.selectedMechanismId) ?? null
     : null;
@@ -1016,8 +1004,10 @@ function setActivePanel(panel: "none" | "how" | "curiosity" | "deeper"): void {
     chip.classList.toggle("is-active", chip.dataset.panel === state.activePanel);
   });
 
-  if (state.activePanel !== "none" && !state.arActive) {
-    setSheetSnap("expanded");
+  if (state.activePanel !== "none") {
+    if (!state.arActive) {
+      setSheetSnap("expanded");
+    }
     const targetPanel =
       state.activePanel === "how"
         ? el.panelHow
@@ -1027,7 +1017,7 @@ function setActivePanel(panel: "none" | "how" | "curiosity" | "deeper"): void {
     window.setTimeout(() => {
       targetPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
-  } else if (state.activePanel === "none") {
+  } else {
     setSheetSnap("peek");
   }
 }
@@ -1100,9 +1090,11 @@ function openInspector(
   state.lockedBox = anchorBox;
   state.lastLockedSeenMs = anchorBox ? performance.now() : null;
   state.targetInFrame = anchorBox !== null;
-  // Default to live-follow tracking when inspecting from live camera/sim, frozen on static photos/map
+  // Only live-track via Stage 1 when the object is genuinely tracked by Stage 1 COCO/Sky!
+  // Tap-Anywhere objects & static photos stay cleanly anchored on their tapped box without expiring.
   state.liveTrackAR =
-    lockedObjectId !== null && (state.feedMode === "camera" || state.feedMode === "sim");
+    canLiveTrackObject(lockedObjectId) &&
+    (state.feedMode === "camera" || state.feedMode === "sim");
 
   if (!state.liveTrackAR && state.feedMode === "camera" && !el.cameraVideo.paused) {
     el.cameraVideo.pause();
@@ -1118,28 +1110,13 @@ function openInspector(
   el.reticlePill.hidden = true;
   renderTracks();
 
-  // Chrome object pill + multi-phenomenon switcher + "Mauvais objet ?"
+  // Chrome object title + multi-phenomenon switcher + icon actions
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
   el.sheetObjectPill.textContent = objId ? objectLabel(objId) : node.title;
   el.btnWrongObject.hidden = lockedObjectId === null;
   renderCardSwitcher(objId, mechanismId, trigger?.state ?? null);
 
-  // 1. Compact Safety Gate First (always #1 at top; 1-line red/amber strip expandable on tap so hook stays above fold!)
-  if (node.safety.level !== "none" && node.safety.rules.length > 0) {
-    el.safetyGate.hidden = false;
-    const isHazard = node.safety.level === "hazard";
-    el.safetyGate.classList.toggle("is-hazard", isHazard);
-    el.safetyGate.open = false;
-    el.safetyBadge.innerHTML = `<span>${isHazard ? "DANGER" : "PRUDENCE"}</span>`;
-    el.safetyPreview.textContent = node.safety.rules[0];
-    el.safetyList.innerHTML = node.safety.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
-  } else {
-    el.safetyGate.hidden = true;
-    el.safetyGate.open = false;
-  }
-
-  // 2. Single-Focus Socratic Spark Card (starts super light: 1 question OR 1 short surprising fact!)
-  el.metaDomain.textContent = domainLabel(node.domain);
+  // Single-Focus Socratic Spark Card (starts super light: 1 question OR 1 short surprising fact!)
   const card = node.card ?? {
     kind: "fact" as const,
     hook: node.explanations[TIER_LIST[state.tierIndex].key] ?? node.title,
@@ -1148,7 +1125,7 @@ function openInspector(
   };
   const isQuestion = card.kind === "question";
   state.answerRevealed = !isQuestion;
-  el.sparkKindPill.textContent = isQuestion ? "Question" : "Fait étonnant";
+  el.sparkKindPill.textContent = isQuestion ? "Question" : "Fait";
   el.sparkKindPill.classList.toggle("is-fact", !isQuestion);
   el.cardHook.innerHTML = formatScienceText(card.hook);
   el.cardAnswerText.innerHTML = formatScienceText(card.answer);
@@ -1161,32 +1138,16 @@ function openInspector(
   el.panelDeeper.hidden = true;
   el.pullChips.forEach((chip) => chip.classList.remove("is-active"));
 
-  // Populate Panel A (How it works + Embedded Card Diagram) & on-demand AR assets
   el.mechTitle.textContent = node.title;
-  el.metaAudit.textContent =
-    node.audit.status === "reviewed" ? "Validé" : "Brouillon IA";
-  el.metaAudit.className = `meta-pill ${
-    node.audit.status === "reviewed" ? "is-reviewed" : "is-draft"
-  }`;
-  el.metaAge.textContent = `Dès ${node.min_age} ans`;
-
-  if (trigger) {
-    el.triggerPill.hidden = false;
-    el.triggerPill.innerHTML = `Déclencheur : <strong>${escapeHtml(
-      objectLabel(trigger.object)
-    )} · ${escapeHtml(stateLabel(trigger.state))}</strong>`;
-  } else {
-    el.triggerPill.hidden = true;
-  }
 
   el.inspectorSheet.hidden = false;
   el.inspectorSheet.dataset.snap = "peek";
   el.sheetScroll.scrollTop = 0;
-  el.btnExpandSheet.textContent = "Agrandir";
+  el.btnExpandSheet.setAttribute("aria-label", "Agrandir");
+  el.btnExpandSheet.setAttribute("title", "Agrandir");
 
   renderExplanation(node);
   renderAROverlay(node);
-  syncLiveTrackButton();
 
   // Populate Panel B (Le saviez-vous ? / Curiosity + Common Myths)
   el.curiosityText.innerHTML = formatScienceText(card.curiosity);
@@ -1296,13 +1257,29 @@ function closeInspector(): void {
   renderTracks();
 }
 
+function setListenPlaying(playing: boolean): void {
+  el.btnListen.classList.toggle("is-playing", playing);
+  const speakSvg = el.btnListen.querySelector<SVGElement>(".icon-speak");
+  const stopSvg = el.btnListen.querySelector<SVGElement>(".icon-stop");
+  speakSvg?.toggleAttribute("hidden", playing);
+  stopSvg?.toggleAttribute("hidden", !playing);
+  el.btnListen.setAttribute("aria-label", playing ? "Arrêter" : "Écouter");
+}
+
+function setTourPlaying(playing: boolean): void {
+  el.btnTourPins.classList.toggle("is-playing", playing);
+  const playSvg = el.btnTourPins.querySelector<SVGElement>(".icon-play");
+  const stopSvg = el.btnTourPins.querySelector<SVGElement>(".icon-stop");
+  playSvg?.toggleAttribute("hidden", playing);
+  stopSvg?.toggleAttribute("hidden", !playing);
+  el.btnTourPins.setAttribute("aria-label", playing ? "Arrêter la visite" : "Visite guidée");
+}
+
 function stopNarrationUI(): void {
   narrator.stop();
   state.tourRunning = false;
-  el.btnListen.classList.remove("is-playing");
-  el.btnListenLabel.textContent = "Écouter";
-  el.btnTourPins.classList.remove("is-playing");
-  el.btnTourLabel.textContent = "Visite guidée";
+  setListenPlaying(false);
+  setTourPlaying(false);
   el.audioStatus.hidden = true;
 }
 
@@ -1323,13 +1300,10 @@ function renderWonderHunt(node: MechanismNode): void {
 function renderExplanation(node: MechanismNode): void {
   const tier = TIER_LIST[state.tierIndex];
   const copy = node.explanations[tier.key];
-  el.panelTierPill.textContent = tier.label;
   el.explanationText.innerHTML = copy
     ? formatScienceText(copy)
     : `<em>Aucune explication rédigée pour le niveau ${tier.label}.</em>`;
-  el.tierSyncLabel.textContent = node.ar_overlay
-    ? "Synchro texte & schéma (1–" + node.ar_overlay.callouts.length + ")"
-    : "Texte adapté au niveau";
+  el.tierSyncLabel.textContent = "";
   const hasPins = Boolean(node.ar_overlay && node.ar_overlay.callouts.length > 0);
   el.btnTourPins.hidden = !hasPins;
   renderWonderHunt(node);
@@ -1343,7 +1317,7 @@ function renderAROverlay(node: MechanismNode): void {
   }
   const src = `./${node.ar_overlay.asset}`;
   el.arSvgImg.src = src;
-  el.arSvgImg.style.opacity = String(Number(el.xrayOpacity.value) / 100);
+  el.arSvgImg.style.opacity = "0.9";
   el.cardSvgImg.src = src;
   el.cardDiagramBox.hidden = false;
   syncARLayer(node);
@@ -1664,26 +1638,6 @@ async function init(): Promise<void> {
     showAbstention("Fausse détection ignorée. Reculez légèrement ou recentrez l'objet.");
   });
 
-  // Live Track AR vs Freeze Frame toggle
-  el.btnLiveTrack.addEventListener("click", () => {
-    state.liveTrackAR = !state.liveTrackAR;
-    syncLiveTrackButton();
-    if (state.feedMode === "camera") {
-      if (state.liveTrackAR) {
-        el.cameraVideo.play().catch(() => {});
-        setHudStatus("AR direct · verrouillé", "ready");
-      } else {
-        el.cameraVideo.pause();
-        setHudStatus("Image figée · inspection", "paused");
-      }
-    }
-  });
-
-  // X-Ray overlay blend opacity slider
-  el.xrayOpacity.addEventListener("input", () => {
-    el.arSvgImg.style.opacity = String(Number(el.xrayOpacity.value) / 100);
-  });
-
   el.btnExpandSheet.addEventListener("click", () => {
     const expanded = el.inspectorSheet.dataset.snap === "expanded";
     setSheetSnap(expanded ? "peek" : "expanded");
@@ -1715,7 +1669,7 @@ async function init(): Promise<void> {
     el.cardAnswerBox.hidden = false;
   });
 
-  // Progressive disclosure pull chips ("Comment ça marche ?", "Le saviez-vous ?", "Aller plus loin")
+  // Progressive disclosure pull chips ("Comment", "Mythe", "Plus")
   el.pullChips.forEach((chip) => {
     chip.addEventListener("click", () => {
       const panel = chip.dataset.panel as "how" | "curiosity" | "deeper";
@@ -1723,22 +1677,32 @@ async function init(): Promise<void> {
     });
   });
 
-  // On-Demand AR CTA ("Voir en rayon X" / "Masquer rayon X") + AR bar "Masquer AR"
+  // On-Demand AR CTA: if target is in frame, toggles live AR on the object; if out of frame, opens embedded card diagram!
   const toggleOnDemandAR = (forceOff = false) => {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
     if (!node || !node.ar_overlay) return;
+
+    if (!forceOff && (!state.targetInFrame || !state.lockedBox)) {
+      if (state.activePanel !== "how") {
+        setActivePanel("how");
+      }
+      window.setTimeout(() => {
+        el.cardDiagramBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+      return;
+    }
+
     state.arActive = forceOff ? false : !state.arActive;
     if (state.arActive && state.targetInFrame) {
       setSheetSnap("peek");
     }
     syncARLayer(node);
   };
-  el.btnToggleAr.addEventListener("click", () => toggleOnDemandAR(false));
   el.btnFooterAr.addEventListener("click", () => toggleOnDemandAR(false));
   el.btnHideAr.addEventListener("click", () => toggleOnDemandAR(true));
 
-  // Context-smart Voice Read-Aloud ("Écouter") button
+  // Context-smart Voice Read-Aloud icon button (iOS Safari safe: no redundant cancel() before speak!)
   el.btnListen.addEventListener("click", () => {
     if (narrator.isSpeaking && !state.tourRunning) {
       stopNarrationUI();
@@ -1766,11 +1730,9 @@ async function init(): Promise<void> {
     }
     if (!spoken.trim()) return;
 
-    stopNarrationUI();
-    el.btnListen.classList.add("is-playing");
-    el.btnListenLabel.textContent = "Arrêter";
-    el.audioStatus.textContent = "Lecture en cours…";
-    el.audioStatus.hidden = false;
+    state.tourRunning = false;
+    setTourPlaying(false);
+    setListenPlaying(true);
 
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
     narrator.speakSingle(spoken, {
@@ -1779,7 +1741,7 @@ async function init(): Promise<void> {
     });
   });
 
-  // Guided Pin Tour button (walks intro + Pin 1 -> Pin N on live AR AND/OR embedded card schematic!)
+  // Guided Pin Tour icon button
   el.btnTourPins.addEventListener("click", () => {
     if (state.tourRunning) {
       stopNarrationUI();
@@ -1797,8 +1759,8 @@ async function init(): Promise<void> {
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
 
     state.tourRunning = true;
-    el.btnTourPins.classList.add("is-playing");
-    el.btnTourLabel.textContent = "Arrêter la visite";
+    setListenPlaying(false);
+    setTourPlaying(true);
     el.audioStatus.hidden = false;
 
     narrator.startGuidedTour(intro, pinLabels, rate, {
@@ -1808,7 +1770,7 @@ async function init(): Promise<void> {
       onPinStep: (pinIdx) => {
         state.activePinIndex = pinIdx;
         renderARPins(node);
-        el.audioStatus.textContent = `Étape ${pinIdx + 1} sur ${pinLabels.length}`;
+        el.audioStatus.textContent = `${pinIdx + 1} / ${pinLabels.length}`;
       },
       onComplete: () => stopNarrationUI()
     });

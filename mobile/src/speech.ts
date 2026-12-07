@@ -70,22 +70,69 @@ export interface TourCallbacks {
 export class SpeechNarrator {
   private activeToken = 0;
   private fallbackTimer: number | null = null;
+  public activeUtterance: SpeechSynthesisUtterance | null = null;
+  private cachedFrenchVoice: SpeechSynthesisVoice | null = null;
   public isSpeaking = false;
+
+  constructor() {
+    if (this.supported) {
+      this.refreshFrenchVoice();
+      try {
+        window.speechSynthesis.addEventListener?.("voiceschanged", () => {
+          this.refreshFrenchVoice();
+        });
+      } catch {
+        // Ignore older Safari browsers without EventTarget on speechSynthesis
+      }
+    }
+  }
 
   public get supported(): boolean {
     return typeof window !== "undefined" && "speechSynthesis" in window;
   }
 
+  private refreshFrenchVoice(): void {
+    if (!this.supported) return;
+    try {
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+      this.cachedFrenchVoice =
+        voices.find((v) => v.lang.toLowerCase() === "fr-fr" && v.localService) ??
+        voices.find((v) => v.lang.toLowerCase() === "fr-fr") ??
+        voices.find((v) => v.lang.toLowerCase().startsWith("fr")) ??
+        null;
+    } catch {
+      // Ignore voice enumeration issues
+    }
+  }
+
+  private buildUtterance(text: string, rate: number): SpeechSynthesisUtterance {
+    if (!this.cachedFrenchVoice) this.refreshFrenchVoice();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = this.cachedFrenchVoice?.lang || "fr-FR";
+    if (this.cachedFrenchVoice) {
+      utter.voice = this.cachedFrenchVoice;
+    }
+    utter.rate = rate;
+    utter.pitch = 1.0;
+    utter.volume = 1.0;
+    return utter;
+  }
+
   public stop(): void {
     this.activeToken += 1;
     this.isSpeaking = false;
+    this.activeUtterance = null;
     if (this.fallbackTimer !== null) {
       window.clearTimeout(this.fallbackTimer);
       this.fallbackTimer = null;
     }
     if (this.supported) {
       try {
-        window.speechSynthesis.cancel();
+        // iOS Safari bug: calling cancel() when idle right before speak() silently drops the next utterance!
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
       } catch {
         // Ignore browser speech cancel edge cases
       }
@@ -96,6 +143,8 @@ export class SpeechNarrator {
     text: string,
     options: { rate?: number; onEnd?: () => void } = {}
   ): void {
+    const wasBusy =
+      this.supported && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     this.stop();
     const token = this.activeToken;
     const cleaned = cleanTextForSpeech(text);
@@ -114,23 +163,35 @@ export class SpeechNarrator {
       return;
     }
 
-    const utter = new SpeechSynthesisUtterance(cleaned);
-    utter.rate = options.rate ?? 0.96;
-    utter.pitch = 1.02;
-    utter.lang = "fr-FR";
-    utter.onend = () => {
+    const launch = () => {
       if (this.activeToken !== token) return;
-      this.isSpeaking = false;
-      options.onEnd?.();
-    };
-    utter.onerror = () => {
-      if (this.activeToken !== token) return;
-      this.isSpeaking = false;
-      options.onEnd?.();
+      const utter = this.buildUtterance(cleaned, options.rate ?? 0.96);
+      this.activeUtterance = utter;
+      utter.onend = () => {
+        if (this.activeToken !== token) return;
+        this.isSpeaking = false;
+        this.activeUtterance = null;
+        options.onEnd?.();
+      };
+      utter.onerror = () => {
+        if (this.activeToken !== token) return;
+        this.isSpeaking = false;
+        this.activeUtterance = null;
+        options.onEnd?.();
+      };
+      this.isSpeaking = true;
+      window.speechSynthesis.speak(utter);
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
     };
 
-    this.isSpeaking = true;
-    window.speechSynthesis.speak(utter);
+    // If we had to cancel an active utterance, yield one tiny tick so WebKit clears its queue cleanly
+    if (wasBusy) {
+      this.fallbackTimer = window.setTimeout(launch, 40);
+    } else {
+      launch();
+    }
   }
 
   /**
@@ -143,6 +204,8 @@ export class SpeechNarrator {
     rate: number,
     callbacks: TourCallbacks
   ): void {
+    const wasBusy =
+      this.supported && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     this.stop();
     const token = this.activeToken;
 
@@ -168,6 +231,7 @@ export class SpeechNarrator {
       if (this.activeToken !== token) return;
       if (stepIdx >= queue.length) {
         this.isSpeaking = false;
+        this.activeUtterance = null;
         callbacks.onComplete?.();
         return;
       }
@@ -181,28 +245,31 @@ export class SpeechNarrator {
 
       const cleaned = cleanTextForSpeech(step.text);
       if (!this.supported) {
-        // Graceful visual-only step tour when browser has no TTS voices (e.g. headless E2E)
         this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 1600);
         return;
       }
 
-      const utter = new SpeechSynthesisUtterance(cleaned);
-      utter.rate = rate;
-      utter.pitch = 1.02;
-      utter.lang = "fr-FR";
+      const utter = this.buildUtterance(cleaned, rate);
+      this.activeUtterance = utter;
       utter.onend = () => {
         if (this.activeToken !== token) return;
-        this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 320);
+        this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 300);
       };
       utter.onerror = () => {
         if (this.activeToken !== token) return;
-        // Continue visual tour cleanly even if a browser blocks TTS audio
         this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 1400);
       };
       window.speechSynthesis.speak(utter);
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
     };
 
-    runStep(0);
+    if (wasBusy) {
+      this.fallbackTimer = window.setTimeout(() => runStep(0), 40);
+    } else {
+      runStep(0);
+    }
   }
 }
 

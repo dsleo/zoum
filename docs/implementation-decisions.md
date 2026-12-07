@@ -219,6 +219,22 @@ Deliver the entire mobile camera explainer in natural, idiomatic, scientifically
 
 ---
 
+## ADR-013: v6.2 — Minimalist Icon-First Mobile Card, Reliable AR Presence & iOS Safari TTS Fix
+
+**Real-Device Issues Diagnosed & Fixed:**
+1. **Disappearing AR Overlay & Tap-Anywhere Expiry:**
+   - In `v6.1`, `syncLiveLockedOverlay()` expired `targetInFrame` after `700 ms` AND ran even on Tap-Anywhere (non-COCO) objects that Stage 1 cannot re-detect, hiding both the AR overlay and the AR button on real phones.
+   - **Fix:** Added `canLiveTrackObject()` so Tap-Anywhere / static photo objects stay anchored cleanly without expiring, raised live-camera grace hysteresis to `2000 ms` (absorbing real mobile detector dips while still fading AR off blank walls when panning away), and kept the **`AR`** footer tab always visible whenever a schematic exists (opening the embedded card diagram if the object is out of frame).
+2. **Dropped Taps on Moving Anchor Dots:**
+   - `renderTracks()` previously cleared `el.anchorLayer.innerHTML = ""` every `85 ms`, dropping `pointerdown → click` taps on iPhone Safari. Reconciling `.anchor-dot` DOM nodes in-place by `data-object` eliminates dropped taps.
+3. **iOS Safari Web Speech Synthesis Silent Drop (`mobile/src/speech.ts`):**
+   - Calling `speechSynthesis.cancel()` synchronously right before `speak()` when idle causes WebKit/iOS Safari to silently drop utterances, and missing explicit French voice binding / utterance retention caused flaky playback.
+   - **Fix:** Only call `cancel()` when `speaking || pending` (with a `40 ms` queue-flush yield), bind an explicit `fr-FR` voice via `getVoices()` / `voiceschanged`, retain `activeUtterance` against GC, and call `resume()` if paused.
+4. **Minimalist Icon-First UI (`mobile/index.html`, `styles.css`, `main.ts`):**
+   - Replaced text chrome (`Agrandir`/`Réduire`, `Fermer`, `Mauvais objet ?`, `Écouter`, `Visite guidée`, `Masquer AR`) with crisp circular SVG icon buttons; removed `Prudence`/safety banners and age/meta pills from the card; replaced the floating AR slider bar with a single corner `×` icon; and pinned a minimalist 4-tab iOS-style footer bar (`AR` · `Comment` · `Mythe` · `Plus`).
+
+---
+
 ## Verification Summary
 
 | Suite | Command | Result |

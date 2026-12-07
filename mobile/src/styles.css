@@ -905,9 +905,23 @@ body {
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 6px;
   pointer-events: auto;
+}
+
+.ar-icon-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 21, 29, 0.82);
+  color: #f4efe6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  backdrop-filter: blur(8px);
 }
 
 .ar-chip-btn {
@@ -1176,25 +1190,57 @@ body {
   text-overflow: ellipsis;
 }
 
-.spark-audio-btn {
-  margin-left: auto;
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 0.65rem;
-  border-radius: 999px;
+.sheet-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   border: 1px solid var(--border-sheet);
   background: var(--bg-sheet-card);
   color: var(--ink-dark);
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
   cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 150ms ease, color 150ms ease, transform 180ms ease;
+}
+
+.sheet-icon-btn.is-accent {
+  background: var(--accent-copper);
+  border-color: var(--accent-copper);
+  color: #fffcf5;
+}
+
+.sheet-icon-btn.is-playing {
+  background: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: #ffd89b;
+}
+
+.chevron-svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+.inspector-sheet[data-snap="expanded"] .chevron-svg {
+  transform: rotate(180deg);
+}
+
+.spark-icon-audio {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-sheet);
+  background: var(--bg-sheet-card);
+  color: var(--ink-dark);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
   flex-shrink: 0;
 }
 
-.spark-audio-btn.is-playing {
+.spark-icon-audio.is-playing {
   background: var(--ink-dark);
   border-color: var(--ink-dark);
   color: #ffd89b;
@@ -1242,54 +1288,50 @@ body {
   color: var(--ink-dark);
 }
 
-/* 3. Pinned Progressive Disclosure Footer Bar (ALWAYS visible above iOS safe area!) */
+/* 3. Minimalist Icon-First Pinned Footer Bar (ALWAYS visible above iOS safe area!) */
 .sheet-footer-bar {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px calc(env(safe-area-inset-bottom, 10px) + 8px);
+  justify-content: space-around;
+  gap: 4px;
+  padding: 6px 10px calc(env(safe-area-inset-bottom, 8px) + 6px);
   border-top: 1px solid var(--border-sheet);
   background: var(--bg-sheet);
-  overflow-x: auto;
 }
 
-.footer-chip {
-  flex: 1 0 auto;
-  min-height: 36px;
-  display: inline-flex;
+.footer-tab {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 0.72rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-sheet);
-  background: var(--bg-sheet-card);
-  color: var(--ink-dark);
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink-mid);
   font-family: var(--font-sans);
-  font-size: 0.76rem;
+  font-size: 0.65rem;
   font-weight: 600;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease, color 150ms ease;
 }
 
-.footer-chip.is-xray {
-  background: oklch(93% 0.055 48);
-  border-color: oklch(72% 0.11 42);
-  color: oklch(34% 0.13 38);
+.footer-tab.is-xray {
+  color: var(--accent-copper);
 }
 
-.footer-chip.is-xray.is-active {
-  background: var(--accent-copper);
-  border-color: var(--accent-copper);
-  color: #fffcf5;
-}
-
-.footer-chip.is-active {
+.footer-tab.is-active {
   background: var(--ink-dark);
-  border-color: var(--ink-dark);
   color: var(--ink-light);
+}
+
+.footer-tab.is-xray.is-active {
+  background: var(--accent-copper);
+  color: #fffcf5;
 }
 
 /* Disclosure Panels */
