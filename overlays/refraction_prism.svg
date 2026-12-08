@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(14,20,30,0.5)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Glass prism -->
   <polygon points="300,72 174,316 426,316" fill="rgba(180,224,255,0.18)" stroke="rgba(220,242,255,0.85)" stroke-width="2.5"/>
   <!-- Incident white ray -->

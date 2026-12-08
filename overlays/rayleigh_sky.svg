@@ -3,7 +3,7 @@
     .ray { stroke-dasharray: 10 8; animation: move 1.8s linear infinite; }
     @keyframes move { to { stroke-dashoffset: -36; } }
   </style>
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(14,22,38,0.48)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Incoming sunlight beam -->
   <line x1="60" y1="205" x2="220" y2="205" stroke="#fff7dc" stroke-width="7" stroke-linecap="round"/>
   <!-- Air molecule cluster (N2 / O2) -->

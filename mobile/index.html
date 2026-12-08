@@ -125,17 +125,16 @@
           </div>
         </header>
 
-        <!-- AGE-FIRST ONBOARDING / LAUNCH OVERLAY -->
+        <!-- AGE-FIRST ONBOARDING / LAUNCH OVERLAY (ultra-clean on returning visits!) -->
         <section class="launch-card" id="launch-card" aria-label="Démarrer la caméra">
           <div class="launch-mark" aria-hidden="true"></div>
           <h1 class="launch-title">Atlas des Mécanismes</h1>
-          <p class="launch-copy">
-            Choisissez un âge d'explorateur pour que la caméra ne révèle que les phénomènes
-            adaptés à ce niveau — sans surcharge visuelle.
+          <p class="launch-copy" id="launch-copy">
+            Pointez la caméra vers un objet du quotidien pour révéler la physique qui s'y cache.
           </p>
 
-          <!-- Age-First Profile Selector -->
-          <div class="age-picker-card" role="group" aria-label="Tranche d'âge de l'explorateur">
+          <!-- Age-First Profile Selector (auto-compacted after first choice; always editable via HUD pill) -->
+          <div class="age-picker-card" id="launch-age-card" role="group" aria-label="Tranche d'âge de l'explorateur">
             <div class="age-picker-head">
               <span class="age-picker-eyebrow">Qui explore ?</span>
               <span class="age-picker-count" id="age-picker-count">– mécanismes</span>
@@ -154,17 +153,19 @@
 
           <div class="launch-actions">
             <button type="button" class="btn-primary" id="btn-start-camera">
-              Lancer la caméra arrière
+              Lancer la caméra
             </button>
-            <label class="btn-secondary" for="photo-input">
-              Prendre / choisir une photo
-            </label>
-            <button type="button" class="btn-ghost" id="btn-start-sim">
-              Aperçu avec scène simulée
-            </button>
+            <div class="launch-secondary-row">
+              <label class="btn-secondary" for="photo-input">
+                Photo
+              </label>
+              <button type="button" class="btn-ghost" id="btn-start-sim">
+                Démo
+              </button>
+            </div>
           </div>
           <p class="launch-footnote" id="launch-footnote">
-            Détection directe (15 objets) + Scan tactile MobileCLIP-S0 (37 objets) · 100 % sur l'appareil
+            100 % sur l'appareil · hors ligne
           </p>
         </section>
 
@@ -268,8 +269,23 @@
               </button>
             </div>
           </div>
-          <!-- Multi-card topic tabs when an object has >1 phenomenon -->
-          <div class="card-switcher" id="card-switcher" hidden></div>
+          <!-- Minimalist swipeable pagination dots (● ○ ○) when an object has >1 phenomenon -->
+          <div class="card-pager" id="card-switcher" hidden>
+            <button type="button" class="pager-arrow" id="btn-card-prev" aria-label="Carte précédente">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <div class="pager-center">
+              <div class="pager-dots" id="card-dots" role="tablist" aria-label="Phénomènes de cet objet"></div>
+              <span class="pager-topic" id="card-topic"></span>
+            </div>
+            <button type="button" class="pager-arrow" id="btn-card-next" aria-label="Carte suivante">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="sheet-scroll" id="sheet-scroll">

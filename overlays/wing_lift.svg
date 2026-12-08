@@ -3,7 +3,7 @@
     .air { stroke-dasharray: 12 8; animation: flow 1.3s linear infinite; }
     @keyframes flow { to { stroke-dashoffset: -40; } }
   </style>
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(14,22,34,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Streamlines accelerating over top & deflecting downward behind trailing edge -->
   <path class="air" d="M 64 166 C 170 164, 240 104, 345 124 C 425 140, 475 186, 540 226" stroke="#7ce0ff" stroke-width="4" stroke-linecap="round"/>
   <path class="air" d="M 64 198 C 160 198, 232 140, 345 154 C 422 164, 472 212, 540 256" stroke="#7ce0ff" stroke-width="3.5" stroke-linecap="round"/>

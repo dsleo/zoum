@@ -5,7 +5,7 @@
     @keyframes up { to { stroke-dashoffset: -36; } }
     @keyframes down { to { stroke-dashoffset: -36; } }
   </style>
-  <rect x="44" y="34" width="512" height="332" rx="18" fill="rgba(16,24,32,0.44)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="44" y="34" width="512" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Bottom heat source -->
   <rect x="170" y="328" width="260" height="14" rx="7" fill="#ff6b3d" fill-opacity="0.9"/>
   <!-- Central rising warm plume -->

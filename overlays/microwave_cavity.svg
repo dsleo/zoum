@@ -4,7 +4,7 @@
     @keyframes osc { to { stroke-dashoffset: -36; } }
   </style>
   <!-- Microwave cavity frame -->
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(16,22,30,0.56)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Metal cavity interior -->
   <rect x="76" y="74" width="332" height="252" rx="10" fill="rgba(255,255,255,0.05)" stroke="#9ab3c9" stroke-width="2.5"/>
   <!-- Sub-wavelength Faraday mesh indicator on left wall -->

@@ -5,7 +5,7 @@
     @keyframes dash { to { stroke-dashoffset: -36; } }
   </style>
   <!-- Subtle technical blueprint frame -->
-  <rect x="28" y="24" width="544" height="352" rx="18" fill="rgba(16,24,32,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="28" y="24" width="544" height="352" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Indoor/Cold side vs Outdoor/Hot side divider -->
   <line x1="300" y1="36" x2="300" y2="364" stroke="rgba(255,255,255,0.25)" stroke-dasharray="5 6" stroke-width="1.5"/>
   <text x="52" y="54" fill="#8fd3ff" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="0.8">BASSE PRESSION · CÔTÉ FROID</text>

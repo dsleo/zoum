@@ -3,7 +3,7 @@
     .glow { stroke-dasharray: 10 8; animation: rad 1.4s linear infinite; }
     @keyframes rad { to { stroke-dashoffset: -36; } }
   </style>
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(18,20,28,0.56)" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Glowing Nichrome heating coil -->
   <path d="M 160 88 L 220 112 L 160 136 L 220 160 L 160 184 L 220 208 L 160 232 L 220 256 L 160 280 L 220 304"
         stroke="#ff5e2b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>

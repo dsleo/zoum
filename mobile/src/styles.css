@@ -727,14 +727,27 @@ body {
 .bracket.bl { bottom: 0; left: 0; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 5px; }
 .bracket.br { bottom: 0; right: 0; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 5px; }
 
-/* Box-Locked schematic anchored right over the object */
+/* Transparent Blueprint AR schematic anchored right over the object with smooth GPU fade/scale */
 .ar-locked-card {
   position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  transition: left 110ms linear, top 110ms linear, width 110ms linear, height 110ms linear;
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    left 110ms linear,
+    top 110ms linear,
+    width 110ms linear,
+    height 110ms linear,
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ar-locked-card.is-visible {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .ar-svg-wrap {
@@ -750,8 +763,9 @@ body {
   height: 100%;
   object-fit: contain;
   display: block;
-  opacity: 0.88;
-  transition: opacity 100ms ease;
+  opacity: 0.96;
+  filter: drop-shadow(0 2px 6px rgba(8, 12, 18, 0.88)) drop-shadow(0 0 10px rgba(8, 12, 18, 0.55));
+  transition: opacity 160ms ease;
 }
 
 .ar-pins-layer {
@@ -1021,31 +1035,147 @@ body {
   max-width: 155px;
 }
 
-.card-switcher {
-  margin-top: 8px;
+/* Minimalist Swipeable Card Pager (● ○ ○ + active topic) */
+.card-pager {
+  margin-top: 6px;
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.card-switch-tab {
-  border: 1px solid var(--border-sheet);
-  background: var(--bg-sheet-card);
+.pager-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
   color: var(--ink-mid);
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.24rem 0.62rem;
-  border-radius: 999px;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
   cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 140ms ease, transform 120ms ease;
 }
 
-.card-switch-tab.is-active {
+.pager-arrow:active {
+  background: var(--bg-sheet-card);
+  transform: scale(0.9);
+}
+
+.pager-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pager-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pager-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: oklch(76% 0.015 80);
+  cursor: pointer;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+}
+
+.pager-dot.is-active {
+  width: 20px;
   background: var(--ink-dark);
-  border-color: var(--ink-dark);
-  color: var(--ink-light);
+}
+
+.pager-topic {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.launch-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Purposeful GPU-only Micro-Interactions & Transitions (Track 1) */
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cardSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cardSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.spark-card.slide-right {
+  animation: cardSlideFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spark-card.slide-left {
+  animation: cardSlideFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spark-answer:not([hidden]),
+.disclosure-panel:not([hidden]) {
+  animation: revealUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-icon-btn:active,
+.spark-icon-audio:active,
+.btn-reveal-answer:active,
+.footer-tab:active,
+.ar-icon-close:active,
+.ar-pin-btn:active {
+  transform: scale(0.93);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .sheet-action-btn,

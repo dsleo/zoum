@@ -3,7 +3,7 @@
     .vap { stroke-dasharray: 8 7; animation: rise 1.6s linear infinite; }
     @keyframes rise { to { stroke-dashoffset: -30; } }
   </style>
-  <rect x="44" y="34" width="512" height="332" rx="18" fill="rgba(16,24,32,0.46)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="44" y="34" width="512" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Liquid body -->
   <path d="M 88 215 Q 190 198 300 215 T 512 215 L 512 330 Q 512 342 500 342 L 100 342 Q 88 342 88 330 Z"
         fill="#3993dd" fill-opacity="0.34" stroke="#76c7ff" stroke-width="2.5"/>

@@ -32,7 +32,25 @@ import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
 const AGE_STORAGE_KEY = "mechanism_atlas_age_idx";
+const ONBOARDED_STORAGE_KEY = "mechanism_atlas_onboarded";
 type FeedMode = "idle" | "camera" | "photo" | "sim";
+
+function isReturningExplorer(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markOnboarded(): void {
+  try {
+    localStorage.setItem(ONBOARDED_STORAGE_KEY, "1");
+  } catch {
+    // Ignore private mode storage errors
+  }
+  el.launchAgeCard.hidden = true;
+}
 
 function loadSavedAgeIndex(): number {
   try {
@@ -79,6 +97,9 @@ const state = {
   tierIndex: initialAgeIdx,
   answerRevealed: false,
   activePanel: "none" as "none" | "how" | "curiosity" | "deeper",
+  cardObjectId: null as string | null,
+  cardSiblings: [] as Stage2StateCandidate[],
+  cardSiblingIndex: 0,
   activePinIndex: 0,
   tourRunning: false,
   falsePositiveLog: [] as Array<{ object: string; at: string }>
@@ -120,6 +141,7 @@ const el = {
   photoInput: document.getElementById("photo-input") as HTMLInputElement,
   btnOpenMap: document.getElementById("btn-open-map") as HTMLButtonElement,
   launchCard: document.getElementById("launch-card") as HTMLElement,
+  launchAgeCard: document.getElementById("launch-age-card") as HTMLElement,
   launchAgePills: document.querySelectorAll<HTMLButtonElement>("#launch-age-pills .age-pill"),
   hudAgePills: document.querySelectorAll<HTMLButtonElement>("#hud-age-pills .age-pill"),
   agePickerCount: document.getElementById("age-picker-count") as HTMLElement,
@@ -149,6 +171,11 @@ const el = {
   sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
   sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
   cardSwitcher: document.getElementById("card-switcher") as HTMLElement,
+  cardDots: document.getElementById("card-dots") as HTMLElement,
+  cardTopic: document.getElementById("card-topic") as HTMLElement,
+  btnCardPrev: document.getElementById("btn-card-prev") as HTMLButtonElement,
+  btnCardNext: document.getElementById("btn-card-next") as HTMLButtonElement,
+  sparkCard: document.getElementById("spark-card") as HTMLElement,
   btnExpandSheet: document.getElementById("btn-expand-sheet") as HTMLButtonElement,
   btnWrongObject: document.getElementById("btn-wrong-object") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
@@ -600,6 +627,7 @@ function syncARLayer(node: MechanismNode | null): void {
   if (!node || !state.targetInFrame || !state.lockedBox || sheetExpanded) {
     el.arLayer.hidden = true;
     el.arTargetBox.hidden = true;
+    el.arLockedCard.classList.remove("is-visible");
     el.arLockedCard.hidden = true;
     el.arFocusCaption.hidden = true;
     el.arControlsBar.hidden = true;
@@ -611,17 +639,24 @@ function syncARLayer(node: MechanismNode | null): void {
     el.arTargetBox.style.width = `${state.lockedBox.w * 100}%`;
     el.arTargetBox.style.height = `${state.lockedBox.h * 100}%`;
 
-    // On-demand AR: schematic only lights up on the camera when user clicks the AR CTA!
+    // On-demand AR: transparent glowing blueprint fades & scales smoothly onto the object!
     if (state.arActive && hasOverlay) {
       const rect = computeStrictObjectOverlayRect(state.lockedBox, 0.11, 0.48);
       el.arLockedCard.style.left = `${rect.x * 100}%`;
       el.arLockedCard.style.top = `${rect.y * 100}%`;
       el.arLockedCard.style.width = `${rect.w * 100}%`;
       el.arLockedCard.style.height = `${rect.h * 100}%`;
+      const wasHidden = el.arLockedCard.hidden;
       el.arLockedCard.hidden = false;
+      if (wasHidden) {
+        requestAnimationFrame(() => el.arLockedCard.classList.add("is-visible"));
+      } else {
+        el.arLockedCard.classList.add("is-visible");
+      }
       el.arControlsBar.hidden = false;
       el.arFocusCaption.hidden = (node.ar_overlay?.callouts.length ?? 0) === 0;
     } else {
+      el.arLockedCard.classList.remove("is-visible");
       el.arLockedCard.hidden = true;
       el.arControlsBar.hidden = true;
       el.arFocusCaption.hidden = true;
@@ -1027,50 +1062,75 @@ function renderCardSwitcher(
   activeMechanismId: string,
   activeState: string | null
 ): void {
+  state.cardObjectId = objectId;
   if (!objectId) {
+    state.cardSiblings = [];
+    state.cardSiblingIndex = 0;
     el.cardSwitcher.hidden = true;
-    el.cardSwitcher.innerHTML = "";
+    el.cardDots.innerHTML = "";
+    el.cardTopic.textContent = "";
     return;
   }
   const siblings = getStatesForObject(objectId, true);
+  state.cardSiblings = siblings;
   if (siblings.length <= 1) {
+    state.cardSiblingIndex = 0;
     el.cardSwitcher.hidden = true;
-    el.cardSwitcher.innerHTML = "";
+    el.cardDots.innerHTML = "";
+    el.cardTopic.textContent = "";
     return;
   }
+
+  let activeIdx = siblings.findIndex(
+    (cand) =>
+      cand.mechanism_id === activeMechanismId &&
+      (!activeState || cand.state === activeState)
+  );
+  if (activeIdx < 0) activeIdx = 0;
+  state.cardSiblingIndex = activeIdx;
+
   el.cardSwitcher.hidden = false;
-  el.cardSwitcher.innerHTML = siblings
-    .map((cand, idx) => {
-      const isCurrent =
-        cand.mechanism_id === activeMechanismId &&
-        (!activeState || cand.state === activeState);
-      return `<button type="button" class="card-switch-tab${
-        isCurrent ? " is-active" : ""
-      }" data-sibling-idx="${idx}">${idx + 1}/${siblings.length} · ${escapeHtml(
-        stateLabel(cand.state)
-      )}</button>`;
-    })
+  el.cardTopic.textContent = stateLabel(siblings[activeIdx].state);
+  el.cardDots.innerHTML = siblings
+    .map(
+      (cand, idx) =>
+        `<button type="button" class="pager-dot${
+          idx === activeIdx ? " is-active" : ""
+        }" role="tab" aria-selected="${idx === activeIdx}" aria-label="${escapeHtml(
+          stateLabel(cand.state)
+        )}" data-sibling-idx="${idx}"></button>`
+    )
     .join("");
 
-  el.cardSwitcher.querySelectorAll<HTMLButtonElement>(".card-switch-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cand = siblings[Number(btn.dataset.siblingIdx)];
-      if (!cand) return;
-      openInspector(
-        cand.mechanism_id,
-        { object: objectId, state: cand.state, visual_cue: cand.visual_cue },
-        state.lockedBox,
-        state.lockedObjectId
-      );
+  el.cardDots.querySelectorAll<HTMLButtonElement>(".pager-dot").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const targetIdx = Number(dot.dataset.siblingIdx);
+      if (targetIdx === state.cardSiblingIndex) return;
+      jumpToSiblingCard(targetIdx, targetIdx > state.cardSiblingIndex ? "right" : "left");
     });
   });
+}
+
+function jumpToSiblingCard(targetIdx: number, slideDir: "left" | "right"): void {
+  const siblings = state.cardSiblings;
+  if (siblings.length <= 1 || !state.cardObjectId) return;
+  const wrapped = ((targetIdx % siblings.length) + siblings.length) % siblings.length;
+  const cand = siblings[wrapped];
+  openInspector(
+    cand.mechanism_id,
+    { object: state.cardObjectId, state: cand.state, visual_cue: cand.visual_cue },
+    state.lockedBox,
+    state.lockedObjectId,
+    slideDir
+  );
 }
 
 function openInspector(
   mechanismId: string,
   trigger: { object: string; state: string; visual_cue: string } | null,
   anchorBox: NormalizedBox | null = null,
-  lockedObjectId: string | null = null
+  lockedObjectId: string | null = null,
+  slideDir: "left" | "right" | null = null
 ): void {
   const nodesMap = corpusNodesMap();
   const node = nodesMap.get(mechanismId);
@@ -1131,6 +1191,13 @@ function openInspector(
   el.cardAnswerText.innerHTML = formatScienceText(card.answer);
   el.sparkRevealRow.hidden = !isQuestion;
   el.cardAnswerBox.hidden = true;
+
+  // Trigger subtle directional slide animation when swiping between sibling cards
+  el.sparkCard.classList.remove("slide-left", "slide-right");
+  if (slideDir) {
+    void el.sparkCard.offsetWidth; // Restart keyframe cleanly
+    el.sparkCard.classList.add(slideDir === "right" ? "slide-right" : "slide-left");
+  }
 
   // Reset progressive disclosure panels (all closed on initial tap!)
   el.panelHow.hidden = true;
@@ -1564,12 +1631,23 @@ async function init(): Promise<void> {
     el.agePopover.hidden = true;
   });
 
-  el.btnStartCamera.addEventListener("click", () => void startLiveCamera());
-  el.btnStartSim.addEventListener("click", () => startSimulatedStream());
+  if (isReturningExplorer()) {
+    el.launchAgeCard.hidden = true;
+  }
+
+  el.btnStartCamera.addEventListener("click", () => {
+    markOnboarded();
+    void startLiveCamera();
+  });
+  el.btnStartSim.addEventListener("click", () => {
+    markOnboarded();
+    startSimulatedStream();
+  });
 
   el.photoInput.addEventListener("change", () => {
     const file = el.photoInput.files?.[0];
     if (file) {
+      markOnboarded();
       void analyzeUploadedPhoto(file);
       el.photoInput.value = "";
     }
@@ -1661,6 +1739,42 @@ async function init(): Promise<void> {
       }
     }
   });
+
+  // Card pager arrows (‹ / ›) + horizontal touch swipe between object phenomenon cards!
+  el.btnCardPrev.addEventListener("click", () => {
+    jumpToSiblingCard(state.cardSiblingIndex - 1, "left");
+  });
+  el.btnCardNext.addEventListener("click", () => {
+    jumpToSiblingCard(state.cardSiblingIndex + 1, "right");
+  });
+
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  el.sheetScroll.addEventListener(
+    "touchstart",
+    (e) => {
+      swipeStartX = e.touches[0]?.clientX ?? 0;
+      swipeStartY = e.touches[0]?.clientY ?? 0;
+    },
+    { passive: true }
+  );
+  el.sheetScroll.addEventListener(
+    "touchend",
+    (e) => {
+      if (state.cardSiblings.length <= 1) return;
+      const dx = (e.changedTouches[0]?.clientX ?? swipeStartX) - swipeStartX;
+      const dy = (e.changedTouches[0]?.clientY ?? swipeStartY) - swipeStartY;
+      // Strict horizontal lock so vertical reading scroll never triggers accidental card switches
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) {
+          jumpToSiblingCard(state.cardSiblingIndex + 1, "right");
+        } else {
+          jumpToSiblingCard(state.cardSiblingIndex - 1, "left");
+        }
+      }
+    },
+    { passive: true }
+  );
 
   // Socratic "Voir la réponse" reveal button
   el.btnRevealAnswer.addEventListener("click", () => {

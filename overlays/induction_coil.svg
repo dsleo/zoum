@@ -3,7 +3,7 @@
     .field { stroke-dasharray: 8 6; animation: flux 1.4s linear infinite; }
     @keyframes flux { to { stroke-dashoffset: -28; } }
   </style>
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(16,22,32,0.52)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Ceramic glass top -->
   <rect x="84" y="216" width="432" height="18" rx="4" fill="rgba(180,220,255,0.22)" stroke="rgba(220,242,255,0.65)" stroke-width="1.5"/>
   <!-- Ferromagnetic steel pan base -->

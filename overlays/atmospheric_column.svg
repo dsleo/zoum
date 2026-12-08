@@ -3,7 +3,7 @@
     .push { stroke-dasharray: 8 7; animation: pflow 1.5s linear infinite; }
     @keyframes pflow { to { stroke-dashoffset: -30; } }
   </style>
-  <rect x="34" y="34" width="532" height="332" rx="18" fill="rgba(16,24,34,0.46)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <rect x="34" y="34" width="532" height="332" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 6" stroke-width="1.2"/>
   <!-- Glass container & liquid -->
   <path d="M 164 170 L 182 332 L 418 332 L 436 170" stroke="#cde9ff" stroke-width="3"/>
   <path d="M 171 228 L 429 228 L 418 332 L 182 332 Z" fill="rgba(76,180,255,0.34)"/>
