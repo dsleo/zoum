@@ -113,6 +113,7 @@ const state = {
   cardSiblingIndex: 0,
   activePinIndex: 0,
   tourRunning: false,
+  arSvgAspect: null as number | null,
   feedEpoch: 0,
   falsePositiveLog: [] as Array<{ object: string; at: string }>
 };
@@ -137,6 +138,7 @@ const el = {
   arLayer: document.getElementById("ar-layer") as HTMLElement,
   arTargetBox: document.getElementById("ar-target-box") as HTMLElement,
   arLockedCard: document.getElementById("ar-locked-card") as HTMLElement,
+  arSvgWrap: document.getElementById("ar-svg-wrap") as HTMLElement,
   arSvgImg: document.getElementById("ar-svg-img") as HTMLImageElement,
   arPinsLayer: document.getElementById("ar-pins-layer") as HTMLElement,
   arFocusCaption: document.getElementById("ar-focus-caption") as HTMLElement,
@@ -699,6 +701,28 @@ function resolveARIllustration(node: MechanismNode): string | null {
   return selectedExperience() ? `./${selectedExperience()!.visual.asset}` : node.ar_overlay ? `./${node.ar_overlay.asset}` : null;
 }
 
+function fitArSvgWrap(rect: NormalizedBox): void {
+  const aspect = state.arSvgAspect;
+  if (!aspect || aspect <= 0) {
+    el.arSvgWrap.style.width = "100%";
+    el.arSvgWrap.style.height = "100%";
+    return;
+  }
+  const viewRect = el.viewfinder.getBoundingClientRect();
+  const boxW = Math.max(1, rect.w * (viewRect.width || 390));
+  const boxH = Math.max(1, rect.h * (viewRect.height || 844));
+  const boxAspect = boxW / boxH;
+  if (boxAspect > aspect) {
+    const fittedW = boxH * aspect;
+    el.arSvgWrap.style.width = `${(fittedW / boxW) * 100}%`;
+    el.arSvgWrap.style.height = "100%";
+  } else {
+    const fittedH = boxW / aspect;
+    el.arSvgWrap.style.width = "100%";
+    el.arSvgWrap.style.height = `${(fittedH / boxH) * 100}%`;
+  }
+}
+
 function syncARLayer(node: MechanismNode | null): void {
   const sheetExpanded = el.inspectorSheet.dataset.snap === "expanded";
   const illustration = node ? resolveARIllustration(node) : null;
@@ -728,6 +752,7 @@ function syncARLayer(node: MechanismNode | null): void {
       el.arLockedCard.style.top = `${rect.y * 100}%`;
       el.arLockedCard.style.width = `${rect.w * 100}%`;
       el.arLockedCard.style.height = `${rect.h * 100}%`;
+      fitArSvgWrap(rect);
       const wasHidden = el.arLockedCard.hidden;
       el.arLockedCard.hidden = false;
       if (wasHidden) {
@@ -807,7 +832,7 @@ function renderTracks(): void {
   });
 
   // Reuse existing DOM nodes in-place so pointerdown->click is NEVER dropped mid-frame on iPhone Safari!
-  for (const track of state.tracks) {
+  state.tracks.forEach((track, trackIdx) => {
     const states = getStatesForObject(track.ontologyObject, true);
     const isMulti = states.length > 1;
     const dotLabel = state.stage1Objects.find(e => e.object === track.ontologyObject)?.requires_confirmation ? track.displayName : objectLabel(track.ontologyObject);
@@ -834,7 +859,8 @@ function renderTracks(): void {
       el.anchorLayer.appendChild(btn);
     }
 
-    btn.className = `anchor-dot${isMulti ? " is-multi" : ""}`;
+    const placeAbove = track.centerY > 0.28 && trackIdx % 2 === 1;
+    btn.className = `anchor-dot${isMulti ? " is-multi" : ""}${placeAbove ? " tag-above" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
     btn.style.top = `${track.centerY * 100}%`;
     btn.setAttribute(
@@ -845,7 +871,7 @@ function renderTracks(): void {
     if (tagEl) {
       tagEl.textContent = dotLabel;
     }
-  }
+  });
 
   if (state.nearestTrack) {
     const states = getStatesForObject(state.nearestTrack.ontologyObject, true);
@@ -853,7 +879,7 @@ function renderTracks(): void {
     el.reticlePill.textContent = state.ageProfileIndex === 0
       ? `${label} · touche`
       : states.length > 1
-        ? `${label} · ${states.length} cartes`
+        ? `${label} · ${states.length} découvertes`
         : `${label} · toucher`;
     el.reticlePill.hidden = false;
   } else {
@@ -1415,6 +1441,14 @@ async function init(): Promise<void> {
   document.getElementById('btn-prepare-offline')!.onclick = () => { void prepareOffline(document.getElementById('offline-status')!, document.getElementById('btn-prepare-offline') as HTMLButtonElement); };
   el.cardSvgImg.onload = () => {
     if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
+  };
+  el.arSvgImg.onload = () => {
+    if (el.arSvgImg.naturalWidth && el.arSvgImg.naturalHeight) {
+      state.arSvgAspect = el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight;
+      if (state.lockedBox && state.arActive) {
+        fitArSvgWrap(computeStrictObjectOverlayRect(state.lockedBox));
+      }
+    }
   };
   for (const img of [el.cardSvgImg, el.arSvgImg]) img.onerror = () => {
     img.hidden = true;

@@ -203,9 +203,13 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
   });
 
   it("formats inline LaTeX cleanly and escapes HTML safely", () => {
-    const formatted = formatScienceText("Heat $Q_H = Q_C + W$ & <script>");
-    expect(formatted).toContain('<span class="math-inline">Q_H = Q_C + W</span>');
+    const formatted = formatScienceText("Heat $Q_H = Q_C + W$ and $T_1 < T_2$ & <script>");
+    expect(formatted).toContain('class="katex"');
+    expect(formatted).toContain("<annotation encoding=\"application/x-tex\">Q_H = Q_C + W</annotation>");
+    expect(formatted).toContain("<annotation encoding=\"application/x-tex\">T_1 &lt; T_2</annotation>");
+    expect(formatted).not.toContain("katex-error");
     expect(formatted).not.toContain("<script>");
+    expect(formatted).toContain("&lt;script&gt;");
   });
 
   it("hides stale live AR and keeps the shape overlay registered to the exact detector box", () => {

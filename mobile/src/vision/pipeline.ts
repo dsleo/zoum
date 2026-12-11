@@ -399,8 +399,25 @@ export function escapeHtml(text: string): string {
 }
 
 export function formatScienceText(raw: string): string {
-  const escaped = escapeHtml(raw);
-  return escaped.replace(/\$([^$]+)\$/g, (_, expr: string) => katex.renderToString(expr, { throwOnError: false, output: 'htmlAndMathml' }));
+  const tokenPattern = /\$\$([^$]+)\$\$|\$([^$]+)\$/g;
+  let result = "";
+  let lastIndex = 0;
+  for (const match of raw.matchAll(tokenPattern)) {
+    const start = match.index ?? 0;
+    result += escapeHtml(raw.slice(lastIndex, start));
+    const displayExpr = match[1];
+    const inlineExpr = match[2];
+    const expr = (displayExpr ?? inlineExpr ?? "").trim();
+    result += katex.renderToString(expr, {
+      displayMode: displayExpr !== undefined,
+      throwOnError: false,
+      strict: "ignore",
+      output: "htmlAndMathml"
+    });
+    lastIndex = start + match[0].length;
+  }
+  result += escapeHtml(raw.slice(lastIndex));
+  return result;
 }
 
 export function computeNodeDepths(nodes: MechanismNode[]): Map<string, number> {
