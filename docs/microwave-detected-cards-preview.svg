@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1320" viewBox="0 0 1120 1320" role="img" aria-labelledby="title desc">
+<title id="title">Aperçu des cartes après détection d’un four à micro-ondes</title><desc id="desc">Une vue de téléphone montre le micro-ondes reconnu et la première question. À côté, les cartes suivantes expliquent le schéma, le phénomène par âge et les sources.</desc>
+<defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="17" flood-color="#463b26" flood-opacity=".13"/></filter></defs>
+<rect width="1120" height="1320" fill="#f4eddf"/>
+<text x="64" y="67" fill="#282824" font-family="Avenir Next,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="2.3">✳ ATLAS DES MÉCANISMES DU QUOTIDIEN</text>
+<rect x="822" y="41" width="234" height="38" rx="19" fill="#fffaf0" stroke="#ded3bf"/><text x="939" y="65" text-anchor="middle" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="12" font-weight="700">APERÇU PROPOSÉ · MICRO-ONDES</text>
+<text x="64" y="151" fill="#282824" font-family="Georgia,serif" font-size="48" font-weight="600" letter-spacing="-1.6">Un four à micro-ondes est repéré.</text>
+<text x="66" y="187" fill="#626057" font-family="Avenir Next,Arial,sans-serif" font-size="16">On identifie l’objet, sans prétendre savoir s’il fonctionne.</text>
+<!-- phone frame -->
+<rect x="56" y="224" width="436" height="1012" rx="44" fill="#242824" filter="url(#shadow)"/>
+<rect x="67" y="235" width="414" height="990" rx="34" fill="#f4eddf"/>
+<path d="M67 269 Q67 235 101 235 H447 Q481 235 481 269 V573 H67Z" fill="#dce7df"/>
+<rect x="86" y="255" width="152" height="30" rx="15" fill="#fffaf0" stroke="#c8d7ce"/><text x="162" y="275" text-anchor="middle" fill="#315cba" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing=".7">OBJET REPÉRÉ</text>
+<rect x="293" y="255" width="168" height="30" rx="15" fill="#fffaf0" stroke="#c8d7ce"/><text x="377" y="275" text-anchor="middle" fill="#4e514a" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800">FOUR À MICRO-ONDES</text>
+<rect x="87" y="300" width="374" height="247" rx="22" fill="#f1e8d8" stroke="#315cba" stroke-opacity=".3"/>
+<image href="illustrations/appliance-prototype/microwave.svg" x="95" y="310" width="358" height="230" preserveAspectRatio="xMidYMid meet"/>
+<!-- sheet -->
+<path d="M67 584 Q67 553 99 553 H449 Q481 553 481 585 V1191 Q481 1225 447 1225 H101 Q67 1225 67 1191Z" fill="#fffaf0" filter="url(#shadow)"/>
+<rect x="254" y="568" width="40" height="5" rx="3" fill="#d7cdbd"/>
+<text x="91" y="613" fill="#7a553d" font-family="Avenir Next,Arial,sans-serif" font-size="11" font-weight="800" letter-spacing="1">UNE IDÉE À EXPLORER</text>
+<circle cx="434" cy="604" r="17" fill="#f4eddf"/><text x="434" y="610" text-anchor="middle" fill="#6d6c63" font-family="Arial,sans-serif" font-size="19">×</text>
+<g font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800"><rect x="91" y="630" width="88" height="31" rx="16" fill="#e8edfb" stroke="#b9c9ee"/><text x="135" y="650" text-anchor="middle" fill="#284eaa">1 · QUESTION</text><rect x="185" y="630" width="69" height="31" rx="16" fill="#f5eddf" stroke="#ded3bf"/><text x="219" y="650" text-anchor="middle" fill="#5d5c53">2 · VOIR</text><rect x="260" y="630" width="108" height="31" rx="16" fill="#f5eddf" stroke="#ded3bf"/><text x="314" y="650" text-anchor="middle" fill="#5d5c53">3 · COMPRENDRE</text><rect x="374" y="630" width="79" height="31" rx="16" fill="#f5eddf" stroke="#ded3bf"/><text x="413" y="650" text-anchor="middle" fill="#5d5c53">4 · SOURCES</text></g>
+<text x="91" y="704" fill="#4d8a68" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1.5">REGARDE ET IMAGINE</text>
+<text x="91" y="751" fill="#282824" font-family="Georgia,serif" font-size="27" font-weight="600"><tspan x="91" dy="0">Comment le repas peut-il</tspan><tspan x="91" dy="34">chauffer dans ce four sans</tspan><tspan x="91" dy="34">flamme ?</tspan></text>
+<rect x="91" y="858" width="158" height="46" rx="23" fill="#df7257"/><text x="170" y="887" text-anchor="middle" fill="#fffaf0" font-family="Avenir Next,Arial,sans-serif" font-size="13" font-weight="800">Voir une idée</text>
+<text x="92" y="964" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="12"><tspan x="92" dy="0">Après un temps pour réfléchir, on peut ouvrir</tspan><tspan x="92" dy="19">une réponse courte, puis voir le dessin et</tspan><tspan x="92" dy="19">l’explication plus détaillée.</tspan></text>
+<!-- sequence cards -->
+<text x="548" y="256" fill="#282824" font-family="Georgia,serif" font-size="29" font-weight="600">Les cartes, dans l’ordre</text>
+<text x="550" y="283" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="12">On ouvre une idée à la fois, depuis la fiche de détection.</text>
+<!-- 1 -->
+<rect x="548" y="316" width="508" height="132" rx="20" fill="#fffaf0" stroke="#b9c9ee" stroke-width="2"/>
+<circle cx="579" cy="349" r="15" fill="#e8edfb"/><text x="579" y="354" text-anchor="middle" fill="#315cba" font-family="Arial,sans-serif" font-size="11" font-weight="700">1</text>
+<text x="606" y="350" fill="#4d8a68" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">QUESTION D’OBSERVATION</text>
+<text x="577" y="391" fill="#282824" font-family="Georgia,serif" font-size="20" font-weight="600"><tspan x="577" dy="0">« Comment le repas chauffe-t-il</tspan><tspan x="577" dy="26">sans flamme ? »</tspan></text>
+<!-- 2 -->
+<rect x="548" y="466" width="508" height="196" rx="20" fill="#fffaf0" stroke="#ded3bf"/>
+<circle cx="579" cy="499" r="15" fill="#f2e7ca"/><text x="579" y="504" text-anchor="middle" fill="#8b6a22" font-family="Arial,sans-serif" font-size="11" font-weight="700">2</text>
+<text x="606" y="500" fill="#8b6a22" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">DESSIN ET PROJECTION AR</text>
+<image href="illustrations/appliance-prototype/microwave.svg" x="575" y="515" width="265" height="131" preserveAspectRatio="xMidYMid meet"/>
+<text x="853" y="549" fill="#315cba" font-family="Avenir Next,Arial,sans-serif" font-size="12" font-weight="700"><tspan x="853" dy="0">Plateau bien posé</tspan><tspan x="853" dy="18">dans la cavité.</tspan><tspan x="853" dy="34" fill="#df7257">Les ondes apportent</tspan><tspan x="853" dy="18" fill="#df7257">de l’énergie au repas.</tspan></text>
+<!-- 3 -->
+<rect x="548" y="680" width="508" height="200" rx="20" fill="#fffaf0" stroke="#ded3bf"/>
+<circle cx="579" cy="713" r="15" fill="#e7eee8"/><text x="579" y="718" text-anchor="middle" fill="#4d8a68" font-family="Arial,sans-serif" font-size="11" font-weight="700">3</text>
+<text x="606" y="714" fill="#4d8a68" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">EXPLICATION PAR ÂGE</text>
+<text x="577" y="753" fill="#315cba" font-family="Avenir Next,Arial,sans-serif" font-size="11" font-weight="800">5–7 ANS</text>
+<text x="577" y="779" fill="#282824" font-family="Georgia,serif" font-size="18"><tspan x="577" dy="0">« La nourriture prend une partie de l’énergie</tspan><tspan x="577" dy="24">des ondes invisibles et se réchauffe. »</tspan></text>
+<path d="M577 822 H1028" stroke="#e9e1d3"/><text x="577" y="851" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="11">On peut ensuite ouvrir les niveaux plus détaillés.</text>
+<!-- 4 -->
+<rect x="548" y="898" width="508" height="152" rx="20" fill="#fffaf0" stroke="#ded3bf"/>
+<circle cx="579" cy="931" r="15" fill="#f8e9de"/><text x="579" y="936" text-anchor="middle" fill="#a35640" font-family="Arial,sans-serif" font-size="11" font-weight="700">4</text>
+<text x="606" y="932" fill="#a35640" font-family="Avenir Next,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">SOURCES ET VIDÉO</text>
+<text x="577" y="972" fill="#282824" font-family="Avenir Next,Arial,sans-serif" font-size="14" font-weight="700">OpenStax · College Physics, §24.3</text><text x="577" y="992" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="11">Ondes et interaction avec la matière.</text>
+<text x="577" y="1024" fill="#282824" font-family="Avenir Next,Arial,sans-serif" font-size="14" font-weight="700">Virginia Tech · Microwave food processing</text><text x="577" y="1043" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="11">Composition et pénétration dans les aliments.</text>
+<!-- caveat -->
+<rect x="548" y="1070" width="508" height="95" rx="16" fill="#fff5d8"/><path d="M548 1086 Q548 1070 564 1070 H568 V1165 H564 Q548 1165 548 1149Z" fill="#e8b949"/>
+<text x="584" y="1104" fill="#66572d" font-family="Avenir Next,Arial,sans-serif" font-size="12" font-weight="700"><tspan x="584" dy="0">La caméra reconnaît le four, pas son état.</tspan><tspan x="584" dy="21" font-weight="500">Pas de question « est-il allumé ? »; on explique le</tspan><tspan x="584" dy="18" font-weight="500">phénomène que cet objet peut aider à comprendre.</tspan></text>
+<text x="64" y="1280" fill="#6d6c63" font-family="Avenir Next,Arial,sans-serif" font-size="11">Aperçu de la proposition, distinct de l’interface intégrée actuelle. Le schéma peut aussi s’ouvrir seul hors AR.</text>
+</svg>

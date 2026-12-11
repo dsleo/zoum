@@ -34,7 +34,7 @@ observables:
 
 ar_overlay:
   primitive: cutaway_schematic
-  anchor: world_2_5d
+  anchor: box_2d
   asset: overlays/joule_heating.svg
   animation: oscillate_field
   callouts:

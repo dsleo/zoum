@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" preserveAspectRatio="none" role="img" aria-labelledby="title desc">
+<title id="title">Un réfrigérateur transporte la chaleur vers la pièce</title><desc id="desc">Schéma simplifié : un échangeur prend la chaleur dans le meuble, le compresseur fournit de l'énergie, un autre échangeur la libère dans la pièce.</desc>
+<defs><marker id="heat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10" fill="#ad4029"/></marker><marker id="cold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10" fill="#315cba"/></marker></defs>
+<rect x="65" y="22" width="267" height="354" rx="25" fill="#f3ead9" stroke="#315cba" stroke-width="6"/><rect x="86" y="43" width="221" height="308" rx="13" fill="#e2eced" stroke="#315cba" stroke-width="3"/>
+<path d="M90 140 H303 M90 245 H303" stroke="#315cba" stroke-width="4"/><rect x="115" y="106" width="55" height="28" rx="9" fill="#e8b949"/><path d="M200 225 Q225 175 251 225 Z" fill="#4d8a68"/>
+<path d="M275 70 H252 V93 H275 V116 H252 V139 H275 V162 H252 V185 H275 V208" fill="none" stroke="#315cba" stroke-width="7"/>
+<path d="M275 70 H430 V92 H453 V118 H430 V144 H453 V170 H430 V196 H453 V222 H430 V251" fill="none" stroke="#ad4029" stroke-width="7"/>
+<path d="M430 251 V306 H334 V250 H275 V208" fill="none" stroke="#315cba" stroke-width="6"/>
+<rect x="346" y="289" width="73" height="42" rx="14" fill="#4d8a68" stroke="#315cba" stroke-width="3"/>
+<path d="M328 239 L340 251 328 263 316 251 Z" fill="#e8b949" stroke="#315cba" stroke-width="3"/>
+<path d="M180 83 H233 M182 186 H233 M467 105 H535 M467 183 H535" fill="none" stroke="#ad4029" stroke-width="5" marker-end="url(#heat)"/>
+<path d="M382 370 V340" stroke="#315cba" stroke-width="5" marker-end="url(#cold)"/>
+<text x="88" y="57" fill="#292620" font-family="sans-serif" font-size="13">À l’intérieur</text><text x="462" y="76" fill="#292620" font-family="sans-serif" font-size="13">Vers la pièce</text><text x="350" y="390" fill="#292620" font-family="sans-serif" font-size="13">Électricité</text>
+</svg>

@@ -13,11 +13,14 @@ from pathlib import Path
 
 import yaml
 
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from tools.experiences import compile_experiences
 from tools.models import ALL_TIERS, SCHEMA_VERSION, MechanismNode, export_json_schema
+from tools.ar_illustrations import generate_object_ar_illustrations
 from tools.validate import (
     ValidationIssue,
     ValidationReport,
@@ -280,6 +283,7 @@ def _load_and_validate_locale(
     return {
         "schema_version": SCHEMA_VERSION,
         "locale": "fr",
+        "object_aliases": raw.get("object_aliases", {}),
         "domains": domains_map,
         "objects": objects_map,
         "states": states_map,
@@ -383,6 +387,31 @@ def build_repository(
         all_active_nodes, report.objects
     )
 
+    experience_payload = compile_experiences(root, all_active_nodes)
+    lesson_ages = {}
+    for item in experience_payload["experiences"]:
+        lesson_ages[item["object"]] = min(lesson_ages.get(item["object"], 99), item["min_age"])
+    for item in stage1_manifest["objects"]:
+        item["min_age"] = lesson_ages.get(item["object"], item["min_age"])
+        item["continuous_detection"] = item["object"] not in {"cast_iron_pan", "tea_kettle", "sky"} and bool(item["detector_aliases"])
+        item["tap_to_scan"] = True
+        item["recognition_review"] = "unvalidated"
+        item["requires_confirmation"] = item["object"] in {"induction_cooktop", "pot_of_water", "glass_of_water", "plastic_bottle", "metal_spoon", "tv_screen", "laptop_screen"}
+        item["detection_name"] = {"induction_cooktop": "Four ou plaque", "pot_of_water": "Récipient", "glass_of_water": "Verre ou tasse", "plastic_bottle": "Bouteille", "metal_spoon": "Cuillère", "tv_screen": "Écran", "laptop_screen": "Ordinateur"}.get(item["object"], item["display_name"])
+
+    capture_path = root / 'vocabulary/capture.yaml'
+    if capture_path.exists():
+        registry = yaml.safe_load(capture_path.read_text())['objects']
+        if set(registry) != {item['object'] for item in stage1_manifest['objects']}:
+            raise ValueError('Capture registry must cover the active object catalog exactly')
+        for item in stage1_manifest['objects']:
+            capture = registry[item['object']]
+            if capture['recognition_review'] == 'validated' and not (capture.get('validation_devices') and capture.get('validation_dataset')):
+                raise ValueError('Capture approval requires device and evaluation dataset evidence')
+            item.update(capture)
+
+    experiences_path = dist_dir / "experiences.fr.json"
+    _write_json(experiences_path, experience_payload)
     _write_json(canon_path, canon_artifact)
     _write_json(all_path, all_artifact)
     _write_json(observable_index_path, observable_index)
@@ -410,6 +439,7 @@ def build_repository(
             observable_index_path,
             stage1_path,
             stage2_path,
+            experiences_path,
         ]
         if fr_path is not None:
             bundle_files.append(fr_path)
@@ -421,6 +451,13 @@ def build_repository(
             if overlays_dst.exists():
                 shutil.rmtree(overlays_dst)
             shutil.copytree(overlays_src, overlays_dst)
+            generated_count = generate_object_ar_illustrations(
+                all_active_nodes, overlays_dst / "generated"
+            )
+            if not quiet:
+                print(
+                    f"   mobile/public/overlays/generated ({generated_count} object-state illustrations)"
+                )
 
     if not quiet:
         print_audit_coverage_report(report, observable_index)
@@ -455,6 +492,7 @@ def build_repository(
         "observable_index": observable_index_path,
         "stage1_objects": stage1_path,
         "stage2_states": stage2_path,
+        "experiences": experiences_path,
     }
     if fr_path is not None:
         outputs["fr"] = fr_path

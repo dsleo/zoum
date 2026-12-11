@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Coupe d’un grille-pain en fonctionnement</title>
+  <desc id="desc">Une coque translucide révèle la résistance rouge et le rayonnement qui dore le pain.</desc>
+  <style>
+    .heat-flow { stroke-dasharray: 7 11; animation: move 1.6s linear infinite; }
+    .heat-core { animation: warm 1.8s ease-in-out infinite alternate; }
+    @keyframes move { to { stroke-dashoffset: -36; } }
+    @keyframes warm { to { opacity: .58; } }
+    @media (prefers-reduced-motion: reduce) {
+      .heat-flow, .heat-core { animation: none; }
+    }
+  </style>
+
+  <!-- Silhouette hugs a compact countertop toaster. The translucent shell leaves the real object visible. -->
+  <path d="M115 94 Q115 75 137 70 L455 70 Q477 76 484 96 L501 299 Q503 322 481 330 L131 330 Q107 324 109 301 Z"
+        fill="#f7edda" fill-opacity=".19" stroke="#fff5df" stroke-opacity=".9" stroke-width="5"/>
+  <path d="M137 79 L455 79 Q467 82 471 98 L484 143 L122 143 L132 94 Q133 84 137 79 Z"
+        fill="#f8cc4b" fill-opacity=".24" stroke="#ffe082" stroke-width="2.5"/>
+  <path d="M122 146 H485 L493 296 Q495 315 477 319 H135 Q117 315 118 297 Z"
+        fill="#ed7457" fill-opacity=".10" stroke="#fff5df" stroke-opacity=".72" stroke-width="2"/>
+
+  <!-- Two slots and toast, shown as a simple cutaway through the toaster top. -->
+  <path d="M178 101 Q178 91 191 91 H268 Q281 91 281 102 V114 H178 Z"
+        fill="#27333a" fill-opacity=".72" stroke="#fff0cc" stroke-width="2"/>
+  <path d="M322 101 Q322 91 335 91 H412 Q425 91 425 102 V114 H322 Z"
+        fill="#27333a" fill-opacity=".72" stroke="#fff0cc" stroke-width="2"/>
+  <path d="M201 99 Q201 95 207 95 H254 Q259 95 259 100 V139 H201 Z"
+        fill="#e9b46b" fill-opacity=".78" stroke="#fff0cc" stroke-width="2"/>
+  <path d="M345 99 Q345 95 351 95 H398 Q403 95 403 100 V139 H345 Z"
+        fill="#e9b46b" fill-opacity=".78" stroke="#fff0cc" stroke-width="2"/>
+
+  <!-- Live element: warm halo plus the folded Nichrome path visible through the cutaway. -->
+  <path d="M190 168 C164 177 164 192 190 201 S216 225 190 234 S164 258 190 267 S216 289 190 298"
+        stroke="#ed7457" stroke-opacity=".32" stroke-width="22" stroke-linecap="round"/>
+  <path class="heat-core" d="M190 168 C164 177 164 192 190 201 S216 225 190 234 S164 258 190 267 S216 289 190 298"
+        stroke="#ffb84d" stroke-width="8" stroke-linecap="round"/>
+  <path d="M190 168 C164 177 164 192 190 201 S216 225 190 234 S164 258 190 267 S216 289 190 298"
+        stroke="#fff0a8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M274 168 C248 177 248 192 274 201 S300 225 274 234 S248 258 274 267 S300 289 274 298"
+        stroke="#ed7457" stroke-opacity=".32" stroke-width="22" stroke-linecap="round"/>
+  <path class="heat-core" d="M274 168 C248 177 248 192 274 201 S300 225 274 234 S248 258 274 267 S300 289 274 298"
+        stroke="#ffb84d" stroke-width="8" stroke-linecap="round"/>
+  <path d="M274 168 C248 177 248 192 274 201 S300 225 274 234 S248 258 274 267 S300 289 274 298"
+        stroke="#fff0a8" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Thermal radiation crosses the air gap toward the bread; no misleading hot-air plume. -->
+  <g class="heat-flow" stroke="#f8cc4b" stroke-width="3.5" stroke-linecap="round" opacity=".92">
+    <path d="M300 180 Q330 165 355 180 T410 180"/>
+    <path d="M300 212 Q330 197 355 212 T410 212"/>
+    <path d="M300 244 Q330 229 355 244 T410 244"/>
+    <path d="M300 276 Q330 261 355 276 T410 276"/>
+  </g>
+  <path d="M140 336 H474" stroke="#fff5df" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+  <path d="M201 145 V159 M274 145 V159" stroke="#fff0cc" stroke-opacity=".85" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="468" cy="195" r="5" fill="#f8cc4b"/>
+  <path d="M468 195 H492" stroke="#f8cc4b" stroke-width="2" stroke-linecap="round"/>
+</svg>

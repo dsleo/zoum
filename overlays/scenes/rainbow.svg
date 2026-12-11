@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-labelledby="title desc">
+<title id="title">Où chercher un arc-en-ciel ?</title><desc id="desc">Schéma de position, sans échelle : le Soleil derrière une personne, les gouttes devant elle. De la lumière solaire atteint les gouttes et une partie revient vers ses yeux.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ad7a19"/></marker><marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#294f9f"/></marker></defs>
+<rect width="640" height="330" rx="20" fill="#f2eadc"/><path d="M20 276H620" stroke="#c2b39a" stroke-width="3"/>
+<circle cx="80" cy="80" r="35" fill="#e8b949"/><g stroke="#bf8b24" stroke-width="4" stroke-linecap="round"><path d="M80 24V10M80 136V150M24 80H10M136 80H150M40 40L30 30M120 40L130 30M40 120L30 130"/></g>
+<circle cx="265" cy="179" r="18" fill="#294f9f"/><path d="M265 201V241M265 212L292 221M265 241L249 271M265 241L282 271" stroke="#294f9f" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="275" cy="176" r="3" fill="#fff8eb"/>
+<g fill="#76a2b6" stroke="#426b84" stroke-width="2"><path d="M520 80Q492 122 520 126Q548 122 520 80Z"/><path d="M560 146Q532 188 560 192Q588 188 560 146Z"/><path d="M500 205Q472 247 500 251Q528 247 500 205Z"/></g>
+<path d="M151 89L497 108" fill="none" stroke="#ad7a19" stroke-width="4" marker-end="url(#arrow)"/><path d="M504 119L292 173" fill="none" stroke="#294f9f" stroke-width="3" marker-end="url(#blue)"/>
+<g font-family="sans-serif" fill="#292620" text-anchor="middle"><text x="80" y="307" font-size="20">Soleil derrière</text><text x="265" y="307" font-size="20">Vous</text><text x="530" y="307" font-size="20">Gouttes devant</text><text x="317" y="72" font-size="17">Lumière vers les gouttes</text><text x="400" y="183" font-size="16" fill="#294f9f">Une partie revient vers l’œil</text></g>
+</svg>

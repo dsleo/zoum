@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <title>Une découverte, cinq âges — Aperçu visuel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f1e7;
+        --sheet: #fffaf0;
+        --ink: #292620;
+        --muted: #6a6255;
+        --blue: #315cba;
+        --coral: #e76f51;
+        --yellow: #e8b949;
+        --green: #4d8a68;
+        --line: #dfd1b9;
+        --body: "Outfit", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 2% 2%, rgba(232, 185, 73, .13), transparent 28rem),
+          var(--paper);
+        color: var(--ink);
+        font-family: var(--body);
+      }
+
+      .board { max-width: 1780px; margin: 0 auto; padding: 38px clamp(18px, 3vw, 52px) 48px; }
+      .board-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 28px; }
+      .eyebrow { margin: 0 0 8px; color: var(--blue); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+      h1 { margin: 0; max-width: 760px; font-size: clamp(32px, 4vw, 54px); line-height: .98; letter-spacing: -.045em; }
+      .board-intro { max-width: 420px; margin: 0 0 2px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+      .age-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start; }
+      .age-column { min-width: 0; }
+      .age-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 34px; margin: 0 4px 9px; }
+      .age-heading h2 { margin: 0; font-size: 17px; font-weight: 700; }
+      .age-heading span { color: var(--muted); font-size: 11px; }
+      .phone {
+        --radius: 22px;
+        --accent: var(--coral);
+        --wash: #fff1ca;
+        --deco: .7;
+        --detail: 0;
+        --control: 44px;
+        --display: 20px;
+        --surface-border: 2px;
+        --screen-surface: #f3ead9;
+        --camera-sky: linear-gradient(180deg, #6ea3d0 0%, #b3c9cf 46%, #efbb87 100%);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 565px;
+        padding: 8px;
+        overflow: hidden;
+        border: 2px solid rgba(69, 58, 39, .14);
+        border-radius: 30px;
+        background: #e8dfce;
+        box-shadow: 0 12px 30px rgba(66, 54, 35, .10);
+        transition: border-radius 320ms ease, box-shadow 320ms ease;
+      }
+      .phone::before, .phone::after { content: ""; position: absolute; z-index: 0; pointer-events: none; opacity: var(--deco); transition: opacity 320ms ease, transform 320ms ease; }
+      .phone::before { width: 100px; height: 100px; top: 135px; right: -54px; border-radius: 45% 55% 60% 40%; background: var(--yellow); transform: rotate(22deg); }
+      .phone::after { width: 72px; height: 60px; left: -40px; bottom: 102px; border-radius: 52% 48% 42% 58%; background: var(--blue); transform: rotate(-20deg); }
+      .phone-inner { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; border-radius: calc(var(--radius) - 6px); background: var(--screen-surface); }
+      .camera { position: relative; flex: 1 1 54%; min-height: 220px; overflow: hidden; background: var(--camera-sky); }
+      .camera::before { content: ""; position: absolute; inset: auto -12% -2% -8%; height: 36%; border-radius: 48% 52% 0 0; background: rgba(235, 222, 198, .78); }
+      .steam { position: absolute; top: 18%; left: 49%; width: 3px; height: 74px; border-radius: 50%; background: rgba(255,255,255,.82); transform: rotate(8deg); box-shadow: -20px 11px 0 -1px rgba(255,255,255,.72), 18px -5px 0 -1px rgba(255,255,255,.64); }
+      .kettle { position: absolute; left: 50%; bottom: 17%; width: 105px; height: 92px; border: 3px solid rgba(255,255,255,.72); border-radius: 46% 46% 24% 24%; background: linear-gradient(135deg, #e0e7e2, #9fb3bb); transform: translateX(-50%); box-shadow: inset -11px -6px 0 rgba(79,98,108,.14), 0 8px 0 rgba(54,73,81,.16); }
+      .kettle::before { content: ""; position: absolute; right: -28px; top: 17px; width: 29px; height: 42px; border: 4px solid rgba(255,255,255,.8); border-left: 0; border-radius: 0 24px 24px 0; }
+      .kettle::after { content: ""; position: absolute; left: 34px; top: -11px; width: 34px; height: 12px; border-radius: 10px 10px 0 0; background: #7e969f; }
+      .camera-top { position: absolute; z-index: 2; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; }
+      .live { padding: 5px 8px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; background: rgba(31,40,44,.32); color: white; font-family: var(--mono); font-size: 9px; }
+      .age-chip { padding: 6px 9px; border-radius: 999px; background: var(--sheet); color: var(--ink); font-size: 10px; font-weight: 700; }
+      .focus { position: absolute; z-index: 1; left: 50%; top: 48%; width: 76px; height: 76px; border: var(--surface-border) solid rgba(232,185,73,.98); border-radius: calc(var(--radius) * .75); transform: translate(-50%, -50%); box-shadow: 0 0 0 5px rgba(255,250,240,.42); transition: border-radius 320ms ease, width 320ms ease, height 320ms ease; }
+      .focus::before, .focus::after { content: ""; position: absolute; background: rgba(255,250,240,.9); }
+      .focus::before { top: 50%; left: 22%; right: 22%; height: 1px; }
+      .focus::after { left: 50%; top: 22%; bottom: 22%; width: 1px; }
+      .flow { position: absolute; z-index: 2; left: 54%; top: 31%; width: 3px; height: 76px; border-radius: 99px; background: var(--accent); opacity: .9; transform: rotate(12deg); box-shadow: -15px 9px 0 -1px var(--yellow), 14px 5px 0 -1px var(--green); }
+      .callout { position: absolute; z-index: 3; right: 8px; top: 45%; max-width: 92px; padding: 6px 8px; border: 1px solid white; border-radius: calc(var(--radius) * .65); background: var(--blue); color: white; font-size: 9px; font-weight: 600; line-height: 1.15; box-shadow: 0 3px 0 rgba(41,38,32,.2); }
+      .sheet { position: relative; flex: 0 0 47%; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 8px; border: var(--surface-border) solid var(--sheet-edge, var(--line)); border-radius: var(--radius) var(--radius) 17px 17px; background: var(--sheet); transform: translateY(-12px); box-shadow: 0 -6px 0 rgba(41,38,32,.08); transition: border-radius 320ms ease, padding 320ms ease, gap 320ms ease; }
+      .object-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; }
+      .object-tag { padding: 4px 7px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-weight: 700; }
+      .spark { display: grid; gap: 5px; padding: 9px; border: 1px solid var(--line); border-radius: calc(var(--radius) * .72); background: var(--wash); transition: padding 320ms ease, border-radius 320ms ease; }
+      .spark-label { color: var(--blue); font-family: var(--mono); font-size: 8px; letter-spacing: .06em; text-transform: uppercase; }
+      .question { margin: 0; color: var(--ink); font-size: var(--display); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; transition: font-size 320ms ease; }
+      .answer { display: none; color: var(--muted); font-size: 9px; line-height: 1.3; }
+      .reveal { display: flex; align-items: center; justify-content: center; min-height: var(--control); border: 0; border-radius: calc(var(--radius) * .68); background: var(--accent); color: white; font-family: var(--body); font-size: 10px; font-weight: 700; box-shadow: 0 3px 0 rgba(41,38,32,.16); }
+      .tabs { display: flex; justify-content: space-around; align-items: center; gap: 3px; margin-top: auto; padding-top: 5px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8px; }
+      .tabs span { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .tab-dot { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+      .caption { margin: 0 3px 11px; min-height: 32px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+      /* The copy and interaction stay fixed; each profile gets a clearly different art direction. */
+      .age-57 .phone { --radius: 30px; --accent: var(--coral); --wash: #fff0bc; --deco: 1; --control: 48px; --display: 21px; --surface-border: 3px; --screen-surface: #f2dfb6; }
+      .age-57 .phone-inner { box-shadow: inset 0 0 0 5px rgba(255,250,240,.62); }
+      .age-57 .camera { background: linear-gradient(180deg, #79b4dd 0%, #b7d5ce 50%, #f6c37f 100%); }
+      .age-57 .camera::before { height: 40%; background: #f4dcaa; border-radius: 58% 42% 0 0; }
+      .age-57 .kettle { background: linear-gradient(135deg, #f8d671, #e7b949); border: 4px solid #fff9e9; border-radius: 42% 42% 22% 22%; box-shadow: 0 8px 0 #cb9a3e; }
+      .age-57 .focus { width: 92px; height: 92px; border-radius: 50%; border-width: 4px; box-shadow: 0 0 0 7px rgba(255,250,240,.65); }
+      .age-57 .flow { width: 5px; height: 90px; box-shadow: -19px 10px 0 -1px var(--yellow), 19px 7px 0 -1px var(--coral); }
+      .age-57 .callout { right: 6px; top: 42%; padding: 8px 10px; border: 2px solid white; border-radius: 17px; background: var(--coral); font-size: 10px; box-shadow: 0 5px 0 #bd5038; }
+      .age-57 .sheet { margin: 0 3px; border-radius: 28px 28px 18px 18px; box-shadow: 0 -5px 0 rgba(255,250,240,.72); }
+      .age-57 .spark { border: 0; border-radius: 21px; background: #fff0bc; box-shadow: inset 0 -3px 0 rgba(211,166,63,.18); }
+      .age-57 .question { font-weight: 800; }
+      .age-57 .reveal { border-radius: 18px; box-shadow: 0 5px 0 #bd5038; }
+      .age-57 .tabs { color: var(--blue); }
+
+      .age-810 .phone { --radius: 24px; --accent: var(--coral); --wash: #fff8e9; --deco: .92; --control: 46px; --display: 20px; --surface-border: 2px; --screen-surface: #f4eddd; }
+      .age-810 .phone::before { width: 88px; height: 88px; top: 150px; right: -24px; border: 6px solid rgba(255,250,240,.78); background: var(--yellow); }
+      .age-810 .phone::after { width: 48px; height: 110px; left: -20px; bottom: 95px; border-radius: 24px; background: var(--coral); transform: rotate(12deg); }
+      .age-810 .camera { background: linear-gradient(180deg, #6ca9d4, #c0d0c8 57%, #eed0a3); }
+      .age-810 .focus { border-style: dashed; border-width: 2.5px; border-radius: 19px; box-shadow: 0 0 0 4px rgba(255,250,240,.55); }
+      .age-810 .callout { border: 2px solid #fffaf0; background: var(--blue); border-radius: 6px; box-shadow: 3px 3px 0 var(--yellow); }
+      .age-810 .callout::before { content: "1"; position: absolute; left: -12px; top: -12px; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid white; border-radius: 50%; background: var(--yellow); color: var(--ink); }
+      .age-810 .spark { background: #fffaf0; border-style: dashed; }
+      .age-810 .tabs { border-top-style: dashed; }
+
+      .age-1113 .phone { --radius: 16px; --accent: var(--blue); --wash: #fffaf0; --deco: .08; --control: 44px; --display: 19px; --surface-border: 1px; --screen-surface: #fffaf0; padding: 5px; border: 1px solid #c9c0b2; border-radius: 20px; background: #eee8dd; box-shadow: 0 16px 34px rgba(50,43,33,.12); }
+      .age-1113 .phone::before, .age-1113 .phone::after { display: none; }
+      .age-1113 .phone-inner { border-radius: 15px; background: #fffaf0; }
+      .age-1113 .camera { background: linear-gradient(180deg, #7199af 0%, #c3d0cb 52%, #e8c79e 100%); }
+      .age-1113 .kettle { border-color: rgba(255,255,255,.9); box-shadow: inset -11px -6px 0 rgba(79,98,108,.08), 0 4px 0 rgba(54,73,81,.12); }
+      .age-1113 .focus { width: 70px; height: 70px; border-radius: 10px; border: 1px solid white; box-shadow: none; }
+      .age-1113 .flow { width: 2px; height: 60px; background: var(--blue); box-shadow: -10px 6px 0 -1px var(--coral), 10px 5px 0 -1px var(--yellow); }
+      .age-1113 .callout { border: 0; border-bottom: 1px solid white; border-radius: 0; background: rgba(49,92,186,.88); box-shadow: none; font-size: 9px; }
+      .age-1113 .sheet { border-radius: 16px 16px 10px 10px; box-shadow: none; }
+      .age-1113 .spark { border: 0; border-top: 1px solid var(--blue); border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 10px 3px; }
+      .age-1113 .question { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: -.02em; }
+      .age-1113 .reveal { border-radius: 8px; box-shadow: none; }
+      .age-1113 .tabs { font-size: 8px; }
+
+      .age-hs .phone { --radius: 8px; --accent: var(--blue); --wash: #f7f9fa; --deco: 0; --control: 42px; --display: 18px; --surface-border: 1px; --screen-surface: #f8fafb; padding: 4px; border: 1px solid #aeb9c4; border-radius: 13px; background: #dce5eb; box-shadow: 0 12px 28px rgba(38,59,76,.13); }
+      .age-hs .phone::before, .age-hs .phone::after { display: none; }
+      .age-hs .phone-inner { border-radius: 7px; background: #f8fafb; }
+      .age-hs .camera { background: linear-gradient(180deg, #718da2 0%, #bbc9ce 54%, #dec8a8 100%); }
+      .age-hs .camera::after { content: ""; position: absolute; inset: 0; z-index: 1; opacity: .34; background-image: linear-gradient(rgba(255,255,255,.58) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.58) 1px, transparent 1px); background-size: 23px 23px; mask-image: linear-gradient(90deg, transparent, black); }
+      .age-hs .focus { width: 82px; height: 82px; border: 1px solid white; border-radius: 0; box-shadow: none; }
+      .age-hs .focus::before, .age-hs .focus::after { display: none; }
+      .age-hs .flow { width: 1px; height: 70px; background: var(--blue); box-shadow: -14px 5px 0 var(--blue), 14px 5px 0 var(--blue); }
+      .age-hs .callout { border: 1px solid white; border-radius: 2px; background: #f7f9fa; color: #233d56; font-family: var(--mono); font-size: 8px; box-shadow: none; }
+      .age-hs .sheet { border-radius: 8px; box-shadow: none; }
+      .age-hs .spark { border: 1px solid #bac8d4; border-radius: 4px; background: transparent; }
+      .age-hs .spark-label, .age-hs .object-line { font-family: var(--mono); }
+      .age-hs .reveal { border-radius: 3px; box-shadow: none; }
+      .age-hs .tabs { font-family: var(--mono); font-size: 7px; }
+
+      .age-uni .phone { --radius: 6px; --accent: #4d8a82; --wash: #f2f1e9; --deco: 0; --control: 40px; --display: 17px; --surface-border: 1px; --screen-surface: #f4f1e8; padding: 5px; border: 1px solid #303b40; border-radius: 10px; background: #20292e; box-shadow: 0 14px 30px rgba(28,38,43,.2); }
+      .age-uni .phone::before, .age-uni .phone::after { display: none; }
+      .age-uni .phone-inner { border-radius: 4px; background: #f4f1e8; }
+      .age-uni .camera { background: linear-gradient(180deg, #26353b 0%, #4f666b 52%, #8a806e 100%); }
+      .age-uni .camera::before { background: rgba(36,48,49,.62); }
+      .age-uni .kettle { border-color: rgba(239,236,218,.75); background: linear-gradient(135deg, #cad0c8, #72888a); box-shadow: none; }
+      .age-uni .focus { width: 80px; height: 80px; border: 1px solid rgba(241,238,220,.76); border-radius: 0; box-shadow: none; }
+      .age-uni .focus::before { top: 50%; left: -8px; right: -8px; height: 1px; background: rgba(241,238,220,.72); }
+      .age-uni .focus::after { left: 50%; top: -8px; bottom: -8px; width: 1px; background: rgba(241,238,220,.72); }
+      .age-uni .flow { width: 1px; height: 62px; background: #76b5a5; box-shadow: -8px 4px 0 #76b5a5, 8px 4px 0 #76b5a5; }
+      .age-uni .callout { border: 1px solid #8cc2b4; border-radius: 2px; background: rgba(28,41,43,.88); color: #dce9df; font-family: var(--mono); font-size: 8px; box-shadow: none; }
+      .age-uni .sheet { border-radius: 5px; box-shadow: none; }
+      .age-uni .spark { border: 0; border-left: 2px solid #4d8a82; border-radius: 0; background: transparent; }
+      .age-uni .question { font-family: "Fraunces", Georgia, serif; font-weight: 500; letter-spacing: -.01em; }
+      .age-uni .object-line, .age-uni .spark-label, .age-uni .tabs { font-family: var(--mono); }
+      .age-uni .object-tag { border-radius: 2px; background: #e4ebe2; }
+      .age-uni .reveal { border-radius: 2px; box-shadow: none; }
+      .age-uni .tabs { font-size: 7px; }
+
+      @media (max-width: 1250px) {
+        .board { padding-left: 22px; padding-right: 22px; }
+        .age-grid { grid-template-columns: repeat(5, minmax(208px, 1fr)); overflow-x: auto; padding: 0 0 20px; scroll-snap-type: x mandatory; }
+        .age-column { scroll-snap-align: start; }
+        .board-head { align-items: start; flex-direction: column; gap: 12px; }
+        .board-intro { max-width: 680px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="board">
+      <header class="board-head">
+        <div>
+          <p class="eyebrow">Aperçu de direction · Une même découverte</p>
+          <h1>Un écran, cinq traitements visuels.</h1>
+        </div>
+        <p class="board-intro">Le texte, les commandes et la structure sont identiques dans les cinq vues. Seule la direction visuelle évolue : matière, composition, typographie et dessin des annotations.</p>
+      </header>
+
+      <section class="age-grid" aria-label="Comparaison de l’écran selon les profils d’âge">
+        <article class="age-column age-57">
+          <header class="age-heading"><h2>5–7 ans</h2><span>Pop-up en papier</span></header>
+          <div class="phone"><div class="phone-inner">
+            <div class="camera"><div class="camera-top"><span class="live">● CAMÉRA ACTIVE</span><span class="age-chip">5–7</span></div><div class="steam"></div><div class="kettle"></div><div class="focus"></div><div class="flow"></div><div class="callout">Air chaud</div></div>
+            <section class="sheet"><div class="object-line"><span class="object-tag">Bouilloire</span><span>1 sur 3</span></div><div class="spark"><span class="spark-label">Question</span><h3 class="question">Pourquoi la vapeur monte-t-elle ?</h3><span class="answer">L’air chaud part vers le haut.</span></div><button class="reveal">Voir la réponse</button><nav class="tabs"><span><i class="tab-dot"></i>Comment</span><span>✦ Fait marquant</span><span>Plus</span></nav></section>
+          </div></div>
+          <p class="caption">Découpages généreux, ombres de papier et annotations en aplats.</p>
+        </article>
+
+        <article class="age-column age-810">
+          <header class="age-heading"><h2>8–10 ans</h2><span>Planche à manipuler</span></header>
+          <div class="phone"><div class="phone-inner">
+            <div class="camera"><div class="camera-top"><span class="live">● CAMÉRA ACTIVE</span><span class="age-chip">8–10</span></div><div class="steam"></div><div class="kettle"></div><div class="focus"></div><div class="flow"></div><div class="callout">Air chaud</div></div>
+            <section class="sheet"><div class="object-line"><span class="object-tag">Bouilloire</span><span>1 sur 3</span></div><div class="spark"><span class="spark-label">Question</span><h3 class="question">Pourquoi la vapeur monte-t-elle ?</h3><span class="answer">L’air chaud part vers le haut.</span></div><button class="reveal">Voir la réponse</button><nav class="tabs"><span><i class="tab-dot"></i>Comment</span><span>✦ Fait marquant</span><span>Plus</span></nav></section>
+          </div></div>
+          <p class="caption">La même matière gagne une grille, des repères et des détails à découvrir.</p>
+        </article>
+
+        <article class="age-column age-1113">
+          <header class="age-heading"><h2>11–13 ans</h2><span>Atlas éditorial</span></header>
+          <div class="phone"><div class="phone-inner">
+            <div class="camera"><div class="camera-top"><span class="live">● CAMÉRA ACTIVE</span><span class="age-chip">11–13</span></div><div class="steam"></div><div class="kettle"></div><div class="focus"></div><div class="flow"></div><div class="callout">Air chaud</div></div>
+            <section class="sheet"><div class="object-line"><span class="object-tag">Bouilloire</span><span>1 sur 3</span></div><div class="spark"><span class="spark-label">Question</span><h3 class="question">Pourquoi la vapeur monte-t-elle ?</h3><span class="answer">L’air chaud part vers le haut.</span></div><button class="reveal">Voir la réponse</button><nav class="tabs"><span><i class="tab-dot"></i>Comment</span><span>✦ Fait marquant</span><span>Plus</span></nav></section>
+          </div></div>
+          <p class="caption">Composition de carnet de terrain, sérif expressive et traits fins.</p>
+        </article>
+
+        <article class="age-column age-hs">
+          <header class="age-heading"><h2>Lycée</h2><span>Planche technique</span></header>
+          <div class="phone"><div class="phone-inner">
+            <div class="camera"><div class="camera-top"><span class="live">● CAMÉRA ACTIVE</span><span class="age-chip">LYCÉE</span></div><div class="steam"></div><div class="kettle"></div><div class="focus"></div><div class="flow"></div><div class="callout">Air chaud</div></div>
+            <section class="sheet"><div class="object-line"><span class="object-tag">Bouilloire</span><span>1 sur 3</span></div><div class="spark"><span class="spark-label">Question</span><h3 class="question">Pourquoi la vapeur monte-t-elle ?</h3><span class="answer">L’air chaud part vers le haut.</span></div><button class="reveal">Voir la réponse</button><nav class="tabs"><span><i class="tab-dot"></i>Comment</span><span>✦ Fait marquant</span><span>Plus</span></nav></section>
+          </div></div>
+          <p class="caption">Grille, encre bleue et contours calibrés pour les composants.</p>
+        </article>
+
+        <article class="age-column age-uni">
+          <header class="age-heading"><h2>Université</h2><span>Instrument optique</span></header>
+          <div class="phone"><div class="phone-inner">
+            <div class="camera"><div class="camera-top"><span class="live">● CAMÉRA ACTIVE</span><span class="age-chip">UNIVERSITÉ</span></div><div class="steam"></div><div class="kettle"></div><div class="focus"></div><div class="flow"></div><div class="callout">Air chaud</div></div>
+            <section class="sheet"><div class="object-line"><span class="object-tag">Bouilloire</span><span>1 sur 3</span></div><div class="spark"><span class="spark-label">Question</span><h3 class="question">Pourquoi la vapeur monte-t-elle ?</h3><span class="answer">L’air chaud part vers le haut.</span></div><button class="reveal">Voir la réponse</button><nav class="tabs"><span><i class="tab-dot"></i>Comment</span><span>✦ Fait marquant</span><span>Plus</span></nav></section>
+          </div></div>
+          <p class="caption">Viseur sombre, reticule fin et accents optiques mesurés.</p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

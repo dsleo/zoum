@@ -19,7 +19,6 @@ import {
   padNormalizedBox,
   passesDetectionGuard
 } from "./pipeline.ts";
-import { detectLiveSkyFromCanvas } from "./skyDetector.ts";
 
 export interface VisionStatus {
   stage: "stage1" | "stage2";
@@ -35,7 +34,7 @@ export interface VisionStatus {
  * - Benchmarked directly on real kitchen photography: `int8` + WebGL `GPU` delegate fails/stalls (6.7s, 0 detections),
  *   and `fp16` + `GPU` suffers a 6s cold WebGL shader compile freeze & iOS Safari video-texture bugs.
  * - `lite0_int8` + `CPU` (XNNPACK SIMD) initializes cleanly with 117ms cold frame / ~95ms warm frames,
- *   4.4 MB cached locally in Service Worker, and 100% iOS Safari / Android Chrome reliability.
+ *   4.4 MB cached locally in Service Worker, and requires validation on supported iOS Safari / Android Chrome devices.
  */
 export class VisionEngine {
   private detector: ObjectDetector | null = null;
@@ -155,6 +154,7 @@ export class VisionEngine {
     filteredByAgeCount: number;
     latencyMs: number;
   }> {
+    const totalStart = performance.now();
     const detector = await this.ensureDetector();
     const srcW =
       source instanceof HTMLVideoElement
@@ -231,7 +231,7 @@ export class VisionEngine {
       rawLabels.push(`${label} ${Math.round(score * 100)}%`);
 
       const mapped = mapDetectorLabelToOntology(label, stage1Objects);
-      if (!mapped) continue;
+      if (!mapped || mapped.continuous_detection === false) continue;
 
       const rawNorm: NormalizedBox = {
         x: Math.max(0, Math.min(1, bbox.originX / dstW)),
@@ -261,30 +261,18 @@ export class VisionEngine {
       detections.push({
         rawLabel: label,
         ontologyObject: mapped.object,
-        displayName: mapped.display_name,
+        displayName: mapped.requires_confirmation ? mapped.detection_name ?? mapped.display_name : mapped.display_name,
         score,
         box: projected
       });
     }
 
-    // Live Sky / Sunset atmospheric pixel-band detector (~1 ms, zero extra ML model)
-    if (!isContainPhoto) {
-      const skyHit = detectLiveSkyFromCanvas(
-        this.frameCtx,
-        dstW,
-        dstH,
-        stage1Objects,
-        maxAge
-      );
-      if (skyHit.filteredByAge) {
-        filteredByAgeCount += 1;
-      } else if (skyHit.detection) {
-        detections.push(skyHit.detection);
-      }
-    }
+    // Sky/sunset pixel-band detection is intentionally disabled in the live path:
+    // smooth blue indoor ceilings were frequently misclassified as sky. Re-enable
+    // only after it has a semantic signal and passes real indoor/outdoor validation.
 
     this.lastRawLabels = rawLabels;
-    return { detections, rawLabels, filteredByAgeCount, latencyMs };
+    return { detections, rawLabels, filteredByAgeCount, latencyMs: Math.round(performance.now() - totalStart) };
   }
 
   /**
@@ -293,9 +281,10 @@ export class VisionEngine {
   public async matchTapAnywhere(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     sourceCrop: NormalizedBox,
-    maxAge: number
+    maxAge: number,
+    allowedObjectIds?: readonly string[]
   ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
-    return this.clipMatcher.matchTapAnywhere(source, sourceCrop, maxAge);
+    return this.clipMatcher.matchTapAnywhere(source, sourceCrop, maxAge, allowedObjectIds);
   }
 
   public async classifyStage2Crop(

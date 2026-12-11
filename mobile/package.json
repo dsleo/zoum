@@ -3,23 +3,29 @@
   "private": true,
   "version": "4.0.0",
   "type": "module",
-  "description": "Mobile-first camera-capture science explainer with MediaPipe EfficientDet-Lite0 (14+ COCO classes), live Sky detector, precompiled MobileCLIP-S0 Tap-Anywhere & Stage 2 Crop Matcher, Age-First mode, and Live Box-Locked AR.",
+  "description": "Shared child-and-adult science exploration: 37 objects, 45 lessons, five age tiers, local camera and tap recognition, schematic 2D AR.",
   "scripts": {
-    "dev": "vite --host",
-    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "build": "npm run assets:verify && tsc --noEmit && vite build && node scripts/assets.mjs offline",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",
     "sync:mediapipe": "mkdir -p public/mediapipe && cp -R node_modules/@mediapipe/tasks-vision/wasm/* public/mediapipe/",
-    "sync:ort": "mkdir -p public/ort && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs public/ort/"
+    "sync:ort": "mkdir -p public/ort && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs public/ort/",
+    "assets:prepare": "uv run --group ml ../tools/prepare_mobile.py",
+    "assets:verify": "node scripts/assets.mjs verify",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/outfit": "^5.2.8",
     "@mediapipe/tasks-vision": "^0.10.21",
+    "katex": "^0.16.47",
     "onnxruntime-web": "^1.21.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "typescript": "^5.7.3",
     "vite": "^6.2.0",
-    "vitest": "^3.0.8"
+    "vitest": "^4.1.12"
   }
 }

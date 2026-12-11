@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" preserveAspectRatio="none" role="img" aria-labelledby="title desc">
+  <title id="title">Coupe pédagogique d’un four à micro-ondes</title>
+  <desc id="desc">Une assiette portant un bol de nourriture repose sur le plateau à l’intérieur de la cavité. Des ondes illustrées traversent l’espace et atteignent la nourriture.</desc>
+  <defs>
+    <linearGradient id="cavity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce7df"/><stop offset="1" stop-color="#cbd8d1"/></linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe3ce"/></linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="inside"><path d="M150 140 Q150 126 165 126 H633 Q648 126 648 141 V435 H150Z"/></clipPath>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#df7257"/></marker>
+  </defs>
+  <!-- appliance shell -->
+  <path d="M82 89 Q82 60 112 60 H789 Q818 60 818 89 V519 Q818 548 789 548 H112 Q82 548 82 519Z" fill="url(#door)" stroke="#315cba" stroke-width="6"/>
+  <path d="M99 103 Q99 79 124 79 H680 Q700 79 700 101 V500 Q700 523 678 523 H122 Q99 523 99 500Z" fill="#f7efdf" stroke="#5478c1" stroke-width="3"/>
+  <!-- dark rim around the cooking cavity -->
+  <path d="M132 118 Q132 104 148 104 H651 Q668 104 668 121 V458 H132Z" fill="#29455e"/>
+  <path d="M150 139 Q150 124 166 124 H633 Q649 124 649 140 V436 H150Z" fill="url(#cavity)" stroke="#315cba" stroke-width="2"/>
+  <!-- back, side and floor planes make the food visibly sit inside the cavity -->
+  <g clip-path="url(#inside)">
+    <path d="M150 139 H649 L619 171 H180Z" fill="#e9f0e7" stroke="#315cba" stroke-width="2"/>
+    <path d="M150 139 L180 171 V412 L150 436Z" fill="#c4d2cc" stroke="#315cba" stroke-width="2"/>
+    <path d="M180 171 H619 V412 H180Z" fill="#dbe7df" stroke="#315cba" stroke-width="2"/>
+    <path d="M180 412 H619 L649 436 H150Z" fill="#b9cbc3" stroke="#315cba" stroke-width="2"/>
+    <!-- microwave waves are behind the dish and food -->
+    <g fill="none" stroke="#d49b1d" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 12" opacity=".95">
+      <path d="M211 231 C230 207 249 207 268 231 S306 255 325 231 S363 207 382 231"/>
+      <path d="M413 218 C432 194 451 194 470 218 S508 242 527 218 S565 194 584 218"/>
+      <path d="M218 300 C237 276 256 276 275 300 S313 324 332 300"/>
+    </g>
+    <!-- glass turntable, centered on the cavity floor -->
+    <ellipse cx="398" cy="407" rx="164" ry="29" fill="#aabfc2" opacity=".42"/>
+    <ellipse cx="398" cy="397" rx="164" ry="29" fill="#fffaf0" stroke="#315cba" stroke-width="4"/>
+    <ellipse cx="398" cy="397" rx="143" ry="19" fill="none" stroke="#9caeaa" stroke-width="2"/>
+    <!-- shallow bowl and food are directly on the center of the plate -->
+    <path d="M328 342 Q398 326 468 342 L453 383 Q398 398 343 383Z" fill="#f4eddf" stroke="#315cba" stroke-width="3"/>
+    <ellipse cx="398" cy="341" rx="70" ry="22" fill="#fffaf0" stroke="#315cba" stroke-width="3"/>
+    <ellipse cx="398" cy="342" rx="53" ry="14" fill="#df7257"/>
+    <circle cx="376" cy="340" r="6" fill="#e8b949"/><circle cx="400" cy="336" r="6" fill="#4d8a68"/><circle cx="421" cy="343" r="6" fill="#e8b949"/>
+    <!-- one wave path terminates at the food to show energy entering it -->
+    <path d="M552 279 C530 257 509 257 488 279 S446 301 426 279" fill="none" stroke="#df7257" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path d="M555 275 C535 253 514 253 494 275 S454 297 434 275" fill="none" stroke="#f5a58d" stroke-width="13" opacity=".35" filter="url(#soft)"/>
+  </g>
+  <!-- control panel, separated from the food cavity -->
+  <path d="M724 110 Q724 96 739 96 H787 Q801 96 801 111 V492 Q801 507 787 507 H739 Q724 507 724 492Z" fill="#e8dfd1" stroke="#315cba" stroke-width="3"/>
+  <rect x="741" y="126" width="43" height="56" rx="8" fill="#29455e"/>
+  <circle cx="762" cy="229" r="20" fill="#fffaf0" stroke="#315cba" stroke-width="3"/><circle cx="762" cy="298" r="20" fill="#fffaf0" stroke="#315cba" stroke-width="3"/>
+  <path d="M751 373 H773 M751 395 H773 M751 417 H773" stroke="#315cba" stroke-width="4" stroke-linecap="round"/>
+  <!-- grounding feet -->
+  <path d="M129 548 V566 Q129 576 141 576 H205 V548 M690 548 V566 Q690 576 702 576 H763 V548" fill="#29455e"/>
+</svg>

@@ -90,6 +90,25 @@ describe("Precompiled MobileCLIP-S0 Embedding Ranking", () => {
     }
   });
 
+  it("never returns a tap-scan object outside the active phenomenon allowlist", () => {
+    const emb = new Float32Array([0.1, 0.9, 0, 0]);
+    const dec = rankStage1Embedding(emb, matrix, entries, 4, 99, {
+      allowedObjectIds: ["tea_kettle"]
+    });
+    // The strongest visual match is the unsupported microwave, so after it is
+    // removed from the candidate set the supported kettle cannot be fabricated.
+    expect(dec.kind).toBe("abstain");
+  });
+
+  it("keeps supported objects eligible while excluding stronger unsupported matches", () => {
+    const emb = new Float32Array([0.8, 0.9, 0, 0]);
+    const dec = rankStage1Embedding(emb, matrix, entries, 4, 99, {
+      allowedObjectIds: ["tea_kettle"]
+    });
+    expect(dec.kind).toBe("resolved");
+    if (dec.kind === "resolved") expect(dec.entry.object).toBe("tea_kettle");
+  });
+
   it("ranks Stage 2 multi-state candidates via temperature-scaled softmax", () => {
     const s2Entries: Stage2EmbeddingEntry[] = [
       {

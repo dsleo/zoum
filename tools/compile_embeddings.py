@@ -4,13 +4,14 @@ Precomputes L2-normalized Float32 embeddings for:
   1. dist/stage1_embeddings.bin + .json  (all ontology objects + negative background prompts)
   2. dist/stage2_embeddings.bin + .json  (all multi-state object visual states)
 
-Also stages the 11.8 MB vision-only ONNX model (`mobileclip_s0_vision_int8.onnx`)
+Also stages the FP16 vision-only ONNX model (`mobileclip_s0_vision_fp16.onnx`)
 into `mobile/public/models/` so ZERO text encoder runs on the user's phone.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -28,7 +29,8 @@ if str(REPO_ROOT) not in sys.path:
 from tools.build import build_repository
 
 HF_REPO = "Xenova/mobileclip_s0"
-HF_BASE = f"https://huggingface.co/{HF_REPO}/resolve/main"
+HF_REVISION = "757d59c9c6870a76a4b0306f05f5061bca15c39f"
+HF_BASE = f"https://huggingface.co/{HF_REPO}/resolve/{HF_REVISION}"
 CACHE_DIR = REPO_ROOT / ".cache" / "mobileclip_s0"
 
 # Calibrated negative/background classes so tapping an empty wall, floor, or face
@@ -43,14 +45,25 @@ NEGATIVE_BACKGROUND_PROMPTS: list[tuple[str, list[str]]] = [
 ]
 
 
+MODEL_HASHES = {
+    "tokenizer.json": "72ed5c96db5729294468543e4bc75fce14ca63f58e37300290189ba1c1e52b85",
+    "onnx/text_model_fp16.onnx": "2f74b7b3abd9f3a70dcc60115f627bbadb9534606ac841400f9841f49bf980cc",
+    "onnx/vision_model_fp16.onnx": "22b1d36ecc6837e8205aee05003440a25e1c1ee0c7e2945dbb9dd597211c59dc",
+}
+
+
 def _download_if_missing(rel_url: str, dst: Path) -> Path:
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if dst.exists() and dst.stat().st_size > 1000:
+    expected = MODEL_HASHES[rel_url]
+    if dst.exists() and hashlib.sha256(dst.read_bytes()).hexdigest() == expected:
         return dst
     url = f"{HF_BASE}/{rel_url}"
-    print(f"Downloading {url} -> {dst.relative_to(REPO_ROOT)} ...")
+    print(f"Downloading pinned asset {rel_url} ...")
     tmp = dst.with_suffix(dst.suffix + ".part")
     urllib.request.urlretrieve(url, tmp)
+    if hashlib.sha256(tmp.read_bytes()).hexdigest() != expected:
+        tmp.unlink()
+        raise RuntimeError(f"Checksum mismatch: {rel_url}")
     tmp.replace(dst)
     return dst
 
@@ -191,6 +204,8 @@ def compile_embeddings(root: Path = REPO_ROOT) -> None:
         json.dumps(
             {
                 "model": HF_REPO,
+                "revision": HF_REVISION,
+                "manifest_sha256": hashlib.sha256((dist_dir / "stage1_objects.json").read_bytes()).hexdigest(),
                 "dtype": "float32",
                 "dim": dim,
                 "count": len(s1_entries),
@@ -237,6 +252,8 @@ def compile_embeddings(root: Path = REPO_ROOT) -> None:
         json.dumps(
             {
                 "model": HF_REPO,
+                "revision": HF_REVISION,
+                "manifest_sha256": hashlib.sha256((dist_dir / "stage1_objects.json").read_bytes()).hexdigest(),
                 "dtype": "float32",
                 "dim": dim,
                 "count": len(s2_vectors),
@@ -269,7 +286,7 @@ def compile_embeddings(root: Path = REPO_ROOT) -> None:
 
 
 def verify_on_image(image_path: Path, root: Path = REPO_ROOT) -> None:
-    """Quick CLI verification of vision_model_int8.onnx against stage1_embeddings.bin."""
+    """Quick CLI verification of vision_model_fp16.onnx against stage1_embeddings.bin."""
     from PIL import Image
 
     vision_onnx = CACHE_DIR / "vision_model_fp16.onnx"

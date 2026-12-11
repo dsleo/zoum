@@ -29,7 +29,7 @@ export const AGE_PROFILES: ReadonlyArray<AgeProfile> = [
     label: "8–10 ans",
     shortLabel: "8–10",
     maxAge: 10,
-    tagline: "Ajoute frigo, ébullition, arcs-en-ciel, ciel & induction"
+    tagline: "Des causes expliquées avec des mots simples"
   },
   {
     tier: "age_11_13",
@@ -37,7 +37,7 @@ export const AGE_PROFILES: ReadonlyArray<AgeProfile> = [
     label: "11–13 ans",
     shortLabel: "11–13",
     maxAge: 13,
-    tagline: "Ajoute micro-ondes, bulles irisées & physique de la maison"
+    tagline: "Des modèles et des liens entre les phénomènes"
   },
   {
     tier: "high_school",
@@ -152,6 +152,11 @@ export interface ObservableIndexEntry {
 }
 
 export interface Stage1ObjectEntry {
+  continuous_detection?: boolean;
+  tap_to_scan?: boolean;
+  requires_confirmation?: boolean;
+  detection_name?: string;
+  recognition_review?: string;
   object: string;
   display_name: string;
   synonyms: string[];
@@ -232,6 +237,7 @@ export interface FrenchMechanismOverlay {
 }
 
 export interface FrenchBundle {
+  object_aliases?: Record<string, string[]>;
   schema_version: string;
   locale: string;
   domains: Record<string, string>;

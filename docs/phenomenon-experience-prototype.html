@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le grille-pain · Atelier des phénomènes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+  <style>
+    :root{--paper:#f4eddf;--sheet:#fffaf0;--ink:#282824;--muted:#6d6c63;--line:#ded3bf;--blue:#315cba;--coral:#df7257;--sun:#e8b949;--leaf:#4d8a68;--navy:#29455e;--shadow:0 18px 42px #43371913}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 "DM Sans",sans-serif}button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
+    .page{max-width:1320px;margin:auto;padding:20px clamp(16px,4vw,54px) 72px}.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 22px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.brand{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.prototype{padding:7px 11px;background:#fff8;border:1px solid var(--line);border-radius:999px;font-weight:700}
+    .hero{padding:38px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;align-items:end;gap:26px}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--leaf);font-weight:800}.hero h1{font:600 clamp(38px,6.2vw,76px)/.98 Fraunces,serif;letter-spacing:-.05em;max-width:760px;margin:12px 0 15px}.hero p{max-width:680px;color:#56564f;font-size:17px;margin:0}.hero-note{justify-self:end;max-width:300px;padding:18px 20px 19px;background:#f8e9de;border-radius:20px 20px 20px 5px;color:#67483d;font-size:13px}.hero-note strong{display:block;color:#9a4f3d;margin-bottom:4px}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,.75fr);gap:22px;align-items:start}.visual-column,.copy-column{min-width:0}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}.segmented{display:flex;gap:4px;background:#e8dfd1;padding:4px;border-radius:999px}.segmented button,.layer-controls button,.content-tabs button,.age-select button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-weight:700;font-size:12px}.segmented button[aria-pressed=true],.content-tabs button[aria-selected=true],.age-select button[aria-pressed=true]{background:var(--sheet);box-shadow:0 2px 6px #30251113}.scene-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+    .stage{position:relative;background:var(--sheet);border:1px solid #e6dccb;border-radius:28px;box-shadow:var(--shadow);overflow:hidden;min-height:450px;display:grid;place-items:center}.stage[data-mode=ar]{background:linear-gradient(145deg,#d9e0db,#e8e4d7 55%,#d1d8d1)}.stage[data-mode=ar]:before,.stage[data-mode=ar]:after{content:"";position:absolute;inset:23px;border:1.5px solid #315cba55;border-radius:18px;pointer-events:none}.stage[data-mode=ar]:after{inset:38px;border-style:dashed;border-color:#fffaf088}.stage-art{width:min(94%,710px);height:auto;position:relative;z-index:1;overflow:visible}.stage[data-mode=ar] .stage-art{filter:drop-shadow(0 10px 12px #24382720)}.stage-caption{position:absolute;z-index:2;left:19px;bottom:15px;padding:7px 10px;background:#fffaf0d9;border:1px solid #e6dccb;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#57584f}.stage[data-mode=ar] .stage-caption{color:#295c42}.ar-note{position:absolute;z-index:2;right:18px;bottom:15px;display:none;font-size:10px;font-weight:700;color:#274633;background:#e9f1e8dd;padding:7px 10px;border-radius:999px}.stage[data-mode=ar] .ar-note{display:block}
+    .object-shell{fill:#e9e1d3;stroke:#315cba;stroke-width:4}.inside{fill:#29455e;stroke:#20394f;stroke-width:3}.top-plane{fill:#f4eddf;stroke:#315cba;stroke-width:4}.slot{fill:#293f51}.bread{fill:#f1ce7b;stroke:#9b663b;stroke-width:3}.bread-crumb{fill:#d89955}.coil{fill:none;stroke:#e45f45;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.coil-core{fill:none;stroke:#ffd579;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1 12}.ray{fill:none;stroke:#e8b949;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:4 9;marker-end:url(#arrowGold)}.current{fill:none;stroke:#315cba;stroke-width:3.3;stroke-linecap:round;stroke-dasharray:2 8;marker-end:url(#arrowBlue)}.label-line{fill:none;stroke:#635f55;stroke-width:1.3}.label-dot{fill:#fffaf0;stroke:#315cba;stroke-width:2}.label-num{font:700 11px "DM Sans",sans-serif;fill:#315cba;text-anchor:middle;dominant-baseline:central}.label-text{font:700 12px "DM Sans",sans-serif;fill:#383a36}.coil-glow{filter:url(#warmGlow)}
+    .layer-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.layer-controls button{border:1px solid var(--line);background:#fffaf0;color:#50524e}.layer-controls button[aria-pressed=true]{border-color:#b9c9ee;background:#eaf0ff;color:#254caa}.layer-controls .swatch{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--coral)}.layer-controls button[data-layer-button=current] .swatch{background:var(--blue)}
+    .copy-column{background:var(--sheet);border:1px solid #e6dccb;border-radius:26px;padding:22px 23px 24px;box-shadow:var(--shadow)}.object-chip{display:inline-flex;align-items:center;gap:7px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#9c4c3a}.object-chip:before{content:"";width:8px;height:8px;background:var(--coral);border-radius:50%}.copy-column h2{font:600 24px/1.12 Fraunces,serif;letter-spacing:-.025em;margin:8px 0 18px}.content-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:18px;flex-wrap:wrap}.content-tabs button{font-size:11px;padding:7px 9px;color:#5f6058}.content-panel[hidden]{display:none}.prompt-intro,.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--leaf);font-weight:800;margin:0 0 10px}.prompts{list-style:none;padding:0;margin:0;counter-reset:q}.prompts li{counter-increment:q;position:relative;padding:11px 0 11px 38px;border-bottom:1px solid #eee6d9;font:500 17px/1.35 Fraunces,serif}.prompts li:before{content:counter(q,decimal-leading-zero);position:absolute;left:0;top:13px;font:700 10px "DM Sans",sans-serif;color:var(--coral);letter-spacing:.06em}.oneline{padding:17px 18px;background:#fff0d0;border-radius:16px;font:600 19px/1.35 Fraunces,serif}.age-select{display:flex;gap:4px;flex-wrap:wrap;background:#f1eadd;padding:4px;border-radius:999px;margin-bottom:14px}.age-select button{padding:7px 10px;font-size:10px}.explanation{font-size:15px;line-height:1.55}.explanation p{margin:0 0 12px}.math-box{margin-top:16px;padding:16px;background:#edf0fa;border-radius:16px}.math-head{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#3457a0;font-weight:800;margin:0 0 12px}.formula{font-size:18px;overflow-x:auto;padding:8px 0}.formula-note{font-size:12px;color:#565b69;margin:8px 0 0}.source-list{display:grid;gap:12px}.source{padding-bottom:11px;border-bottom:1px solid #eee6d9}.source strong{display:block;font-size:13px}.source span{display:block;color:var(--muted);font-size:11px;margin:3px 0 5px}.source a{font-size:12px;font-weight:700;text-decoration:none}.source .kind{display:inline-block;width:max-content;background:#e7edff;color:#37549b;font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:999px;margin:0 0 5px}
+    .graph-section{margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}.graph-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}.graph-head h2{font:600 clamp(28px,4vw,42px)/1 Fraunces,serif;letter-spacing:-.04em;margin:8px 0 0}.graph-head p{max-width:400px;color:var(--muted);font-size:13px;margin:0}.dual-graph{display:grid;grid-template-columns:1fr 118px 1.15fr;align-items:stretch;gap:12px}.graph-lane{padding:20px 20px 18px;background:var(--sheet);border:1px solid #e3d8c6;border-radius:24px}.lane-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:0 0 14px}.node-stack{display:grid;gap:8px}.node{position:relative;padding:12px 14px;border:1px solid #e7dece;border-radius:13px;background:#fffdf8}.node small{display:block;font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:3px}.node strong{font-size:13px}.node.object{border-color:#efc6b7;background:#fff6f0}.node.phenomenon{border-color:#efcf81;background:#fff6d8}.node.physics{border-color:#c5d1ef;background:#f3f5ff}.node.formula{border-style:dashed;color:#294a9e}.down{height:13px;text-align:center;color:#aaa08d;font-size:12px;line-height:1}.bridge{display:grid;place-items:center;position:relative}.bridge:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #b6a98e}.bridge-label{position:relative;z-index:1;text-align:center;background:var(--paper);padding:10px 8px;color:#776d59;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}.bridge-label span{display:block;color:var(--coral);font-size:20px;margin-bottom:3px}.graph-key{margin-top:14px;color:var(--muted);font-size:11px}.graph-key strong{color:var(--ink)}.footer{margin-top:32px;padding-top:15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:900px){.hero{grid-template-columns:1fr}.hero-note{justify-self:start;max-width:unset}.workspace{grid-template-columns:1fr}.copy-column{order:2}.visual-column{order:1}.dual-graph{grid-template-columns:1fr 72px 1.05fr}.stage{min-height:390px}}
+    @media(max-width:580px){.page{padding:14px 14px 44px}.hero{padding:28px 0 22px}.hero h1{font-size:46px}.stage{min-height:300px;border-radius:20px}.stage[data-mode=ar]:before{inset:12px}.stage[data-mode=ar]:after{inset:22px}.scene-head{align-items:flex-start;flex-direction:column}.copy-column{padding:18px}.dual-graph{grid-template-columns:1fr}.bridge{min-height:45px}.bridge:before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:2px dashed #b6a98e}.bridge-label{padding:8px 12px}.graph-head{display:block}.graph-head p{margin-top:10px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><div class="brand">✳ Atlas des mécanismes du quotidien</div><div class="prototype">Prototype · grille-pain</div></header>
+  <section class="hero">
+    <div><div class="eyebrow">Une observation · un phénomène · plusieurs profondeurs</div><h1>Comment le pain chauffe-t-il sans toucher le fil&nbsp;?</h1><p>Le grille-pain donne à voir deux idées ensemble : le courant chauffe un fil résistant, puis le fil transmet de l’énergie au pain à distance.</p></div>
+    <aside class="hero-note"><strong>Ce que la caméra sait</strong>Elle peut reconnaître un grille-pain et son emplacement. Elle ne sait pas, à elle seule, s’il est allumé : la lueur est une observation, pas une supposition.</aside>
+  </section>
+
+  <section class="workspace" aria-label="Fiche phénomène">
+    <div class="visual-column">
+      <div class="scene-head"><div class="segmented" role="group" aria-label="Mode d’illustration"><button data-mode="standalone" aria-pressed="true">Planche</button><button data-mode="ar" aria-pressed="false">Projection AR</button></div><div class="scene-label">Même dessin · deux usages</div></div>
+      <div class="stage" id="stage" data-mode="standalone">
+        <svg class="stage-art" viewBox="0 0 680 430" role="img" aria-labelledby="art-title art-desc">
+          <title id="art-title">Coupe illustrée d’un grille-pain</title><desc id="art-desc">Une résistance rougeoyante fait face à une tranche de pain. Des flèches ondulées montrent le transfert de chaleur à travers l’espace, sans contact.</desc>
+          <defs>
+            <filter id="warmGlow" x="-100%" y="-50%" width="300%" height="200%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#e8b949"/></marker>
+            <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#315cba"/></marker>
+          </defs>
+          <ellipse cx="339" cy="360" rx="208" ry="25" fill="#d9cfbd" opacity=".55"/>
+          <g aria-label="Grille-pain en coupe">
+            <path class="object-shell" d="M160 155 Q160 126 191 119 L474 119 Q509 126 516 157 L531 318 Q533 338 510 345 H170 Q147 338 149 318Z"/>
+            <path class="top-plane" d="M161 155 Q161 128 191 122 L474 122 Q503 128 514 155 L508 175 H166Z"/>
+            <path class="slot" d="M238 138 Q240 130 252 130 H324 Q335 131 337 138 L332 153 H235Z"/>
+            <path class="slot" d="M365 138 Q367 130 379 130 H451 Q462 131 464 138 L459 153 H362Z"/>
+            <path class="inside" d="M184 173 H482 V317 H184Z"/>
+            <path d="M191 180 H475 V310 H191Z" fill="#29455e" stroke="#6e8292" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <path class="bread" d="M314 181 Q313 169 326 166 H361 Q374 169 373 181 L368 294 H320Z"/>
+            <path class="bread-crumb" d="M322 187 Q343 177 365 187 L361 202 Q343 194 323 203Z" opacity=".72"/>
+            <path d="M321 285 Q345 277 369 285 L368 295 H320Z" fill="#d99a52" opacity=".9"/>
+            <g class="coil-glow" data-layer="heat">
+              <path class="coil" d="M264 183 C247 190 281 197 264 204 C247 211 281 218 264 225 C247 232 281 239 264 246 C247 253 281 260 264 267 C247 274 281 281 264 288"/>
+              <path class="coil-core" d="M264 183 C247 190 281 197 264 204 C247 211 281 218 264 225 C247 232 281 239 264 246 C247 253 281 260 264 267 C247 274 281 281 264 288"/>
+              <path class="coil" d="M422 183 C405 190 439 197 422 204 C405 211 439 218 422 225 C405 232 439 239 422 246 C405 253 439 260 422 267 C405 274 439 281 422 288"/>
+              <path class="coil-core" d="M422 183 C405 190 439 197 422 204 C405 211 439 218 422 225 C405 232 439 239 422 246 C405 253 439 260 422 267 C405 274 439 281 422 288"/>
+            </g>
+            <g data-layer="radiation">
+              <path class="ray" d="M287 202 Q300 192 314 202"/><path class="ray" d="M285 231 Q301 220 314 231"/><path class="ray" d="M285 261 Q301 250 314 261"/>
+              <path class="ray" d="M400 202 Q387 192 374 202"/><path class="ray" d="M400 231 Q387 220 374 231"/><path class="ray" d="M400 261 Q387 250 374 261"/>
+            </g>
+            <path d="M155 230 H137 V281 H156" fill="none" stroke="#315cba" stroke-width="7" stroke-linecap="round"/>
+            <path d="M525 230 H543 V281 H526" fill="none" stroke="#315cba" stroke-width="7" stroke-linecap="round"/>
+            <g data-layer="current"><path class="current" d="M142 245 H200 V197 H250"/><path class="current" d="M544 265 H486 V292 H436"/></g>
+            <rect x="161" y="298" width="20" height="37" rx="7" fill="#e8b949" stroke="#315cba" stroke-width="3"/>
+            <path d="M168 307 H175 M168 316 H175 M168 325 H175" stroke="#315cba" stroke-width="2"/>
+            <path d="M464 310 Q480 312 484 328" fill="none" stroke="#315cba" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="483" cy="330" r="7" fill="#df7257" stroke="#fffaf0" stroke-width="2"/>
+          </g>
+          <g class="callouts" data-layer="labels">
+            <path class="label-line" d="M100 121 H173 L205 145"/><circle class="label-dot" cx="91" cy="121" r="12"/><text class="label-num" x="91" y="121">1</text><text class="label-text" x="35" y="97">courant</text>
+            <path class="label-line" d="M492 83 V128 L442 187"/><circle class="label-dot" cx="492" cy="72" r="12"/><text class="label-num" x="492" y="72">2</text><text class="label-text" x="512" y="77">fil chaud</text>
+            <path class="label-line" d="M553 211 H490 L431 224"/><circle class="label-dot" cx="565" cy="211" r="12"/><text class="label-num" x="565" y="211">3</text><text class="label-text" x="580" y="216">rayonnement</text>
+            <text class="label-text" x="319" y="327">pain doré</text>
+          </g>
+        </svg>
+        <div class="stage-caption" id="stage-caption">Planche autonome · coupe pédagogique</div><div class="ar-note">Projection schématique · ancrage 2D</div>
+      </div>
+      <div class="layer-controls" role="group" aria-label="Couches du schéma">
+        <button data-layer-button="radiation" aria-pressed="true"><span class="swatch"></span>Chaleur vers le pain</button>
+        <button data-layer-button="current" aria-pressed="true"><span class="swatch"></span>Trajet du courant</button>
+        <button data-layer-button="labels" aria-pressed="true">Repères numérotés</button>
+      </div>
+    </div>
+
+    <aside class="copy-column">
+      <div class="object-chip">Objet · grille-pain</div><h2>Un même phénomène, plusieurs portes d’entrée.</h2>
+      <nav class="content-tabs" role="tablist" aria-label="Contenu phénomène">
+        <button role="tab" data-tab="questions" aria-selected="true">Questions</button><button role="tab" data-tab="one-line" aria-selected="false">En bref</button><button role="tab" data-tab="explain" aria-selected="false">Comprendre</button><button role="tab" data-tab="sources" aria-selected="false">Sources</button>
+      </nav>
+      <section class="content-panel" data-panel="questions"><p class="prompt-intro">On commence par regarder. Une seule question à la fois.</p><ol class="prompts"><li>Qu’est-ce qui change quand le grille-pain démarre&nbsp;?</li><li>Comment le pain chauffe-t-il s’il ne touche pas le fil rouge&nbsp;?</li><li>Quelle partie du pain fait face aux fils&nbsp;? Qu’y remarques-tu&nbsp;?</li></ol></section>
+      <section class="content-panel" data-panel="one-line" hidden><p class="prompt-intro">L’explication en une phrase</p><div class="oneline">Les fils très chauds réchauffent surtout le pain par rayonnement infrarouge, à travers l’espace entre le fil et le pain.</div></section>
+      <section class="content-panel" data-panel="explain" hidden><p class="prompt-intro">Une idée, de plus en plus approfondie</p><div class="age-select" role="group" aria-label="Niveau d’explication"><button data-age="0" aria-pressed="true">5–7</button><button data-age="1" aria-pressed="false">8–10</button><button data-age="2" aria-pressed="false">11–13</button><button data-age="3" aria-pressed="false">Lycée</button><button data-age="4" aria-pressed="false">Université</button></div><div class="explanation" id="explanation"></div><div class="math-box" id="math-box" hidden><p class="math-head">Modèle mathématique · avec ses limites</p><div class="formula">$$P_J=I^2R=VI$$</div><div class="formula">$$P_{rad}\approx\varepsilon\sigma A(T^4-T_{sur}^4)$$</div><p class="formula-note">Le premier terme décrit la puissance électrique dissipée dans la résistance. Le second approxime l’échange radiatif net pour une surface grise. Ce n’est pas tout le bilan thermique : l’air et les parois participent aussi.</p></div></section>
+      <section class="content-panel" data-panel="sources" hidden><p class="prompt-intro">Chaque lien soutient une partie précise de l’explication.</p><div class="source-list">
+        <div class="source"><span class="kind">Explication scientifique</span><strong>Heat Coil · UCSB Physics</strong><span>Nichrome, résistance électrique, puissance dissipée et fonctionnement des éléments de grille-pain.</span><a href="https://web.physics.ucsb.edu/~lecturedemonstrations/Composer/Pages/64.21.html" target="_blank" rel="noopener">Ouvrir la démonstration ↗</a></div>
+        <div class="source"><span class="kind">Expérience pédagogique</span><strong>Simple Experiments for the Thermal and Fluid Sciences · ASEE</strong><span>Utilise un grille-pain pour montrer le transfert radiatif et comparer des surfaces.</span><a href="https://peer.asee.org/simple-experiments-for-the-thermal-and-fluid-sciences.pdf" target="_blank" rel="noopener">Ouvrir le papier ↗</a></div>
+        <div class="source"><span class="kind">Vidéo · représentation du phénomène</span><strong>What your toaster can teach you about the Universe · BBC Reel</strong><span>Gros plan sur l’élément incandescent et lien entre sa couleur et la physique du rayonnement; pas une source complète sur le brunissement du pain.</span><a href="https://www.youtube.com/watch?v=S75XtHjYLr4" target="_blank" rel="noopener">Voir la vidéo ↗</a></div>
+      </div></section>
+    </aside>
+  </section>
+
+  <section class="graph-section" aria-labelledby="graph-title">
+    <div class="graph-head"><div><div class="eyebrow">Graphe double · deux chemins de lecture</div><h2 id="graph-title">Du grille-pain aux lois physiques.</h2></div><p>On part de la chose observée ou du concept de physique. Les liens rendent le même savoir navigable dans les deux sens.</p></div>
+    <div class="dual-graph">
+      <div class="graph-lane"><p class="lane-title">Monde observable</p><div class="node-stack"><div class="node object"><small>Objet</small><strong>Grille-pain</strong></div><div class="down">↓</div><div class="node"><small>Indice visible</small><strong>Fil rouge · pain qui brunit</strong></div><div class="down">↓</div><div class="node phenomenon"><small>Phénomène</small><strong>Le pain chauffe à distance</strong></div></div></div>
+      <div class="bridge"><div class="bridge-label"><span>↔</span>explique<br>relie</div></div>
+      <div class="graph-lane"><p class="lane-title">Connaissances de physique</p><div class="node-stack"><div class="node physics"><small>Domaine · électricité & magnétisme</small><strong>Résistance électrique</strong></div><div class="down">↓</div><div class="node formula"><small>Loi · effet Joule</small><strong>$P_J=I^2R$</strong></div><div class="down">＋</div><div class="node physics"><small>Domaine · chaleur & matière</small><strong>Rayonnement thermique</strong></div><div class="down">↓</div><div class="node formula"><small>Modèle · émission</small><strong>$P_{rad}\propto\varepsilon A T^4$</strong></div></div></div>
+    </div>
+    <p class="graph-key"><strong>Pour un enfant :</strong> grille-pain → ce que je vois → ce qui se passe. <strong>Pour approfondir :</strong> domaine → concept → loi/modèle → objets que cela permet d’expliquer.</p>
+  </section>
+  <footer class="footer"><span>Prototype de contenu et de direction visuelle · les rayons sont un schéma explicatif, pas une mesure de la caméra.</span><span>Réutilisation des liens et médias externes à vérifier source par source.</span></footer>
+</main>
+<script>
+const stage=document.querySelector('#stage');
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));stage.dataset.mode=button.dataset.mode;document.querySelector('#stage-caption').textContent=button.dataset.mode==='ar'?'Projection conceptuelle · calée dans le cadre 2D':'Planche autonome · coupe pédagogique'}));
+document.querySelectorAll('[data-layer-button]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.layerButton;const on=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(on));document.querySelectorAll(`[data-layer="${key}"]`).forEach(layer=>layer.style.display=on?'':'none')}));
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===button)));document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=panel.dataset.panel!==button.dataset.tab)}));
+const lessons=[
+  'Les fils deviennent très chauds. Leur chaleur traverse le petit espace et réchauffe le pain.',
+  'Le courant chauffe les fils fins. Les fils envoient de la chaleur au pain sans le toucher.',
+  'La résistance transforme l’énergie électrique en chaleur. Les éléments chauds envoient du rayonnement infrarouge vers le pain, qui brunit sur sa face exposée.',
+  'Dans le fil résistif, la puissance électrique est dissipée en chaleur : $P_J=I^2R=VI$. Le fil chaud transfère ensuite une partie de son énergie au pain par rayonnement thermique. La convection participe aussi.',
+  'La production locale suit $\\dot q=\\mathbf J\\cdot\\mathbf E$. Le flux radiatif dépend du spectre d’émission, de l’émissivité et des facteurs de forme; Stefan–Boltzmann fournit l’approximation intégrée pour un corps gris diffus, pas le bilan complet de l’appareil.'
+];
+function setAge(index){document.querySelectorAll('[data-age]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.age)===index)));document.querySelector('#explanation').innerHTML=`<p>${lessons[index]}</p>`;document.querySelector('#math-box').hidden=index<3;if(window.renderMathInElement)renderMathInElement(document.querySelector('#explanation'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
+document.querySelectorAll('[data-age]').forEach(button=>button.addEventListener('click',()=>setAge(Number(button.dataset.age))));setAge(0);
+</script>
+</body>
+</html>

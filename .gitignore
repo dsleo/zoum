@@ -20,3 +20,7 @@ mobile/public/ort/
 .DS_Store
 .vscode/
 .idea/
+
+# Browser verification artifacts
+mobile/test-results/
+mobile/playwright-report/

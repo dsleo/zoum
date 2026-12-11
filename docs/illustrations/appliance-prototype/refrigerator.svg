@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="92 12 508 390" preserveAspectRatio="none" role="img" aria-labelledby="title">
+  <title id="title">refrigerator · warm rear panel</title>
+  <defs>
+    <clipPath id="objectClip"><path d="M113 20 Q105 20 105 34 V366 Q105 382 122 382 H478 Q495 382 495 366 V34 Q495 20 487 20 Z"/></clipPath>
+    <linearGradient id="warmCool" x1="0" x2="1"><stop offset="0" stop-color="#e97557"/><stop offset=".52" stop-color="#f3c657"/><stop offset="1" stop-color="#5e89c7"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#f7edda"/></marker>
+  </defs>
+  <style>
+    .shell{fill:#f4ead8;fill-opacity:.96;fill-rule:evenodd;stroke:#315cba;stroke-opacity:.92;stroke-width:5;stroke-linejoin:round}
+    .detail{fill:none;stroke:#315cba;stroke-opacity:.78;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .window{fill:#dce7df;fill-opacity:.95;stroke:#315cba;stroke-opacity:.82;stroke-width:2;stroke-dasharray:8 7}
+    .warm{fill:none;stroke:#ed7457;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px #ed7457)}
+    .vector,.ray,.flow{fill:none;stroke:#315cba;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+    .wave,.field{fill:none;stroke:#f8cc4b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 8}
+    .coil{fill:none;stroke:#ed7457;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ed7457)}
+    .particles circle{fill:#e8b949;stroke:#315cba;stroke-width:2}
+    .spectrum{fill:none;stroke:url(#warmCool);stroke-width:8;stroke-linecap:round}
+    @media(prefers-reduced-motion:no-preference){.wave,.field{animation:flow 1.8s linear infinite}.warm{animation:glow 2.2s ease-in-out infinite alternate}}
+    @keyframes flow{to{stroke-dashoffset:-40}} @keyframes glow{to{opacity:.64}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path class="shell" d="M113 20 Q105 20 105 34 V366 Q105 382 122 382 H478 Q495 382 495 366 V34 Q495 20 487 20 Z"/>
+  <g class="detail"><path d="M108 175 H492 M446 67 V145 M446 204 V333 M145 42 H455"/></g>
+  <g clip-path="url(#objectClip)">
+    <path class="window" d="M115 105 Q300 70 485 105 V300 Q300 330 115 300 Z"/>
+    <path class="warm" d="M150 105 H440 V290 H160 V165"/><path class="field" d="M160 165 H150 V105 M440 290 H455 V105"/>
+  </g>
+  <path d="M113 20 Q105 20 105 34 V366 Q105 382 122 382 H478 Q495 382 495 366 V34 Q495 20 487 20 Z" fill="none" stroke="#315cba" stroke-opacity=".22" stroke-width="2"/>
+</svg>

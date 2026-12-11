@@ -1,4 +1,13 @@
+import { LessonReader } from './lessonFlow.ts';
+import "@fontsource/outfit/latin-400.css";
+import "@fontsource/outfit/latin-600.css";
+import "@fontsource/outfit/latin-700.css";
+import "@fontsource/outfit/latin-800.css";
 import "./styles.css";
+import { isExperienceEligible, searchExperiences, type Experience } from './experiences.ts';
+import { fetchJson } from './network.ts';
+import { manageOverlayFocus } from './overlayFocus.ts';
+import { prepareOffline } from './offline.ts';
 import {
   openRearCamera,
   renderSimulatedCameraFrame,
@@ -18,7 +27,6 @@ import {
   type TrackedObject
 } from "./types.ts";
 import {
-  computeNodeDepths,
   computeStrictObjectOverlayRect,
   escapeHtml,
   formatScienceText,
@@ -27,12 +35,15 @@ import {
   viewportTapToSourceCrop
 } from "./vision/pipeline.ts";
 import type { Stage1EmbeddingEntry } from "./vision/cropMatcher.ts";
-import { buildWonderHuntPrompt, SpeechNarrator } from "./speech.ts";
+import { SpeechNarrator } from "./speech.ts";
 import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
 const AGE_STORAGE_KEY = "mechanism_atlas_age_idx";
 const ONBOARDED_STORAGE_KEY = "mechanism_atlas_onboarded";
+const MODE_STORAGE_KEY = 'mechanism_atlas_mode';
+type LearningMode = 'duo' | 'kid';
+let learningMode: LearningMode = localStorage.getItem(MODE_STORAGE_KEY) === 'kid' ? 'kid' : 'duo';
 type FeedMode = "idle" | "camera" | "photo" | "sim";
 
 function isReturningExplorer(): boolean {
@@ -68,6 +79,7 @@ function loadSavedAgeIndex(): number {
 }
 
 const initialAgeIdx = loadSavedAgeIndex();
+document.documentElement.dataset.ageTheme = "atelier";
 
 const state = {
   allGraph: null as GraphArtifact | null,
@@ -75,8 +87,9 @@ const state = {
   fr: null as FrenchBundle | null,
   observableIndex: [] as ObservableIndexEntry[],
   stage1Objects: [] as Stage1ObjectEntry[],
-  stage2States: {} as Record<string, Stage2StateCandidate[]>,
-  corpus: "all" as "all" | "canon",
+  corpus: (import.meta.env.VITE_CONTENT_MODE === "reviewed" ? "canon" : "all") as "all" | "canon",
+  experiences: [] as Experience[],
+  lockedTrackId: null as number | null,
   ageProfileIndex: initialAgeIdx,
   feedMode: "idle" as FeedMode,
   cameraStream: null as MediaStream | null,
@@ -95,13 +108,12 @@ const state = {
   selectedMechanismId: null as string | null,
   selectedTrigger: null as { object: string; state: string; visual_cue: string } | null,
   tierIndex: initialAgeIdx,
-  answerRevealed: false,
-  activePanel: "none" as "none" | "how" | "curiosity" | "deeper",
   cardObjectId: null as string | null,
   cardSiblings: [] as Stage2StateCandidate[],
   cardSiblingIndex: 0,
   activePinIndex: 0,
   tourRunning: false,
+  feedEpoch: 0,
   falsePositiveLog: [] as Array<{ object: string; at: string }>
 };
 
@@ -139,9 +151,17 @@ const el = {
   statusText: document.getElementById("status-text") as HTMLElement,
   btnHudAge: document.getElementById("btn-hud-age") as HTMLButtonElement,
   photoInput: document.getElementById("photo-input") as HTMLInputElement,
-  btnOpenMap: document.getElementById("btn-open-map") as HTMLButtonElement,
   launchCard: document.getElementById("launch-card") as HTMLElement,
+  modeButtons: document.querySelectorAll<HTMLButtonElement>('.mode-choice'),
+  launchTitle: document.getElementById("launch-title") as HTMLElement,
+  launchCopy: document.getElementById("launch-copy") as HTMLElement,
+  launchDisclosure: document.getElementById("launch-disclosure") as HTMLElement,
   launchAgeCard: document.getElementById("launch-age-card") as HTMLElement,
+  agePickerLabel: document.getElementById("age-picker-label") as HTMLElement,
+  agePopoverCopy: document.getElementById("age-popover-copy") as HTMLElement,
+  btnStartCamera: document.getElementById("btn-start-camera") as HTMLButtonElement,
+  btnStartSim: document.getElementById("btn-start-sim") as HTMLButtonElement,
+  dockMapLabel: document.getElementById("dock-map-label") as HTMLElement,
   launchAgePills: document.querySelectorAll<HTMLButtonElement>("#launch-age-pills .age-pill"),
   hudAgePills: document.querySelectorAll<HTMLButtonElement>("#hud-age-pills .age-pill"),
   agePickerCount: document.getElementById("age-picker-count") as HTMLElement,
@@ -150,8 +170,6 @@ const el = {
   agePopoverSummary: document.getElementById("age-popover-summary") as HTMLElement,
   btnCloseAgePopover: document.getElementById("btn-close-age-popover") as HTMLButtonElement,
   btnToggleCorpus: document.getElementById("btn-toggle-corpus") as HTMLButtonElement,
-  btnStartCamera: document.getElementById("btn-start-camera") as HTMLButtonElement,
-  btnStartSim: document.getElementById("btn-start-sim") as HTMLButtonElement,
   reticlePill: document.getElementById("reticle-pill") as HTMLButtonElement,
   abstentionPill: document.getElementById("abstention-pill") as HTMLElement,
   abstentionDetail: document.getElementById("abstention-detail") as HTMLElement,
@@ -171,24 +189,10 @@ const el = {
   sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
   sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
   cardSwitcher: document.getElementById("card-switcher") as HTMLElement,
-  cardDots: document.getElementById("card-dots") as HTMLElement,
-  cardTopic: document.getElementById("card-topic") as HTMLElement,
-  btnCardPrev: document.getElementById("btn-card-prev") as HTMLButtonElement,
-  btnCardNext: document.getElementById("btn-card-next") as HTMLButtonElement,
-  sparkCard: document.getElementById("spark-card") as HTMLElement,
+  lessonTopic: document.getElementById("lesson-topic") as HTMLSelectElement,
   btnExpandSheet: document.getElementById("btn-expand-sheet") as HTMLButtonElement,
   btnWrongObject: document.getElementById("btn-wrong-object") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
-  sparkKindPill: document.getElementById("spark-kind-pill") as HTMLElement,
-  cardHook: document.getElementById("card-hook") as HTMLElement,
-  sparkRevealRow: document.getElementById("spark-reveal-row") as HTMLElement,
-  btnRevealAnswer: document.getElementById("btn-reveal-answer") as HTMLButtonElement,
-  cardAnswerBox: document.getElementById("card-answer-box") as HTMLElement,
-  cardAnswerText: document.getElementById("card-answer-text") as HTMLElement,
-  pullChips: document.querySelectorAll<HTMLButtonElement>("#pull-chips .pull-chip"),
-  panelHow: document.getElementById("panel-how") as HTMLElement,
-  panelCuriosity: document.getElementById("panel-curiosity") as HTMLElement,
-  panelDeeper: document.getElementById("panel-deeper") as HTMLElement,
   btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
   cardDiagramBox: document.getElementById("card-diagram-box") as HTMLElement,
@@ -200,34 +204,29 @@ const el = {
   btnCardCaptionSpeak: document.getElementById("btn-card-caption-speak") as HTMLButtonElement,
   cardCaptionNum: document.getElementById("card-caption-num") as HTMLElement,
   cardCaptionText: document.getElementById("card-caption-text") as HTMLElement,
-  curiosityText: document.getElementById("curiosity-text") as HTMLElement,
-  mechTitle: document.getElementById("mech-title") as HTMLElement,
-  tierRange: document.getElementById("tier-range") as HTMLInputElement,
-  tierButtons: document.querySelectorAll<HTMLButtonElement>(".tier-btn"),
-  tierSyncLabel: document.getElementById("tier-sync-label") as HTMLElement,
   btnListen: document.getElementById("btn-listen") as HTMLButtonElement,
   btnTourPins: document.getElementById("btn-tour-pins") as HTMLButtonElement,
   audioStatus: document.getElementById("audio-status") as HTMLElement,
-  explanationText: document.getElementById("explanation-text") as HTMLElement,
-  mythBox: document.getElementById("myth-box") as HTMLElement,
-  mythList: document.getElementById("myth-list") as HTMLElement,
-  wonderHuntCard: document.getElementById("wonder-hunt-card") as HTMLElement,
-  wonderHuntText: document.getElementById("wonder-hunt-text") as HTMLElement,
-  btnWonderHunt: document.getElementById("btn-wonder-hunt") as HTMLButtonElement,
-  observableCards: document.getElementById("observable-cards") as HTMLElement,
-  prereqRow: document.getElementById("prereq-row") as HTMLElement,
-  unlocksRow: document.getElementById("unlocks-row") as HTMLElement,
-  provenanceBody: document.getElementById("provenance-body") as HTMLElement,
   mapSheet: document.getElementById("map-sheet") as HTMLElement,
   mapSheetSubtitle: document.getElementById("map-sheet-subtitle") as HTMLElement,
   btnCloseMap: document.getElementById("btn-close-map") as HTMLButtonElement,
+  mapSheetTitle: document.getElementById("map-sheet-title") as HTMLElement,
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
   mapShowAllAges: document.getElementById("map-show-all-ages") as HTMLInputElement,
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
 
+const lessonReader = new LessonReader(document.getElementById('lesson-reader')!, el.cardDiagramBox, document.getElementById('lesson-actions')!, {
+  tier: index => applyAgeProfile(index, true), close: closeInspector, stop: stopNarrationUI,
+  jump: id => openInspector(id, null), object: id => {
+    const e = eligibleExperiences().find(item => item.object === id);
+    if (e) openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' });
+  }, format: formatScienceText, label: objectLabel,
+  mode: learningMode, related: node => ageFilteredNodes().filter(n => (node.prerequisites.includes(n.id) || n.prerequisites.includes(node.id)) && eligibleExperiences().some(e => e.mechanism_id === n.id)).map(n => ({ id: n.id, title: n.title }))
+});
+
 const vision = new VisionEngine((status) => {
-  // Never overwrite live camera telemetry during silent background Stage 2 preload
+  // Keep model loading status from overwriting the live camera telemetry.
   if (status.stage === "stage2" && state.feedMode !== "idle" && !tapScanInFlight) {
     return;
   }
@@ -242,7 +241,18 @@ function currentAgeProfile(): AgeProfile {
 }
 
 function setHudStatus(text: string, mode: "ready" | "paused" | "loading" | "idle"): void {
-  el.statusText.textContent = text;
+  const childStatus = state.ageProfileIndex === 0
+    ? mode === "loading"
+      ? "Je regarde…"
+      : mode === "paused"
+        ? "Image arrêtée"
+        : mode === "ready"
+          ? "Prêt à explorer"
+          : text.includes("Caméra")
+            ? "Caméra indisponible"
+            : "On réessaie ?"
+    : text;
+  el.statusText.textContent = childStatus;
   el.statusDot.classList.toggle("is-ready", mode === "ready");
   el.statusDot.classList.toggle("is-paused", mode === "paused");
 }
@@ -252,11 +262,34 @@ function corpusNodes(): MechanismNode[] {
   return graph ? graph.nodes : [];
 }
 
+/** Objects enter every recognition path only when the active corpus defines an observable state. */
+function eligibleExperiences(includeAllAges = false): Experience[] {
+  const nodes = corpusNodesMap();
+  return state.experiences.filter(e => isExperienceEligible(e, nodes.get(e.mechanism_id), includeAllAges ? 99 : currentAgeProfile().maxAge, state.corpus === 'canon') && (state.corpus !== 'canon' || state.stage1Objects.some(c => c.object === e.object && c.recognition_review === 'validated')));
+}
+
+function selectedExperience(): Experience | undefined {
+  return state.experiences.find(e => e.object === state.selectedTrigger?.object && e.state === state.selectedTrigger?.state && e.mechanism_id === state.selectedMechanismId);
+}
+
+function lessonCallouts(_node: MechanismNode) {
+  return selectedExperience()?.visual.callouts ?? [];
+}
+
+function supportedObjectIds(): Set<string> {
+  return new Set(eligibleExperiences().map(e => e.object));
+}
+
+function stage1ObjectsForCorpus(): Stage1ObjectEntry[] {
+  const supported = supportedObjectIds();
+  return state.stage1Objects.filter((entry) => supported.has(entry.object));
+}
+
 function ageFilteredNodes(includeAllAges = false): MechanismNode[] {
   const nodes = corpusNodes();
   if (includeAllAges) return nodes;
   const maxAge = currentAgeProfile().maxAge;
-  return nodes.filter((n) => n.min_age <= maxAge);
+  return nodes.filter((n) => state.experiences.some(e => e.mechanism_id === n.id && isExperienceEligible(e, n, maxAge, state.corpus === "canon")));
 }
 
 function corpusNodesMap(): Map<string, MechanismNode> {
@@ -321,15 +354,6 @@ function applyFrenchOverlay(fr: FrenchBundle): void {
     }
   }
 
-  for (const [objId, candidates] of Object.entries(state.stage2States)) {
-    for (const cand of candidates) {
-      const fm = fr.mechanisms[cand.mechanism_id];
-      if (!fm) continue;
-      cand.mechanism_title = fm.title;
-      const cue = fm.observables?.[`${objId}::${cand.state}`];
-      if (cue) cand.visual_cue = cue;
-    }
-  }
 }
 
 function getStatesForObject(objectId: string, respectAge = true): Stage2StateCandidate[] {
@@ -341,19 +365,17 @@ function getStatesForObject(objectId: string, respectAge = true): Stage2StateCan
     if (entry.object !== objectId) continue;
     const node = nodesMap.get(entry.mechanism_id);
     if (!node) continue;
-    if (respectAge && node.min_age > maxAge) continue;
+    const experience = state.experiences.find(e => e.object === entry.object && e.state === entry.state && e.mechanism_id === node.id);
+    if (!experience || !isExperienceEligible(experience, node, respectAge ? maxAge : 99, state.corpus === 'canon')) continue;
 
-    const precompiled = state.stage2States[objectId]?.find(
-      (c) => c.state === entry.state && c.mechanism_id === entry.mechanism_id
-    );
     candidates.push(
-      precompiled ?? {
+      {
         state: entry.state,
         visual_cue: entry.visual_cue,
         clip_prompt: `a photo of ${prettySnake(entry.object).toLowerCase()}: ${entry.visual_cue.toLowerCase()}`,
         mechanism_id: entry.mechanism_id,
         mechanism_title: node.title,
-        min_age: node.min_age,
+        min_age: experience.min_age,
         status: entry.status
       }
     );
@@ -370,8 +392,10 @@ function getStatesForObject(objectId: string, respectAge = true): Stage2StateCan
   return candidates;
 }
 
-function applyAgeProfile(idx: number): void {
+function applyAgeProfile(idx: number, preserveLesson = false): void {
+  if (state.inspecting && !preserveLesson) closeInspector();
   state.ageProfileIndex = Math.max(0, Math.min(AGE_PROFILES.length - 1, idx));
+  document.documentElement.dataset.ageTheme = "atelier";
   try {
     localStorage.setItem(AGE_STORAGE_KEY, String(state.ageProfileIndex));
   } catch {
@@ -383,24 +407,64 @@ function applyAgeProfile(idx: number): void {
   setTierIndex(profile.tierIndex);
 
   el.btnHudAge.textContent = profile.shortLabel;
-  el.launchAgePills.forEach((b) =>
-    b.classList.toggle("is-active", Number(b.dataset.ageIdx) === state.ageProfileIndex)
-  );
-  el.hudAgePills.forEach((b) =>
-    b.classList.toggle("is-active", Number(b.dataset.ageIdx) === state.ageProfileIndex)
-  );
+  const isYoungExplorer = state.ageProfileIndex === 0;
+  el.modeButtons.forEach(b => { const selected = b.dataset.mode === learningMode; b.classList.toggle('is-selected', selected); b.setAttribute('aria-pressed', String(selected)); });
+  el.launchTitle.textContent = learningMode === "duo" ? "Les sciences à deux" : isYoungExplorer ? "Les secrets des objets" : "Atlas des Mécanismes";
+  el.launchCopy.textContent = learningMode === 'duo'
+    ? "L’adulte découvre une idée, puis la partage avec l’enfant."
+    : "Choisis un objet et découvre ce qui s’y passe.";
+  el.launchDisclosure.textContent = learningMode === 'duo' ? "Démo : contenus en cours de relecture. Explorez ensemble." : "Démo : contenus en cours de relecture.";
+  el.btnStartCamera.textContent = isYoungExplorer ? "Explorer avec la caméra" : "Lancer la caméra";
+  el.btnStartSim.textContent = isYoungExplorer ? "Voir un exemple" : "Démo";
+  el.dockMapLabel.textContent = isYoungExplorer ? "Objets" : "Carte";
+  el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Filtre d'âge";
+  el.agePopoverCopy.textContent = isYoungExplorer
+    ? "Choisis un âge pour adapter les découvertes."
+    : "Adapte les mots et les invitations à l’âge de la personne qui explore.";
+  el.stage2Badge.textContent = isYoungExplorer ? "Objet à choisir" : "Objet à identifier";
+  el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
+  el.mapSheetTitle.textContent = isYoungExplorer ? "La carte des découvertes" : "Carte des mécanismes";
+  el.btnCloseMap.textContent = isYoungExplorer ? "Retour" : "Terminé";
+  el.mapSearchInput.placeholder = isYoungExplorer
+    ? "Chercher un objet : air, eau, lumière…"
+    : "Chercher frigo, ciel, micro-ondes, paille…";
+  el.mapSheet.querySelector(".map-age-toggle span")!.textContent = isYoungExplorer
+    ? "Autres âges aussi"
+    : "Afficher tous les âges";
+  el.launchAgePills.forEach((b) => {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.ageIdx) === state.ageProfileIndex));
+    b.classList.toggle("is-active", Number(b.dataset.ageIdx) === state.ageProfileIndex);
+  });
+  el.hudAgePills.forEach((b) => {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.ageIdx) === state.ageProfileIndex));
+    b.classList.toggle("is-active", Number(b.dataset.ageIdx) === state.ageProfileIndex);
+  });
+  const ageChoices = ["5–7", "8–10", "11–13", "13–18", "18+"];
+  for (const pill of [...el.launchAgePills, ...el.hudAgePills]) {
+    pill.textContent = isYoungExplorer
+      ? ageChoices[Number(pill.dataset.ageIdx)] ?? pill.textContent
+      : ["5–7", "8–10", "11–13", "Lycée", "Fac"][Number(pill.dataset.ageIdx)] ?? pill.textContent;
+  }
 
-  const count = ageFilteredNodes(false).length;
-  el.agePickerCount.textContent = `${count} mécanisme${count > 1 ? "s" : ""}`;
-  el.agePickerTagline.textContent = profile.tagline;
-  el.agePopoverSummary.textContent = `${profile.label} : ${count} mécanismes actifs`;
+  const count = new Set(eligibleExperiences().map(e => e.object)).size;
+  el.agePickerCount.textContent = isYoungExplorer
+    ? `${count} découvertes`
+    : `${count} objets à explorer`;
+  el.agePickerTagline.textContent = isYoungExplorer
+    ? "Chaleur, air, lumière et aimants à découvrir"
+    : profile.tagline;
+  el.agePopoverSummary.textContent = isYoungExplorer
+    ? `${count} découvertes pour toi`
+    : `${profile.label} : ${count} objets à explorer`;
   el.dockNodeCount.textContent = String(count);
 
-  // Reset tracker so dots immediately reflect new age filter
-  tracker.reset();
-  state.tracks = [];
-  state.nearestTrack = null;
-  renderTracks();
+  // Global age changes refresh detection; in-lesson age changes retain the selected target.
+  if (!preserveLesson) {
+    tracker.reset();
+    state.tracks = [];
+    state.nearestTrack = null;
+    renderTracks();
+  }
 
   if (!el.mapSheet.hidden) {
     renderMapSheet(el.mapSearchInput.value);
@@ -410,6 +474,7 @@ function applyAgeProfile(idx: number): void {
 /* ---------- Feed Lifecycle & Throttled Stage 1 Loop ---------- */
 
 function stopFeed(): void {
+  state.feedEpoch += 1;
   if (state.rafId !== null) {
     cancelAnimationFrame(state.rafId);
     state.rafId = null;
@@ -436,7 +501,10 @@ async function startLiveCamera(): Promise<void> {
   setHudStatus("Démarrage caméra…", "loading");
 
   try {
-    state.cameraStream = await openRearCamera(el.cameraVideo);
+    const epoch = state.feedEpoch;
+    const stream = await openRearCamera(el.cameraVideo);
+    if (epoch !== state.feedEpoch) { stream.getTracks().forEach(track => track.stop()); return; }
+    state.cameraStream = stream;
     state.feedMode = "camera";
     el.cameraVideo.hidden = false;
     el.launchCard.hidden = true;
@@ -474,13 +542,20 @@ async function analyzeUploadedPhoto(file: File): Promise<void> {
   hideStage2Sheet();
   el.agePopover.hidden = true;
 
+  state.feedMode = 'idle';
+  const epoch = state.feedEpoch;
+  el.launchCard.hidden = false;
+  if (!file.type.startsWith('image/') || file.size > 30 * 1024 * 1024) throw new Error('Choisissez une image de moins de 30 Mo.');
   const url = URL.createObjectURL(file);
-  el.capturedPhoto.src = url;
-  await new Promise<void>((resolve, reject) => {
-    el.capturedPhoto.onload = () => resolve();
-    el.capturedPhoto.onerror = () => reject(new Error("Impossible de décoder l'image"));
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      el.capturedPhoto.onload = () => resolve();
+      el.capturedPhoto.onerror = () => reject(new Error("Impossible de décoder l'image"));
+      el.capturedPhoto.src = url;
+    });
+  } finally { URL.revokeObjectURL(url); el.capturedPhoto.onload = null; el.capturedPhoto.onerror = null; }
 
+  if (epoch !== state.feedEpoch) return;
   state.feedMode = "photo";
   el.capturedPhoto.hidden = false;
   el.launchCard.hidden = true;
@@ -491,7 +566,7 @@ async function analyzeUploadedPhoto(file: File): Promise<void> {
     const viewRect = el.viewfinder.getBoundingClientRect();
     const { detections, filteredByAgeCount, latencyMs } = await vision.detectFrame(
       el.capturedPhoto,
-      state.stage1Objects,
+      stage1ObjectsForCorpus(),
       { width: viewRect.width || 390, height: viewRect.height || 844 },
       currentAgeProfile().maxAge
     );
@@ -529,7 +604,7 @@ function scheduleFrameLoop(): void {
     const shouldDetectWhileInspecting = state.inspecting && state.liveTrackAR;
     const activeDetection = !state.inspecting || shouldDetectWhileInspecting;
     // Run slightly slower (120 ms) while live-tracking AR to keep thermals cool
-    const intervalMs = state.inspecting ? 120 : 85;
+    const intervalMs = Math.max(state.inspecting ? 160 : 120, (vision.lastLatencyMs ?? 0) * 2);
 
     if (state.feedMode === "sim") {
       if (!state.inspecting || state.liveTrackAR) {
@@ -539,7 +614,7 @@ function scheduleFrameLoop(): void {
         state.lastDetectTimeMs = nowMs;
         const { detections, filteredByAgeCount } = sampleSimulatedDetections(
           nowMs,
-          state.stage1Objects,
+          stage1ObjectsForCorpus(),
           currentAgeProfile().maxAge
         );
         state.tracks = tracker.update(detections, nowMs);
@@ -556,7 +631,7 @@ function scheduleFrameLoop(): void {
           );
         }
       }
-    } else if (state.feedMode === "camera") {
+    } else if (state.feedMode === "camera" && !document.hidden && el.mapSheet.hidden && el.agePopover.hidden) {
       if (
         vision.stage1Ready &&
         activeDetection &&
@@ -570,7 +645,7 @@ function scheduleFrameLoop(): void {
         vision
           .detectFrame(
             el.cameraVideo,
-            state.stage1Objects,
+            stage1ObjectsForCorpus(),
             { width: viewRect.width || 390, height: viewRect.height || 844 },
             currentAgeProfile().maxAge
           )
@@ -614,14 +689,21 @@ function scheduleFrameLoop(): void {
 
 function canLiveTrackObject(objectId: string | null): boolean {
   if (!objectId) return false;
-  if (objectId === "sky") return true;
+  if (!supportedObjectIds().has(objectId)) return false;
+  if (objectId === "sky") return false;
   const entry = state.stage1Objects.find((o) => o.object === objectId);
-  return Boolean(entry && entry.detector_aliases.length > 0);
+  return Boolean(entry?.continuous_detection);
+}
+
+function resolveARIllustration(node: MechanismNode): string | null {
+  return selectedExperience() ? `./${selectedExperience()!.visual.asset}` : node.ar_overlay ? `./${node.ar_overlay.asset}` : null;
 }
 
 function syncARLayer(node: MechanismNode | null): void {
   const sheetExpanded = el.inspectorSheet.dataset.snap === "expanded";
-  const hasOverlay = Boolean(node?.ar_overlay);
+  const illustration = node ? resolveARIllustration(node) : null;
+  const hasOverlay = Boolean(illustration);
+  el.arFocusCaption.dataset.arActive = String(state.arActive && hasOverlay);
 
   // Strict spatial AR rule: NEVER show AR overlay or brackets if object is out of frame or sheet is expanded!
   if (!node || !state.targetInFrame || !state.lockedBox || sheetExpanded) {
@@ -641,7 +723,7 @@ function syncARLayer(node: MechanismNode | null): void {
 
     // On-demand AR: transparent glowing blueprint fades & scales smoothly onto the object!
     if (state.arActive && hasOverlay) {
-      const rect = computeStrictObjectOverlayRect(state.lockedBox, 0.11, 0.48);
+      const rect = computeStrictObjectOverlayRect(state.lockedBox);
       el.arLockedCard.style.left = `${rect.x * 100}%`;
       el.arLockedCard.style.top = `${rect.y * 100}%`;
       el.arLockedCard.style.width = `${rect.w * 100}%`;
@@ -654,7 +736,7 @@ function syncARLayer(node: MechanismNode | null): void {
         el.arLockedCard.classList.add("is-visible");
       }
       el.arControlsBar.hidden = false;
-      el.arFocusCaption.hidden = (node.ar_overlay?.callouts.length ?? 0) === 0;
+      el.arFocusCaption.hidden = (lessonCallouts(node).length) === 0;
     } else {
       el.arLockedCard.classList.remove("is-visible");
       el.arLockedCard.hidden = true;
@@ -672,24 +754,27 @@ function syncARLayer(node: MechanismNode | null): void {
 
   const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
   const isArShowing = state.arActive && canProjectOnCamera && !sheetExpanded;
-  el.btnFooterAr.hidden = false;
+  el.inspectorSheet.setAttribute('aria-modal', String(!isArShowing));
+  el.btnFooterAr.hidden = !canProjectOnCamera;
   el.btnFooterAr.classList.toggle("is-active", isArShowing);
-  el.btnFooterArLabel.textContent = isArShowing ? "AR" : canProjectOnCamera ? "AR" : "Schéma";
+  el.btnFooterArLabel.textContent = isArShowing ? "Masquer sur l’objet" : canProjectOnCamera ? "Sur l’objet" : "Schéma";
 
-  const pinCount = node.ar_overlay!.callouts.length;
+  const pinCount = lessonCallouts(node).length;
   if (isArShowing) {
     el.cardDiagramStatus.textContent = "Sur l'objet · aussi ici";
   } else if (state.lockedObjectId && !state.targetInFrame) {
     el.cardDiagramStatus.textContent = "Hors champ · schéma ici";
   } else {
-    el.cardDiagramStatus.textContent = `Schéma (1–${pinCount})`;
+    el.cardDiagramStatus.textContent = pinCount > 0
+      ? `Schéma (1–${pinCount})`
+      : "Illustration du phénomène";
   }
 }
 
 function syncLiveLockedOverlay(): void {
   if (!state.lockedObjectId || !state.liveTrackAR) return;
   const nowMs = performance.now();
-  const match = state.tracks.find((t) => t.ontologyObject === state.lockedObjectId);
+  const match = state.tracks.find((t) => t.trackId === state.lockedTrackId);
   if (match) {
     state.lockedBox = match.box;
     state.lastLockedSeenMs = nowMs;
@@ -713,10 +798,10 @@ function renderTracks(): void {
     return;
   }
 
-  const activeObjects = new Set(state.tracks.map((t) => t.ontologyObject));
+  const activeObjects = new Set(state.tracks.map((t) => String(t.trackId)));
   // Remove dots for objects that left the frame
   el.anchorLayer.querySelectorAll<HTMLButtonElement>(".anchor-dot").forEach((node) => {
-    if (!activeObjects.has(node.dataset.object ?? "")) {
+    if (!activeObjects.has(node.dataset.track ?? "")) {
       node.remove();
     }
   });
@@ -725,24 +810,25 @@ function renderTracks(): void {
   for (const track of state.tracks) {
     const states = getStatesForObject(track.ontologyObject, true);
     const isMulti = states.length > 1;
-    const dotLabel = objectLabel(track.ontologyObject);
+    const dotLabel = state.stage1Objects.find(e => e.object === track.ontologyObject)?.requires_confirmation ? track.displayName : objectLabel(track.ontologyObject);
     let btn = el.anchorLayer.querySelector<HTMLButtonElement>(
-      `.anchor-dot[data-object="${track.ontologyObject}"]`
+      `.anchor-dot[data-track="${track.trackId}"]`
     );
 
     if (!btn) {
       btn = document.createElement("button");
       btn.type = "button";
       btn.dataset.object = track.ontologyObject;
+      btn.dataset.track = String(track.trackId);
       btn.innerHTML = `
         <span class="anchor-dot-ring"></span>
         <span class="anchor-dot-core"></span>
         <span class="anchor-dot-tag"></span>
       `;
-      const objId = track.ontologyObject;
+      const trackId = track.trackId;
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const latest = state.tracks.find((t) => t.ontologyObject === objId);
+        const latest = state.tracks.find((t) => t.trackId === trackId);
         if (latest) void handleTrackTap(latest);
       });
       el.anchorLayer.appendChild(btn);
@@ -751,18 +837,22 @@ function renderTracks(): void {
     btn.className = `anchor-dot${isMulti ? " is-multi" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
     btn.style.top = `${track.centerY * 100}%`;
-    btn.setAttribute("aria-label", `${dotLabel} ${Math.round(track.score * 100)}%`);
+    btn.setAttribute(
+      "aria-label",
+      dotLabel
+    );
     const tagEl = btn.querySelector(".anchor-dot-tag");
     if (tagEl) {
-      tagEl.textContent = `${dotLabel} · ${Math.round(track.score * 100)}%`;
+      tagEl.textContent = dotLabel;
     }
   }
 
   if (state.nearestTrack) {
     const states = getStatesForObject(state.nearestTrack.ontologyObject, true);
-    const label = objectLabel(state.nearestTrack.ontologyObject);
-    el.reticlePill.textContent =
-      states.length > 1
+    const label = state.stage1Objects.find(e => e.object === state.nearestTrack?.ontologyObject)?.requires_confirmation ? state.nearestTrack.displayName : objectLabel(state.nearestTrack.ontologyObject);
+    el.reticlePill.textContent = state.ageProfileIndex === 0
+      ? `${label} · touche`
+      : states.length > 1
         ? `${label} · ${states.length} cartes`
         : `${label} · toucher`;
     el.reticlePill.hidden = false;
@@ -771,7 +861,18 @@ function renderTracks(): void {
   }
 }
 
-async function handleTrackTap(track: TrackedObject): Promise<void> {
+async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<void> {
+  const capture = state.stage1Objects.find(e => e.object === track.ontologyObject);
+  if (!confirmed && capture?.requires_confirmation && state.feedMode !== 'sim') {
+    el.stage2Heading.textContent = 'Quel objet souhaites-tu comprendre ?';
+    el.stage2Badge.textContent = 'Le type exact reste à confirmer';
+    el.stage2List.innerHTML = `<button type="button" class="stage2-option" id="confirm-object">${escapeHtml(objectLabel(track.ontologyObject))}</button><button type="button" class="stage2-option" id="reject-object">Un autre objet · continuer à chercher</button>`;
+    document.getElementById('confirm-object')!.onclick = () => { hideStage2Sheet(); void handleTrackTap(track, true); };
+    document.getElementById('reject-object')!.onclick = () => { hideStage2Sheet(); showAbstention('Essaie une photo plus proche, ou retrouve ton objet dans la recherche.'); };
+    el.stage2Sheet.hidden = false;
+    return;
+  }
+  state.lockedTrackId = track.trackId >= 0 ? track.trackId : null;
   hideAbstention();
   el.agePopover.hidden = true;
   const candidates = getStatesForObject(track.ontologyObject, true);
@@ -797,8 +898,8 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
     return;
   }
 
-  // Multi-phenomenon object: use Stage 2 CLIP to rank the best matching card first if available,
-  // then open DIRECTLY into Card 1 with the 1/N switcher tabs at the top (zero modal friction!)
+  // Choose a stable first lesson and let the object-linked switcher expose the others.
+  // The object crop must not be used to claim which transient phenomenon is happening.
   let orderedCandidates = [...candidates];
   if (track.ontologyObject === "refrigerator") {
     orderedCandidates.sort((a, b) =>
@@ -808,42 +909,6 @@ async function handleTrackTap(track: TrackedObject): Promise<void> {
         ? 1
         : 0
     );
-  }
-
-  const captureSource =
-    state.feedMode === "camera"
-      ? el.cameraVideo
-      : state.feedMode === "photo"
-      ? el.capturedPhoto
-      : null;
-
-  if (captureSource && vision.stage1Ready) {
-    try {
-      const { decision } = await vision.classifyStage2Crop(
-        captureSource,
-        track.box,
-        orderedCandidates,
-        track.ontologyObject
-      );
-      if (decision.kind === "resolved") {
-        openInspector(
-          decision.chosen.mechanism_id,
-          {
-            object: track.ontologyObject,
-            state: decision.chosen.state,
-            visual_cue: decision.chosen.visual_cue
-          },
-          track.box,
-          track.ontologyObject
-        );
-        return;
-      }
-      if (decision.kind === "disambiguate" && decision.ranked.length > 0) {
-        orderedCandidates = decision.ranked.map((r) => r.candidate);
-      }
-    } catch {
-      // Fall through cleanly to top card with sibling switcher
-    }
   }
 
   const first = orderedCandidates[0];
@@ -868,11 +933,11 @@ function showTapAnywhereDisambiguation(
   el.stage2Heading.textContent = "Quel objet avez-vous touché ?";
   el.stage2List.innerHTML = candidates
     .map(
-      ({ entry, score }, idx) => `
+      ({ entry }, idx) => `
       <button type="button" class="stage2-option" data-tap-idx="${idx}">
         <div class="stage2-option-top">
           <strong>${escapeHtml(objectLabel(entry.object))}</strong>
-          <span class="stage2-score">${Math.round(score * 100)}%</span>
+
         </div>
         <p>Dès ${entry.min_age} ans · Touchez pour explorer son mécanisme</p>
       </button>`
@@ -939,6 +1004,7 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     return;
   }
 
+  const scanEpoch = state.feedEpoch;
   tapScanInFlight = true;
   el.tapScanRing.style.left = `${tapNormX * 100}%`;
   el.tapScanRing.style.top = `${tapNormY * 100}%`;
@@ -949,9 +1015,11 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     const { decision, latencyMs } = await vision.matchTapAnywhere(
       source,
       mapped.sourceCrop,
-      currentAgeProfile().maxAge
+      99,
+      [...supportedObjectIds()]
     );
     el.tapScanRing.hidden = true;
+    if (scanEpoch !== state.feedEpoch) return;
 
     if (decision.kind === "abstain") {
       setHudStatus(`Scan tactile ${latencyMs} ms · hors carte`, "ready");
@@ -974,7 +1042,7 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
       return;
     }
 
-    // Resolved cleanly! Route through standard single-state vs Stage 2 handler
+    // Resolved object match: open its linked explanation and object-level lesson switcher.
     const frName = objectLabel(decision.entry.object);
     setHudStatus(`Scan tactile ${latencyMs} ms · ${frName}`, "ready");
     const syntheticTrack: TrackedObject = {
@@ -1021,7 +1089,11 @@ function hideAbstention(): void {
 /* ---------- AR Overlay & Mobile Bottom Sheet ---------- */
 
 function setSheetSnap(snap: "peek" | "expanded"): void {
+  if (snap === "expanded" && state.arActive) {
+    state.arActive = false;
+  }
   el.inspectorSheet.dataset.snap = snap;
+  el.inspectorSheet.dataset.arActive = String(state.arActive);
   el.btnExpandSheet.setAttribute("aria-label", snap === "expanded" ? "Réduire" : "Agrandir");
   el.btnExpandSheet.setAttribute("title", snap === "expanded" ? "Réduire" : "Agrandir");
   const node = state.selectedMechanismId
@@ -1030,88 +1102,16 @@ function setSheetSnap(snap: "peek" | "expanded"): void {
   syncARLayer(node);
 }
 
-function setActivePanel(panel: "none" | "how" | "curiosity" | "deeper"): void {
-  state.activePanel = state.activePanel === panel ? "none" : panel;
-  el.panelHow.hidden = state.activePanel !== "how";
-  el.panelCuriosity.hidden = state.activePanel !== "curiosity";
-  el.panelDeeper.hidden = state.activePanel !== "deeper";
-  el.pullChips.forEach((chip) => {
-    chip.classList.toggle("is-active", chip.dataset.panel === state.activePanel);
-  });
-
-  if (state.activePanel !== "none") {
-    if (!state.arActive) {
-      setSheetSnap("expanded");
-    }
-    const targetPanel =
-      state.activePanel === "how"
-        ? el.panelHow
-        : state.activePanel === "curiosity"
-        ? el.panelCuriosity
-        : el.panelDeeper;
-    window.setTimeout(() => {
-      targetPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
-  } else {
-    setSheetSnap("peek");
-  }
-}
-
-function renderCardSwitcher(
-  objectId: string | null,
-  activeMechanismId: string,
-  activeState: string | null
-): void {
+function renderCardSwitcher(objectId: string | null, activeMechanismId: string, activeState: string | null): void {
   state.cardObjectId = objectId;
-  if (!objectId) {
-    state.cardSiblings = [];
-    state.cardSiblingIndex = 0;
-    el.cardSwitcher.hidden = true;
-    el.cardDots.innerHTML = "";
-    el.cardTopic.textContent = "";
-    return;
-  }
-  const siblings = getStatesForObject(objectId, true);
-  state.cardSiblings = siblings;
-  if (siblings.length <= 1) {
-    state.cardSiblingIndex = 0;
-    el.cardSwitcher.hidden = true;
-    el.cardDots.innerHTML = "";
-    el.cardTopic.textContent = "";
-    return;
-  }
-
-  let activeIdx = siblings.findIndex(
-    (cand) =>
-      cand.mechanism_id === activeMechanismId &&
-      (!activeState || cand.state === activeState)
-  );
-  if (activeIdx < 0) activeIdx = 0;
-  state.cardSiblingIndex = activeIdx;
-
-  el.cardSwitcher.hidden = false;
-  el.cardTopic.textContent = stateLabel(siblings[activeIdx].state);
-  el.cardDots.innerHTML = siblings
-    .map(
-      (cand, idx) =>
-        `<button type="button" class="pager-dot${
-          idx === activeIdx ? " is-active" : ""
-        }" role="tab" aria-selected="${idx === activeIdx}" aria-label="${escapeHtml(
-          stateLabel(cand.state)
-        )}" data-sibling-idx="${idx}"></button>`
-    )
-    .join("");
-
-  el.cardDots.querySelectorAll<HTMLButtonElement>(".pager-dot").forEach((dot) => {
-    dot.addEventListener("click", () => {
-      const targetIdx = Number(dot.dataset.siblingIdx);
-      if (targetIdx === state.cardSiblingIndex) return;
-      jumpToSiblingCard(targetIdx, targetIdx > state.cardSiblingIndex ? "right" : "left");
-    });
-  });
+  state.cardSiblings = objectId ? getStatesForObject(objectId, true) : [];
+  state.cardSiblingIndex = Math.max(0, state.cardSiblings.findIndex(e => e.mechanism_id === activeMechanismId && e.state === activeState));
+  el.cardSwitcher.hidden = state.cardSiblings.length <= 1;
+  (el.cardSwitcher as HTMLDetailsElement).open = false;
+  el.lessonTopic.innerHTML = state.cardSiblings.map((candidate, i) => `<option value="${i}" ${i === state.cardSiblingIndex ? 'selected' : ''}>${escapeHtml(state.experiences.find(e => e.object === objectId && e.state === candidate.state)?.title ?? stateLabel(candidate.state))}</option>`).join('');
 }
 
-function jumpToSiblingCard(targetIdx: number, slideDir: "left" | "right"): void {
+function jumpToSiblingCard(targetIdx: number): void {
   const siblings = state.cardSiblings;
   if (siblings.length <= 1 || !state.cardObjectId) return;
   const wrapped = ((targetIdx % siblings.length) + siblings.length) % siblings.length;
@@ -1120,8 +1120,7 @@ function jumpToSiblingCard(targetIdx: number, slideDir: "left" | "right"): void 
     cand.mechanism_id,
     { object: state.cardObjectId, state: cand.state, visual_cue: cand.visual_cue },
     state.lockedBox,
-    state.lockedObjectId,
-    slideDir
+    state.lockedObjectId
   );
 }
 
@@ -1129,22 +1128,27 @@ function openInspector(
   mechanismId: string,
   trigger: { object: string; state: string; visual_cue: string } | null,
   anchorBox: NormalizedBox | null = null,
-  lockedObjectId: string | null = null,
-  slideDir: "left" | "right" | null = null
+  lockedObjectId: string | null = null
 ): void {
   const nodesMap = corpusNodesMap();
-  const node = nodesMap.get(mechanismId);
-  if (!node) {
+  const sourceNode = nodesMap.get(mechanismId);
+  const available = eligibleExperiences().filter(e => e.mechanism_id === mechanismId);
+  const requested = trigger ? available.find(e => e.object === trigger?.object && e.state === trigger?.state) : available.find(e => e.object === state.selectedTrigger?.object) ?? available[0];
+  const node = sourceNode;
+  if (!node || !requested) {
     showAbstention("Mécanisme absent du corpus actif.");
     return;
   }
 
+  const changesObject = !trigger || trigger.object !== requested.object;
+  trigger = { object: requested.object, state: requested.state, visual_cue: node.observables.find(o => o.object === requested.object && o.state === requested.state)?.visual_cue ?? '' };
+  if (changesObject) { anchorBox = null; lockedObjectId = null; state.lockedTrackId = null; }
   state.selectedMechanismId = mechanismId;
   state.selectedTrigger = trigger;
   state.inspecting = true;
   state.activePinIndex = 0;
   state.arActive = false; // Strict on-demand AR: never overwhelms camera until user taps CTA
-  state.activePanel = "none";
+  el.inspectorSheet.dataset.arActive = "false";
   stopNarrationUI();
   state.lockedObjectId = lockedObjectId;
   state.lockedBox = anchorBox;
@@ -1153,7 +1157,7 @@ function openInspector(
   // Only live-track via Stage 1 when the object is genuinely tracked by Stage 1 COCO/Sky!
   // Tap-Anywhere objects & static photos stay cleanly anchored on their tapped box without expiring.
   state.liveTrackAR =
-    canLiveTrackObject(lockedObjectId) &&
+    state.lockedTrackId !== null && canLiveTrackObject(lockedObjectId) &&
     (state.feedMode === "camera" || state.feedMode === "sim");
 
   if (!state.liveTrackAR && state.feedMode === "camera" && !el.cameraVideo.paused) {
@@ -1176,132 +1180,24 @@ function openInspector(
   el.btnWrongObject.hidden = lockedObjectId === null;
   renderCardSwitcher(objId, mechanismId, trigger?.state ?? null);
 
-  // Single-Focus Socratic Spark Card (starts super light: 1 question OR 1 short surprising fact!)
-  const card = node.card ?? {
-    kind: "fact" as const,
-    hook: node.explanations[TIER_LIST[state.tierIndex].key] ?? node.title,
-    answer: node.explanations[TIER_LIST[state.tierIndex].key] ?? "",
-    curiosity: node.common_myths[0] ?? ""
-  };
-  const isQuestion = card.kind === "question";
-  state.answerRevealed = !isQuestion;
-  el.sparkKindPill.textContent = isQuestion ? "Question" : "Fait";
-  el.sparkKindPill.classList.toggle("is-fact", !isQuestion);
-  el.cardHook.innerHTML = formatScienceText(card.hook);
-  el.cardAnswerText.innerHTML = formatScienceText(card.answer);
-  el.sparkRevealRow.hidden = !isQuestion;
-  el.cardAnswerBox.hidden = true;
-
-  // Trigger subtle directional slide animation when swiping between sibling cards
-  el.sparkCard.classList.remove("slide-left", "slide-right");
-  if (slideDir) {
-    void el.sparkCard.offsetWidth; // Restart keyframe cleanly
-    el.sparkCard.classList.add(slideDir === "right" ? "slide-right" : "slide-left");
-  }
-
-  // Reset progressive disclosure panels (all closed on initial tap!)
-  el.panelHow.hidden = true;
-  el.panelCuriosity.hidden = true;
-  el.panelDeeper.hidden = true;
-  el.pullChips.forEach((chip) => chip.classList.remove("is-active"));
-
-  el.mechTitle.textContent = node.title;
+  lessonReader.open(requested, node, state.tierIndex);
 
   el.inspectorSheet.hidden = false;
   el.inspectorSheet.dataset.snap = "peek";
+  el.inspectorSheet.dataset.arActive = "false";
   el.sheetScroll.scrollTop = 0;
   el.btnExpandSheet.setAttribute("aria-label", "Agrandir");
   el.btnExpandSheet.setAttribute("title", "Agrandir");
 
-  renderExplanation(node);
+  el.btnTourPins.hidden = true;
   renderAROverlay(node);
-
-  // Populate Panel B (Le saviez-vous ? / Curiosity + Common Myths)
-  el.curiosityText.innerHTML = formatScienceText(card.curiosity);
-  if (node.common_myths.length > 0) {
-    el.mythBox.hidden = false;
-    el.mythList.innerHTML = node.common_myths
-      .map((m) => `<li>${formatScienceText(m)}</li>`)
-      .join("");
-  } else {
-    el.mythBox.hidden = true;
-  }
-
-  // Populate Panel C (Aller plus loin: Wonder Hunt, Observables, Prerequisite DAG, Sources)
-  renderWonderHunt(node);
-  el.observableCards.innerHTML = node.observables
-    .map((obs) => {
-      const active =
-        trigger && trigger.object === obs.object && trigger.state === obs.state;
-      return `
-        <div class="obs-card${active ? " is-active" : ""}">
-          <strong>${escapeHtml(objectLabel(obs.object))}</strong>
-          <span class="obs-state">${escapeHtml(stateLabel(obs.state))}</span>
-          <p>${escapeHtml(obs.visual_cue)}</p>
-        </div>`;
-    })
-    .join("");
-
-  if (node.prerequisites.length > 0) {
-    el.prereqRow.innerHTML =
-      `<span class="dag-row-label">S'appuie sur :</span>` +
-      node.prerequisites
-        .map((pid) => {
-          const p = nodesMap.get(pid);
-          return `<button type="button" class="dag-chip" data-jump="${pid}">${escapeHtml(
-            p ? p.title : pid
-          )}</button>`;
-        })
-        .join("");
-  } else {
-    el.prereqRow.innerHTML = `<span class="dag-row-label">Concept de base (Niveau 0)</span>`;
-  }
-
-  const unlocks = corpusNodes().filter((n) => n.prerequisites.includes(node.id));
-  el.unlocksRow.innerHTML =
-    unlocks.length > 0
-      ? `<span class="dag-row-label">Débloque :</span>` +
-        unlocks
-          .map(
-            (u) =>
-              `<button type="button" class="dag-chip" data-jump="${u.id}">${escapeHtml(
-                u.title
-              )}</button>`
-          )
-          .join("")
-      : "";
-
-  el.inspectorSheet.querySelectorAll<HTMLButtonElement>("[data-jump]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      openInspector(btn.dataset.jump!, null, state.lockedBox, null);
-    });
-  });
-
-  const srcList = node.audit.sources
-    .map((s) => {
-      const line = [s.title, s.author, s.locator]
-        .filter((part): part is string => Boolean(part))
-        .map(escapeHtml)
-        .join(" — ");
-      return `<li>${line}</li>`;
-    })
-    .join("");
-  el.provenanceBody.innerHTML = `
-    <div>Identifiant : <code>${escapeHtml(node.id)}</code>${
-      node.wikidata_id ? ` · Wikidata <code>${escapeHtml(node.wikidata_id)}</code>` : ""
-    }</div>
-    <div>Auteur : <code>${escapeHtml(node.audit.created_by)}</code> (${escapeHtml(
-      node.audit.created_at
-    )})</div>
-    <div>Relecteur : <code>${escapeHtml(node.audit.reviewed_by ?? "en attente de relecture humaine")}</code></div>
-    <ul>${srcList || "<li>Aucune source</li>"}</ul>
-  `;
 }
 
 function closeInspector(): void {
   stopNarrationUI();
   el.inspectorSheet.hidden = true;
   el.inspectorSheet.dataset.snap = "closed";
+  el.inspectorSheet.dataset.arActive = "false";
   el.arLayer.hidden = true;
   state.selectedMechanismId = null;
   state.inspecting = false;
@@ -1326,20 +1222,22 @@ function closeInspector(): void {
 
 function setListenPlaying(playing: boolean): void {
   el.btnListen.classList.toggle("is-playing", playing);
+
   const speakSvg = el.btnListen.querySelector<SVGElement>(".icon-speak");
   const stopSvg = el.btnListen.querySelector<SVGElement>(".icon-stop");
   speakSvg?.toggleAttribute("hidden", playing);
   stopSvg?.toggleAttribute("hidden", !playing);
-  el.btnListen.setAttribute("aria-label", playing ? "Arrêter" : "Écouter");
+  el.btnListen.setAttribute("aria-label", playing ? "Arrêter la lecture" : "Écouter le texte affiché");
 }
 
 function setTourPlaying(playing: boolean): void {
   el.btnTourPins.classList.toggle("is-playing", playing);
+  el.btnTourPins.textContent = playing ? "Arrêter les repères" : "Écouter les repères";
   const playSvg = el.btnTourPins.querySelector<SVGElement>(".icon-play");
   const stopSvg = el.btnTourPins.querySelector<SVGElement>(".icon-stop");
   playSvg?.toggleAttribute("hidden", playing);
   stopSvg?.toggleAttribute("hidden", !playing);
-  el.btnTourPins.setAttribute("aria-label", playing ? "Arrêter la visite" : "Visite guidée");
+  el.btnTourPins.setAttribute("aria-label", playing ? "Arrêter les repères" : "Écouter les repères");
 }
 
 function stopNarrationUI(): void {
@@ -1350,49 +1248,31 @@ function stopNarrationUI(): void {
   el.audioStatus.hidden = true;
 }
 
-function renderWonderHunt(node: MechanismNode): void {
-  const currentObj = state.selectedTrigger?.object;
-  const otherNames = node.observables
-    .filter((o) => o.object !== currentObj)
-    .map((o) => objectLabel(o.object));
-  const prompt = buildWonderHuntPrompt(otherNames, state.tierIndex);
-  if (prompt) {
-    el.wonderHuntText.textContent = prompt;
-    el.wonderHuntCard.hidden = false;
-  } else {
-    el.wonderHuntCard.hidden = true;
-  }
-}
-
-function renderExplanation(node: MechanismNode): void {
-  const tier = TIER_LIST[state.tierIndex];
-  const copy = node.explanations[tier.key];
-  el.explanationText.innerHTML = copy
-    ? formatScienceText(copy)
-    : `<em>Aucune explication rédigée pour le niveau ${tier.label}.</em>`;
-  el.tierSyncLabel.textContent = "";
-  const hasPins = Boolean(node.ar_overlay && node.ar_overlay.callouts.length > 0);
-  el.btnTourPins.hidden = !hasPins;
-  renderWonderHunt(node);
-}
-
 function renderAROverlay(node: MechanismNode): void {
-  if (!node.ar_overlay) {
+  const src = resolveARIllustration(node);
+  if (!src) {
     el.cardDiagramBox.hidden = true;
     syncARLayer(node);
     return;
   }
-  const src = `./${node.ar_overlay.asset}`;
+  el.arSvgImg.hidden = false;
+  el.cardSvgImg.hidden = false;
+  document.getElementById("diagram-error")!.hidden = true;
   el.arSvgImg.src = src;
-  el.arSvgImg.style.opacity = "0.9";
+  const trigger = state.selectedTrigger;
+  el.arSvgImg.alt = trigger
+    ? `Illustration AR : ${objectLabel(trigger.object)}, ${stateLabel(trigger.state)}`
+    : `Illustration AR : ${node.title}`;
+  el.arSvgImg.style.opacity = "0.76";
   el.cardSvgImg.src = src;
+  el.cardSvgImg.alt = el.arSvgImg.alt;
   el.cardDiagramBox.hidden = false;
   syncARLayer(node);
   renderARPins(node);
 }
 
 function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void {
-  const callouts = node.ar_overlay?.callouts ?? [];
+  const callouts = lessonCallouts(node);
   if (callouts.length === 0) return;
   const wrapped = ((idx % callouts.length) + callouts.length) % callouts.length;
   state.activePinIndex = wrapped;
@@ -1413,7 +1293,7 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void 
 
 function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
   container.innerHTML = "";
-  const callouts = node.ar_overlay?.callouts ?? [];
+  const callouts = lessonCallouts(node);
   callouts.forEach((callout, idx) => {
     const isActive = idx === state.activePinIndex;
     const pin = document.createElement("div");
@@ -1440,12 +1320,19 @@ function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
 function renderARPins(node: MechanismNode): void {
   el.arPinsLayer.innerHTML = "";
   el.cardPinsLayer.innerHTML = "";
+  const hasPins = Boolean(node.ar_overlay && lessonCallouts(node).length);
+  document.getElementById('card-caption-bar')!.hidden = !hasPins;
+  el.btnTourPins.hidden = true;
+  if (!hasPins) {
+    el.cardCaptionText.textContent = '';
+    el.captionText.textContent = '';
+  }
   if (!node.ar_overlay) {
     el.arFocusCaption.hidden = true;
     return;
   }
 
-  const callouts = node.ar_overlay.callouts;
+  const callouts = lessonCallouts(node);
   if (callouts.length === 0) {
     el.arFocusCaption.hidden = true;
     return;
@@ -1472,147 +1359,84 @@ function renderARPins(node: MechanismNode): void {
 function setTierIndex(idx: number): void {
   stopNarrationUI();
   state.tierIndex = Math.max(0, Math.min(TIER_LIST.length - 1, idx));
-  el.tierRange.value = String(state.tierIndex);
-  el.tierButtons.forEach((btn) => {
-    btn.classList.toggle("is-active", Number(btn.dataset.tier) === state.tierIndex);
-  });
+  lessonReader.updateTier(state.tierIndex);
   if (state.selectedMechanismId) {
     const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (node) {
-      renderExplanation(node);
-      renderARPins(node);
-    }
+    if (node) renderARPins(node);
   }
 }
 
 /* ---------- Mobile Mechanism Map Sheet ---------- */
 
 function renderMapSheet(filter = ""): void {
-  const showAllAges = el.mapShowAllAges.checked;
-  const nodes = ageFilteredNodes(showAllAges);
-  const q = filter.trim().toLowerCase();
-  const filtered = q
-    ? nodes.filter(
-        (n) =>
-          n.title.toLowerCase().includes(q) ||
-          n.id.includes(q) ||
-          n.observables.some(
-            (o) =>
-              o.object.includes(q) ||
-              objectLabel(o.object).toLowerCase().includes(q) ||
-              o.state.includes(q) ||
-              stateLabel(o.state).toLowerCase().includes(q) ||
-              o.visual_cue.toLowerCase().includes(q)
-          )
-      )
-    : nodes;
-
-  const obsCount = nodes.reduce((sum, n) => sum + n.observables.length, 0);
-  const ageLabel = showAllAges ? "Tous les âges" : currentAgeProfile().label;
-  el.mapSheetSubtitle.textContent = `${nodes.length} mécanismes · ${obsCount} états · ${ageLabel}`;
-
-  if (filtered.length === 0) {
-    el.mapSheetBody.innerHTML = `<p style="color:var(--ink-mid);font-size:0.88rem;">Aucun mécanisme trouvé pour ${escapeHtml(ageLabel)}. Cochez « Afficher tous les âges » ci-dessus pour tout parcourir.</p>`;
-    return;
-  }
-
-  const depths = computeNodeDepths(corpusNodes());
-  const byDepth = new Map<number, MechanismNode[]>();
-  for (const n of filtered) {
-    const d = depths.get(n.id) ?? 0;
-    const list = byDepth.get(d) ?? [];
-    list.push(n);
-    byDepth.set(d, list);
-  }
-
-  const sortedDepths = Array.from(byDepth.keys()).sort((a, b) => a - b);
-  el.mapSheetBody.innerHTML = sortedDepths
-    .map((d) => {
-      const list = byDepth.get(d)!.sort((a, b) => a.title.localeCompare(b.title, "fr"));
-      return `
-        <div class="depth-group">
-          <h3 class="depth-group-title">Niveau ${d}${d === 0 ? " · Concepts de base" : ""}</h3>
-          <div class="map-node-list">
-            ${list
-              .map(
-                (n) => `
-                <button type="button" class="map-node-card" data-map-id="${n.id}">
-                  <div class="map-node-top">
-                    <strong>${escapeHtml(n.title)}</strong>
-                    <span class="map-node-meta">Dès ${n.min_age} ans${n.ar_overlay ? " · AR" : ""}</span>
-                  </div>
-                  <p class="map-node-sub">${escapeHtml(
-                    n.observables.map((o) => objectLabel(o.object)).join(", ")
-                  )}</p>
-                </button>`
-              )
-              .join("")}
-          </div>
-        </div>`;
-    })
-    .join("");
-
-  el.mapSheetBody.querySelectorAll<HTMLButtonElement>(".map-node-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const id = card.dataset.mapId!;
-      const node = corpusNodesMap().get(id);
-      el.mapSheet.hidden = true;
-      el.launchCard.hidden = true;
-      openInspector(id, node?.observables[0] ?? null, null, null);
-    });
+  const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
+  const results = searchExperiences(eligibleExperiences(el.mapShowAllAges.checked), filter, state.fr?.objects ?? {}, aliases, corpusNodesMap());
+  el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${currentAgeProfile().label}`;
+  el.mapSheetBody.innerHTML = results.length ? results.map(e => `<button type="button" class="map-node-card" data-experience="${escapeHtml(e.id)}"><div class="map-node-top"><strong>${escapeHtml(objectLabel(e.object))}</strong><span class="map-node-meta">${state.stage1Objects.find(o => o.object === e.object)?.continuous_detection ? 'Caméra + scan' : 'Scan tactile'}</span></div><p class="map-node-sub">${escapeHtml(e.title)}</p></button>`).join('') : '<p class="map-empty-state">Aucune découverte trouvée. Essaie un nom comme « frigo », « cuillère » ou « micro-ondes ».</p>';
+  el.mapSheetBody.querySelectorAll<HTMLButtonElement>('[data-experience]').forEach(button => button.onclick = () => {
+    const e = results.find(item => item.id === button.dataset.experience)!;
+    el.mapSheet.hidden = true;
+    el.launchCard.hidden = true;
+    state.lockedTrackId = null;
+    openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' });
   });
 }
 
 /* ---------- Bootstrapping ---------- */
 
-async function init(): Promise<void> {
+async function loadBundle(): Promise<void> {
+  setHudStatus("Chargement des découvertes…", "loading");
+  const retry = document.getElementById('btn-retry-bundle') as HTMLButtonElement;
+  retry.hidden = true;
   try {
-    const [allRes, canonRes, obsRes, s1Res, s2Res, frRes] = await Promise.all([
-      fetch("./edge-bundle/all.json"),
-      fetch("./edge-bundle/canon.json"),
-      fetch("./edge-bundle/observable_index.json"),
-      fetch("./edge-bundle/stage1_objects.json"),
-      fetch("./edge-bundle/stage2_states.json"),
-      fetch("./edge-bundle/fr.json")
+    const [all, canon, obs, stage1, fr, experiences] = await Promise.all([
+      fetchJson<GraphArtifact>('./edge-bundle/all.json'), fetchJson<GraphArtifact>('./edge-bundle/canon.json'),
+      fetchJson<ObservableIndexEntry[]>('./edge-bundle/observable_index.json'), fetchJson<{ objects: Stage1ObjectEntry[] }>('./edge-bundle/stage1_objects.json'),
+      fetchJson<FrenchBundle>('./edge-bundle/fr.json'), fetchJson<{ experiences: Experience[] }>('./edge-bundle/experiences.fr.json')
     ]);
-
-    state.allGraph = await allRes.json();
-    state.canonGraph = await canonRes.json();
-    state.observableIndex = await obsRes.json();
-    state.stage1Objects = (await s1Res.json()).objects ?? [];
-    state.stage2States = (await s2Res.json()).multi_state_objects ?? {};
-
-    if (frRes.ok) {
-      const frData = (await frRes.json()) as FrenchBundle;
-      applyFrenchOverlay(frData);
-    }
-
+    if (!Array.isArray(all.nodes) || !Array.isArray(experiences.experiences) || !Array.isArray(stage1.objects)) throw new Error('Données incomplètes');
+    state.allGraph = all; state.canonGraph = canon; state.observableIndex = obs;
+    state.stage1Objects = stage1.objects; state.experiences = experiences.experiences;
+    applyFrenchOverlay(fr);
     applyAgeProfile(state.ageProfileIndex);
-    setHudStatus(`Prêt · ${ageFilteredNodes(false).length} mécanismes`, "ready");
-
-    // Staggered sequential background preload:
-    // 1. Warm Stage 1 (EfficientDet-Lite0, 4.4 MB) right after launch paint
-    // 2. Once Stage 1 is ready, silently preload Stage 2 (MobileCLIP-S0 FP16, 22 MB)
-    //    so the very first Tap-Anywhere or multi-state tap responds instantly (~350ms)!
-    window.setTimeout(() => {
-      vision
-        .warmupStage1()
-        .then(() => {
-          window.setTimeout(() => {
-            vision.warmupStage2().catch(() => {
-              // Silent background preload; will retry on tap if needed
-            });
-          }, 600);
-        })
-        .catch(() => {
-          // Silent preload fallback; surfaced if camera starts
-        });
-    }, 350);
-  } catch (err) {
-    setHudStatus("Bundle manquant", "idle");
-    console.error(err);
-    return;
+    setHudStatus('Découvertes prêtes', 'ready');
+  } catch (error) {
+    retry.hidden = false;
+    document.getElementById('offline-status')!.textContent = 'Les découvertes ne sont pas chargées. Reconnectez-vous puis réessayez.';
+    setHudStatus('Chargement à réessayer', 'idle');
+    console.error(error);
   }
+}
+
+async function init(): Promise<void> {
+  void loadBundle();
+  document.getElementById('btn-retry-bundle')!.onclick = () => { void loadBundle(); };
+  document.querySelectorAll<HTMLButtonElement>('[data-photo-picker]').forEach(button => button.onclick = () => el.photoInput.click());
+  document.getElementById('btn-prepare-offline')!.onclick = () => { void prepareOffline(document.getElementById('offline-status')!, document.getElementById('btn-prepare-offline') as HTMLButtonElement); };
+  el.cardSvgImg.onload = () => {
+    if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
+  };
+  for (const img of [el.cardSvgImg, el.arSvgImg]) img.onerror = () => {
+    img.hidden = true;
+    el.cardPinsLayer.replaceChildren(); el.arPinsLayer.replaceChildren();
+    el.arLayer.hidden = true; state.arActive = false;
+    document.getElementById('diagram-error')!.hidden = false;
+    el.inspectorSheet.dataset.arActive = 'false';
+    setSheetSnap('expanded');
+  };
+  manageOverlayFocus([
+    { element: el.inspectorSheet, close: closeInspector },
+    { element: el.agePopover, close: () => { el.agePopover.hidden = true; } },
+    { element: el.stage2Sheet, close: hideStage2Sheet },
+    { element: el.mapSheet, close: () => { el.mapSheet.hidden = true; } }
+  ]);
+  el.modeButtons.forEach(button => button.addEventListener('click', () => {
+    learningMode = button.dataset.mode === 'kid' ? 'kid' : 'duo';
+    localStorage.setItem(MODE_STORAGE_KEY, learningMode);
+    lessonReader.setMode(learningMode);
+    applyAgeProfile(state.ageProfileIndex);
+  }));
+  lessonReader.setMode(learningMode);
 
   // Age-first pickers (launch screen + HUD popover)
   el.launchAgePills.forEach((btn) => {
@@ -1648,7 +1472,7 @@ async function init(): Promise<void> {
     const file = el.photoInput.files?.[0];
     if (file) {
       markOnboarded();
-      void analyzeUploadedPhoto(file);
+      void analyzeUploadedPhoto(file).catch(() => { showAbstention("Cette photo ne peut pas être ouverte. Choisissez une image JPEG ou PNG, puis réessayez."); });
       el.photoInput.value = "";
     }
   });
@@ -1724,7 +1548,7 @@ async function init(): Promise<void> {
   // Touch drag on bottom sheet chrome
   let touchStartY = 0;
   el.sheetChrome.addEventListener("touchstart", (e) => {
-    touchStartY = e.touches[0]?.clientY ?? 0;
+    touchStartY = (e.target as HTMLElement).closest("button, select, summary") ? Number.NaN : e.touches[0]?.clientY ?? 0;
   });
   el.sheetChrome.addEventListener("touchend", (e) => {
     const endY = e.changedTouches[0]?.clientY ?? touchStartY;
@@ -1740,67 +1564,16 @@ async function init(): Promise<void> {
     }
   });
 
-  // Card pager arrows (‹ / ›) + horizontal touch swipe between object phenomenon cards!
-  el.btnCardPrev.addEventListener("click", () => {
-    jumpToSiblingCard(state.cardSiblingIndex - 1, "left");
-  });
-  el.btnCardNext.addEventListener("click", () => {
-    jumpToSiblingCard(state.cardSiblingIndex + 1, "right");
-  });
-
-  let swipeStartX = 0;
-  let swipeStartY = 0;
-  el.sheetScroll.addEventListener(
-    "touchstart",
-    (e) => {
-      swipeStartX = e.touches[0]?.clientX ?? 0;
-      swipeStartY = e.touches[0]?.clientY ?? 0;
-    },
-    { passive: true }
-  );
-  el.sheetScroll.addEventListener(
-    "touchend",
-    (e) => {
-      if (state.cardSiblings.length <= 1) return;
-      const dx = (e.changedTouches[0]?.clientX ?? swipeStartX) - swipeStartX;
-      const dy = (e.changedTouches[0]?.clientY ?? swipeStartY) - swipeStartY;
-      // Strict horizontal lock so vertical reading scroll never triggers accidental card switches
-      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx < 0) {
-          jumpToSiblingCard(state.cardSiblingIndex + 1, "right");
-        } else {
-          jumpToSiblingCard(state.cardSiblingIndex - 1, "left");
-        }
-      }
-    },
-    { passive: true }
-  );
-
-  // Socratic "Voir la réponse" reveal button
-  el.btnRevealAnswer.addEventListener("click", () => {
-    state.answerRevealed = true;
-    el.sparkRevealRow.hidden = true;
-    el.cardAnswerBox.hidden = false;
-  });
-
-  // Progressive disclosure pull chips ("Comment", "Mythe", "Plus")
-  el.pullChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const panel = chip.dataset.panel as "how" | "curiosity" | "deeper";
-      setActivePanel(panel);
-    });
-  });
+  // Explicit topic selection avoids accidental changes while reading or manipulating controls.
+  el.lessonTopic.addEventListener('change', () => jumpToSiblingCard(Number(el.lessonTopic.value)));
 
   // On-Demand AR CTA: if target is in frame, toggles live AR on the object; if out of frame, opens embedded card diagram!
   const toggleOnDemandAR = (forceOff = false) => {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (!node || !node.ar_overlay) return;
+    if (!node || !resolveARIllustration(node)) return;
 
     if (!forceOff && (!state.targetInFrame || !state.lockedBox)) {
-      if (state.activePanel !== "how") {
-        setActivePanel("how");
-      }
       window.setTimeout(() => {
         el.cardDiagramBox.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 80);
@@ -1808,6 +1581,7 @@ async function init(): Promise<void> {
     }
 
     state.arActive = forceOff ? false : !state.arActive;
+    el.inspectorSheet.dataset.arActive = String(state.arActive);
     if (state.arActive && state.targetInFrame) {
       setSheetSnap("peek");
     }
@@ -1826,22 +1600,8 @@ async function init(): Promise<void> {
     const node = corpusNodesMap().get(state.selectedMechanismId);
     if (!node) return;
 
-    let spoken = "";
-    if (state.activePanel === "how") {
-      const tier = TIER_LIST[state.tierIndex];
-      spoken = `${node.title}. ${node.explanations[tier.key] ?? ""}`;
-    } else if (state.activePanel === "curiosity") {
-      const parts = [node.card?.curiosity, node.common_myths[0]].filter(Boolean);
-      spoken = parts.join(" ");
-    } else if (node.card) {
-      spoken =
-        node.card.kind === "question" && state.answerRevealed
-          ? `${node.card.hook} ${node.card.answer}`
-          : node.card.hook;
-    } else {
-      const tier = TIER_LIST[state.tierIndex];
-      spoken = `${node.title}. ${node.explanations[tier.key] ?? ""}`;
-    }
+    if (!narrator.localVoiceAvailable) { el.audioStatus.hidden = false; el.audioStatus.textContent = 'Ajoutez une voix française dans les réglages de votre appareil.'; return; }
+    const spoken = lessonReader.spokenText;
     if (!spoken.trim()) return;
 
     state.tourRunning = false;
@@ -1863,11 +1623,11 @@ async function init(): Promise<void> {
     }
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (!node || !node.ar_overlay || node.ar_overlay.callouts.length === 0) return;
+    if (!node || !node.ar_overlay || lessonCallouts(node).length === 0) return;
 
-    const tier = TIER_LIST[state.tierIndex];
-    const intro = node.explanations[tier.key] ?? "";
-    const pinLabels = node.ar_overlay.callouts.map((c) =>
+    if (!narrator.localVoiceAvailable) { el.audioStatus.hidden = false; el.audioStatus.textContent = 'Installez une voix française locale pour écouter la visite.'; return; }
+    const intro = "";
+    const pinLabels = lessonCallouts(node).map((c) =>
       resolveCalloutLabel(c, state.tierIndex)
     );
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
@@ -1904,22 +1664,11 @@ async function init(): Promise<void> {
   el.btnCardPinNext.addEventListener("click", (e) => stepPin(1, e));
   el.btnCardCaptionSpeak.addEventListener("click", (e) => stepPin(0, e));
 
-  // Wonder Hunt CTA -> return straight to camera to hunt for another object sharing this mechanism!
-  el.btnWonderHunt.addEventListener("click", () => {
-    closeInspector();
-  });
-
-  el.tierRange.addEventListener("input", () => setTierIndex(Number(el.tierRange.value)));
-  el.tierButtons.forEach((btn) => {
-    btn.addEventListener("click", () => setTierIndex(Number(btn.dataset.tier)));
-  });
-
   const openMap = () => {
     el.agePopover.hidden = true;
     renderMapSheet(el.mapSearchInput.value);
     el.mapSheet.hidden = false;
   };
-  el.btnOpenMap.addEventListener("click", openMap);
   el.btnDockMap.addEventListener("click", openMap);
   el.btnCloseMap.addEventListener("click", () => {
     el.mapSheet.hidden = true;
@@ -1928,10 +1677,12 @@ async function init(): Promise<void> {
   el.mapShowAllAges.addEventListener("change", () => renderMapSheet(el.mapSearchInput.value));
 
   el.btnToggleCorpus.addEventListener("click", () => {
+    if (import.meta.env.VITE_CONTENT_MODE === "reviewed") return;
+    if (state.inspecting) closeInspector();
     state.corpus = state.corpus === "all" ? "canon" : "all";
     el.btnToggleCorpus.textContent =
       state.corpus === "all"
-        ? "Corpus : Tous"
+        ? "Démo : tout le catalogue"
         : `Corpus : Validés (${state.canonGraph?.meta.node_count ?? 0})`;
     applyAgeProfile(state.ageProfileIndex);
   });
@@ -1941,4 +1692,5 @@ async function init(): Promise<void> {
   }
 }
 
+window.addEventListener("pagehide", () => { narrator.stop(); stopFeed(); vision.dispose(); });
 void init();

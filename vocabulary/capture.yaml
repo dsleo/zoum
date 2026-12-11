@@ -1,0 +1,298 @@
+model: efficientdet_lite0_int8
+objects:
+  aerosol_can:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Aerosol Can
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  air_conditioner:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Air Conditioner
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  airplane:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Airplane
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  bar_magnet:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Magnet
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  bicycle_pump:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Bicycle Pump
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  cast_iron_pan:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Cast-Iron Pan
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  compact_disc:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Compact Disc
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  drinking_straw:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Drinking Straw
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  flashlight:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Flashlight
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  glass_of_water:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Verre ou tasse
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  glass_prism:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Glass Prism
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  hair_dryer:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Hair Dryer
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  heat_pump:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Heat Pump
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  hot_air_balloon:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Hot Air Balloon
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  induction_cooktop:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Four ou plaque
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  kite:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Kite
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  laptop_screen:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Ordinateur
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  metal_spoon:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Cuillère
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  microwave_oven:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Microwave Oven
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  oil_puddle:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Oil Puddle
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  party_balloon:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Balloon
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  plastic_bottle:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Bouteille
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  pond_surface:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Pond Surface
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  pot_of_water:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Récipient
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  radiator:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Room Radiator
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  radio_antenna:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Radio & Wi-Fi Router
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  refrigerator:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Refrigerator
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  sink:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Sink
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  sky:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Sky
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  soap_bubble:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Soap Bubble
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  suction_cup:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Suction Cup
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  tea_kettle:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Tea Kettle
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  tile_floor:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Tile Floor
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  toaster:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Toaster
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  tv_screen:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: true
+    detection_name: Écran
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  wet_skin:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Wet Skin
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  wireless_charger:
+    continuous_detection: false
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Wireless Charger
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null

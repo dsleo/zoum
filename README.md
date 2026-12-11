@@ -1,37 +1,55 @@
-# Everyday World Mechanism Graph
+# Everyday science, explored together
 
-Data repository, ontology schema, deterministic validation & Edge Bundle compiler, and **Mobile-First Camera-Capture App (`mobile/`)** mapping everyday real-world `(object, observable_state)` observations to shared physical mechanisms, 2D AR overlays, and 5-tier explanations.
+A mobile-first TypeScript/Vite PWA for a child and an accompanying adult. Point at a familiar object: the adult learns the key idea, gets age-appropriate words and prompts to share, then chooses a practical follow-up when available. The catalog retains **19 mechanisms, 37 objects, 45 object/state experiences and five age tiers**.
 
-## Quickstart
+The full catalog is a clearly marked **draft demonstration**. No text or illustration has been promoted to human-reviewed status. Read [the adult-first implementation](docs/adult-first-implementation.md), [shared-learning direction](docs/shared-learning.md) and [audit remediation status](docs/audit-remediation.md).
 
-### 1. Validate & Compile the Ontology Edge Bundle
+## Prepare and verify
+
+From the repository root:
+
 ```bash
-uv sync
-uv run tools/validate.py    # Schema, vocabulary, DAG, safety, and audit validation
-uv run tools/build.py       # Exports JSON Schema, dist/ artifacts, and syncs mobile/public/edge-bundle/
-uv run pytest               # 9 Python pipeline tests
+uv sync --group ml --frozen
+npm --prefix mobile ci
+uv run --group ml tools/prepare_mobile.py
+uv run pytest -q
+npm --prefix mobile test
+npm --prefix mobile run build
+npm --prefix mobile exec -- playwright install chromium
+npm --prefix mobile run test:e2e -- --workers=1
+npm --prefix mobile run dev
 ```
 
-### 2. Run & Test the Mobile Camera-Capture App (`mobile/`)
+Asset preparation validates/compiles content, downloads pinned models with SHA-256 verification, stages the locked MediaPipe/ONNX runtimes, and compiles matching text embeddings. Models, generated bundles, runtime copies and generated art are ignored build outputs. A frontend build now fails if required assets are missing, stale or incompatible. Run preparation again after changing capture/object manifests or model/runtime dependencies; run `uv run tools/build.py` after lesson edits.
+
+For production-like local checks, use `npm --prefix mobile run preview` after building. The **Prepare offline** action downloads and verifies the complete pack, reporting completion only after all files succeed. First use needs a connection; audio uses installed local French voices. Fonts, model inference, and photo analysis are local. Device storage limits and eviction still need phone testing.
+
+Development defaults to localhost. Camera capture on a phone requires HTTPS; when using a named local tunnel, explicitly allow its hostname in `mobile/vite.config.ts`. LAN-only HTTP does not grant camera permission on a phone.
+
+## Sources and runtime
+
+- `mechanisms/*.yaml`: reusable scientific knowledge, prerequisite graph and safety facts.
+- `i18n/fr.yaml`: French knowledge overlay, object names and search synonyms.
+- `i18n/experiences.fr.yaml`: all 45 object-specific lessons, five scripts each, adult learning guidance, safety, sources, review hashes, artwork and pins.
+- `overlays/scenes/`: original microwave, refrigerator and rainbow scenes. Other generated illustrations remain draft schematics.
+- `tools/build.py`, `tools/experiences.py`: schema validation and deterministic compilation.
+- `tools/prepare_mobile.py`, `tools/compile_embeddings.py`: pinned ML assets, runtimes and embeddings.
+- `mobile/src/experiences.ts`: common admission/search rules; `offline.ts`, `network.ts`, `overlayFocus.ts`: reliability boundaries.
+- `tests/`, `mobile/src/**/*.test.ts`, `mobile/e2e/`: content, logic and served-production behavior checks.
+- `.github/workflows/verify.yml`: complete preparation, tests, build, browser checks and dependency audit.
+
+EfficientDet-Lite0 supports **14 label-compatible continuous classes**; all 37 objects retain tap-to-scan. Ambiguous labels such as “oven” do not establish induction technology: the family confirms the type before opening that specific lesson. Kettle, pan and sky use tap/frozen-image support. The sky pixel heuristic remains disabled. Model compatibility is distinct from real-image recognition validation, which remains outstanding.
+
+Age selects the sharing script and invitation; adult technical depth is selected independently. Every catalog experience has an introduction from age five; advanced material remains optional. Camera, search and topic navigation preserve the same object experience. Multi-topic taps choose a stable lesson rather than infer an unobserved mechanism state. AR is an optional 2D explanatory schematic, not contour/depth tracking or a measurement.
+
+## Reviewed releases
+
 ```bash
-npm --prefix mobile install
-npm --prefix mobile test      # 15 Vitest unit tests (1-Euro filter, IoU tracker, Stage 1/2 pipeline)
-npm --prefix mobile run build # Strict TypeScript check + production PWA + ONNX Worker bundle
-npm --prefix mobile run dev   # Start dev server on LAN (--host) to open directly on your phone
+VITE_CONTENT_MODE=reviewed npm --prefix mobile run build
 ```
 
-> **Testing on a real phone:** Run `npm --prefix mobile run dev` (or serve `mobile/dist/` over HTTPS, e.g. via a local HTTPS tunnel) and open on iPhone Safari or Android Chrome. Camera capture (`getUserMedia`) requires `localhost` or HTTPS on mobile browsers.
+This intentionally fails while no experience is fully admitted. Approval requires qualified human review, current localized content hashes, claim-linked sources, matching reviewed illustration hashes and review of any practical follow-up. The ordinary demo build preserves all drafts with visible review status.
 
-## Repository Structure
+## Current limitations
 
-- `docs/`
-  - [ontology-brief.md](docs/ontology-brief.md) — Data & Ontology Layer specification.
-  - [capture-ar-architecture.md](docs/capture-ar-architecture.md) — Capture, Stage 1/2 Vision & AR Rendering specification.
-  - [implementation-decisions.md](docs/implementation-decisions.md) — Architecture Decision Record (ADRs, model choices, filter parameters, QA findings, and verification results).
-- `vocabulary/` — Controlled vocabularies (`domains.yaml`, `objects.yaml`).
-- `mechanisms/` — 16 YAML mechanism nodes (10 core mechanisms + 6 root prerequisites, 36 unique `(object, state)` triggers across 4 domains).
-- `overlays/` — 10 reusable mechanism-level SVG AR primitives (`thermal_flow`, `ray_path`, `cutaway_schematic`, `wave_or_field`).
-- `tools/` — Pydantic v2 schema (`models.py`), validator (`validate.py`), Edge Bundle compiler (`build.py`), and static prototype server (`serve.py`).
-- `mobile/` — Mobile-first TypeScript + Vite PWA (Capacitor-ready) with Web Worker ONNX Runtime Web (`Xenova/yolos-tiny` Stage 1 + `Xenova/clip-vit-base-patch32` Stage 2), `IoUTracker` + `1-Euro Filter` + `N=3/M=5` hysteresis, Box-Locked 2D AR overlays, Safety Gate First, and draggable 5-tier bottom sheet.
-- `tests/` — Python pytest suite for ontology validation and deterministic compilation.
-- `web/` — Earlier desktop/tablet UX & ontology harness.
+Scientific/educational approval, VoiceOver/TalkBack assessment, real-image precision/abstention, iPhone/Android memory and thermal behavior, AR crop alignment and parent-child comprehension need direct validation. A passing build is software verification, not approval of science or evidence of recognition accuracy.

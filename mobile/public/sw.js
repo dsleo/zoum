@@ -1,71 +1,32 @@
-const CACHE_NAME = "mechanism-atlas-mobile-v12";
-const MODEL_CACHE = "mechanism-atlas-models-v3";
-
-const PRECACHE = [
-  "./",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./edge-bundle/all.json",
-  "./edge-bundle/canon.json",
-  "./edge-bundle/observable_index.json",
-  "./edge-bundle/stage1_objects.json",
-  "./edge-bundle/stage2_states.json",
-  "./edge-bundle/fr.json"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).catch(() => {})
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k !== CACHE_NAME && k !== MODEL_CACHE)
-            .map((k) => caches.delete(k))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Cache-First for immutable heavy ML weights & WASM runtime (instant cold start on repeat visits!)
-  if (
-    url.pathname.includes("/models/") ||
-    url.pathname.includes("/mediapipe/") ||
-    url.pathname.includes("/ort/")
-  ) {
-    event.respondWith(
-      caches.open(MODEL_CACHE).then(async (cache) => {
-        const cached = await cache.match(event.request);
-        if (cached) return cached;
-        const fresh = await fetch(event.request);
-        if (fresh.ok) cache.put(event.request, fresh.clone()).catch(() => {});
-        return fresh;
-      })
-    );
-    return;
-  }
-
-  // Network-First with cache fallback for app shell & edge bundle
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(event.request))
-  );
+const RUNTIME_CACHE = 'atlas-runtime-v1';
+self.addEventListener('install', event => { self.skipWaiting(); });
+self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const url = new URL(event.request.url);
+    if (event.request.mode === 'navigate') url.search = '';
+    const key = event.request.mode === 'navigate' ? url.href : event.request;
+    const offline = (await caches.keys()).filter(name => name.startsWith('atlas-offline-'));
+    let preparedResponse = null;
+    for (const name of offline.reverse()) {
+      const cache = await caches.open(name);
+      if (!await cache.match(new URL('./offline-ready', self.registration.scope).href)) continue;
+      const hit = await cache.match(key);
+      if (hit && !preparedResponse) preparedResponse = hit;
+      // Vite asset filenames contain content hashes. Serve a verified prepared
+      // module directly rather than attempting a network request during startup.
+      if (hit && ['/assets/', '/models/', '/mediapipe/', '/ort/'].some(part => url.pathname.includes(part))) return hit;
+    }
+    try {
+      const fresh = await fetch(event.request);
+      if (fresh.ok) {
+        const cache = await caches.open(RUNTIME_CACHE);
+        await cache.put(key, fresh.clone()).catch(() => {});
+      }
+      return fresh;
+    } catch {
+      return preparedResponse || await caches.match(key) || new Response('Ce fichier n’est pas encore prêt hors ligne. Reconnectez-vous et préparez les découvertes.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+  })());
 });

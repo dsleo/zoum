@@ -6,6 +6,7 @@ import {
   computeStrictObjectOverlayRect,
   evaluateStage2Scores,
   formatScienceText,
+  hasCameraCaptureAnchor,
   isLiveARTargetVisible,
   isObjectAllowedForAge,
   mapContainBoxToViewport,
@@ -71,6 +72,18 @@ const SAMPLE_STAGE2: Stage2StateCandidate[] = [
 ];
 
 describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
+  it("keeps Explore entries only when they link to a camera-capturable object", () => {
+    expect(
+      hasCameraCaptureAnchor(
+        [{ object: "refrigerator" }, { object: "unmapped_lamp" }],
+        new Set(["refrigerator", "glass_of_water"])
+      )
+    ).toBe(true);
+    expect(hasCameraCaptureAnchor([{ object: "unmapped_lamp" }], new Set(["refrigerator"]))).toBe(
+      false
+    );
+  });
+
   it("maps tightened COCO detector aliases, synonyms, and canonical IDs deterministically", () => {
     expect(mapDetectorLabelToOntology("cup", SAMPLE_STAGE1)?.object).toBe("glass_of_water");
     expect(mapDetectorLabelToOntology("fridge", SAMPLE_STAGE1)?.object).toBe("refrigerator");
@@ -195,14 +208,12 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
     expect(formatted).not.toContain("<script>");
   });
 
-  it("hides live AR target after grace window and hugs object box strictly", () => {
+  it("hides stale live AR and keeps the shape overlay registered to the exact detector box", () => {
     expect(isLiveARTargetVisible(null, 1000, 700)).toBe(false);
     expect(isLiveARTargetVisible(1000, 1500, 700)).toBe(true);
     expect(isLiveARTargetVisible(1000, 1701, 700)).toBe(false);
 
     const rect = computeStrictObjectOverlayRect({ x: 0.05, y: 0.2, w: 0.34, h: 0.4 });
-    expect(rect.x).toBeGreaterThanOrEqual(0.03);
-    expect(rect.w).toBeLessThan(0.5);
-    expect(rect.y + rect.h).toBeLessThanOrEqual(0.56);
+    expect(rect).toEqual({ x: 0.05, y: 0.2, w: 0.34, h: 0.4 });
   });
 });

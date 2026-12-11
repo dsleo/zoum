@@ -1,3 +1,4 @@
+import katex from 'katex';
 import {
   TIER_LIST,
   type ARCallout,
@@ -13,6 +14,14 @@ export interface DetectionGuardRule {
   minScore: number;
   minArea?: number;
   maxAspectRatio?: number;
+}
+
+/** A library entry is camera-linked only when one of its objects has a capture path. */
+export function hasCameraCaptureAnchor(
+  observables: ReadonlyArray<{ object: string }>,
+  captureObjectIds: ReadonlySet<string>
+): boolean {
+  return observables.some((observable) => captureObjectIds.has(observable.object));
 }
 
 /**
@@ -284,18 +293,12 @@ export function computeBoxLockedOverlayRect(
  */
 export function computeStrictObjectOverlayRect(
   box: NormalizedBox,
-  safeTop = 0.08,
-  safeBottom = 0.56
+  _safeTop = 0.08,
+  _safeBottom = 0.56
 ): NormalizedBox {
-  const maxH = Math.max(0.16, safeBottom - safeTop);
-  const w = Math.min(0.84, Math.max(0.32, box.w * 1.04));
-  const h = Math.min(maxH, Math.max(0.18, box.h * 0.88));
-  const cx = box.x + box.w / 2;
-  const cy = box.y + box.h / 2;
-
-  const x = Math.max(0.03, Math.min(0.97 - w, cx - w / 2));
-  const y = Math.max(safeTop, Math.min(safeBottom - h, cy - h / 2));
-  return { x, y, w, h };
+  // The illustration is fitted to the detector's box. Never enlarge or move it
+  // into a "safe" region: doing so makes a shape overlay visibly float off target.
+  return { ...box };
 }
 
 /**
@@ -397,50 +400,7 @@ export function escapeHtml(text: string): string {
 
 export function formatScienceText(raw: string): string {
   const escaped = escapeHtml(raw);
-  return escaped.replace(/\$([^$]+)\$/g, (_, expr: string) => {
-    const pretty = expr
-      .replaceAll("\\text{", "")
-      .replaceAll("\\mathbf{", "")
-      .replaceAll("\\boldsymbol{", "")
-      .replaceAll("\\frac{1}{2}", "½")
-      .replaceAll("\\tfrac{1}{2}", "½")
-      .replaceAll("\\frac{1}{3}", "⅓")
-      .replaceAll("\\Delta", "Δ")
-      .replaceAll("\\delta", "δ")
-      .replaceAll("\\sqrt", "√")
-      .replaceAll("\\lambda", "λ")
-      .replaceAll("\\omega", "ω")
-      .replaceAll("\\theta", "θ")
-      .replaceAll("\\rho", "ρ")
-      .replaceAll("\\alpha", "α")
-      .replaceAll("\\beta", "β")
-      .replaceAll("\\gamma", "γ")
-      .replaceAll("\\mu", "μ")
-      .replaceAll("\\nu", "ν")
-      .replaceAll("\\sigma", "σ")
-      .replaceAll("\\varepsilon", "ε")
-      .replaceAll("\\epsilon", "ε")
-      .replaceAll("\\tau", "τ")
-      .replaceAll("\\pi", "π")
-      .replaceAll("\\Phi", "Φ")
-      .replaceAll("\\Omega", "Ω")
-      .replaceAll("\\nabla", "∇")
-      .replaceAll("\\partial", "∂")
-      .replaceAll("\\times", "×")
-      .replaceAll("\\cdot", "·")
-      .replaceAll("\\approx", "≈")
-      .replaceAll("\\propto", "∝")
-      .replaceAll("\\le", "≤")
-      .replaceAll("\\ll", "≪")
-      .replaceAll("\\gg", "≫")
-      .replaceAll("\\sim", "~")
-      .replaceAll("\\rightarrow", "→")
-      .replaceAll("\\mathcal{E}", "ℰ")
-      .replaceAll("\\,", " ")
-      .replaceAll("{", "")
-      .replaceAll("}", "");
-    return `<span class="math-inline">${pretty}</span>`;
-  });
+  return escaped.replace(/\$([^$]+)\$/g, (_, expr: string) => katex.renderToString(expr, { throwOnError: false, output: 'htmlAndMathml' }));
 }
 
 export function computeNodeDepths(nodes: MechanismNode[]): Map<string, number> {

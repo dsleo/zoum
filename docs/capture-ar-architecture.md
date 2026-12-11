@@ -60,3 +60,8 @@ The camera acts as an entry point into a fixed, human-vetted mechanism graph. Wo
 
 ## 5. Prototype 1 (Web / PWA)
 The `web/` directory provides a zero-install Tier 1 (Box-Locked 2D) PWA prototype consuming the compiled `dist/` Edge Bundle and `overlays/*.svg` assets, featuring curated interactive scenes, live camera mode, Stage 2 state disambiguation, calibrated abstention, real-time 5-tier slider + AR callout syncing, and a browsable mechanism DAG map.
+
+## 6. Current Mobile AR Coverage and Registration Limits
+- The mobile build generates one object-shaped SVG per active `(object, state, mechanism)` observable. Each asset uses the ontology-selected object silhouette and mechanism-specific visual primitive; the app selects it from the resolved trigger and fits its SVG viewBox to the smoothed Stage 1 bounding box.
+- The illustration is explanatory artwork. Current EfficientDet + IoU tracking supplies a rectangular box, not a segmentation mask, keypoints, camera pose, or depth mesh. Therefore, the silhouette is fitted to the box and cannot be guaranteed to trace the photographed object's true contour or perspective. Do not present drawn internals or heat/light fields as measured camera data.
+- True contour registration requires an instance-segmentation mask for the selected target, temporal mask tracking, and occlusion handling. Camera-pose or depth alignment additionally requires a native ARKit/ARCore layer or equivalent device capability. Until then, the box-fitted vector cutaway is a transparent schematic that must preserve enough real-object visibility for users to judge the match.

@@ -1,3 +1,4 @@
+import { fetchJson, fetchBytes } from "../network.ts";
 import type * as ORT from "onnxruntime-web";
 import type { NormalizedBox, Stage2Decision, Stage2StateCandidate } from "../types.ts";
 import { padNormalizedBox } from "./pipeline.ts";
@@ -12,6 +13,7 @@ export interface Stage1EmbeddingEntry {
 
 export interface Stage1EmbeddingMeta {
   model: string;
+  manifest_sha256?: string;
   dtype: string;
   dim: number;
   count: number;
@@ -29,6 +31,7 @@ export interface Stage2EmbeddingEntry {
 
 export interface Stage2EmbeddingMeta {
   model: string;
+  manifest_sha256?: string;
   dtype: string;
   dim: number;
   count: number;
@@ -81,13 +84,26 @@ export function rankStage1Embedding(
   entries: Stage1EmbeddingEntry[],
   dim: number,
   maxAge: number,
-  options: { minCosine?: number; autoResolveCosine?: number; autoResolveMargin?: number } = {}
+  options: {
+    minCosine?: number;
+    autoResolveCosine?: number;
+    autoResolveMargin?: number;
+    allowedObjectIds?: readonly string[];
+  } = {}
 ): TapAnywhereDecision {
   const minCosine = options.minCosine ?? 0.195;
   const autoResolveCosine = options.autoResolveCosine ?? 0.245;
   const autoResolveMargin = options.autoResolveMargin ?? 0.022;
 
-  const allScored = entries.map((entry) => ({
+  const allowedObjectIds = options.allowedObjectIds
+    ? new Set(options.allowedObjectIds)
+    : null;
+  // Keep the calibrated background prompts, but never let Stage 1 rank an object
+  // that has no observable phenomenon in the currently selected corpus.
+  const eligibleEntries = allowedObjectIds
+    ? entries.filter((entry) => entry.is_background || allowedObjectIds.has(entry.object))
+    : entries;
+  const allScored = eligibleEntries.map((entry) => ({
     entry,
     score: dotProduct(matrix, entry.index, imageEmb, dim)
   }));
@@ -235,22 +251,21 @@ export class MobileClipCropMatcher {
     this.loadingPromise = (async () => {
       this.onStatus?.("Chargement scan…");
 
-      const [ort, s1MetaRes, s1BinRes, s2MetaRes, s2BinRes] = await Promise.all([
-        import("onnxruntime-web/wasm"),
-        fetch("./edge-bundle/stage1_embeddings.json"),
-        fetch("./edge-bundle/stage1_embeddings.bin"),
-        fetch("./edge-bundle/stage2_embeddings.json"),
-        fetch("./edge-bundle/stage2_embeddings.bin")
+      const [ortModule, meta, binary, manifest] = await Promise.all([
+        import(/* @vite-ignore */ new URL('./ort/ort.wasm.min.mjs', window.location.href).href),
+        fetchJson<Stage1EmbeddingMeta>('./edge-bundle/stage1_embeddings.json'),
+        fetchBytes('./edge-bundle/stage1_embeddings.bin'),
+        fetchBytes('./edge-bundle/stage1_objects.json')
       ]);
-
-      ort.env.wasm.wasmPaths = new URL("./ort/", window.location.href).href;
-      ort.env.wasm.numThreads = 1; // 100% iOS Safari safe (no SharedArrayBuffer / COOP required)
-      this.ortModule = ort as unknown as typeof ORT;
-
-      this.s1Meta = (await s1MetaRes.json()) as Stage1EmbeddingMeta;
-      this.s1Matrix = new Float32Array(await s1BinRes.arrayBuffer());
-      this.s2Meta = (await s2MetaRes.json()) as Stage2EmbeddingMeta;
-      this.s2Matrix = new Float32Array(await s2BinRes.arrayBuffer());
+      const ort = ortModule as typeof ORT;
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', manifest))].map(x => x.toString(16).padStart(2, '0')).join('');
+      if (meta.manifest_sha256 !== hash || binary.byteLength !== meta.count * meta.dim * 4 || meta.dim !== 512 || meta.entries.some((e, i) => e.index !== i)) throw new Error('Les fichiers du scan ne correspondent pas. Reconnectez-vous et préparez les découvertes.');
+      ort.env.wasm.wasmPaths = new URL('./ort/', window.location.href).href;
+      ort.env.wasm.numThreads = 1;
+      this.ortModule = ort;
+      this.s1Meta = meta;
+      this.s1Matrix = new Float32Array(binary);
+      if (!this.s1Matrix.every(Number.isFinite)) throw new Error('Les données du scan sont incomplètes.');
 
       this.session = await ort.InferenceSession.create(
         "./models/mobileclip_s0_vision_fp16.onnx",
@@ -336,7 +351,8 @@ export class MobileClipCropMatcher {
   public async matchTapAnywhere(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     cropBox: NormalizedBox,
-    maxAge: number
+    maxAge: number,
+    allowedObjectIds?: readonly string[]
   ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
     const { embedding, latencyMs } = await this.encodeCrop(source, cropBox, 0.0);
     const decision = rankStage1Embedding(
@@ -344,7 +360,8 @@ export class MobileClipCropMatcher {
       this.s1Matrix!,
       this.s1Meta!.entries,
       this.s1Meta!.dim,
-      maxAge
+      maxAge,
+      { allowedObjectIds }
     );
     return { decision, latencyMs };
   }
@@ -356,7 +373,12 @@ export class MobileClipCropMatcher {
     candidates: Stage2StateCandidate[]
   ): Promise<{ decision: Stage2Decision; latencyMs: number }> {
     const { embedding, latencyMs } = await this.encodeCrop(source, box, 0.1);
-    const entries = this.s2Meta!.multi_state_objects[objectId] ?? [];
+    if (!this.s2Meta || !this.s2Matrix) {
+      const [meta, binary] = await Promise.all([fetchJson<Stage2EmbeddingMeta>('./edge-bundle/stage2_embeddings.json'), fetchBytes('./edge-bundle/stage2_embeddings.bin')]);
+      if (binary.byteLength !== meta.count * meta.dim * 4) throw new Error('Matrice des états invalide');
+      this.s2Meta = meta; this.s2Matrix = new Float32Array(binary);
+    }
+    const entries = this.s2Meta.multi_state_objects[objectId] ?? [];
     const decision = rankStage2Embeddings(
       embedding,
       this.s2Matrix!,

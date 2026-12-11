@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="78 42 522 375" preserveAspectRatio="none" role="img" aria-labelledby="title">
+  <title id="title">toaster · glowing red heating coils</title>
+  <defs>
+    <clipPath id="objectClip"><path d="M103 89 Q103 62 133 55 H467 Q497 62 497 89 L513 323 Q514 352 485 357 H115 Q86 352 87 323 Z"/></clipPath>
+    <linearGradient id="warmCool" x1="0" x2="1"><stop offset="0" stop-color="#e97557"/><stop offset=".52" stop-color="#f3c657"/><stop offset="1" stop-color="#5e89c7"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#f7edda"/></marker>
+  </defs>
+  <style>
+    .shell{fill:#f4ead8;fill-opacity:.96;fill-rule:evenodd;stroke:#315cba;stroke-opacity:.92;stroke-width:5;stroke-linejoin:round}
+    .detail{fill:none;stroke:#315cba;stroke-opacity:.78;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .window{fill:#dce7df;fill-opacity:.95;stroke:#315cba;stroke-opacity:.82;stroke-width:2;stroke-dasharray:8 7}
+    .warm{fill:none;stroke:#ed7457;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px #ed7457)}
+    .vector,.ray,.flow{fill:none;stroke:#315cba;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+    .wave,.field{fill:none;stroke:#f8cc4b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 8}
+    .coil{fill:none;stroke:#ed7457;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ed7457)}
+    .particles circle{fill:#e8b949;stroke:#315cba;stroke-width:2}
+    .spectrum{fill:none;stroke:url(#warmCool);stroke-width:8;stroke-linecap:round}
+    @media(prefers-reduced-motion:no-preference){.wave,.field{animation:flow 1.8s linear infinite}.warm{animation:glow 2.2s ease-in-out infinite alternate}}
+    @keyframes flow{to{stroke-dashoffset:-40}} @keyframes glow{to{opacity:.64}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path class="shell" d="M103 89 Q103 62 133 55 H467 Q497 62 497 89 L513 323 Q514 352 485 357 H115 Q86 352 87 323 Z"/>
+  <g class="detail"><path d="M148 91 Q148 76 164 76 H265 Q281 76 281 91 V115 H148 Z M319 91 Q319 76 335 76 H436 Q452 76 452 91 V115 H319 Z"/><path d="M145 145 H455 M134 320 H466"/></g>
+  <g clip-path="url(#objectClip)">
+    <path class="window" d="M115 105 Q300 70 485 105 V300 Q300 330 115 300 Z"/>
+    <path class="coil" d="M170 100 L215 130 L170 160 L215 190 L170 220 L215 250 L170 280 L215 310"/><path class="wave" d="M260 135 Q285 115 310 135 T360 135 T410 135 M260 200 Q285 180 310 200 T360 200 T410 200 M260 265 Q285 245 310 265 T360 265 T410 265"/><path d="M300 142 Q300 128 316 128 H374 Q390 128 390 144 L384 266 Q382 282 367 282 H323 Q308 282 306 266 Z" fill="#f1ce7b" stroke="#9b663b" stroke-width="4"/><path d="M310 153 Q345 142 380 153 M312 262 Q345 270 378 262" fill="none" stroke="#df7257" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M103 89 Q103 62 133 55 H467 Q497 62 497 89 L513 323 Q514 352 485 357 H115 Q86 352 87 323 Z" fill="none" stroke="#315cba" stroke-opacity=".22" stroke-width="2"/>
+</svg>

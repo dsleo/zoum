@@ -65,7 +65,7 @@ export interface TourCallbacks {
 
 /**
  * Mobile-safe Web Speech Synthesis controller supporting single-phrase read-aloud
- * and step-by-step Guided AR Pin Tours (works 100% offline with 0 KB model overhead).
+ * and step-by-step Guided AR Pin Tours (uses installed local French voices without an app speech model).
  */
 export class SpeechNarrator {
   private activeToken = 0;
@@ -96,14 +96,17 @@ export class SpeechNarrator {
     try {
       const voices = window.speechSynthesis.getVoices();
       if (!voices || voices.length === 0) return;
-      this.cachedFrenchVoice =
-        voices.find((v) => v.lang.toLowerCase() === "fr-fr" && v.localService) ??
-        voices.find((v) => v.lang.toLowerCase() === "fr-fr") ??
-        voices.find((v) => v.lang.toLowerCase().startsWith("fr")) ??
-        null;
+      const french = voices.filter(v => v.lang.toLowerCase().startsWith('fr'));
+      const preferred = (v: SpeechSynthesisVoice) => Number(!v.localService) * 2 + (/premium|enhanced|neural|natural|siri/i.test(v.name) ? 0 : 1);
+      this.cachedFrenchVoice = french.sort((a,b) => preferred(a)-preferred(b) || Number(b.default)-Number(a.default))[0] ?? null;
     } catch {
       // Ignore voice enumeration issues
     }
+  }
+
+  public get localVoiceAvailable(): boolean {
+    this.refreshFrenchVoice();
+    return this.cachedFrenchVoice !== null;
   }
 
   private buildUtterance(text: string, rate: number): SpeechSynthesisUtterance {
@@ -114,7 +117,7 @@ export class SpeechNarrator {
       utter.voice = this.cachedFrenchVoice;
     }
     utter.rate = rate;
-    utter.pitch = 1.0;
+    utter.pitch = 1.04;
     utter.volume = 1.0;
     return utter;
   }
@@ -148,7 +151,7 @@ export class SpeechNarrator {
     this.stop();
     const token = this.activeToken;
     const cleaned = cleanTextForSpeech(text);
-    if (!cleaned) {
+    if (!this.localVoiceAvailable || !cleaned) {
       options.onEnd?.();
       return;
     }
@@ -244,7 +247,7 @@ export class SpeechNarrator {
       }
 
       const cleaned = cleanTextForSpeech(step.text);
-      if (!this.supported) {
+      if (!this.supported || !this.localVoiceAvailable) {
         this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 1600);
         return;
       }
