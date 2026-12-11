@@ -1,4 +1,4 @@
-import { LessonReader } from './lessonFlow.ts';
+import { frPunct, LessonReader } from './lessonFlow.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
@@ -114,6 +114,7 @@ const state = {
   activePinIndex: 0,
   tourRunning: false,
   arSvgAspect: null as number | null,
+  mapDomainFilter: "all" as string,
   feedEpoch: 0,
   falsePositiveLog: [] as Array<{ object: string; at: string }>
 };
@@ -191,12 +192,12 @@ const el = {
   sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
   sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
   cardSwitcher: document.getElementById("card-switcher") as HTMLElement,
-  lessonTopic: document.getElementById("lesson-topic") as HTMLSelectElement,
   btnExpandSheet: document.getElementById("btn-expand-sheet") as HTMLButtonElement,
   btnWrongObject: document.getElementById("btn-wrong-object") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
   btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
+  cardDiagramHead: document.getElementById("card-diagram-head") as HTMLElement,
   cardDiagramBox: document.getElementById("card-diagram-box") as HTMLElement,
   cardDiagramStatus: document.getElementById("card-diagram-status") as HTMLElement,
   cardSvgImg: document.getElementById("card-svg-img") as HTMLImageElement,
@@ -214,6 +215,7 @@ const el = {
   btnCloseMap: document.getElementById("btn-close-map") as HTMLButtonElement,
   mapSheetTitle: document.getElementById("map-sheet-title") as HTMLElement,
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
+  mapDomainFilters: document.getElementById("map-domain-filters") as HTMLElement,
   mapShowAllAges: document.getElementById("map-show-all-ages") as HTMLInputElement,
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
@@ -782,7 +784,8 @@ function syncARLayer(node: MechanismNode | null): void {
   el.inspectorSheet.setAttribute('aria-modal', String(!isArShowing));
   el.btnFooterAr.hidden = !canProjectOnCamera;
   el.btnFooterAr.classList.toggle("is-active", isArShowing);
-  el.btnFooterArLabel.textContent = isArShowing ? "Masquer sur l’objet" : canProjectOnCamera ? "Sur l’objet" : "Schéma";
+  el.btnFooterArLabel.textContent = isArShowing ? "Masquer AR" : "Sur l’objet";
+  el.cardDiagramHead.hidden = !canProjectOnCamera;
 
   const pinCount = lessonCallouts(node).length;
   if (isArShowing) {
@@ -1132,9 +1135,25 @@ function renderCardSwitcher(objectId: string | null, activeMechanismId: string, 
   state.cardObjectId = objectId;
   state.cardSiblings = objectId ? getStatesForObject(objectId, true) : [];
   state.cardSiblingIndex = Math.max(0, state.cardSiblings.findIndex(e => e.mechanism_id === activeMechanismId && e.state === activeState));
-  el.cardSwitcher.hidden = state.cardSiblings.length <= 1;
-  (el.cardSwitcher as HTMLDetailsElement).open = false;
-  el.lessonTopic.innerHTML = state.cardSiblings.map((candidate, i) => `<option value="${i}" ${i === state.cardSiblingIndex ? 'selected' : ''}>${escapeHtml(state.experiences.find(e => e.object === objectId && e.state === candidate.state)?.title ?? stateLabel(candidate.state))}</option>`).join('');
+  const hasMultiple = state.cardSiblings.length > 1;
+  el.cardSwitcher.hidden = !hasMultiple;
+  if (!hasMultiple) {
+    el.cardSwitcher.innerHTML = "";
+    return;
+  }
+  el.cardSwitcher.innerHTML = state.cardSiblings.map((candidate, i) => {
+    const active = i === state.cardSiblingIndex;
+    const label = stateLabel(candidate.state);
+    return `<button type="button" class="switcher-tab${active ? " is-active" : ""}" data-sibling-idx="${i}" aria-current="${active ? "true" : "false"}"><span class="switcher-num">${i + 1}</span><span>${escapeHtml(frPunct(label))}</span></button>`;
+  }).join("");
+  el.cardSwitcher.querySelectorAll<HTMLButtonElement>(".switcher-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.siblingIdx);
+      if (idx !== state.cardSiblingIndex) jumpToSiblingCard(idx);
+    });
+  });
+  const activeTab = el.cardSwitcher.querySelector<HTMLButtonElement>(".switcher-tab.is-active");
+  activeTab?.scrollIntoView({ inline: "nearest", block: "nearest" });
 }
 
 function jumpToSiblingCard(targetIdx: number): void {
@@ -1394,11 +1413,77 @@ function setTierIndex(idx: number): void {
 
 /* ---------- Mobile Mechanism Map Sheet ---------- */
 
+const DOMAIN_SHORT_LABELS: Record<string, string> = {
+  heat_and_matter: "Chaleur",
+  light_and_optics: "Lumière",
+  fluids_and_pressure: "Fluides",
+  electricity_and_magnetism: "Électricité"
+};
+
+const ACTIVITY_KIND_LABELS: Record<string, string> = {
+  observation: "Observation",
+  experiment: "Expérience",
+  model: "Modèle"
+};
+
 function renderMapSheet(filter = ""): void {
+  const nodesMap = corpusNodesMap();
   const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
-  const results = searchExperiences(eligibleExperiences(el.mapShowAllAges.checked), filter, state.fr?.objects ?? {}, aliases, corpusNodesMap());
+  const searched = searchExperiences(eligibleExperiences(el.mapShowAllAges.checked), filter, state.fr?.objects ?? {}, aliases, nodesMap);
+
+  const domainCounts = new Map<string, number>();
+  for (const e of searched) {
+    const dom = nodesMap.get(e.mechanism_id)?.domain ?? "other";
+    domainCounts.set(dom, (domainCounts.get(dom) ?? 0) + 1);
+  }
+  if (state.mapDomainFilter !== "all" && !domainCounts.has(state.mapDomainFilter)) {
+    state.mapDomainFilter = "all";
+  }
+
+  const domainOrder = ["heat_and_matter", "light_and_optics", "fluids_and_pressure", "electricity_and_magnetism"];
+  const filterChips = [
+    { key: "all", label: "Tous", count: searched.length },
+    ...domainOrder
+      .filter((d) => (domainCounts.get(d) ?? 0) > 0)
+      .map((d) => ({ key: d, label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? d, count: domainCounts.get(d) ?? 0 }))
+  ];
+  el.mapDomainFilters.innerHTML = filterChips.map((chip) => {
+    const active = state.mapDomainFilter === chip.key;
+    return `<button type="button" class="map-domain-chip${active ? " is-active" : ""}" data-domain-filter="${escapeHtml(chip.key)}" aria-pressed="${active ? "true" : "false"}">${chip.key !== "all" ? `<span class="domain-dot" data-domain="${escapeHtml(chip.key)}" aria-hidden="true"></span>` : ""}<span>${escapeHtml(chip.label)}</span><span class="chip-count">${chip.count}</span></button>`;
+  }).join("");
+  el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mapDomainFilter = btn.dataset.domainFilter ?? "all";
+      renderMapSheet(el.mapSearchInput.value);
+    });
+  });
+
+  const results = state.mapDomainFilter === "all"
+    ? searched
+    : searched.filter((e) => (nodesMap.get(e.mechanism_id)?.domain ?? "other") === state.mapDomainFilter);
+
   el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${currentAgeProfile().label}`;
-  el.mapSheetBody.innerHTML = results.length ? results.map(e => `<button type="button" class="map-node-card" data-experience="${escapeHtml(e.id)}"><div class="map-node-top"><strong>${escapeHtml(objectLabel(e.object))}</strong><span class="map-node-meta">${state.stage1Objects.find(o => o.object === e.object)?.continuous_detection ? 'Caméra + scan' : 'Scan tactile'}</span></div><p class="map-node-sub">${escapeHtml(e.title)}</p></button>`).join('') : '<p class="map-empty-state">Aucune découverte trouvée. Essaie un nom comme « frigo », « cuillère » ou « micro-ondes ».</p>';
+  el.mapSheetBody.innerHTML = results.length ? results.map(e => {
+    const domain = nodesMap.get(e.mechanism_id)?.domain ?? "heat_and_matter";
+    const domainName = state.fr?.domains[domain] ?? prettySnake(domain);
+    const activityKind = e.flow.follow_up ? ACTIVITY_KIND_LABELS[e.flow.follow_up.kind] : null;
+    const ageLabel = `Dès ${e.min_age}\u00A0ans`;
+    return `<button type="button" class="map-node-card" data-experience="${escapeHtml(e.id)}" data-domain="${escapeHtml(domain)}">
+      <div class="map-node-top">
+        <strong>${escapeHtml(objectLabel(e.object))}</strong>
+        <span class="map-card-badges">
+          ${activityKind ? `<span class="map-activity-badge">${escapeHtml(activityKind)}</span>` : ""}
+          <span class="map-age-badge">${escapeHtml(ageLabel)}</span>
+        </span>
+      </div>
+      <p class="map-node-sub">${escapeHtml(frPunct(e.title))}</p>
+      <div class="map-node-foot">
+        <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
+        <span class="map-domain-name">${escapeHtml(domainName)}</span>
+      </div>
+    </button>`;
+  }).join('') : '<p class="map-empty-state">Aucune découverte trouvée. Essaie un nom comme «\u00A0frigo\u00A0», «\u00A0cuillère\u00A0» ou «\u00A0micro-ondes\u00A0».</p>';
+
   el.mapSheetBody.querySelectorAll<HTMLButtonElement>('[data-experience]').forEach(button => button.onclick = () => {
     const e = results.find(item => item.id === button.dataset.experience)!;
     el.mapSheet.hidden = true;
@@ -1579,10 +1664,10 @@ async function init(): Promise<void> {
     setSheetSnap(expanded ? "peek" : "expanded");
   });
 
-  // Touch drag on bottom sheet chrome
+  // Touch drag on bottom sheet chrome (ignore interactive buttons & horizontal switcher)
   let touchStartY = 0;
   el.sheetChrome.addEventListener("touchstart", (e) => {
-    touchStartY = (e.target as HTMLElement).closest("button, select, summary") ? Number.NaN : e.touches[0]?.clientY ?? 0;
+    touchStartY = (e.target as HTMLElement).closest("button, select, summary, .card-switcher-bar") ? Number.NaN : e.touches[0]?.clientY ?? 0;
   });
   el.sheetChrome.addEventListener("touchend", (e) => {
     const endY = e.changedTouches[0]?.clientY ?? touchStartY;
@@ -1597,9 +1682,6 @@ async function init(): Promise<void> {
       }
     }
   });
-
-  // Explicit topic selection avoids accidental changes while reading or manipulating controls.
-  el.lessonTopic.addEventListener('change', () => jumpToSiblingCard(Number(el.lessonTopic.value)));
 
   // On-Demand AR CTA: if target is in frame, toggles live AR on the object; if out of frame, opens embedded card diagram!
   const toggleOnDemandAR = (forceOff = false) => {
