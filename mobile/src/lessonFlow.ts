@@ -65,10 +65,8 @@ export class LessonReader {
     if (!this.experience) return;
     if (mode === 'kid' && this.stage === 'adult') {
       this.stage = 'sharing';
-      this.render();
-    } else if (mode === 'duo') {
-      this.render();
     }
+    this.render();
   }
 
   updateTier(tier: number): void {

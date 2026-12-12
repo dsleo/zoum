@@ -733,11 +733,8 @@ function resolveARIllustration(node: MechanismNode): string | null {
   return selectedExperience() ? `./${selectedExperience()!.visual.asset}` : node.ar_overlay ? `./${node.ar_overlay.asset}` : null;
 }
 
-function computeReadableARCardRect(rawBox: NormalizedBox): NormalizedBox {
+function computeReadableARCardRect(rawBox: NormalizedBox, viewW: number, viewH: number): NormalizedBox {
   const rect = computeStrictObjectOverlayRect(rawBox);
-  const viewRect = el.viewfinder.getBoundingClientRect();
-  const viewW = viewRect.width || 390;
-  const viewH = viewRect.height || 844;
   const minW = Math.min(0.72, 248 / viewW);
   const minH = Math.min(0.32, 168 / viewH);
   const w = Math.max(rect.w, minW);
@@ -749,11 +746,10 @@ function computeReadableARCardRect(rawBox: NormalizedBox): NormalizedBox {
   return { x, y, w, h };
 }
 
-function fitArSvgWrap(rect: NormalizedBox): void {
+function fitArSvgWrap(rect: NormalizedBox, viewW: number, viewH: number): void {
   const aspect = state.arSvgAspect ?? 3 / 2;
-  const viewRect = el.viewfinder.getBoundingClientRect();
-  const boxW = Math.max(1, rect.w * (viewRect.width || 390));
-  const boxH = Math.max(1, rect.h * (viewRect.height || 844));
+  const boxW = Math.max(1, rect.w * viewW);
+  const boxH = Math.max(1, rect.h * viewH);
   const boxAspect = boxW / boxH;
   if (boxAspect > aspect) {
     const fittedW = boxH * aspect;
@@ -771,6 +767,11 @@ function syncARLayer(node: MechanismNode | null): void {
   const illustration = node ? resolveARIllustration(node) : null;
   const hasOverlay = Boolean(illustration);
   const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
+
+  // Read viewport geometry ONCE before DOM writes to avoid forced synchronous reflow.
+  const viewRect = canProjectOnCamera && !sheetExpanded ? el.viewfinder.getBoundingClientRect() : null;
+  const viewW = viewRect?.width || 390;
+  const viewH = viewRect?.height || 844;
 
   // Never trap the sheet in its compact AR dock if the object leaves the frame or has no overlay.
   if (state.arActive && (!node || !hasOverlay || !canProjectOnCamera)) {
@@ -797,19 +798,17 @@ function syncARLayer(node: MechanismNode | null): void {
   } else {
     el.arLayer.hidden = false;
     el.arTargetBox.hidden = false;
-    el.arTargetBox.style.left = `${state.lockedBox.x * 100}%`;
-    el.arTargetBox.style.top = `${state.lockedBox.y * 100}%`;
-    el.arTargetBox.style.width = `${state.lockedBox.w * 100}%`;
-    el.arTargetBox.style.height = `${state.lockedBox.h * 100}%`;
+    el.arTargetBox.style.transform = `translate3d(${(state.lockedBox.x * viewW).toFixed(1)}px, ${(state.lockedBox.y * viewH).toFixed(1)}px, 0)`;
+    el.arTargetBox.style.width = `${(state.lockedBox.w * viewW).toFixed(1)}px`;
+    el.arTargetBox.style.height = `${(state.lockedBox.h * viewH).toFixed(1)}px`;
 
     // On-demand AR: readable schematic centered over the detected object without squashing slim boxes.
     if (isArShowing) {
-      const cardRect = computeReadableARCardRect(state.lockedBox);
-      el.arLockedCard.style.left = `${cardRect.x * 100}%`;
-      el.arLockedCard.style.top = `${cardRect.y * 100}%`;
-      el.arLockedCard.style.width = `${cardRect.w * 100}%`;
-      el.arLockedCard.style.height = `${cardRect.h * 100}%`;
-      fitArSvgWrap(cardRect);
+      const cardRect = computeReadableARCardRect(state.lockedBox, viewW, viewH);
+      el.arLockedCard.style.transform = `translate3d(${(cardRect.x * viewW).toFixed(1)}px, ${(cardRect.y * viewH).toFixed(1)}px, 0)`;
+      el.arLockedCard.style.width = `${(cardRect.w * viewW).toFixed(1)}px`;
+      el.arLockedCard.style.height = `${(cardRect.h * viewH).toFixed(1)}px`;
+      fitArSvgWrap(cardRect, viewW, viewH);
       const wasHidden = el.arLockedCard.hidden;
       el.arLockedCard.hidden = false;
       if (wasHidden) {
@@ -1642,7 +1641,10 @@ async function init(): Promise<void> {
         ? el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight
         : 3 / 2;
     if (state.lockedBox && state.arActive) {
-      fitArSvgWrap(computeReadableARCardRect(state.lockedBox));
+      const viewRect = el.viewfinder.getBoundingClientRect();
+      const viewW = viewRect.width || 390;
+      const viewH = viewRect.height || 844;
+      fitArSvgWrap(computeReadableARCardRect(state.lockedBox, viewW, viewH), viewW, viewH);
     }
   };
   for (const img of [el.cardSvgImg, el.arSvgImg]) img.onerror = () => {
