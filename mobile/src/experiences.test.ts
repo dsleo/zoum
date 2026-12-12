@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { isExperienceEligible, searchExperiences, type Experience } from './experiences.ts';
+import {
+  isExperienceEligible,
+  isYoungAutonomousKid,
+  orderObjectCandidates,
+  PRIMARY_STATE_BY_OBJECT,
+  searchExperiences,
+  shouldShowDiscoveryModalFirst,
+  type Experience
+} from './experiences.ts';
 import type { MechanismNode } from './types.ts';
 const root = new URL('../public/edge-bundle/', import.meta.url);
 const lessons: Experience[] = JSON.parse(readFileSync(new URL('experiences.fr.json', root), 'utf8')).experiences;
@@ -29,5 +37,32 @@ describe('object experiences and admission', () => {
     expect(result.every(e => e.object === 'refrigerator')).toBe(true);
     expect(result[0].mechanism_id).toBe('vapor_compression_cycle');
     expect(searchExperiences(lessons, 'refrigerateur', { refrigerator: 'Réfrigérateur' }, new Map(), nodes)).toHaveLength(3);
+  });
+  it('orders strongest phenomenon first for every multi-discovery object', () => {
+    for (const [obj, primaryState] of Object.entries(PRIMARY_STATE_BY_OBJECT)) {
+      const candidates = lessons.filter(e => e.object === obj);
+      expect(candidates.length).toBeGreaterThan(1);
+      const ordered = orderObjectCandidates(obj, candidates);
+      expect(ordered[0].state).toBe(primaryState);
+    }
+  });
+  it('opens strongest phenomenon directly for autonomous kids and keeps selection modal for adults and high school+', () => {
+    // Duo (adult-led) always keeps the selection modal
+    expect(shouldShowDiscoveryModalFirst('duo', 0)).toBe(true);
+    expect(shouldShowDiscoveryModalFirst('duo', 1)).toBe(true);
+    expect(shouldShowDiscoveryModalFirst('duo', 2)).toBe(true);
+    expect(shouldShowDiscoveryModalFirst('duo', 3)).toBe(true);
+    expect(shouldShowDiscoveryModalFirst('duo', 4)).toBe(true);
+    // Kid mode: skip modal for 5–7, 8–10, 11–13; keep modal for Lycée (3) & Fac (4)
+    expect(shouldShowDiscoveryModalFirst('kid', 0)).toBe(false);
+    expect(shouldShowDiscoveryModalFirst('kid', 1)).toBe(false);
+    expect(shouldShowDiscoveryModalFirst('kid', 2)).toBe(false);
+    expect(shouldShowDiscoveryModalFirst('kid', 3)).toBe(true);
+    expect(shouldShowDiscoveryModalFirst('kid', 4)).toBe(true);
+    // Visual/audio-first autonomous kid mode applies to 5–7 and 8–10 in Kid mode
+    expect(isYoungAutonomousKid('kid', 0)).toBe(true);
+    expect(isYoungAutonomousKid('kid', 1)).toBe(true);
+    expect(isYoungAutonomousKid('kid', 2)).toBe(false);
+    expect(isYoungAutonomousKid('duo', 0)).toBe(false);
   });
 });

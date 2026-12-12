@@ -4,7 +4,13 @@ import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
 import "@fontsource/outfit/latin-800.css";
 import "./styles.css";
-import { isExperienceEligible, searchExperiences, type Experience } from './experiences.ts';
+import {
+  isExperienceEligible,
+  orderObjectCandidates,
+  searchExperiences,
+  shouldShowDiscoveryModalFirst,
+  type Experience
+} from './experiences.ts';
 import { fetchJson } from './network.ts';
 import { manageOverlayFocus } from './overlayFocus.ts';
 import { prepareOffline } from './offline.ts';
@@ -251,6 +257,7 @@ const lessonReader = new LessonReader(
     stop: stopNarrationUI,
     speak: speakSection,
     openPicker: openCurrentObjectDiscoveryPicker,
+    nextSibling: openNextSiblingDiscovery,
     format: formatScienceText,
     label: objectLabel,
     mode: learningMode,
@@ -416,16 +423,7 @@ function getStatesForObject(objectId: string, respectAge = true): Stage2StateCan
       }
     );
   }
-  if (objectId === "refrigerator") {
-    candidates.sort((a, b) =>
-      a.mechanism_id === "vapor_compression_cycle"
-        ? -1
-        : b.mechanism_id === "vapor_compression_cycle"
-        ? 1
-        : 0
-    );
-  }
-  return candidates;
+  return orderObjectCandidates(objectId, candidates);
 }
 
 function applyAgeProfile(idx: number, preserveLesson = false): void {
@@ -971,9 +969,10 @@ function renderTracks(): void {
   if (state.nearestTrack) {
     const states = getStatesForObject(state.nearestTrack.ontologyObject, true);
     const label = state.stage1Objects.find(e => e.object === state.nearestTrack?.ontologyObject)?.requires_confirmation ? state.nearestTrack.displayName : objectLabel(state.nearestTrack.ontologyObject);
-    el.reticlePill.textContent = state.ageProfileIndex === 0
+    const showCount = states.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex);
+    el.reticlePill.textContent = state.ageProfileIndex === 0 || !shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)
       ? `${label} · touche`
-      : states.length > 1
+      : showCount
         ? `${label} · ${states.length} découvertes`
         : `${label} · toucher`;
     el.reticlePill.hidden = false;
@@ -1008,32 +1007,21 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
     return;
   }
 
-  if (candidates.length === 1) {
-    const only = candidates[0];
+  if (candidates.length === 1 || !shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
+    const strongest = candidates[0];
     openInspector(
-      only.mechanism_id,
-      { object: track.ontologyObject, state: only.state, visual_cue: only.visual_cue },
+      strongest.mechanism_id,
+      { object: track.ontologyObject, state: strongest.state, visual_cue: strongest.visual_cue },
       track.box,
       track.ontologyObject
     );
     return;
   }
 
-  // Multiple discoveries for this object: show a clean modal with full, readable curiosity questions.
-  let orderedCandidates = [...candidates];
-  if (track.ontologyObject === "refrigerator") {
-    orderedCandidates.sort((a, b) =>
-      a.mechanism_id === "vapor_compression_cycle"
-        ? -1
-        : b.mechanism_id === "vapor_compression_cycle"
-        ? 1
-        : 0
-    );
-  }
-
+  // Adults (Duo) and high school+ learners pick from the clean multi-discovery modal.
   openDiscoveryModal(
     track.ontologyObject,
-    orderedCandidates,
+    candidates,
     track.box,
     track.ontologyObject
   );
@@ -1234,9 +1222,11 @@ function openDiscoveryModal(
       (e) => e.mechanism_id === cand.mechanism_id && e.object === objectId && e.state === cand.state
     );
     const title = exp ? exp.title : cand.mechanism_title;
+    const thumb = exp?.visual?.asset ? `./${exp.visual.asset}` : null;
     const activityKind = exp?.flow.follow_up ? ACTIVITY_KIND_LABELS[exp.flow.follow_up.kind] : null;
     const isCurrent = Boolean(currentState && cand.state === currentState);
     return `<button type="button" class="discovery-option${isCurrent ? " is-current" : ""}" data-discovery-idx="${idx}"${isCurrent ? ' aria-current="true"' : ""}>
+      ${thumb ? `<img class="discovery-option-thumb" src="${escapeHtml(thumb)}" alt="" aria-hidden="true" loading="lazy" />` : ""}
       <span class="discovery-option-copy">
         <span class="discovery-option-title">${escapeHtml(frPunct(title))}</span>
         ${activityKind || isCurrent ? `<span class="discovery-option-meta">
@@ -1272,6 +1262,18 @@ function openCurrentObjectDiscoveryPicker(): void {
     state.lockedBox,
     state.lockedObjectId,
     state.selectedTrigger?.state ?? null
+  );
+}
+
+function openNextSiblingDiscovery(): void {
+  if (!state.cardObjectId || state.cardSiblings.length <= 1) return;
+  const nextIdx = (state.cardSiblingIndex + 1) % state.cardSiblings.length;
+  const next = state.cardSiblings[nextIdx];
+  openInspector(
+    next.mechanism_id,
+    { object: state.cardObjectId, state: next.state, visual_cue: next.visual_cue },
+    state.lockedBox,
+    state.lockedObjectId
   );
 }
 
@@ -1398,6 +1400,8 @@ function resetSectionAudioButton(btn: HTMLButtonElement): void {
   if (originalLabel) btn.setAttribute("aria-label", originalLabel);
   btn.querySelector<SVGElement>(".icon-speak")?.removeAttribute("hidden");
   btn.querySelector<SVGElement>(".icon-stop")?.setAttribute("hidden", "");
+  const textEl = btn.querySelector<HTMLElement>(".kid-audio-label");
+  if (textEl) textEl.textContent = "Écouter";
 }
 
 function stopNarrationUI(): void {
@@ -1432,8 +1436,10 @@ function speakSection(sectionId: string, text: string, button: HTMLButtonElement
   button.setAttribute("aria-label", "Arrêter la lecture");
   button.querySelector<SVGElement>(".icon-speak")?.setAttribute("hidden", "");
   button.querySelector<SVGElement>(".icon-stop")?.removeAttribute("hidden");
+  const textEl = button.querySelector<HTMLElement>(".kid-audio-label");
+  if (textEl) textEl.textContent = "Arrêter";
 
-  const rate = state.tierIndex === 0 ? 0.9 : 0.98;
+  const rate = state.tierIndex === 0 ? 0.88 : state.tierIndex === 1 ? 0.94 : 0.98;
   narrator.speakSingle(text, {
     rate,
     onEnd: () => stopNarrationUI()

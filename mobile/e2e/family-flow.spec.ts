@@ -131,6 +131,35 @@ test('kid mode picks from discovery modal, starts without adult back-leak, and t
   await expect(page.locator('#btn-close-sheet')).toBeVisible();
 });
 
+test('young autonomous kids (5–7 & 8–10) open strongest phenomenon directly with visual-first audio layout and 1-tap next secret', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.mode-choice[data-mode="kid"]').click();
+  await page.locator('#launch-age-pills [data-age-idx="0"]').click();
+  await page.locator('#btn-start-sim').click();
+
+  // Tapping multi-discovery refrigerator skips the text modal and opens strongest phenomenon directly
+  await page.locator('.anchor-dot[data-object="refrigerator"]').click();
+  await expect(page.locator('#discovery-modal')).toBeHidden();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
+  await expect(page.locator('#lesson-reader')).toHaveAttribute('data-young-kid', 'true');
+  await expect(page.locator('#lesson-heading')).toContainText('refroidit-il');
+  await expect(page.locator('.kid-hero-audio-btn')).toBeVisible();
+  await expect(page.locator('.lesson-myth')).toHaveCount(0);
+
+  // Diagram sits ABOVE the explanation text for early readers
+  const positions = await page.evaluate(() => {
+    const diag = document.getElementById('card-diagram-box')!.getBoundingClientRect().top;
+    const text = document.querySelector('.lesson-script-card')!.getBoundingClientRect().top;
+    return { diag, text };
+  });
+  expect(positions.diag).toBeLessThan(positions.text);
+
+  // 1-tap switcher cycles directly to the next refrigerator phenomenon without a reading menu
+  await page.locator('#btn-next-secret').click();
+  await expect(page.locator('#discovery-modal')).toBeHidden();
+  await expect(page.locator('#lesson-heading')).not.toContainText('refroidit-il');
+});
+
 test('corrupt photo has visible recovery and a failed illustration retains the explanation', async ({ page }) => {
   await page.goto('/');
   await page.locator('#photo-input').setInputFiles({ name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not an image') });

@@ -1949,6 +1949,7 @@ body {
 :root[data-age-theme="atelier"] .age-pill.is-active:focus-visible,
 :root[data-age-theme="atelier"] .map-domain-chip.is-active:focus-visible,
 :root[data-age-theme="atelier"] .card-ar-cta:focus-visible,
+:root[data-age-theme="atelier"] .kid-hero-audio-btn:focus-visible,
 :root[data-age-theme="atelier"] .section-audio-btn.is-playing:focus-visible,
 :root[data-age-theme="atelier"] .ar-return-btn:focus-visible,
 :root[data-age-theme="atelier"] .ar-focus-caption button:focus-visible {
@@ -2082,11 +2083,23 @@ body {
   background: var(--accent-cobalt-tint);
 }
 
+.discovery-option-thumb {
+  width: 58px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--surface-diagram);
+  border: 1px solid var(--border-soft);
+  padding: 3px;
+}
+
 .discovery-option-copy {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  flex: 1;
 }
 
 .discovery-option-title {
@@ -2371,6 +2384,51 @@ body {
   background: var(--accent-cobalt);
   border-color: var(--accent-cobalt);
   color: var(--ink-light);
+}
+
+/* Visual-First & Audio-First Autonomous Kid Layout (5–7 & 8–10) */
+.lesson-reader[data-young-kid="true"] .kid-heading {
+  font-size: 1.38rem;
+  line-height: 1.2;
+  margin: 0 0 0.85rem;
+}
+
+:root[data-age-theme="atelier"] .lesson-reader[data-young-kid="true"] .card-diagram-box {
+  margin: 0 0 1rem;
+}
+
+.kid-hero-audio-btn {
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 1.15rem;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent-cobalt);
+  color: var(--ink-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 700 1.05rem/1.2 var(--font-sans);
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1d3975;
+  transition: transform 140ms var(--ease-out), background 150ms ease;
+}
+
+.kid-hero-audio-btn:active {
+  transform: translateY(1.5px);
+}
+
+.kid-hero-audio-btn.is-playing {
+  background: var(--ink-dark);
+  box-shadow: 0 3px 0 #14120e;
+}
+
+.lesson-reader[data-young-kid="true"] .lesson-script-card .lesson-lead,
+.lesson-reader[data-young-kid="true"] .lesson-invitation-card .lesson-invitation {
+  font-size: 1.1rem;
+  line-height: 1.5;
 }
 
 /* Tactile Card Eyebrows */
@@ -2669,6 +2727,13 @@ body {
 
 .btn-other-questions:hover {
   border-color: #c9b799;
+}
+
+.btn-other-questions.is-kid-next {
+  background: var(--accent-sunflower-tint);
+  border-color: var(--accent-sunflower-border);
+  color: var(--ink-dark);
+  font-weight: 700;
 }
 
 .btn-other-questions > span:last-child {

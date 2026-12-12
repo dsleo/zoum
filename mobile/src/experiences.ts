@@ -44,6 +44,33 @@ export function normalizeSearch(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr').replace(/[-_’']/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+export const PRIMARY_STATE_BY_OBJECT: Record<string, string> = {
+  refrigerator: 'warm_rear_panel',
+  microwave_oven: 'heating_food_while_plate_stays_cool',
+  sky: 'blue_sky',
+  glass_of_water: 'bent_straw',
+  pot_of_water: 'rolling_boil',
+  plastic_bottle: 'capped_resists_crushing'
+};
+
+/** Place the strongest, most iconic phenomenon for an object first. */
+export function orderObjectCandidates<T extends { state: string }>(objectId: string, candidates: T[]): T[] {
+  const primary = PRIMARY_STATE_BY_OBJECT[objectId];
+  if (!primary) return [...candidates];
+  return [...candidates].sort((a, b) => (a.state === primary ? -1 : b.state === primary ? 1 : 0));
+}
+
+/** Adults (Duo) and high school / university learners pick from the phenomenon modal first;
+ * autonomous younger kids (5–7, 8–10, 11–13) open the strongest phenomenon right away. */
+export function shouldShowDiscoveryModalFirst(mode: 'duo' | 'kid', ageProfileIndex: number): boolean {
+  return mode === 'duo' || ageProfileIndex >= 3;
+}
+
+/** Early readers (5–7 and 8–10) exploring autonomously get a visual-first, audio-first layout. */
+export function isYoungAutonomousKid(mode: 'duo' | 'kid', tierIndex: number): boolean {
+  return mode === 'kid' && tierIndex <= 1;
+}
+
 export function searchExperiences(experiences: Experience[], query: string, names: Record<string, string>, aliases: Map<string, string[]>, nodes: Map<string, MechanismNode>): Experience[] {
   const q = normalizeSearch(query);
   return experiences.filter(e => !q || normalizeSearch([

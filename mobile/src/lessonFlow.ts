@@ -1,4 +1,4 @@
-import type { Experience } from './experiences.ts';
+import { isYoungAutonomousKid, type Experience } from './experiences.ts';
 import type { ExplanationTier, MechanismNode } from './types.ts';
 import { escapeHtml, formatFrenchPunctuation } from './vision/pipeline.ts';
 import 'katex/dist/katex.min.css';
@@ -48,6 +48,7 @@ export class LessonReader {
       stop: () => void;
       speak: (sectionId: string, text: string, button: HTMLButtonElement) => void;
       openPicker: () => void;
+      nextSibling: () => void;
       format: (copy: string) => string;
       label: (id: string) => string;
       mode: 'duo' | 'kid';
@@ -89,9 +90,17 @@ export class LessonReader {
     if (!e) return '';
     if (sectionId === 'key_idea') return e.flow.key_idea;
     if (sectionId === 'adult_detail') return e.flow.adult_detail;
+    if (sectionId === 'kid_full') {
+      const c = e.flow.sharing[TIERS[this.tier][0]];
+      return `${e.title} ${c.script} ${c.invitation}`;
+    }
     if (sectionId === 'script') {
       const c = e.flow.sharing[TIERS[this.tier][0]];
-      return `${c.script} ${c.invitation}`;
+      return this.mode === 'kid' && this.tier <= 1 ? c.script : `${c.script} ${c.invitation}`;
+    }
+    if (sectionId === 'invitation') {
+      const c = e.flow.sharing[TIERS[this.tier][0]];
+      return c.invitation;
     }
     if (sectionId === 'practical') {
       const a = e.flow.follow_up;
@@ -130,6 +139,14 @@ export class LessonReader {
     if (this.siblingCount <= 1 || !this.experience) return '';
     const others = this.siblingCount - 1;
     const objName = this.hooks.label(this.experience.object);
+    if (isYoungAutonomousKid(this.mode, this.tier)) {
+      return `<div class="lesson-other-questions">
+        <button type="button" class="btn-other-questions is-kid-next" id="btn-next-secret">
+          <span>Découvrir un autre secret sur ${esc(objName)}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>`;
+    }
     return `<div class="lesson-other-questions">
       <button type="button" class="btn-other-questions" id="btn-other-questions">
         <span>Autres questions sur ${esc(objName)} (${others})</span>
@@ -147,6 +164,7 @@ export class LessonReader {
     this.storage.append(this.diagram);
 
     const duo = this.mode === 'duo';
+    const youngKid = isYoungAutonomousKid(this.mode, this.tier);
     let body = '';
 
     if (this.stage === 'adult') {
@@ -173,6 +191,36 @@ export class LessonReader {
         </section>
 
         ${this.extras()}
+        ${this.otherQuestionsFooter()}`;
+    } else if (this.stage === 'sharing' && youngKid) {
+      body = `
+        <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
+
+        <div id="lesson-visual"></div>
+
+        <button type="button" class="kid-hero-audio-btn" data-speak-section="kid_full" aria-label="Écouter l’explication">
+          <svg class="icon-speak" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+          <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <span class="kid-audio-label">Écouter</span>
+        </button>
+
+        <section class="lesson-script-card">
+          <div class="lesson-card-top">
+            <span class="lesson-card-eyebrow is-script">À comprendre</span>
+            ${listenBtn('script', 'Écouter l’explication')}
+          </div>
+          <p class="lesson-lead">${escFr(child.script)}</p>
+        </section>
+
+        <section class="lesson-invitation-card">
+          <div class="lesson-card-top">
+            <span class="lesson-card-eyebrow is-invite">${INVITE_ICON}<span>À toi d’observer</span></span>
+            ${listenBtn('invitation', 'Écouter le défi d’observation')}
+          </div>
+          <p class="lesson-invitation">${escFr(child.invitation)}</p>
+        </section>
+
+        ${flow.extension && !a ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${this.otherQuestionsFooter()}`;
     } else if (this.stage === 'sharing') {
       const stageLabel = this.mode === 'kid' ? 'À toi de jouer' : this.tier < 3 ? 'Avec l’enfant' : 'Explorer ensemble';
@@ -228,6 +276,7 @@ export class LessonReader {
     }
 
     this.root.dataset.stage = this.stage;
+    this.root.dataset.youngKid = String(youngKid);
     this.root.innerHTML = body;
     const visual = this.root.querySelector('#lesson-visual');
     if (visual) visual.append(this.diagram);
@@ -267,6 +316,10 @@ export class LessonReader {
 
     this.root.querySelector<HTMLButtonElement>('#btn-other-questions')?.addEventListener('click', () => {
       this.hooks.openPicker();
+    });
+
+    this.root.querySelector<HTMLButtonElement>('#btn-next-secret')?.addEventListener('click', () => {
+      this.hooks.nextSibling();
     });
 
     this.hooks.onStageChange?.(this.stage);
