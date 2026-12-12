@@ -18,7 +18,6 @@ export type LessonStage = 'adult' | 'sharing' | 'practical';
 
 const SAFETY_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 const MYTH_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".5" fill="currentColor"/></svg>`;
-const INVITE_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 function listenBtn(sectionId: string, ariaLabel: string): string {
   return `<button type="button" class="section-audio-btn" data-speak-section="${esc(sectionId)}" aria-label="${esc(ariaLabel)}" title="${esc(ariaLabel)}">
@@ -71,7 +70,7 @@ export class LessonReader {
   setMode(mode: 'duo' | 'kid'): void {
     this.mode = mode;
     if (!this.experience) return;
-    if (mode === 'kid' && this.stage === 'adult') {
+    if (mode === 'kid' && (this.stage === 'adult' || this.stage === 'practical')) {
       this.stage = 'sharing';
     }
     this.render();
@@ -92,15 +91,11 @@ export class LessonReader {
     if (sectionId === 'adult_detail') return e.flow.adult_detail;
     if (sectionId === 'kid_full') {
       const c = e.flow.sharing[TIERS[this.tier][0]];
-      return `${e.title} ${c.script} ${c.invitation}`;
+      return `${e.title} ${c.script}`;
     }
     if (sectionId === 'script') {
       const c = e.flow.sharing[TIERS[this.tier][0]];
-      return this.mode === 'kid' && this.tier <= 1 ? c.script : `${c.script} ${c.invitation}`;
-    }
-    if (sectionId === 'invitation') {
-      const c = e.flow.sharing[TIERS[this.tier][0]];
-      return c.invitation;
+      return c.script;
     }
     if (sectionId === 'practical') {
       const a = e.flow.follow_up;
@@ -159,11 +154,12 @@ export class LessonReader {
     const e = this.experience!;
     const flow = e.flow;
     const child = flow.sharing[TIERS[this.tier][0]];
-    const a = flow.follow_up;
+    const duo = this.mode === 'duo';
+    // Hands-on "Atelier à deux" activities are strictly Duo-only (never shown in solo kid mode).
+    const a = duo ? flow.follow_up : null;
     // Park diagram in storage before replacing innerHTML so it never becomes detached from document.
     this.storage.append(this.diagram);
 
-    const duo = this.mode === 'duo';
     const youngKid = isYoungAutonomousKid(this.mode, this.tier);
     let body = '';
 
@@ -212,15 +208,7 @@ export class LessonReader {
           <p class="lesson-lead">${escFr(child.script)}</p>
         </section>
 
-        <section class="lesson-invitation-card">
-          <div class="lesson-card-top">
-            <span class="lesson-card-eyebrow is-invite">${INVITE_ICON}<span>À toi d’observer</span></span>
-            ${listenBtn('invitation', 'Écouter le défi d’observation')}
-          </div>
-          <p class="lesson-invitation">${escFr(child.invitation)}</p>
-        </section>
-
-        ${flow.extension && !a ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
+        ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${this.otherQuestionsFooter()}`;
     } else if (this.stage === 'sharing') {
       const stageLabel = this.mode === 'kid' ? 'À toi de jouer' : this.tier < 3 ? 'Avec l’enfant' : 'Explorer ensemble';
@@ -237,21 +225,15 @@ export class LessonReader {
           <p class="lesson-lead">${escFr(child.script)}</p>
         </section>
 
-        <section class="lesson-invitation-card">
-          <span class="lesson-card-eyebrow is-invite">${INVITE_ICON}<span>${duo ? 'À observer ensemble' : 'À toi d’observer'}</span></span>
-          <p class="lesson-invitation">${escFr(child.invitation)}</p>
-        </section>
-
         <div id="lesson-visual"></div>
 
         ${flow.extension && !a ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${!duo ? this.extras() : ''}
         ${!duo ? this.otherQuestionsFooter() : ''}`;
     } else if (a) {
-      const kindLabel = { observation: 'Observer', experiment: 'Essayer', model: 'Construire un modèle' }[a.kind];
       body = `
         <div class="lesson-card-top lesson-practical-head">
-          <p class="lesson-role">${kindLabel} · ${esc(a.duration)}</p>
+          <p class="lesson-role">Atelier à deux · ${esc(a.duration)}</p>
           ${listenBtn('practical', 'Écouter les étapes de l’activité')}
         </div>
         <h2 id="lesson-heading" tabindex="-1">${escFr(a.title)}</h2>
@@ -284,13 +266,11 @@ export class LessonReader {
     const hideBack = this.stage === 'adult' || (!duo && this.stage === 'sharing');
     const backLabel = this.stage === 'sharing'
       ? 'Pour vous'
-      : duo
-        ? (this.tier < 3 ? 'Avec l’enfant' : 'Explorer')
-        : 'À toi de jouer';
+      : this.tier < 3 ? 'Avec l’enfant' : 'Explorer';
     const nextLabel = this.stage === 'adult'
       ? (this.tier < 3 ? 'Avec l’enfant →' : 'Explorer ensemble →')
       : this.stage === 'sharing' && a
-        ? `${a.kind === 'observation' ? 'Observer dans le réel' : a.kind === 'model' ? 'Construire le modèle' : 'Faire l’expérience'} →`
+        ? 'À vous de jouer →'
         : 'Terminer la découverte';
 
     this.footer.innerHTML = `

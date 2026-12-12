@@ -131,57 +131,77 @@
           </div>
         </header>
 
-        <!-- AGE-FIRST ONBOARDING / LAUNCH OVERLAY (ultra-clean on returning visits!) -->
+        <!-- ULTRA-LIGHT ATELIER POP-UP HOME / LAUNCH OVERLAY -->
         <section class="launch-card" id="launch-card" aria-label="Démarrer la caméra">
-          <div class="launch-mark" aria-hidden="true"></div>
-          <h1 class="launch-title" id="launch-title">Atlas des Mécanismes</h1>
+          <div class="launch-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 56" width="64" height="56" fill="none">
+              <rect x="6" y="10" width="52" height="40" rx="13" fill="#fffdf8" stroke="#294f9f" stroke-width="3"/>
+              <path d="M22 10 L26 4 H38 L42 10 Z" fill="#f0be49" stroke="#294f9f" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="32" cy="30" r="11" fill="#cde3f2" stroke="#294f9f" stroke-width="3"/>
+              <circle cx="32" cy="30" r="5" fill="#d94f30"/>
+              <circle cx="48" cy="18" r="2.5" fill="#f0be49"/>
+            </svg>
+          </div>
+          <h1 class="launch-title" id="launch-title">Les sciences à deux</h1>
           <p class="launch-copy" id="launch-copy">
-            Pointez la caméra vers un objet du quotidien pour révéler la physique qui s'y cache.
+            Pointez un objet autour de vous pour révéler ce qui s’y cache.
           </p>
 
-          <div class="mode-picker" role="group" aria-label="Mode d’exploration">
-            <button type="button" class="mode-choice is-selected" data-mode="duo" aria-pressed="true"><strong>Duo</strong><span>Enfant + adulte</span></button>
-            <button type="button" class="mode-choice" data-mode="kid" aria-pressed="false"><strong>Enfant</strong><span>Je découvre</span></button>
-          </div>
+          <!-- Unified borderless Atelier cardstock selector tray -->
+          <div class="launch-setup-tray">
+            <div class="mode-picker" role="group" aria-label="Mode d’exploration">
+              <button type="button" class="mode-choice is-selected" data-mode="duo" aria-pressed="true"><strong>Duo</strong><span>Enfant + adulte</span></button>
+              <button type="button" class="mode-choice" data-mode="kid" aria-pressed="false"><strong>Enfant</strong><span>En solo</span></button>
+            </div>
 
-          <!-- Age-First Profile Selector (auto-compacted after first choice; always editable via HUD pill) -->
-          <div class="age-picker-card" id="launch-age-card" role="group" aria-label="Tranche d'âge de l'explorateur">
-            <div class="age-picker-head">
-              <span class="age-picker-eyebrow">Qui explore ?</span>
-              <span class="age-picker-count" id="age-picker-count">– mécanismes</span>
+            <div class="age-picker-card" id="launch-age-card" role="group" aria-label="Tranche d'âge de l'explorateur">
+              <div class="age-pills" id="launch-age-pills">
+                <button type="button" class="age-pill" data-age-idx="0">5–7</button>
+                <button type="button" class="age-pill" data-age-idx="1">8–10</button>
+                <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
+                <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
+                <button type="button" class="age-pill" data-age-idx="4">Fac</button>
+              </div>
+              <p class="age-picker-meta">
+                <span class="age-picker-count" id="age-picker-count">37 objets</span>
+                <span aria-hidden="true"> · </span>
+                <span class="age-picker-tagline" id="age-picker-tagline">Des modèles et des liens entre les phénomènes</span>
+              </p>
             </div>
-            <div class="age-pills" id="launch-age-pills">
-              <button type="button" class="age-pill" data-age-idx="0">5–7</button>
-              <button type="button" class="age-pill" data-age-idx="1">8–10</button>
-              <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
-              <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
-              <button type="button" class="age-pill" data-age-idx="4">Fac</button>
-            </div>
-            <p class="age-picker-tagline" id="age-picker-tagline">
-              Ajoute micro-ondes, bulles irisées &amp; physique de la maison
-            </p>
           </div>
 
           <div class="launch-actions">
             <button type="button" class="btn-primary" id="btn-start-camera">
-              Lancer la caméra
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span id="btn-start-camera-label">Lancer la caméra</span>
             </button>
             <div class="launch-secondary-row">
-              <button type="button" class="btn-secondary" data-photo-picker>
-                Photo
+              <button type="button" class="btn-secondary-quiet" data-photo-picker>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>Photo</span>
               </button>
-              <button type="button" class="btn-ghost" id="btn-start-sim">
-                Démo
+              <button type="button" class="btn-ghost-quiet" id="btn-start-sim">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="6 3 20 12 6 21 6 3"/>
+                </svg>
+                <span id="btn-start-sim-label">Démo</span>
               </button>
             </div>
           </div>
-          <p class="demo-disclosure" id="launch-disclosure">Démo : textes et illustrations en cours de relecture. Explorez ensemble, avec un adulte.</p>
-          <button type="button" id="btn-prepare-offline" class="btn-offline">Préparer les découvertes hors ligne</button>
-          <p id="offline-status" class="launch-footnote" role="status"></p>
-          <button type="button" id="btn-retry-bundle" class="btn-secondary" hidden>Réessayer le chargement</button>
-          <p class="launch-footnote" id="launch-footnote">
-            Photos analysées sur cet appareil · connexion nécessaire au premier chargement
-          </p>
+
+          <footer class="launch-footer">
+            <button type="button" id="btn-prepare-offline" class="btn-offline">Préparer hors ligne</button>
+            <p id="offline-status" class="launch-footnote" role="status"></p>
+            <button type="button" id="btn-retry-bundle" class="btn-secondary-quiet" hidden>Réessayer le chargement</button>
+            <p class="launch-footnote" id="launch-disclosure">
+              Analyse sur cet appareil · aperçu en cours de relecture
+            </p>
+          </footer>
         </section>
 
         <!-- QUICK AGE PICKER POPOVER (from Top HUD) -->

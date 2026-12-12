@@ -137,6 +137,8 @@ const state = {
   xrayEntryOrigin: "sheet" as "direct" | "sheet",
   xrayPeel: 0.9,
   xrayBoost: 0,
+  xrayFadeAlpha: 1,
+  xrayDissolving: false,
   xrayTiltX: 0,
   xrayTiltY: 0,
   xrayGyroLastBeta: null as number | null,
@@ -200,7 +202,9 @@ const el = {
   agePickerLabel: document.getElementById("age-picker-label") as HTMLElement,
   agePopoverCopy: document.getElementById("age-popover-copy") as HTMLElement,
   btnStartCamera: document.getElementById("btn-start-camera") as HTMLButtonElement,
+  btnStartCameraLabel: document.getElementById("btn-start-camera-label") as HTMLElement,
   btnStartSim: document.getElementById("btn-start-sim") as HTMLButtonElement,
+  btnStartSimLabel: document.getElementById("btn-start-sim-label") as HTMLElement,
   dockMapLabel: document.getElementById("dock-map-label") as HTMLElement,
   launchAgePills: document.querySelectorAll<HTMLButtonElement>("#launch-age-pills .age-pill"),
   hudAgePills: document.querySelectorAll<HTMLButtonElement>("#hud-age-pills .age-pill"),
@@ -465,13 +469,13 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   el.btnHudAge.textContent = profile.shortLabel;
   const isYoungExplorer = state.ageProfileIndex === 0;
   el.modeButtons.forEach(b => { const selected = b.dataset.mode === learningMode; b.classList.toggle('is-selected', selected); b.setAttribute('aria-pressed', String(selected)); });
-  el.launchTitle.textContent = learningMode === "duo" ? "Les sciences à deux" : isYoungExplorer ? "Les secrets des objets" : "Atlas des Mécanismes";
+  el.launchTitle.textContent = learningMode === "duo" ? "Les sciences à deux" : isYoungExplorer ? "Secrets des objets" : "Atlas des Mécanismes";
   el.launchCopy.textContent = learningMode === 'duo'
-    ? "L’adulte découvre une idée, puis la partage avec l’enfant."
-    : "Choisis un objet et découvre ce qui s’y passe.";
-  el.launchDisclosure.textContent = learningMode === 'duo' ? "Démo : contenus en cours de relecture. Explorez ensemble." : "Démo : contenus en cours de relecture.";
-  el.btnStartCamera.textContent = isYoungExplorer ? "Explorer avec la caméra" : "Lancer la caméra";
-  el.btnStartSim.textContent = isYoungExplorer ? "Voir un exemple" : "Démo";
+    ? "Pointez un objet autour de vous pour le découvrir ensemble."
+    : "Pointe un objet pour voir ce qui se cache dedans.";
+  el.launchDisclosure.textContent = "Analyse sur cet appareil · aperçu en cours de relecture";
+  el.btnStartCameraLabel.textContent = isYoungExplorer ? "Explorer avec la caméra" : "Lancer la caméra";
+  el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer" : "Démo";
   el.dockMapLabel.textContent = isYoungExplorer ? "Objets" : "Carte";
   el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Filtre d'âge";
   el.agePopoverCopy.textContent = isYoungExplorer
@@ -912,6 +916,46 @@ function renderXRayFrame(nowMs: number): void {
     }
   }
 
+  // Smart look-away detection on live camera: allow a brief wiggle grace, then gracefully dissolve!
+  if (state.feedMode === "camera" && state.liveTrackAR && state.lastLockedSeenMs !== null) {
+    const missedMs = nowMs - state.lastLockedSeenMs;
+    const cx = state.lockedBox.x + state.lockedBox.w * 0.5;
+    const cy = state.lockedBox.y + state.lockedBox.h * 0.5;
+    const driftedOut = cx < 0.04 || cx > 0.96 || cy < 0.04 || cy > 0.96;
+    const fastLookAway = missedMs > 480 && (patchTracker.confidence < 0.48 || driftedOut);
+    const hardTimeout = missedMs > 1450;
+
+    if (fastLookAway || hardTimeout) {
+      if (!state.xrayDissolving) {
+        state.xrayDissolving = true;
+        xraySound.playDeactivate();
+      }
+      state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 0.048);
+      if (state.xrayFadeAlpha <= 0.02) {
+        state.xrayDissolving = false;
+        state.xrayFadeAlpha = 1;
+        state.targetInFrame = false;
+        if (state.xrayEntryOrigin === "direct") {
+          closeInspector();
+        } else {
+          state.arActive = false;
+          el.arLayer.hidden = true;
+          el.viewfinder.dataset.xrayActive = "false";
+          el.inspectorSheet.hidden = false;
+          el.inspectorSheet.dataset.arActive = "false";
+          syncARLayer(node);
+        }
+        return;
+      }
+    } else if (state.xrayFadeAlpha < 1) {
+      state.xrayDissolving = false;
+      state.xrayFadeAlpha = Math.min(1, state.xrayFadeAlpha + 0.12);
+    }
+  } else {
+    state.xrayDissolving = false;
+    state.xrayFadeAlpha = 1;
+  }
+
   const viewRect = el.viewfinder.getBoundingClientRect();
   const viewW = viewRect.width || 390;
   const viewH = viewRect.height || 844;
@@ -932,6 +976,7 @@ function renderXRayFrame(nowMs: number): void {
       pointerY: state.xrayPointerY,
       pointerActive: state.xrayPointerActive,
       fallbackImg: el.cardSvgImg,
+      fadeAlpha: state.xrayFadeAlpha,
       reducedMotion
     },
     nowMs
@@ -1014,15 +1059,15 @@ function syncLiveLockedOverlay(): void {
     state.lockedBox = patchTracker.currentBox ?? match.box;
     state.lastLockedSeenMs = nowMs;
     state.targetInFrame = true;
-  } else {
-    // Patch optical flow bridges close-up COCO dips; allow generous 5500ms window in X-Ray mode
-    const timeoutMs = state.arActive ? 5500 : 2500;
-    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, timeoutMs);
+    state.xrayDissolving = false;
+  } else if (!state.arActive) {
+    // When on the card sheet, keep brief 1.8s hysteresis for the "Rayons X" button availability
+    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 1800);
   }
   const node = state.selectedMechanismId
     ? corpusNodesMap().get(state.selectedMechanismId) ?? null
     : null;
-  syncARLayer(node);
+  if (!state.arActive || match) syncARLayer(node);
 }
 
 /* ---------- Anchor Dots & Tap-to-Inspect ---------- */
@@ -1390,7 +1435,7 @@ function openDiscoveryModal(
     );
     const title = exp ? exp.title : cand.mechanism_title;
     const thumb = exp?.visual?.asset ? `./${exp.visual.asset}` : null;
-    const activityKind = exp?.flow.follow_up ? ACTIVITY_KIND_LABELS[exp.flow.follow_up.kind] : null;
+    const activityKind = learningMode === "duo" && exp?.flow.follow_up ? ACTIVITY_KIND_LABELS[exp.flow.follow_up.kind] : null;
     const isCurrent = Boolean(currentState && cand.state === currentState);
     return `<button type="button" class="discovery-option${isCurrent ? " is-current" : ""}" data-discovery-idx="${idx}"${isCurrent ? ' aria-current="true"' : ""}>
       ${thumb ? `<img class="discovery-option-thumb" src="${escapeHtml(thumb)}" alt="" aria-hidden="true" loading="lazy" />` : ""}
@@ -1513,6 +1558,8 @@ function openInspector(
   state.xrayEntryOrigin = directXRay ? "direct" : "sheet";
   state.xrayPeel = 0.9;
   state.xrayBoost = 0;
+  state.xrayFadeAlpha = 1;
+  state.xrayDissolving = false;
   el.xrayPeelSlider.value = "90";
 
   if (!state.liveTrackAR && !directXRay && state.feedMode === "camera" && !el.cameraVideo.paused) {
@@ -1808,9 +1855,9 @@ const DOMAIN_SHORT_LABELS: Record<string, string> = {
 };
 
 const ACTIVITY_KIND_LABELS: Record<string, string> = {
-  observation: "Observation",
-  experiment: "Expérience",
-  model: "Modèle"
+  observation: "Atelier à deux",
+  experiment: "Atelier à deux",
+  model: "Atelier à deux"
 };
 
 function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
@@ -1868,7 +1915,7 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
   el.mapSheetBody.innerHTML = results.length ? results.map(e => {
     const domain = nodesMap.get(e.mechanism_id)?.domain ?? "other";
     const domainName = state.fr?.domains[domain] ?? prettySnake(domain);
-    const activityKind = e.flow.follow_up ? ACTIVITY_KIND_LABELS[e.flow.follow_up.kind] : null;
+    const activityKind = learningMode === "duo" && e.flow.follow_up ? ACTIVITY_KIND_LABELS[e.flow.follow_up.kind] : null;
     const showAgeBadge = e.min_age > 5;
     const ageLabel = `Dès ${e.min_age}\u00A0ans`;
     return `<button type="button" class="map-node-card" data-experience="${escapeHtml(e.id)}" data-domain="${escapeHtml(domain)}">
@@ -2105,6 +2152,8 @@ async function init(): Promise<void> {
     state.xrayEntryOrigin = "sheet";
     state.xrayPeel = 0.9;
     state.xrayBoost = 0;
+    state.xrayFadeAlpha = 1;
+    state.xrayDissolving = false;
     el.xrayPeelSlider.value = "90";
     xrayRenderer.resetSmoothing();
     xraySound.playActivate();
@@ -2148,7 +2197,7 @@ async function init(): Promise<void> {
     if (!exp) return;
     const tier = TIER_LIST[state.tierIndex].key;
     const sharing = exp.flow.sharing[tier];
-    const spoken = `${exp.title} ${sharing.script} ${sharing.invitation}`;
+    const spoken = `${exp.title} ${sharing.script}`;
     speakSection("xray_full", spoken, el.btnXrayListen);
   });
 

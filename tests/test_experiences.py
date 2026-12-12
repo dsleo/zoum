@@ -36,7 +36,7 @@ def test_shared_reader_materials_are_concise_and_activities_are_reviewable():
     report = validate_repository(ROOT)
     compiled = compile_experiences(ROOT, list(report.nodes.values()))['experiences']
     assert len(compiled) == 45
-    assert sum(bool(e['flow']['follow_up']) for e in compiled) == 11
+    assert sum(bool(e['flow']['follow_up']) for e in compiled) == 7
     for e in compiled:
         f = e['flow']
         assert len(f['sharing']) == 5

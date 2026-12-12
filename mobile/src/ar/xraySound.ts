@@ -53,6 +53,25 @@ export class XRaySoundFX {
     osc2.stop(now + 0.27);
   }
 
+  /** Soft descending shimmer when looking away and the X-Ray portal dissolves cleanly. */
+  public playDeactivate(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.18);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.05, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.21);
+  }
+
   /** Playful tactile response when a kid boosts fridge compressor or microwave waves. */
   public playBoost(kind: "refrigerator" | "microwave" | "generic"): void {
     const ctx = this.ensureContext();

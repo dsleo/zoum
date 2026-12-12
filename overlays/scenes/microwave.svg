@@ -1,59 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" preserveAspectRatio="none" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
   <title id="title">Coupe pédagogique d’un four à micro-ondes</title>
-  <desc id="desc">Une assiette portant un bol de nourriture repose sur le plateau à l’intérieur de la cavité. Des ondes illustrées traversent l’espace et atteignent la nourriture.</desc>
+  <desc id="desc">Un émetteur à droite envoie des micro-ondes dorées à travers la cavité. Les molécules d'eau du plat s'agitent et chauffent la nourriture tandis que l'assiette en céramique reste fraîche.</desc>
   <defs>
-    <linearGradient id="cavity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce7df"/><stop offset="1" stop-color="#cbd8d1"/></linearGradient>
-    <linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe3ce"/></linearGradient>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
-    <clipPath id="inside"><path d="M150 140 Q150 126 165 126 H633 Q648 126 648 141 V435 H150Z"/></clipPath>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#df7257"/></marker>
+    <filter id="paperShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#292620" flood-opacity="0.16"/>
+    </filter>
+    <filter id="cutLift" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#292620" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="shellCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#ede0c8"/>
+    </linearGradient>
+    <linearGradient id="cavityDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223552"/>
+      <stop offset="100%" stop-color="#2d4568"/>
+    </linearGradient>
+    <radialGradient id="heatPocket" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#f0be49" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#d94f30" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#d94f30" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="inside"><path d="M150 138 Q150 124 166 124 H634 Q648 124 648 140 V436 H150 Z"/></clipPath>
+    <marker id="arrowWarm" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f0be49"/>
+    </marker>
   </defs>
   <style>
     @media(prefers-reduced-motion:no-preference){
-      .mw-waves{animation:waveDrift 1.8s linear infinite}
-      .mw-energy{stroke-dasharray:14 10;animation:waveDrift 1.6s linear infinite}
-      .mw-glow{animation:foodWarm 2.2s ease-in-out infinite}
+      .mw-waves{animation:waveDrift 1.7s linear infinite}
+      .mw-energy{stroke-dasharray:16 10;animation:waveDrift 1.4s linear infinite}
+      .mw-glow{animation:foodWarm 2.2s ease-in-out infinite alternate}
+      .dipole-a{transform-box:fill-box;transform-origin:center;animation:wiggle 1.1s ease-in-out infinite alternate}
+      .dipole-b{transform-box:fill-box;transform-origin:center;animation:wiggle 1.1s ease-in-out .4s infinite alternate}
     }
-    @keyframes waveDrift{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
-    @keyframes foodWarm{0%,100%{opacity:.45}50%{opacity:.16}}
+    @keyframes waveDrift{from{stroke-dashoffset:52}to{stroke-dashoffset:0}}
+    @keyframes foodWarm{from{opacity:.42;transform:scale(.96)}to{opacity:.95;transform:scale(1.04)}}
+    @keyframes wiggle{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
-  <!-- appliance shell -->
-  <path d="M82 89 Q82 60 112 60 H789 Q818 60 818 89 V519 Q818 548 789 548 H112 Q82 548 82 519Z" fill="url(#door)" stroke="#315cba" stroke-width="6"/>
-  <path d="M99 103 Q99 79 124 79 H680 Q700 79 700 101 V500 Q700 523 678 523 H122 Q99 523 99 500Z" fill="#f7efdf" stroke="#5478c1" stroke-width="3"/>
-  <!-- dark rim around the cooking cavity -->
-  <path d="M132 118 Q132 104 148 104 H651 Q668 104 668 121 V458 H132Z" fill="#29455e"/>
-  <path d="M150 139 Q150 124 166 124 H633 Q649 124 649 140 V436 H150Z" fill="url(#cavity)" stroke="#315cba" stroke-width="2"/>
-  <!-- back, side and floor planes make the food visibly sit inside the cavity -->
-  <g clip-path="url(#inside)">
-    <path d="M150 139 H649 L619 171 H180Z" fill="#e9f0e7" stroke="#315cba" stroke-width="2"/>
-    <path d="M150 139 L180 171 V412 L150 436Z" fill="#c4d2cc" stroke="#315cba" stroke-width="2"/>
-    <path d="M180 171 H619 V412 H180Z" fill="#dbe7df" stroke="#315cba" stroke-width="2"/>
-    <path d="M180 412 H619 L649 436 H150Z" fill="#b9cbc3" stroke="#315cba" stroke-width="2"/>
-    <!-- microwave waves are behind the dish and food -->
-    <g class="mw-waves" fill="none" stroke="#d49b1d" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 12" opacity=".95">
-      <path d="M211 231 C230 207 249 207 268 231 S306 255 325 231 S363 207 382 231"/>
-      <path d="M413 218 C432 194 451 194 470 218 S508 242 527 218 S565 194 584 218"/>
-      <path d="M218 300 C237 276 256 276 275 300 S313 324 332 300"/>
-    </g>
-    <!-- glass turntable, centered on the cavity floor -->
-    <ellipse cx="398" cy="407" rx="164" ry="29" fill="#aabfc2" opacity=".42"/>
-    <ellipse cx="398" cy="397" rx="164" ry="29" fill="#fffaf0" stroke="#315cba" stroke-width="4"/>
-    <ellipse cx="398" cy="397" rx="143" ry="19" fill="none" stroke="#9caeaa" stroke-width="2"/>
-    <!-- shallow bowl and food are directly on the center of the plate -->
-    <path d="M328 342 Q398 326 468 342 L453 383 Q398 398 343 383Z" fill="#f4eddf" stroke="#315cba" stroke-width="3"/>
-    <ellipse cx="398" cy="341" rx="70" ry="22" fill="#fffaf0" stroke="#315cba" stroke-width="3"/>
-    <ellipse cx="398" cy="342" rx="53" ry="14" fill="#df7257"/>
-    <circle cx="376" cy="340" r="6" fill="#e8b949"/><circle cx="400" cy="336" r="6" fill="#4d8a68"/><circle cx="421" cy="343" r="6" fill="#e8b949"/>
-    <!-- one wave path terminates at the food to show energy entering it -->
-    <path class="mw-energy" d="M552 279 C530 257 509 257 488 279 S446 301 426 279" fill="none" stroke="#df7257" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
-    <path class="mw-glow" d="M555 275 C535 253 514 253 494 275 S454 297 434 275" fill="none" stroke="#f5a58d" stroke-width="13" opacity=".35" filter="url(#soft)"/>
+
+  <!-- Grounded cut-paper kitchen counter stage -->
+  <circle cx="715" cy="145" r="145" fill="#fff1cf" opacity="0.72"/>
+  <path d="M30 554 Q450 544 870 554 L886 606 Q450 614 14 606 Z" fill="#efe2cb"/>
+  <path d="M30 554 Q450 544 870 554" fill="none" stroke="#d8c5a5" stroke-width="3"/>
+  <ellipse cx="450" cy="574" rx="355" ry="16" fill="#cbb899" opacity="0.52"/>
+
+  <!-- Grounding feet -->
+  <rect x="132" y="544" width="72" height="28" rx="9" fill="#292620"/>
+  <rect x="692" y="544" width="72" height="28" rx="9" fill="#292620"/>
+
+  <!-- Layered cream cardstock microwave shell -->
+  <g filter="url(#paperShadow)">
+    <path d="M82 90 Q82 60 114 60 H786 Q818 60 818 90 V518 Q818 548 786 548 H114 Q82 548 82 518 Z" fill="url(#shellCream)" stroke="#294f9f" stroke-width="6"/>
   </g>
-  <!-- control panel, separated from the food cavity -->
-  <path d="M724 110 Q724 96 739 96 H787 Q801 96 801 111 V492 Q801 507 787 507 H739 Q724 507 724 492Z" fill="#e8dfd1" stroke="#315cba" stroke-width="3"/>
-  <rect x="741" y="126" width="43" height="56" rx="8" fill="#29455e"/>
-  <circle cx="762" cy="229" r="20" fill="#fffaf0" stroke="#315cba" stroke-width="3"/><circle cx="762" cy="298" r="20" fill="#fffaf0" stroke="#315cba" stroke-width="3"/>
-  <path d="M751 373 H773 M751 395 H773 M751 417 H773" stroke="#315cba" stroke-width="4" stroke-linecap="round"/>
-  <!-- grounding feet -->
-  <path d="M129 548 V566 Q129 576 141 576 H205 V548 M690 548 V566 Q690 576 702 576 H763 V548" fill="#29455e"/>
+  <path d="M102 104 Q102 80 126 80 H676 Q698 80 698 102 V498 Q698 522 676 522 H126 Q102 522 102 498 Z" fill="#f7efdf" stroke="#5478c1" stroke-width="3"/>
+
+  <!-- Perforated door-mesh frame -->
+  <path d="M132 118 Q132 104 148 104 H650 Q668 104 668 122 V458 H132 Z" fill="#1e2f48"/>
+  <rect x="140" y="112" width="520" height="338" rx="16" fill="none" stroke="#f0be49" stroke-width="2" stroke-dasharray="4 7" opacity="0.48"/>
+  <path d="M150 138 Q150 124 166 124 H634 Q648 124 648 140 V436 H150 Z" fill="url(#cavityDeep)" stroke="#3b6fd8" stroke-width="2.5"/>
+
+  <!-- 3D recessed cavity planes -->
+  <g clip-path="url(#inside)">
+    <path d="M150 138 H648 L616 172 H182 Z" fill="#2f4a70"/>
+    <path d="M150 138 L182 172 V408 L150 436 Z" fill="#1c2d47"/>
+    <path d="M182 172 H616 V408 H182 Z" fill="#253a5a"/>
+    <path d="M182 408 H616 L648 436 H150 Z" fill="#18263c"/>
+
+    <!-- Tactile Magnetron Waveguide Emitter on right inner wall -->
+    <g filter="url(#cutLift)">
+      <rect x="608" y="218" width="26" height="92" rx="10" fill="#f0be49" stroke="#9e6f14" stroke-width="3"/>
+      <path d="M615 238 H627 M615 256 H627 M615 274 H627 M615 292 H627" stroke="#9e6f14" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- Warm thermal halo blooming around food -->
+    <ellipse class="mw-glow" cx="398" cy="330" rx="132" ry="86" fill="url(#heatPocket)" style="transform-box:fill-box;transform-origin:center"/>
+
+    <!-- Luminous golden microwave ribbons sweeping from right magnetron -->
+    <g class="mw-waves" fill="none" stroke="#f0be49" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="14 12" opacity="0.95">
+      <path d="M604 232 C578 202 552 202 526 232 S474 262 448 232 S396 202 370 232 S318 262 292 232 S240 202 214 232"/>
+      <path d="M604 294 C578 268 552 268 526 294 S474 320 448 294"/>
+      <path d="M312 308 C286 284 260 284 234 308 S198 326 176 308" opacity="0.7"/>
+    </g>
+    <!-- Primary focused energy wave entering food (Pin 0 at 558, 279) -->
+    <path class="mw-energy" d="M604 264 C578 242 552 242 526 264 S474 286 446 270" fill="none" stroke="#f0be49" stroke-width="6" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+
+    <!-- Cool icy-blue ceramic turntable plate (visually cool vs warm food!) -->
+    <ellipse cx="398" cy="410" rx="166" ry="27" fill="#101a2a" opacity="0.45"/>
+    <ellipse cx="398" cy="398" rx="166" ry="27" fill="#cde3f2" stroke="#5a94cf" stroke-width="4"/>
+    <ellipse cx="398" cy="398" rx="138" ry="17" fill="none" stroke="#eef7fc" stroke-width="2.5" opacity="0.75"/>
+
+    <!-- Warm bowl + glowing food + oscillating H2O water dipole molecules (Pin 1 at 405, 347) -->
+    <g filter="url(#cutLift)">
+      <path d="M326 342 Q398 324 470 342 L454 384 Q398 399 342 384 Z" fill="#fffaf0" stroke="#294f9f" stroke-width="3.5" stroke-linejoin="round"/>
+      <ellipse cx="398" cy="341" rx="72" ry="22" fill="#fffdf8" stroke="#294f9f" stroke-width="3.5"/>
+      <ellipse cx="398" cy="342" rx="56" ry="15" fill="#d94f30"/>
+    </g>
+
+    <!-- Dancing V-shaped water dipoles above/in food -->
+    <g class="dipole-a">
+      <circle cx="366" cy="322" r="7" fill="#ff7a52"/>
+      <circle cx="358" cy="314" r="4" fill="#eef7fc"/>
+      <circle cx="374" cy="314" r="4" fill="#eef7fc"/>
+    </g>
+    <g class="dipole-b">
+      <circle cx="400" cy="314" r="7.5" fill="#ff7a52"/>
+      <circle cx="392" cy="306" r="4" fill="#eef7fc"/>
+      <circle cx="408" cy="306" r="4" fill="#eef7fc"/>
+    </g>
+    <g class="dipole-a">
+      <circle cx="432" cy="324" r="7" fill="#ff7a52"/>
+      <circle cx="424" cy="316" r="4" fill="#eef7fc"/>
+      <circle cx="440" cy="316" r="4" fill="#eef7fc"/>
+    </g>
+  </g>
+
+  <!-- Tactile control panel -->
+  <path d="M722 108 Q722 94 738 94 H786 Q802 94 802 108 V492 Q802 508 786 508 H738 Q722 508 722 492 Z" fill="#e8dcc8" stroke="#294f9f" stroke-width="3.5"/>
+  <rect x="738" y="122" width="48" height="54" rx="10" fill="#292620"/>
+  <circle cx="752" cy="149" r="4" fill="#f0be49"/><circle cx="764" cy="149" r="4" fill="#f0be49"/><circle cx="776" cy="149" r="4" fill="#3f7d5b"/>
+  <g filter="url(#cutLift)">
+    <circle cx="762" cy="232" r="22" fill="#fffaf0" stroke="#294f9f" stroke-width="3.5"/>
+    <line x1="762" y1="232" x2="774" y2="220" stroke="#d94f30" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="762" cy="304" r="22" fill="#fffaf0" stroke="#294f9f" stroke-width="3.5"/>
+    <line x1="762" y1="304" x2="762" y2="288" stroke="#294f9f" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <rect x="742" y="376" width="40" height="14" rx="7" fill="#d94f30"/>
+  <path d="M746 416 H778 M746 434 H778" stroke="#294f9f" stroke-width="4" stroke-linecap="round"/>
 </svg>

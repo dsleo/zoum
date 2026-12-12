@@ -54,16 +54,30 @@ test('adult brief leads to age-specific sharing, optional practical model, and s
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
   await expect(page.locator('[data-speak-section="script"]')).toBeVisible();
   await expect(page.locator('.lesson-support')).toHaveCount(0);
+  await expect(page.locator('.lesson-invitation-card')).toHaveCount(0);
   await expect(page.locator('.lesson-lead')).toContainText('détente');
   await page.locator('#btn-hud-age').click();
   await page.locator('#hud-age-pills [data-age-idx="1"]').click();
   await expect(page.locator('#btn-hud-age')).toHaveText('8–10');
   await expect(page.locator('.lesson-lead')).toContainText('fluide');
+  // Refrigerator has no invented hands-on activity: Stage 2 finishes cleanly
+  await expect(page.locator('#lesson-finish')).toHaveCount(0);
+  await expect(page.locator('#lesson-next')).toHaveText('Terminer la découverte');
+  await page.locator('#lesson-next').click();
+  await expect(page.locator('#inspector-sheet')).toBeHidden();
+
+  // Verified STEM-sourced "Atelier à deux" Stage 3 opens in Duo mode
+  await page.locator('#btn-dock-map').click();
+  await page.locator('#map-search-input').fill('paille');
+  await page.locator('[data-experience="glass_of_water__bent_straw"]').click();
+  await page.locator('#lesson-next').click();
+  await expect(page.locator('#lesson-next')).toHaveText('À vous de jouer →');
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'practical');
+  await expect(page.locator('.lesson-role')).toContainText('Atelier à deux');
   await expect(page.locator('[data-speak-section="practical"]')).toBeVisible();
-  await expect(page.locator('.lesson-steps li')).toHaveCount(3);
-  await expect(page.locator('.lesson-precaution')).toContainText('réfrigérateur');
+  await expect(page.locator('.lesson-steps li').first()).not.toBeEmpty();
+  await expect(page.locator('.lesson-precaution')).not.toBeEmpty();
   // Diagram stays parked in storage on Stage 3 (no detached DOM errors)
   expect(await page.locator('#lesson-diagram-storage #card-diagram-box').count()).toBe(1);
   await page.locator('#lesson-next').click();
@@ -158,6 +172,7 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#lesson-heading')).toContainText('refroidit-il');
   await expect(page.locator('.kid-hero-audio-btn')).toBeVisible();
   await expect(page.locator('.lesson-myth')).toHaveCount(0);
+  await expect(page.locator('.lesson-invitation-card')).toHaveCount(0);
 
   // Diagram sits ABOVE the explanation text for early readers
   const positions = await page.evaluate(() => {
@@ -183,6 +198,14 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#ar-layer')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeHidden();
   await expect(page.locator('#bottom-dock')).toBeVisible();
+
+  // Solo kid mode NEVER shows Duo-only "Atelier à deux" even on verified activity experiences
+  await page.locator('#btn-dock-map').click();
+  await page.locator('#map-search-input').fill('paille');
+  await page.locator('[data-experience="glass_of_water__bent_straw"]').click();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
+  await expect(page.locator('#lesson-finish')).toHaveCount(0);
+  await expect(page.locator('#lesson-next')).toHaveText('Terminer la découverte');
 });
 
 test('corrupt photo has visible recovery and a failed illustration retains the explanation', async ({ page }) => {
@@ -241,6 +264,7 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
   await page.locator('#btn-dock-map').click();
   const ids = await page.locator('[data-experience]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.experience!));
   expect(ids).toHaveLength(45);
+  let practicalCount = 0;
   for (const id of ids) {
     await page.locator(`[data-experience="${id}"]`).click();
     await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'adult');
@@ -254,18 +278,20 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
     }
     await page.locator('#lesson-next').click();
     await expect(page.locator('.lesson-lead')).not.toBeEmpty();
-    await expect(page.locator('.lesson-invitation')).not.toBeEmpty();
+    await expect(page.locator('.lesson-invitation-card')).toHaveCount(0);
     const script = await page.locator('.lesson-lead').innerText();
     expect(script.split(/\s+/).length).toBeLessThanOrEqual(32);
-    expect(await page.locator('.lesson-invitation').innerText()).not.toBe(script);
     if (await page.locator('#lesson-finish').count()) {
+      practicalCount += 1;
       await page.locator('#lesson-next').click();
+      await expect(page.locator('.lesson-role')).toContainText('Atelier à deux');
       await expect(page.locator('.lesson-precaution')).not.toBeEmpty();
       await expect(page.locator('.lesson-steps li').first()).not.toBeEmpty();
     }
     await page.locator('#lesson-next').click();
     await page.locator('#btn-dock-map').click();
   }
+  expect(practicalCount).toBe(7);
   expect(errors).toEqual([]);
 });
 

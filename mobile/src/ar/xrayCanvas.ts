@@ -29,6 +29,8 @@ export interface XRayRenderState {
   pointerActive: boolean;
   /** Optional fallback SVG image for generic objects */
   fallbackImg: HTMLImageElement | null;
+  /** Master dissolve opacity [0..1] for smooth fade-out when looking away from the object */
+  fadeAlpha?: number;
   reducedMotion: boolean;
 }
 
@@ -152,7 +154,8 @@ export class XRayRenderer {
     this.lastPortal = portal;
 
     const t = state.reducedMotion ? 0 : nowMs * 0.001;
-    const peel = clamp(state.peel, 0, 1);
+    const fade = clamp(state.fadeAlpha ?? 1, 0, 1);
+    const peel = clamp(state.peel, 0, 1) * fade;
     const boost = clamp(state.boost, 0, 1);
     const parallaxX = state.reducedMotion ? 0 : state.tiltX * 14;
     const parallaxY = state.reducedMotion ? 0 : state.tiltY * 12;
@@ -160,6 +163,11 @@ export class XRayRenderer {
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    if (fade <= 0.01) {
+      ctx.restore();
+      return;
+    }
+    ctx.globalAlpha = fade;
 
     // 1. Subtle Atelier Visor Surround (dims real camera slightly outside the object so X-Ray glows!)
     const surroundAlpha = 0.18 + peel * 0.36;

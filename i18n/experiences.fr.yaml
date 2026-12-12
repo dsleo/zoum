@@ -1218,28 +1218,7 @@ experiences:
         invitation: Comment raconter le trajet de l'énergie jusqu'aux aliments ?
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
-    follow_up:
-      kind: observation
-      title: Repérer la grille de la porte
-      duration: 1 minute
-      conditions: Uniquement si la grille est visible de l’extérieur, appareil à l’arrêt et porte fermée.
-      materials: &id013 []
-      steps: &id014
-      - L’adulte vérifie que l’appareil est à l’arrêt. Regardez la porte depuis l’extérieur.
-      - Repérez les petits trous si vous les distinguez ; sinon, utilisez le schéma.
-      - Comparez le passage de la lumière visible et le rôle de la grille pour les micro-ondes.
-      notice: On peut parfois voir l’intérieur à travers la grille. Cela ne veut pas dire que toutes les
-        ondes la traversent de la même façon.
-      interpretation: Les trous sont très petits devant la longueur d’onde des micro-ondes du four, environ
-        12 cm. La lumière visible a une longueur d’onde beaucoup plus courte.
-      limits: Cette observation concerne la porte, pas la répartition de la chaleur dans les aliments.
-        Elle ne teste pas l’étanchéité ni l’état de l’appareil.
-      safety: N’ouvrez pas, n’allumez pas et ne touchez pas l’appareil pour cette observation. Ne modifiez
-        jamais la porte ou sa grille.
-      sources: &id015
-      - https://engineering.mit.edu/ask-an-engineer/why-cant-we-put-metal-objects-in-a-microwave
-      - https://www.fda.gov/radiation-emitting-products/resources-you-radiation-emitting-products/microwave-ovens
-      status: ai_draft
+    follow_up: null
     extension: null
 - id: induction_cooktop__boiling_pan_on_cool_glass
   object: induction_cooktop
@@ -1615,23 +1594,7 @@ experiences:
         invitation: Comment la même grille peut-elle agir différemment sur deux sortes d'ondes ?
         support: Si les trous semblent laisser passer toutes les ondes, comparez les longueurs d’onde.
           Voir à travers la porte ne permet pas de tester son étanchéité.
-    follow_up:
-      kind: observation
-      title: Repérer la grille de la porte
-      duration: 1 minute
-      conditions: Uniquement si la grille est visible de l’extérieur, appareil à l’arrêt et porte fermée.
-      materials: *id013
-      steps: *id014
-      notice: On peut parfois voir l’intérieur à travers la grille. Cela ne veut pas dire que toutes les
-        ondes la traversent de la même façon.
-      interpretation: Les trous sont très petits devant la longueur d’onde des micro-ondes du four, environ
-        12 cm. La lumière visible a une longueur d’onde beaucoup plus courte.
-      limits: Cette observation concerne la porte, pas la répartition de la chaleur dans les aliments.
-        Elle ne teste pas l’étanchéité ni l’état de l’appareil.
-      safety: N’ouvrez pas, n’allumez pas et ne touchez pas l’appareil pour cette observation. Ne modifiez
-        jamais la porte ou sa grille.
-      sources: *id015
-      status: ai_draft
+    follow_up: null
     extension: null
 - id: metal_spoon__warm_handle_in_hot_soup
   object: metal_spoon
@@ -2873,27 +2836,7 @@ experiences:
         invitation: D'où l'eau des gouttelettes peut-elle venir ?
         support: Si l’eau semble traverser le récipient, distinguez l’eau intérieure de la vapeur d’eau
           déjà présente dans l’air extérieur.
-    follow_up:
-      kind: observation
-      title: D’où viennent les gouttes extérieures ?
-      duration: 5 à 10 minutes
-      conditions: La pièce doit être assez humide et le récipient assez froid ; l’effet peut ne pas apparaître.
-      materials:
-      - Un récipient transparent incassable
-      - De l’eau fraîche
-      steps:
-      - L’adulte remplit le récipient d’eau fraîche et essuie soigneusement l’extérieur.
-      - Laissez-le sur une table et proposez d’où pourraient venir d’éventuelles gouttes.
-      - Après quelques minutes, comparez la paroi et le niveau intérieur sans déplacer le récipient.
-      notice: De petites gouttes peuvent apparaître sur l’extérieur pourtant essuyé.
-      interpretation: De la vapeur d’eau de l’air peut se condenser sur une surface suffisamment froide.
-      limits: 'Une paroi sèche ne réfute pas la condensation : la température et l’humidité peuvent être
-        insuffisantes. Une fuite reste une autre cause possible à distinguer.'
-      safety: Récipient incassable sur table stable, loin des appareils électriques. L’adulte prépare
-        l’eau ; rien n’est chauffé.
-      sources:
-      - https://scied.ucar.edu/learning-zone/clouds/how-clouds-form
-      status: ai_draft
+    follow_up: null
     extension: null
 - id: pot_of_water__rolling_boil
   object: pot_of_water
@@ -4157,27 +4100,7 @@ experiences:
         invitation: La chaleur disparaît-elle, ou change-t-elle de place ?
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
-    follow_up:
-      kind: model
-      title: Suivre la chaleur avec des jetons
-      duration: 3 minutes
-      conditions: À faire ensemble sur une table.
-      materials:
-      - Une feuille et un crayon
-      - Trois grands jetons en papier
-      steps:
-      - Dessinez un frigo et la pièce autour. Placez deux jetons « chaleur » dans le frigo.
-      - Ajoutez un jeton « énergie électrique » à côté du compresseur dessiné.
-      - Déplacez les trois jetons vers la pièce. Racontez d’où vient chacun.
-      notice: La pièce reçoit la chaleur retirée du frigo ainsi que l’énergie apportée par l’électricité.
-      interpretation: Sur un cycle, le bilan énergétique relie chaleur rejetée, chaleur prélevée et travail
-        reçu.
-      limits: 'Les nombres sont choisis pour raconter le bilan : ils ne mesurent ni ce frigo ni son rendement.
-        Les jetons ne représentent pas le fluide.'
-      safety: Ne déplacez pas le réfrigérateur et ne touchez pas ses pièces techniques.
-      sources:
-      - https://openstax.org/books/physics/pages/12-4-applications-of-thermodynamics-heat-engines-heat-pumps-and-refrigerators
-      status: ai_draft
+    follow_up: null
     extension: null
 - id: heat_pump__outdoor_unit_blowing_cold_air
   object: heat_pump

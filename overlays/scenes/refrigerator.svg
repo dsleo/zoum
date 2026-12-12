@@ -1,31 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" preserveAspectRatio="none" role="img" aria-labelledby="title desc">
-<title id="title">Un réfrigérateur transporte la chaleur vers la pièce</title><desc id="desc">Schéma simplifié : un échangeur prend la chaleur dans le meuble, le compresseur fournit de l'énergie, un autre échangeur la libère dans la pièce.</desc>
-<defs><marker id="heat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10" fill="#ad4029"/></marker><marker id="cold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10" fill="#315cba"/></marker></defs>
-<style>
-  .flow-cold,.flow-hot{fill:none;stroke-linecap:round;stroke-dasharray:10 18;opacity:.9}
-  .flow-cold{stroke:#8ab4f8;stroke-width:4}
-  .flow-hot{stroke:#ffd6a5;stroke-width:4}
-  @media(prefers-reduced-motion:no-preference){
-    .flow-cold{animation:flowForward 2.2s linear infinite}
-    .flow-hot{animation:flowForward 2.2s linear infinite}
-    .heat-arrow{animation:heatPulse 2.2s ease-in-out infinite}
-    .power-arrow{animation:heatPulse 2.2s ease-in-out .6s infinite}
-  }
-  @keyframes flowForward{from{stroke-dashoffset:56}to{stroke-dashoffset:0}}
-  @keyframes heatPulse{0%,100%{opacity:1}50%{opacity:.42}}
-  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-<rect x="65" y="22" width="267" height="354" rx="25" fill="#f3ead9" stroke="#315cba" stroke-width="6"/><rect x="86" y="43" width="221" height="308" rx="13" fill="#e2eced" stroke="#315cba" stroke-width="3"/>
-<path d="M90 140 H303 M90 245 H303" stroke="#315cba" stroke-width="4"/><rect x="115" y="106" width="55" height="28" rx="9" fill="#e8b949"/><path d="M200 225 Q225 175 251 225 Z" fill="#4d8a68"/>
-<path d="M275 70 H252 V93 H275 V116 H252 V139 H275 V162 H252 V185 H275 V208" fill="none" stroke="#315cba" stroke-width="7"/>
-<path class="flow-cold" d="M275 208 V185 H252 V162 H275 V139 H252 V116 H275 V93 H252 V70 H275"/>
-<path d="M275 70 H430 V92 H453 V118 H430 V144 H453 V170 H430 V196 H453 V222 H430 V251" fill="none" stroke="#ad4029" stroke-width="7"/>
-<path class="flow-hot" d="M275 70 H430 V92 H453 V118 H430 V144 H453 V170 H430 V196 H453 V222 H430 V251"/>
-<path d="M430 251 V306 H334 V250 H275 V208" fill="none" stroke="#315cba" stroke-width="6"/>
-<path class="flow-cold" d="M430 251 V306 H334 V250 H275 V208"/>
-<rect x="346" y="289" width="73" height="42" rx="14" fill="#4d8a68" stroke="#315cba" stroke-width="3"/>
-<path d="M328 239 L340 251 328 263 316 251 Z" fill="#e8b949" stroke="#315cba" stroke-width="3"/>
-<path class="heat-arrow" d="M180 83 H233 M182 186 H233 M467 105 H535 M467 183 H535" fill="none" stroke="#ad4029" stroke-width="5" marker-end="url(#heat)"/>
-<path class="power-arrow" d="M382 370 V340" stroke="#315cba" stroke-width="5" marker-end="url(#cold)"/>
-<text x="88" y="57" fill="#292620" font-family="sans-serif" font-size="13">À l’intérieur</text><text x="462" y="76" fill="#292620" font-family="sans-serif" font-size="13">Vers la pièce</text><text x="350" y="390" fill="#292620" font-family="sans-serif" font-size="13">Électricité</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">Un réfrigérateur transporte la chaleur vers la pièce</title>
+  <desc id="desc">Coupe papier découpé d'un réfrigérateur : l'échangeur bleu absorbe la chaleur des aliments à l'intérieur, le compresseur en bas alimenté par l'électricité fait circuler le fluide, et l'échangeur rouge à l'arrière rejette la chaleur dans la pièce.</desc>
+  <defs>
+    <filter id="paperShadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#292620" flood-opacity="0.16"/>
+    </filter>
+    <filter id="cutLift" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="1" dy="2.5" stdDeviation="1.6" flood-color="#292620" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="fridgeBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#f0e3cc"/>
+    </linearGradient>
+    <linearGradient id="coldCavity" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dceef9"/>
+      <stop offset="100%" stop-color="#c3dff2"/>
+    </linearGradient>
+    <radialGradient id="roomHeatGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#f0be49" stop-opacity="0.38"/>
+      <stop offset="65%" stop-color="#d94f30" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#d94f30" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrowWarm" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#d94f30"/>
+    </marker>
+    <marker id="arrowSun" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#e09a1e"/>
+    </marker>
+    <marker id="arrowCold" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#294f9f"/>
+    </marker>
+  </defs>
+  <style>
+    .flow-cold,.flow-hot{fill:none;stroke-linecap:round;stroke-dasharray:11 15}
+    .flow-cold{stroke:#96c3f0;stroke-width:4}
+    .flow-hot{stroke:#f8d275;stroke-width:4}
+    @media(prefers-reduced-motion:no-preference){
+      .flow-cold,.flow-hot{animation:flowLoop 2.2s linear infinite}
+      .heat-plume{animation:plumePulse 2.4s ease-in-out infinite}
+      .heat-capture{animation:plumePulse 2.2s ease-in-out .5s infinite}
+      .power-pulse{animation:plumePulse 2s ease-in-out .3s infinite}
+    }
+    @keyframes flowLoop{from{stroke-dashoffset:52}to{stroke-dashoffset:0}}
+    @keyframes plumePulse{0%,100%{opacity:1;transform:translateX(0)}50%{opacity:.48;transform:translateX(4px)}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+
+  <!-- Grounded Atelier cut-paper stage -->
+  <circle cx="195" cy="185" r="145" fill="#e8eefb" opacity="0.72"/>
+  <circle cx="468" cy="172" r="98" fill="url(#roomHeatGlow)"/>
+  <path d="M24 352 Q300 344 576 352 L588 392 Q300 398 12 392 Z" fill="#efe2cb"/>
+  <path d="M24 352 Q300 344 576 352" fill="none" stroke="#d8c5a5" stroke-width="2.5"/>
+  <ellipse cx="204" cy="364" rx="134" ry="12" fill="#cbb899" opacity="0.55"/>
+  <ellipse cx="384" cy="362" rx="46" ry="8" fill="#cbb899" opacity="0.45"/>
+
+  <!-- Grounding feet -->
+  <rect x="94" y="348" width="32" height="16" rx="5" fill="#292620"/>
+  <rect x="272" y="348" width="32" height="16" rx="5" fill="#292620"/>
+
+  <!-- Layered cardstock fridge body -->
+  <g filter="url(#paperShadow)">
+    <rect x="64" y="28" width="268" height="326" rx="26" fill="url(#fridgeBody)" stroke="#294f9f" stroke-width="4"/>
+  </g>
+  <!-- Recessed icy interior chamber -->
+  <rect x="86" y="48" width="224" height="284" rx="16" fill="url(#coldCavity)" stroke="#294f9f" stroke-width="2.5"/>
+  <path d="M88 64 Q198 54 308 64" fill="none" stroke="#eef7fc" stroke-width="4" opacity="0.8"/>
+
+  <!-- Interior shelves -->
+  <line x1="92" y1="146" x2="246" y2="146" stroke="#3b6fd8" stroke-width="4" stroke-linecap="round"/>
+  <line x1="92" y1="246" x2="246" y2="246" stroke="#3b6fd8" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Cut-paper food items (milk bottle, coral apple, bowl) -->
+  <g filter="url(#cutLift)">
+    <!-- Milk bottle -->
+    <path d="M112 96 Q112 88 120 84 V74 H136 V84 Q144 88 144 96 V142 H112 Z" fill="#fffaf0" stroke="#294f9f" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="114" y="108" width="28" height="16" fill="#96c3f0"/>
+    <rect x="118" y="68" width="20" height="7" rx="3" fill="#294f9f"/>
+    <!-- Coral apple with sage leaf -->
+    <circle cx="174" cy="126" r="16" fill="#d94f30" stroke="#992f1a" stroke-width="2"/>
+    <path d="M174 110 Q183 98 192 104 Q185 113 174 110 Z" fill="#3f7d5b"/>
+    <circle cx="168" cy="120" r="3.5" fill="#fff8eb" opacity="0.65"/>
+    <!-- Covered bowl on lower shelf -->
+    <path d="M112 214 H188 L178 242 Q150 248 122 242 Z" fill="#f0be49" stroke="#9e6f14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M122 214 Q150 198 178 214 Z" fill="#3f7d5b" stroke="#285a3e" stroke-width="2"/>
+  </g>
+
+  <!-- Frost sparkles on top-left interior -->
+  <g stroke="#fffaf0" stroke-width="2.4" stroke-linecap="round" opacity="0.85">
+    <path d="M106 286 V300 M99 293 H113"/>
+    <path d="M148 298 V308 M143 303 H153"/>
+    <path d="M210 74 V86 M204 80 H216"/>
+  </g>
+
+  <!-- Evaporator cold serpentine (inside right wall, Pin 0 at 264, 140) -->
+  <path d="M276 74 H252 V98 H276 V122 H252 V146 H276 V170 H252 V194 H276 V218" fill="none" stroke="#294f9f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="flow-cold" d="M276 218 V194 H252 V170 H276 V146 H252 V122 H276 V98 H252 V74 H276"/>
+
+  <!-- Heat capture arrows from food into evaporator -->
+  <g class="heat-capture" fill="none" stroke="#d94f30" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
+    <path d="M196 122 Q216 116 238 122"/>
+    <path d="M194 210 Q216 204 238 210"/>
+  </g>
+
+  <!-- Hot condenser serpentine (outside right wall, Pin 1 at 444, 160) -->
+  <path d="M276 74 H432 V98 H456 V124 H432 V150 H456 V176 H432 V202 H456 V228 H432 V258" fill="none" stroke="#d94f30" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#cutLift)"/>
+  <path class="flow-hot" d="M276 74 H432 V98 H456 V124 H432 V150 H456 V176 H432 V202 H456 V228 H432 V258"/>
+
+  <!-- Return pipe via compressor and expansion valve -->
+  <path d="M432 258 V308 H332 V254 H276 V218" fill="none" stroke="#294f9f" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="flow-cold" d="M432 258 V308 H332 V254 H276 V218"/>
+
+  <!-- Expansion valve diamond -->
+  <g filter="url(#cutLift)">
+    <path d="M332 240 L345 254 L332 268 L319 254 Z" fill="#f0be49" stroke="#294f9f" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Tactile Compressor unit (Pin 2 at 384, 308) -->
+  <g filter="url(#cutLift)">
+    <rect x="346" y="286" width="76" height="44" rx="18" fill="#3f7d5b" stroke="#292620" stroke-width="3"/>
+    <circle cx="384" cy="308" r="11" fill="#e6f0e5" stroke="#285a3e" stroke-width="2.5"/>
+    <circle cx="384" cy="308" r="4" fill="#292620"/>
+  </g>
+
+  <!-- Electric energy feed from bottom cord -->
+  <g class="power-pulse" stroke="#294f9f" stroke-width="4.5" stroke-linecap="round" fill="none">
+    <path d="M384 378 V340" marker-end="url(#arrowCold)"/>
+  </g>
+  <rect x="372" y="376" width="24" height="12" rx="4" fill="#292620"/>
+
+  <!-- Wavy coral-sunflower heat plumes escaping into the room -->
+  <g class="heat-plume" fill="none" stroke-linecap="round" filter="url(#cutLift)">
+    <path d="M474 114 Q496 102 518 114 T554 114" stroke="#d94f30" stroke-width="5" marker-end="url(#arrowWarm)"/>
+    <path d="M474 164 Q496 152 518 164 T558 164" stroke="#e09a1e" stroke-width="5" marker-end="url(#arrowSun)"/>
+    <path d="M474 214 Q496 202 518 214 T554 214" stroke="#d94f30" stroke-width="5" marker-end="url(#arrowWarm)"/>
+  </g>
 </svg>
