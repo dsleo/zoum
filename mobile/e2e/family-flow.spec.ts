@@ -114,32 +114,45 @@ test('kid mode picks from discovery modal, starts without adult back-leak, and t
   await expect(page.locator('#lesson-back')).toBeHidden();
   await expect(page.locator('.lesson-deepen')).toBeVisible();
 
-  // Toggle Live AR on & off cleanly via Fiche return button and via Masquer AR
+  // Toggle Full-Screen Atelier X-Ray Vision on & off via Fiche and Close buttons
   await page.locator('#btn-footer-ar').click();
-  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'true');
-  await expect(page.locator('#ar-locked-card')).toBeVisible();
-  await expect(page.locator('#btn-ar-return')).toBeVisible();
-  await expect(page.locator('#btn-close-sheet')).toBeHidden();
-  await page.locator('#btn-ar-return').click();
-  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'false');
-  await expect(page.locator('#btn-close-sheet')).toBeVisible();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#xray-canvas')).toBeVisible();
+  await expect(page.locator('#btn-xray-boost')).toBeVisible();
+  await expect(page.locator('#inspector-sheet')).toBeHidden();
+  await page.locator('#btn-xray-fiche').click();
+  await expect(page.locator('#ar-layer')).toBeHidden();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
 
   await page.locator('#btn-footer-ar').click();
-  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'true');
+  await expect(page.locator('#ar-layer')).toBeVisible();
   await page.locator('#btn-hide-ar').click();
-  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'false');
-  await expect(page.locator('#btn-close-sheet')).toBeVisible();
+  await expect(page.locator('#ar-layer')).toBeHidden();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
 });
 
-test('young autonomous kids (5–7 & 8–10) open strongest phenomenon directly with visual-first audio layout and 1-tap next secret', async ({ page }) => {
+test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-Ray vision and can open the kid card anytime', async ({ page }) => {
   await page.goto('/');
   await page.locator('.mode-choice[data-mode="kid"]').click();
   await page.locator('#launch-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-start-sim').click();
 
-  // Tapping multi-discovery refrigerator skips the text modal and opens strongest phenomenon directly
+  // Tapping multi-discovery refrigerator skips modal AND launches straight into Full-Screen X-Ray Vision!
   await page.locator('.anchor-dot[data-object="refrigerator"]').click();
   await expect(page.locator('#discovery-modal')).toBeHidden();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#xray-canvas')).toBeVisible();
+  await expect(page.locator('#xray-boost-label')).toHaveText('Refroidir +');
+  await expect(page.locator('#btn-xray-listen')).toBeVisible();
+  await expect(page.locator('#inspector-sheet')).toBeHidden();
+
+  // Interactive boost & peel slider work smoothly inside X-Ray
+  await page.locator('#btn-xray-boost').click();
+  await page.locator('#xray-peel-slider').fill('55');
+
+  // Tapping Fiche opens the visual-first, audio-first young kid card
+  await page.locator('#btn-xray-fiche').click();
+  await expect(page.locator('#ar-layer')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeVisible();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-young-kid', 'true');
   await expect(page.locator('#lesson-heading')).toContainText('refroidit-il');
@@ -154,10 +167,22 @@ test('young autonomous kids (5–7 & 8–10) open strongest phenomenon directly 
   });
   expect(positions.diag).toBeLessThan(positions.text);
 
-  // 1-tap switcher cycles directly to the next refrigerator phenomenon without a reading menu
+  // 1-tap switcher cycles directly to the next refrigerator phenomenon
   await page.locator('#btn-next-secret').click();
   await expect(page.locator('#discovery-modal')).toBeHidden();
   await expect(page.locator('#lesson-heading')).not.toContainText('refroidit-il');
+
+  // Close back to camera and verify Microwave launches straight into Microwave X-Ray Vision
+  await page.locator('#btn-close-sheet').click();
+  await page.locator('.anchor-dot[data-object="microwave_oven"]').click();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#xray-boost-label')).toHaveText('Chauffer +');
+  await expect(page.locator('#ar-focus-caption')).toBeVisible();
+  // Closing direct X-Ray returns straight to the live camera viewfinder
+  await page.locator('#btn-hide-ar').click();
+  await expect(page.locator('#ar-layer')).toBeHidden();
+  await expect(page.locator('#inspector-sheet')).toBeHidden();
+  await expect(page.locator('#bottom-dock')).toBeVisible();
 });
 
 test('corrupt photo has visible recovery and a failed illustration retains the explanation', async ({ page }) => {

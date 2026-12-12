@@ -699,76 +699,249 @@ body {
   color: rgba(244, 239, 230, 0.76);
 }
 
-/* TRUE BOX-LOCKED 2D AR OVERLAY LAYER */
+/* FULL-SCREEN ATELIER SUPERHERO X-RAY VISION LAYER */
+.viewfinder[data-xray-active="true"] .top-hud,
+.viewfinder[data-xray-active="true"] .optical-reticle {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .ar-layer {
   position: absolute;
   inset: 0;
-  z-index: 16;
-  pointer-events: none;
+  z-index: 32;
+  pointer-events: auto;
 }
 
-/* Subtle optical registration brackets directly around the raw detected bounding box (GPU transform) */
-.ar-target-box {
+.xray-canvas {
   position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  will-change: transform;
-  transition: transform 110ms linear;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
 }
 
-.bracket {
+.xray-top-bar {
   position: absolute;
-  width: 16px;
-  height: 16px;
-  border-color: rgba(255, 214, 128, 0.88);
-  border-style: solid;
-}
-
-.bracket.tl { top: 0; left: 0; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 5px; }
-.bracket.tr { top: 0; right: 0; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 5px; }
-.bracket.bl { bottom: 0; left: 0; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 5px; }
-.bracket.br { bottom: 0; right: 0; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 5px; }
-
-/* GPU-positioned AR schematic card anchored over the object */
-.ar-locked-card {
-  position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(env(safe-area-inset-top, 12px) + 12px);
+  left: 14px;
+  right: 14px;
+  z-index: 4;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
   pointer-events: none;
-  will-change: transform;
-  transition: transform 110ms linear;
 }
 
-.ar-svg-wrap {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  opacity: 0;
+.xray-object-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: calc(100% - 104px);
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--bg-sheet);
+  border: 2px solid var(--surface-card);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(20, 26, 38, 0.28);
+  pointer-events: auto;
+}
+
+.xray-object-chip > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xray-spark {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-sunflower);
+  box-shadow: 0 0 0 3px rgba(232, 185, 73, 0.35);
+  flex-shrink: 0;
+}
+
+.xray-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-cobalt);
+  color: var(--ink-light);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.xray-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.xray-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  border: 2px solid var(--surface-card);
+  background: var(--bg-sheet);
+  color: var(--ink-dark);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 4px 0 rgba(20, 26, 38, 0.28);
+  transition: transform 140ms var(--ease-out);
+}
+
+.xray-icon-btn:active {
+  transform: scale(0.93);
+}
+
+.xray-bottom-dock {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 12px) + 14px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.xray-bottom-dock > * {
+  pointer-events: auto;
+}
+
+.xray-peel-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: rgba(255, 248, 235, 0.94);
+  border: 2px solid var(--surface-card);
+  color: var(--ink-dark);
+  box-shadow: 0 5px 18px rgba(15, 20, 30, 0.28);
+}
+
+.xray-slider-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.xray-slider-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-mid);
+  white-space: nowrap;
+}
+
+.xray-peel-slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--accent-cobalt);
+  cursor: pointer;
+  margin: 0;
+}
+
+.xray-boost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1.5px solid var(--accent-sunflower-border);
+  border-radius: 13px;
+  background: var(--accent-sunflower);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 rgba(140, 98, 17, 0.28);
+  transition: transform 140ms var(--ease-out), background 150ms ease;
+}
+
+.xray-boost-btn:active,
+.xray-boost-btn.is-boosted {
   transform: scale(0.95);
-  transition:
-    opacity 220ms var(--ease-out),
-    transform 240ms var(--ease-out);
+  background: #f3c852;
 }
 
-.ar-locked-card.is-visible .ar-svg-wrap {
-  opacity: 1;
-  transform: scale(1);
+.xray-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.ar-svg-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  opacity: 0.96;
-  filter: drop-shadow(0 2px 6px rgba(8, 12, 18, 0.88)) drop-shadow(0 0 10px rgba(8, 12, 18, 0.55));
-  transition: opacity 160ms ease;
+.xray-listen-btn {
+  flex: 1;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent-cobalt);
+  color: var(--ink-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1d3975;
+  transition: transform 140ms var(--ease-out), background 150ms ease;
+}
+
+.xray-listen-btn.is-playing {
+  background: var(--ink-dark);
+  box-shadow: 0 4px 0 #14120e;
+}
+
+.xray-fiche-btn {
+  min-height: 50px;
+  padding: 0 18px;
+  border: 2px solid var(--surface-card);
+  border-radius: 16px;
+  background: var(--bg-sheet);
+  color: var(--ink-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(20, 26, 38, 0.28);
+  white-space: nowrap;
+}
+
+.xray-listen-btn:active,
+.xray-fiche-btn:active {
+  transform: translateY(1.5px);
 }
 
 .ar-pins-layer {
@@ -823,23 +996,16 @@ body {
   animation: pinHalo 2.6s ease-in-out infinite;
 }
 
-/* Docked Active Pin Caption Bar (sits cleanly above bottom sheet, zero schematic overlap!) */
+/* Active Hotspot Caption Pill inside X-Ray Bottom Dock */
 .ar-focus-caption {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: calc(48dvh + 10px);
-  z-index: 21;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 7px;
-  border-radius: 14px;
-  background: rgba(14, 20, 28, 0.92);
-  border: 1px solid rgba(255, 214, 128, 0.45);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
-  pointer-events: auto;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 18px;
+  background: var(--accent-cobalt);
+  border: 2px solid var(--bg-sheet);
+  box-shadow: 0 5px 18px rgba(15, 20, 30, 0.32);
 }
 
 .caption-nav-btn {
@@ -860,6 +1026,7 @@ body {
 .caption-body-btn {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -886,34 +1053,6 @@ body {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-}
-
-/* Floating AR Dismiss Controls Bar */
-.ar-controls-bar {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 10px) + 56px);
-  left: 12px;
-  right: 12px;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  pointer-events: auto;
-}
-
-.ar-icon-close {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(15, 21, 29, 0.82);
-  color: #f4efe6;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  padding: 0;
-  backdrop-filter: blur(8px);
 }
 
 .ar-chip-btn {
@@ -1632,26 +1771,6 @@ body {
   font-weight: 700;
 }
 
-:root[data-age-theme="atelier"] .bracket {
-  width: 24px;
-  height: 24px;
-  border-color: var(--accent-copper-bright);
-  filter: drop-shadow(0 1px 2px var(--bg-sheet));
-}
-
-:root[data-age-theme="atelier"] .ar-focus-caption {
-  left: 14px;
-  right: 14px;
-  bottom: calc(60dvh + 10px);
-  gap: 8px;
-  padding: 8px;
-  border: 2px solid var(--bg-sheet);
-  border-radius: 20px;
-  background: var(--accent-cobalt);
-  box-shadow: 0 5px 0 rgba(24, 43, 87, 0.55);
-  backdrop-filter: none;
-}
-
 :root[data-age-theme="atelier"] .caption-nav-btn {
   width: 44px;
   height: 44px;
@@ -1674,28 +1793,6 @@ body {
   color: var(--ink-dark);
   font-family: var(--font-sans);
   font-size: 0.95rem;
-}
-
-:root[data-age-theme="atelier"] .ar-controls-bar {
-  top: calc(env(safe-area-inset-top, 10px) + 68px);
-}
-
-:root[data-age-theme="atelier"] .ar-icon-close {
-  width: auto;
-  min-width: 48px;
-  height: 44px;
-  padding: 0 14px 0 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 2px solid var(--bg-sheet);
-  border-radius: 16px;
-  background: var(--bg-sheet);
-  color: var(--ink-dark);
-  font-family: var(--font-sans);
-  font-size: 0.84rem;
-  font-weight: 700;
-  box-shadow: 0 3px 0 rgba(41, 38, 32, 0.18);
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet {
@@ -1950,8 +2047,8 @@ body {
 :root[data-age-theme="atelier"] .map-domain-chip.is-active:focus-visible,
 :root[data-age-theme="atelier"] .card-ar-cta:focus-visible,
 :root[data-age-theme="atelier"] .kid-hero-audio-btn:focus-visible,
+:root[data-age-theme="atelier"] .xray-listen-btn:focus-visible,
 :root[data-age-theme="atelier"] .section-audio-btn.is-playing:focus-visible,
-:root[data-age-theme="atelier"] .ar-return-btn:focus-visible,
 :root[data-age-theme="atelier"] .ar-focus-caption button:focus-visible {
   outline: 3px solid var(--ink-dark);
   box-shadow: 0 0 0 2px var(--bg-sheet);
@@ -2160,66 +2257,6 @@ body {
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-snap="expanded"] {
   height: 94dvh;
-}
-
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] {
-  height: auto;
-  min-height: calc(76px + env(safe-area-inset-bottom, 0px));
-  overflow: visible;
-}
-
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-scroll,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .lesson-actions,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] > .audio-status,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-close-sheet {
-  display: none !important;
-}
-
-.ar-return-btn {
-  display: none;
-}
-
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .ar-return-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 0 14px 0 11px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--accent-cobalt);
-  color: var(--ink-light);
-  font-family: var(--font-sans);
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-chrome {
-  padding-top: 8px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
-  border-bottom: 0;
-}
-
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-handle {
-  margin-bottom: 6px;
-}
-
-:root[data-age-theme="atelier"] .ar-focus-caption[data-ar-active="true"] {
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px) + 12px);
-}
-
-/* Readable translucent Atelier backing for Live AR schematics + 40px pin tap area */
-:root[data-age-theme="atelier"] .ar-locked-card .ar-svg-wrap {
-  border-radius: 18px;
-  padding: 6px;
-  background: rgba(255, 248, 235, 0.9);
-  border: 2px solid var(--surface-card);
-  box-shadow: 0 12px 28px rgba(20, 24, 32, 0.32);
-}
-
-:root[data-age-theme="atelier"] .ar-locked-card .ar-svg-img {
-  filter: none;
 }
 
 .ar-pin-btn {

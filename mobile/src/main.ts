@@ -6,11 +6,15 @@ import "@fontsource/outfit/latin-800.css";
 import "./styles.css";
 import {
   isExperienceEligible,
+  isYoungAutonomousKid,
   orderObjectCandidates,
   searchExperiences,
   shouldShowDiscoveryModalFirst,
   type Experience
 } from './experiences.ts';
+import { HybridPatchTracker } from './ar/patchTracker.ts';
+import { XRayRenderer, type XRayHotspot, type XRaySceneKind } from './ar/xrayCanvas.ts';
+import { XRaySoundFX } from './ar/xraySound.ts';
 import { fetchJson } from './network.ts';
 import { manageOverlayFocus } from './overlayFocus.ts';
 import { prepareOffline } from './offline.ts';
@@ -33,7 +37,6 @@ import {
   type TrackedObject
 } from "./types.ts";
 import {
-  computeStrictObjectOverlayRect,
   escapeHtml,
   formatScienceText,
   isLiveARTargetVisible,
@@ -131,12 +134,27 @@ const state = {
   activeSpeakBtn: null as HTMLButtonElement | null,
   pinLoopTimer: null as number | null,
   pinLoopPaused: false,
-  arSvgAspect: null as number | null,
+  xrayEntryOrigin: "sheet" as "direct" | "sheet",
+  xrayPeel: 0.9,
+  xrayBoost: 0,
+  xrayTiltX: 0,
+  xrayTiltY: 0,
+  xrayGyroLastBeta: null as number | null,
+  xrayGyroLastGamma: null as number | null,
+  xrayGyroDeltaX: 0,
+  xrayGyroDeltaY: 0,
+  xrayPointerX: null as number | null,
+  xrayPointerY: null as number | null,
+  xrayPointerActive: false,
+  xrayGyroBound: false,
+  xrayPhotoRafId: null as number | null,
   mapDomainFilter: "all" as string,
   feedEpoch: 0
 };
 
 const narrator = new SpeechNarrator();
+const patchTracker = new HybridPatchTracker();
+const xraySound = new XRaySoundFX();
 
 // N=2 consecutive frame confirmation (~200 ms at ~100 ms/frame CPU SIMD) eliminates single-frame flicker
 const tracker = new IoUTracker({
@@ -154,19 +172,21 @@ const el = {
   tapScanRing: document.getElementById("tap-scan-ring") as HTMLElement,
   tapScanLabel: document.getElementById("tap-scan-label") as HTMLElement,
   arLayer: document.getElementById("ar-layer") as HTMLElement,
-  arTargetBox: document.getElementById("ar-target-box") as HTMLElement,
-  arLockedCard: document.getElementById("ar-locked-card") as HTMLElement,
-  arSvgWrap: document.getElementById("ar-svg-wrap") as HTMLElement,
-  arSvgImg: document.getElementById("ar-svg-img") as HTMLImageElement,
-  arPinsLayer: document.getElementById("ar-pins-layer") as HTMLElement,
+  xrayCanvas: document.getElementById("xray-canvas") as HTMLCanvasElement,
+  xrayObjectLabel: document.getElementById("xray-object-label") as HTMLElement,
+  btnXrayMute: document.getElementById("btn-xray-mute") as HTMLButtonElement,
+  btnHideAr: document.getElementById("btn-hide-ar") as HTMLButtonElement,
   arFocusCaption: document.getElementById("ar-focus-caption") as HTMLElement,
   btnPinPrev: document.getElementById("btn-pin-prev") as HTMLButtonElement,
   btnPinNext: document.getElementById("btn-pin-next") as HTMLButtonElement,
   btnCaptionSpeak: document.getElementById("btn-caption-speak") as HTMLButtonElement,
   captionNum: document.getElementById("caption-num") as HTMLElement,
   captionText: document.getElementById("caption-text") as HTMLElement,
-  arControlsBar: document.getElementById("ar-controls-bar") as HTMLElement,
-  btnHideAr: document.getElementById("btn-hide-ar") as HTMLButtonElement,
+  xrayPeelSlider: document.getElementById("xray-peel-slider") as HTMLInputElement,
+  btnXrayBoost: document.getElementById("btn-xray-boost") as HTMLButtonElement,
+  xrayBoostLabel: document.getElementById("xray-boost-label") as HTMLElement,
+  btnXrayListen: document.getElementById("btn-xray-listen") as HTMLButtonElement,
+  btnXrayFiche: document.getElementById("btn-xray-fiche") as HTMLButtonElement,
   statusDot: document.getElementById("status-dot") as HTMLElement,
   statusText: document.getElementById("status-text") as HTMLElement,
   btnHudAge: document.getElementById("btn-hud-age") as HTMLButtonElement,
@@ -214,7 +234,6 @@ const el = {
   sheetHandle: document.getElementById("sheet-handle") as HTMLElement,
   sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
   sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
-  btnArReturn: document.getElementById("btn-ar-return") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
   btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
@@ -240,6 +259,8 @@ const el = {
   mapShowAllAges: document.getElementById("map-show-all-ages") as HTMLInputElement,
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
+
+const xrayRenderer = new XRayRenderer(el.xrayCanvas);
 
 function syncSheetScrollFade(): void {
   const s = el.sheetScroll;
@@ -510,6 +531,8 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
 
 function stopFeed(): void {
   stopPinLoop();
+  stopXRayPhotoLoop();
+  patchTracker.reset();
   el.discoveryModal.hidden = true;
   state.feedEpoch += 1;
   if (state.rafId !== null) {
@@ -717,12 +740,16 @@ function scheduleFrameLoop(): void {
       }
     }
 
+    if (state.arActive && !el.arLayer.hidden && !document.hidden) {
+      renderXRayFrame(nowMs);
+    }
+
     state.rafId = requestAnimationFrame(tick);
   };
   state.rafId = requestAnimationFrame(tick);
 }
 
-/* ---------- Strict Object-Locked 2D AR Positioning & Presence ---------- */
+/* ---------- Full-Screen Atelier Superhero X-Ray Vision ---------- */
 
 function canLiveTrackObject(objectId: string | null): boolean {
   if (!objectId) return false;
@@ -736,92 +763,229 @@ function resolveARIllustration(node: MechanismNode): string | null {
   return selectedExperience() ? `./${selectedExperience()!.visual.asset}` : node.ar_overlay ? `./${node.ar_overlay.asset}` : null;
 }
 
-function computeReadableARCardRect(rawBox: NormalizedBox, viewW: number, viewH: number): NormalizedBox {
-  const rect = computeStrictObjectOverlayRect(rawBox);
-  const minW = Math.min(0.72, 248 / viewW);
-  const minH = Math.min(0.32, 168 / viewH);
-  const w = Math.max(rect.w, minW);
-  const h = Math.max(rect.h, minH);
-  const cx = rect.x + rect.w / 2;
-  const cy = rect.y + rect.h / 2;
-  const x = Math.max(0.04, Math.min(0.96 - w, cx - w / 2));
-  const y = Math.max(0.13, Math.min(0.76 - h, cy - h / 2));
-  return { x, y, w, h };
+function resolveXRaySceneKind(node: MechanismNode | null, exp: Experience | undefined): XRaySceneKind {
+  if (!node || !exp) return "generic";
+  if (exp.object === "refrigerator" && exp.mechanism_id === "vapor_compression_cycle") {
+    return "refrigerator";
+  }
+  if (exp.object === "microwave_oven" && exp.mechanism_id === "dielectric_heating") {
+    return "microwave";
+  }
+  return "generic";
 }
 
-function fitArSvgWrap(rect: NormalizedBox, viewW: number, viewH: number): void {
-  const aspect = state.arSvgAspect ?? 3 / 2;
-  const boxW = Math.max(1, rect.w * viewW);
-  const boxH = Math.max(1, rect.h * viewH);
-  const boxAspect = boxW / boxH;
-  if (boxAspect > aspect) {
-    const fittedW = boxH * aspect;
-    el.arSvgWrap.style.width = `${(fittedW / boxW) * 100}%`;
-    el.arSvgWrap.style.height = "100%";
+function resolveXRayHotspots(node: MechanismNode | null, kind: XRaySceneKind): XRayHotspot[] {
+  if (!node) return [];
+  const callouts = lessonCallouts(node);
+  const young = state.tierIndex <= 1;
+
+  if (kind === "refrigerator") {
+    const coords: Array<[number, number]> = [
+      [0.48, 0.34],
+      [0.86, 0.42],
+      [0.70, 0.81]
+    ];
+    const defaults = young
+      ? ["Prend la chaleur dedans", "Rejette la chaleur dehors", "Pompe grâce à l’électricité"]
+      : ["Évaporateur : absorbe la chaleur", "Condenseur : libère la chaleur", "Compresseur alimenté en électricité"];
+    return coords.map(([nx, ny], i) => ({
+      index: i,
+      nx,
+      ny,
+      label: callouts[i] ? resolveCalloutLabel(callouts[i], state.tierIndex) : defaults[i]
+    }));
+  }
+
+  if (kind === "microwave") {
+    const labels = young
+      ? [
+          "Envoie des micro-ondes invisibles",
+          "Les molécules d’eau s’agitent très vite",
+          "La nourriture chauffe, l’assiette reste fraîche"
+        ]
+      : [
+          "Le magnétron émet des ondes à 2,45 GHz",
+          "Les dipôles d’eau oscillent et dissipent de l’énergie",
+          "L’eau absorbe mieux l’énergie que la céramique"
+        ];
+    return [
+      { index: 0, nx: 0.86, ny: 0.46, label: labels[0] },
+      { index: 1, nx: 0.34, ny: 0.44, label: labels[1] },
+      { index: 2, nx: 0.50, ny: 0.78, label: labels[2] }
+    ];
+  }
+
+  return callouts.map((c, i) => ({
+    index: i,
+    nx: c.position[0],
+    ny: c.position[1],
+    label: resolveCalloutLabel(c, state.tierIndex)
+  }));
+}
+
+function sampleLiveLuma(): ReturnType<HybridPatchTracker["sampleSource"]> {
+  const viewRect = el.viewfinder.getBoundingClientRect();
+  const viewW = viewRect.width || 390;
+  const viewH = viewRect.height || 844;
+  if (state.feedMode === "camera" && el.cameraVideo.readyState >= 2) {
+    return patchTracker.sampleSource(el.cameraVideo, viewW, viewH);
+  }
+  if (state.feedMode === "sim") {
+    return patchTracker.sampleSource(el.simCanvas, viewW, viewH);
+  }
+  return null;
+}
+
+function bindGyroscopeOnce(): void {
+  if (state.xrayGyroBound || typeof window === "undefined" || !("DeviceOrientationEvent" in window)) return;
+  const attach = () => {
+    if (state.xrayGyroBound) return;
+    state.xrayGyroBound = true;
+    window.addEventListener("deviceorientation", (ev) => {
+      if (!state.arActive) return;
+      const beta = typeof ev.beta === "number" ? ev.beta : null;
+      const gamma = typeof ev.gamma === "number" ? ev.gamma : null;
+      if (beta === null || gamma === null) return;
+      if (state.xrayGyroLastBeta !== null && state.xrayGyroLastGamma !== null) {
+        const dGamma = Math.max(-8, Math.min(8, gamma - state.xrayGyroLastGamma));
+        const dBeta = Math.max(-8, Math.min(8, beta - state.xrayGyroLastBeta));
+        // Compensate angular phone turn in normalized viewport space (~60 deg horizontal FOV)
+        state.xrayGyroDeltaX += (-dGamma / 60) * 0.45;
+        state.xrayGyroDeltaY += (dBeta / 80) * 0.45;
+      }
+      state.xrayGyroLastBeta = beta;
+      state.xrayGyroLastGamma = gamma;
+      state.xrayTiltX = Math.max(-1, Math.min(1, gamma / 32));
+      state.xrayTiltY = Math.max(-1, Math.min(1, (beta - 45) / 32));
+    });
+  };
+  const maybeReq = (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }).requestPermission;
+  if (typeof maybeReq === "function") {
+    maybeReq().then((res) => {
+      if (res === "granted") attach();
+    }).catch(() => {});
   } else {
-    const fittedH = boxW / aspect;
-    el.arSvgWrap.style.width = "100%";
-    el.arSvgWrap.style.height = `${(fittedH / boxH) * 100}%`;
+    attach();
   }
 }
 
+function stopXRayPhotoLoop(): void {
+  if (state.xrayPhotoRafId !== null) {
+    cancelAnimationFrame(state.xrayPhotoRafId);
+    state.xrayPhotoRafId = null;
+  }
+}
+
+function ensureXRayPhotoLoop(): void {
+  if (state.feedMode !== "photo" || state.xrayPhotoRafId !== null) return;
+  const step = (nowMs: number) => {
+    if (!state.arActive || state.feedMode !== "photo") {
+      state.xrayPhotoRafId = null;
+      return;
+    }
+    renderXRayFrame(nowMs);
+    state.xrayPhotoRafId = requestAnimationFrame(step);
+  };
+  state.xrayPhotoRafId = requestAnimationFrame(step);
+}
+
+function renderXRayFrame(nowMs: number): void {
+  if (!state.arActive || !state.lockedBox || !state.selectedMechanismId) return;
+  const node = corpusNodesMap().get(state.selectedMechanismId) ?? null;
+  const exp = selectedExperience();
+  const kind = resolveXRaySceneKind(node, exp);
+  const hotspots = resolveXRayHotspots(node, kind);
+
+  // Smoothly decay interactive turbo boost (~4 seconds of playful energy per tap)
+  if (state.xrayBoost > 0) {
+    state.xrayBoost = Math.max(0, state.xrayBoost - 0.0065);
+  }
+
+  // Advance 60 FPS patch optical flow + gyro delta between 6 Hz COCO detector updates
+  if (state.feedMode === "camera" || state.feedMode === "sim") {
+    const luma = sampleLiveLuma();
+    const tracked = patchTracker.step(luma, state.xrayGyroDeltaX, state.xrayGyroDeltaY);
+    state.xrayGyroDeltaX = 0;
+    state.xrayGyroDeltaY = 0;
+    if (tracked) {
+      state.lockedBox = tracked;
+    }
+  }
+
+  const viewRect = el.viewfinder.getBoundingClientRect();
+  const viewW = viewRect.width || 390;
+  const viewH = viewRect.height || 844;
+  xrayRenderer.resize(viewW, viewH);
+
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  xrayRenderer.render(
+    {
+      kind,
+      box: state.lockedBox,
+      peel: state.xrayPeel,
+      boost: state.xrayBoost,
+      activeHotspot: hotspots.length > 0 ? Math.min(state.activePinIndex, hotspots.length - 1) : -1,
+      hotspots,
+      tiltX: state.xrayTiltX,
+      tiltY: state.xrayTiltY,
+      pointerX: state.xrayPointerX,
+      pointerY: state.xrayPointerY,
+      pointerActive: state.xrayPointerActive,
+      fallbackImg: el.cardSvgImg,
+      reducedMotion
+    },
+    nowMs
+  );
+}
+
+function syncXRayCaption(node: MechanismNode | null): void {
+  const exp = selectedExperience();
+  const kind = resolveXRaySceneKind(node, exp);
+  const hotspots = resolveXRayHotspots(node, kind);
+  if (!state.arActive || hotspots.length === 0) {
+    el.arFocusCaption.hidden = true;
+    return;
+  }
+  const idx = ((state.activePinIndex % hotspots.length) + hotspots.length) % hotspots.length;
+  state.activePinIndex = idx;
+  el.captionNum.textContent = String(idx + 1);
+  el.captionText.innerHTML = formatScienceText(hotspots[idx].label);
+  el.arFocusCaption.hidden = false;
+}
+
 function syncARLayer(node: MechanismNode | null): void {
-  const sheetExpanded = el.inspectorSheet.dataset.snap === "expanded";
+  const exp = selectedExperience();
   const illustration = node ? resolveARIllustration(node) : null;
-  const hasOverlay = Boolean(illustration);
+  const kind = resolveXRaySceneKind(node, exp);
+  const hasOverlay = Boolean(illustration) || kind !== "generic";
   const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
 
-  // Read viewport geometry ONCE before DOM writes to avoid forced synchronous reflow.
-  const viewRect = canProjectOnCamera && !sheetExpanded ? el.viewfinder.getBoundingClientRect() : null;
-  const viewW = viewRect?.width || 390;
-  const viewH = viewRect?.height || 844;
-
-  // Never trap the sheet in its compact AR dock if the object leaves the frame or has no overlay.
   if (state.arActive && (!node || !hasOverlay || !canProjectOnCamera)) {
     state.arActive = false;
   }
 
-  const isArShowing = Boolean(node && hasOverlay && state.arActive && canProjectOnCamera && !sheetExpanded);
+  const isArShowing = Boolean(node && hasOverlay && state.arActive && canProjectOnCamera);
   el.inspectorSheet.dataset.arActive = String(isArShowing);
   el.inspectorSheet.setAttribute("aria-modal", String(!isArShowing));
-  el.arFocusCaption.dataset.arActive = String(isArShowing);
+  el.viewfinder.dataset.xrayActive = String(isArShowing);
 
-  // Strict spatial AR rule: NEVER show AR overlay or brackets if object is out of frame or sheet is expanded!
-  if (!node || !canProjectOnCamera || !state.lockedBox || sheetExpanded) {
-    el.arLayer.hidden = true;
-    el.arTargetBox.hidden = true;
-    el.arLockedCard.classList.remove("is-visible");
-    el.arLockedCard.hidden = true;
-    el.arFocusCaption.hidden = true;
-    el.arControlsBar.hidden = true;
-  } else {
+  if (isArShowing && node) {
+    const objId = state.lockedObjectId ?? state.selectedTrigger?.object ?? null;
+    el.xrayObjectLabel.textContent = objId ? objectLabel(objId) : node.title;
+    const isHero = kind === "refrigerator" || kind === "microwave";
+    el.btnXrayBoost.hidden = !isHero;
+    el.xrayBoostLabel.textContent = kind === "refrigerator" ? "Refroidir +" : "Chauffer +";
     el.arLayer.hidden = false;
-    el.arTargetBox.hidden = false;
-    el.arTargetBox.style.transform = `translate3d(${(state.lockedBox.x * viewW).toFixed(1)}px, ${(state.lockedBox.y * viewH).toFixed(1)}px, 0)`;
-    el.arTargetBox.style.width = `${(state.lockedBox.w * viewW).toFixed(1)}px`;
-    el.arTargetBox.style.height = `${(state.lockedBox.h * viewH).toFixed(1)}px`;
-
-    // On-demand AR: readable schematic centered over the detected object without squashing slim boxes.
-    if (isArShowing) {
-      const cardRect = computeReadableARCardRect(state.lockedBox, viewW, viewH);
-      el.arLockedCard.style.transform = `translate3d(${(cardRect.x * viewW).toFixed(1)}px, ${(cardRect.y * viewH).toFixed(1)}px, 0)`;
-      el.arLockedCard.style.width = `${(cardRect.w * viewW).toFixed(1)}px`;
-      el.arLockedCard.style.height = `${(cardRect.h * viewH).toFixed(1)}px`;
-      fitArSvgWrap(cardRect, viewW, viewH);
-      const wasHidden = el.arLockedCard.hidden;
-      el.arLockedCard.hidden = false;
-      if (wasHidden) {
-        requestAnimationFrame(() => el.arLockedCard.classList.add("is-visible"));
-      } else {
-        el.arLockedCard.classList.add("is-visible");
-      }
-      el.arControlsBar.hidden = false;
-      el.arFocusCaption.hidden = lessonCallouts(node).length === 0;
-    } else {
-      el.arLockedCard.classList.remove("is-visible");
-      el.arLockedCard.hidden = true;
-      el.arControlsBar.hidden = true;
-      el.arFocusCaption.hidden = true;
+    el.inspectorSheet.hidden = true;
+    syncXRayCaption(node);
+    renderXRayFrame(performance.now());
+    ensureXRayPhotoLoop();
+  } else {
+    el.arLayer.hidden = true;
+    el.arFocusCaption.hidden = true;
+    stopXRayPhotoLoop();
+    if (state.inspecting && el.inspectorSheet.hidden) {
+      el.inspectorSheet.hidden = false;
     }
   }
 
@@ -831,7 +995,7 @@ function syncARLayer(node: MechanismNode | null): void {
     return;
   }
 
-  const arLabel = isArShowing ? "Masquer AR" : "Sur l’objet";
+  const arLabel = "Rayons X";
   el.cardDiagramHead.hidden = false;
   el.btnFooterAr.hidden = !canProjectOnCamera;
   el.btnFooterAr.classList.toggle("is-active", isArShowing);
@@ -845,12 +1009,15 @@ function syncLiveLockedOverlay(): void {
   const nowMs = performance.now();
   const match = state.tracks.find((t) => t.trackId === state.lockedTrackId);
   if (match) {
-    state.lockedBox = match.box;
+    const luma = state.arActive ? sampleLiveLuma() : null;
+    patchTracker.fuseDetectorBox(match.box, nowMs, luma ?? undefined);
+    state.lockedBox = patchTracker.currentBox ?? match.box;
     state.lastLockedSeenMs = nowMs;
     state.targetInFrame = true;
   } else {
-    // Generous 2000 ms hysteresis absorbs real-phone detector dips while still hiding AR cleanly when panning away!
-    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 2000);
+    // Patch optical flow bridges close-up COCO dips; allow generous 5500ms window in X-Ray mode
+    const timeoutMs = state.arActive ? 5500 : 2500;
+    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, timeoutMs);
   }
   const node = state.selectedMechanismId
     ? corpusNodesMap().get(state.selectedMechanismId) ?? null
@@ -1273,7 +1440,8 @@ function openNextSiblingDiscovery(): void {
     next.mechanism_id,
     { object: state.cardObjectId, state: next.state, visual_cue: next.visual_cue },
     state.lockedBox,
-    state.lockedObjectId
+    state.lockedObjectId,
+    false
   );
 }
 
@@ -1295,7 +1463,8 @@ function openInspector(
   mechanismId: string,
   trigger: { object: string; state: string; visual_cue: string } | null,
   anchorBox: NormalizedBox | null = null,
-  lockedObjectId: string | null = null
+  lockedObjectId: string | null = null,
+  allowDirectXRay = true
 ): void {
   const nodesMap = corpusNodesMap();
   const sourceNode = nodesMap.get(mechanismId);
@@ -1314,25 +1483,43 @@ function openInspector(
   state.selectedTrigger = trigger;
   state.inspecting = true;
   state.activePinIndex = 0;
-  state.arActive = false; // Strict on-demand AR: never overwhelms camera until user taps CTA
-  el.inspectorSheet.dataset.arActive = "false";
   stopNarrationUI();
   stopPinLoop();
   state.lockedObjectId = lockedObjectId;
   state.lockedBox = anchorBox;
   state.lastLockedSeenMs = anchorBox ? performance.now() : null;
   state.targetInFrame = anchorBox !== null;
-  // Only live-track via Stage 1 when the object is genuinely tracked by Stage 1 COCO/Sky!
-  // Tap-Anywhere objects & static photos stay cleanly anchored on their tapped box without expiring.
+  // Live-track COCO/Sky objects via Stage 1; hybrid patch optical flow keeps X-Ray smooth at 60 FPS
   state.liveTrackAR =
     state.lockedTrackId !== null && canLiveTrackObject(lockedObjectId) &&
     (state.feedMode === "camera" || state.feedMode === "sim");
 
-  if (!state.liveTrackAR && state.feedMode === "camera" && !el.cameraVideo.paused) {
+  if (anchorBox) {
+    const initialLuma = sampleLiveLuma();
+    patchTracker.lock(anchorBox, performance.now(), initialLuma ?? undefined);
+    xrayRenderer.resetSmoothing();
+  } else {
+    patchTracker.reset();
+  }
+
+  // Young autonomous kids (5–7 & 8–10 in Enfant mode) tapping a live object launch STRAIGHT into Full-Screen X-Ray!
+  const directXRay =
+    allowDirectXRay &&
+    isYoungAutonomousKid(learningMode, state.tierIndex) &&
+    anchorBox !== null &&
+    (state.feedMode === "camera" || state.feedMode === "sim");
+
+  state.arActive = directXRay;
+  state.xrayEntryOrigin = directXRay ? "direct" : "sheet";
+  state.xrayPeel = 0.9;
+  state.xrayBoost = 0;
+  el.xrayPeelSlider.value = "90";
+
+  if (!state.liveTrackAR && !directXRay && state.feedMode === "camera" && !el.cameraVideo.paused) {
     el.cameraVideo.pause();
     setHudStatus("Image figée", "paused");
-  } else if (state.liveTrackAR) {
-    setHudStatus("Objet suivi", "ready");
+  } else if (state.liveTrackAR || directXRay) {
+    setHudStatus("Rayons X", "ready");
   }
 
   hideAbstention();
@@ -1354,10 +1541,15 @@ function openInspector(
 
   lessonReader.open(requested, node, state.tierIndex, state.cardSiblings.length);
 
-  el.inspectorSheet.hidden = false;
+  el.inspectorSheet.hidden = directXRay;
   el.inspectorSheet.dataset.snap = "peek";
-  el.inspectorSheet.dataset.arActive = "false";
+  el.inspectorSheet.dataset.arActive = String(directXRay);
   el.sheetScroll.scrollTop = 0;
+
+  if (directXRay) {
+    xraySound.playActivate();
+    bindGyroscopeOnce();
+  }
 
   renderAROverlay(node);
   requestAnimationFrame(syncSheetScrollFade);
@@ -1366,15 +1558,19 @@ function openInspector(
 function closeInspector(): void {
   stopNarrationUI();
   stopPinLoop();
+  stopXRayPhotoLoop();
+  patchTracker.reset();
   el.discoveryModal.hidden = true;
   el.inspectorSheet.hidden = true;
   el.inspectorSheet.dataset.snap = "closed";
   el.inspectorSheet.dataset.arActive = "false";
   el.arLayer.hidden = true;
+  el.viewfinder.dataset.xrayActive = "false";
   state.selectedMechanismId = null;
   state.inspecting = false;
   state.arActive = false;
-  state.arSvgAspect = null;
+  state.xrayBoost = 0;
+  state.xrayPointerActive = false;
   state.targetInFrame = false;
   state.lastLockedSeenMs = null;
   state.lockedObjectId = null;
@@ -1456,8 +1652,10 @@ function stopPinLoop(): void {
 
 function startPinLoop(node: MechanismNode): void {
   stopPinLoop();
-  const callouts = lessonCallouts(node);
-  if (callouts.length <= 1) return;
+  const exp = selectedExperience();
+  const kind = resolveXRaySceneKind(node, exp);
+  const initialCount = Math.max(lessonCallouts(node).length, resolveXRayHotspots(node, kind).length);
+  if (initialCount <= 1) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   state.pinLoopPaused = false;
@@ -1471,36 +1669,36 @@ function startPinLoop(node: MechanismNode): void {
     ) {
       return;
     }
-    const latestCallouts = lessonCallouts(node);
-    if (latestCallouts.length <= 1) return;
-    state.activePinIndex = (state.activePinIndex + 1) % latestCallouts.length;
-    renderARPins(node);
-  }, 3400);
+    const latestExp = selectedExperience();
+    const latestKind = resolveXRaySceneKind(node, latestExp);
+    const count = state.arActive
+      ? resolveXRayHotspots(node, latestKind).length
+      : lessonCallouts(node).length;
+    if (count <= 1) return;
+    state.activePinIndex = (state.activePinIndex + 1) % count;
+    if (state.arActive) {
+      syncXRayCaption(node);
+    } else {
+      renderARPins(node);
+    }
+  }, 3600);
 }
 
 function renderAROverlay(node: MechanismNode): void {
   stopPinLoop();
   const src = resolveARIllustration(node);
-  state.arSvgAspect = null;
   if (!src) {
     el.cardDiagramBox.hidden = true;
     syncARLayer(node);
     return;
   }
-  el.arSvgImg.hidden = false;
   el.cardSvgImg.hidden = false;
   el.diagramError.hidden = true;
-  el.arSvgImg.src = src;
-  if (el.arSvgImg.complete && el.arSvgImg.naturalWidth > 0 && el.arSvgImg.naturalHeight > 0) {
-    state.arSvgAspect = el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight;
-  }
   const trigger = state.selectedTrigger;
-  el.arSvgImg.alt = trigger
-    ? `Illustration AR : ${objectLabel(trigger.object)}, ${stateLabel(trigger.state)}`
-    : `Illustration AR : ${node.title}`;
-  el.arSvgImg.style.opacity = "0.86";
   el.cardSvgImg.src = src;
-  el.cardSvgImg.alt = el.arSvgImg.alt;
+  el.cardSvgImg.alt = trigger
+    ? `Schéma animé : ${objectLabel(trigger.object)}, ${stateLabel(trigger.state)}`
+    : `Schéma animé : ${node.title}`;
   el.cardDiagramBox.hidden = false;
   syncARLayer(node);
   renderARPins(node);
@@ -1509,21 +1707,32 @@ function renderAROverlay(node: MechanismNode): void {
 
 function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true, focusedContainer?: HTMLElement): void {
   stopPinLoop();
+  const exp = selectedExperience();
+  const kind = resolveXRaySceneKind(node, exp);
+  const hotspots = state.arActive ? resolveXRayHotspots(node, kind) : [];
   const callouts = lessonCallouts(node);
-  if (callouts.length === 0) return;
-  const wrapped = ((idx % callouts.length) + callouts.length) % callouts.length;
+  const count = state.arActive ? hotspots.length : callouts.length;
+  if (count === 0) return;
+
+  const wrapped = ((idx % count) + count) % count;
   state.activePinIndex = wrapped;
-  renderARPins(node);
+  if (state.arActive) {
+    syncXRayCaption(node);
+  } else {
+    renderARPins(node);
+  }
   if (focusedContainer) {
     focusedContainer.querySelector<HTMLButtonElement>(`.ar-pin[data-pin-idx="${wrapped}"] .ar-pin-btn`)?.focus({ preventScroll: true });
   }
   if (speak) {
     stopNarrationUI();
-    const label = resolveCalloutLabel(callouts[wrapped], state.tierIndex);
-    const rate = state.tierIndex === 0 ? 0.9 : 0.98;
-    el.audioStatus.textContent = `Étape ${wrapped + 1} sur ${callouts.length}`;
-    el.audioStatus.hidden = false;
-    narrator.speakSingle(`Étape ${wrapped + 1}. ${label}`, {
+    const label = state.arActive
+      ? hotspots[wrapped].label
+      : resolveCalloutLabel(callouts[wrapped], state.tierIndex);
+    const rate = state.tierIndex === 0 ? 0.88 : state.tierIndex === 1 ? 0.94 : 0.98;
+    el.audioStatus.textContent = `Étape ${wrapped + 1} sur ${count}`;
+    el.audioStatus.hidden = state.arActive;
+    narrator.speakSingle(label, {
       rate,
       onEnd: () => {
         if (!state.tourRunning) el.audioStatus.hidden = true;
@@ -1559,40 +1768,23 @@ function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
 }
 
 function renderARPins(node: MechanismNode): void {
-  el.arPinsLayer.innerHTML = "";
   el.cardPinsLayer.innerHTML = "";
-  const hasPins = Boolean(node.ar_overlay && lessonCallouts(node).length);
+  const callouts = lessonCallouts(node);
+  const hasPins = Boolean(node.ar_overlay && callouts.length);
   el.cardCaptionBar.hidden = !hasPins;
   if (!hasPins) {
     el.cardCaptionText.textContent = '';
-    el.captionText.textContent = '';
+  } else {
+    if (state.activePinIndex >= callouts.length) {
+      state.activePinIndex = 0;
+    }
+    const activeLabel = resolveCalloutLabel(callouts[state.activePinIndex], state.tierIndex);
+    const formattedLabel = formatScienceText(activeLabel);
+    el.cardCaptionNum.textContent = String(state.activePinIndex + 1);
+    el.cardCaptionText.innerHTML = formattedLabel;
+    populatePinLayer(el.cardPinsLayer, node);
   }
-  if (!node.ar_overlay) {
-    el.arFocusCaption.hidden = true;
-    return;
-  }
-
-  const callouts = lessonCallouts(node);
-  if (callouts.length === 0) {
-    el.arFocusCaption.hidden = true;
-    return;
-  }
-  if (state.activePinIndex >= callouts.length) {
-    state.activePinIndex = 0;
-  }
-
-  const activeCallout = callouts[state.activePinIndex];
-  const activeLabel = resolveCalloutLabel(activeCallout, state.tierIndex);
-  const formattedLabel = formatScienceText(activeLabel);
-
-  // Sync both the live AR caption pill AND the embedded card caption bar
-  el.captionNum.textContent = String(state.activePinIndex + 1);
-  el.captionText.innerHTML = formattedLabel;
-  el.cardCaptionNum.textContent = String(state.activePinIndex + 1);
-  el.cardCaptionText.innerHTML = formattedLabel;
-
-  populatePinLayer(el.arPinsLayer, node);
-  populatePinLayer(el.cardPinsLayer, node);
+  syncXRayCaption(node);
   syncARLayer(node);
 }
 
@@ -1738,24 +1930,13 @@ async function init(): Promise<void> {
   el.cardSvgImg.onload = () => {
     if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
   };
-  el.arSvgImg.onload = () => {
-    state.arSvgAspect =
-      el.arSvgImg.naturalWidth > 0 && el.arSvgImg.naturalHeight > 0
-        ? el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight
-        : 3 / 2;
-    if (state.lockedBox && state.arActive) {
-      const viewRect = el.viewfinder.getBoundingClientRect();
-      const viewW = viewRect.width || 390;
-      const viewH = viewRect.height || 844;
-      fitArSvgWrap(computeReadableARCardRect(state.lockedBox, viewW, viewH), viewW, viewH);
-    }
-  };
-  for (const img of [el.cardSvgImg, el.arSvgImg]) img.onerror = () => {
-    img.hidden = true;
-    el.cardPinsLayer.replaceChildren(); el.arPinsLayer.replaceChildren();
+  el.cardSvgImg.onerror = () => {
+    el.cardSvgImg.hidden = true;
+    el.cardPinsLayer.replaceChildren();
     el.arLayer.hidden = true; state.arActive = false;
     el.diagramError.hidden = false;
     el.inspectorSheet.dataset.arActive = 'false';
+    el.inspectorSheet.hidden = false;
     setSheetSnap('expanded');
   };
   el.sheetScroll.addEventListener("scroll", syncSheetScrollFade, { passive: true });
@@ -1766,8 +1947,31 @@ async function init(): Promise<void> {
       syncARLayer(node);
     }
   });
+
+  const openLessonCardFromXRay = () => {
+    stopNarrationUI();
+    state.arActive = false;
+    el.arLayer.hidden = true;
+    el.viewfinder.dataset.xrayActive = "false";
+    el.inspectorSheet.hidden = false;
+    el.inspectorSheet.dataset.arActive = "false";
+    setSheetSnap("peek");
+    const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
+    syncARLayer(node);
+    requestAnimationFrame(syncSheetScrollFade);
+  };
+
+  const closeXRayOverlay = () => {
+    if (state.xrayEntryOrigin === "direct") {
+      closeInspector();
+    } else {
+      openLessonCardFromXRay();
+    }
+  };
+
   manageOverlayFocus([
     { element: el.inspectorSheet, close: closeInspector },
+    { element: el.arLayer, close: closeXRayOverlay },
     { element: el.agePopover, close: () => { el.agePopover.hidden = true; } },
     { element: el.stage2Sheet, close: hideStage2Sheet },
     { element: el.discoveryModal, close: closeDiscoveryModal },
@@ -1886,30 +2090,120 @@ async function init(): Promise<void> {
   });
   el.btnCloseSheet.addEventListener("click", () => closeInspector());
 
-  // On-Demand AR CTA: if target is in frame, toggles live AR on the object; if out of frame, scrolls to card diagram.
-  const toggleOnDemandAR = (forceOff = false) => {
+  // Full-screen Atelier Superhero X-Ray Vision controls
+  const enterXRayFromSheet = () => {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (!node || !resolveARIllustration(node)) return;
-
-    if (!forceOff && (!state.targetInFrame || !state.lockedBox)) {
+    if (!node) return;
+    if (!state.targetInFrame || !state.lockedBox) {
       window.setTimeout(() => {
         el.cardDiagramBox.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 80);
       return;
     }
-
-    state.arActive = forceOff ? false : !state.arActive;
-    el.inspectorSheet.dataset.arActive = String(state.arActive);
-    if (state.arActive && state.targetInFrame) {
-      setSheetSnap("peek");
-    }
+    state.arActive = true;
+    state.xrayEntryOrigin = "sheet";
+    state.xrayPeel = 0.9;
+    state.xrayBoost = 0;
+    el.xrayPeelSlider.value = "90";
+    xrayRenderer.resetSmoothing();
+    xraySound.playActivate();
+    bindGyroscopeOnce();
     syncARLayer(node);
-    requestAnimationFrame(syncSheetScrollFade);
   };
-  el.btnArReturn.addEventListener("click", () => toggleOnDemandAR(true));
-  el.btnFooterAr.addEventListener("click", () => toggleOnDemandAR(false));
-  el.btnHideAr.addEventListener("click", () => toggleOnDemandAR(true));
+
+  const triggerXRayBoost = () => {
+    if (!state.selectedMechanismId) return;
+    const node = corpusNodesMap().get(state.selectedMechanismId) ?? null;
+    const kind = resolveXRaySceneKind(node, selectedExperience());
+    state.xrayBoost = 1;
+    xraySound.playBoost(kind);
+    el.btnXrayBoost.classList.add("is-boosted");
+    window.setTimeout(() => el.btnXrayBoost.classList.remove("is-boosted"), 650);
+  };
+
+  el.btnFooterAr.addEventListener("click", () => enterXRayFromSheet());
+  el.btnHideAr.addEventListener("click", () => closeXRayOverlay());
+  el.btnXrayFiche.addEventListener("click", () => openLessonCardFromXRay());
+  el.btnXrayBoost.addEventListener("click", () => triggerXRayBoost());
+
+  el.btnXrayMute.addEventListener("click", () => {
+    xraySound.muted = !xraySound.muted;
+    el.btnXrayMute.setAttribute("aria-pressed", String(xraySound.muted));
+    el.btnXrayMute.setAttribute(
+      "aria-label",
+      xraySound.muted ? "Activer les effets sonores" : "Couper les effets sonores"
+    );
+    el.btnXrayMute.querySelector(".icon-sound-on")?.toggleAttribute("hidden", xraySound.muted);
+    el.btnXrayMute.querySelector(".icon-sound-off")?.toggleAttribute("hidden", !xraySound.muted);
+  });
+
+  el.xrayPeelSlider.addEventListener("input", () => {
+    state.xrayPeel = Number(el.xrayPeelSlider.value) / 100;
+    xraySound.playSliderTick();
+  });
+
+  el.btnXrayListen.addEventListener("click", () => {
+    const exp = selectedExperience();
+    if (!exp) return;
+    const tier = TIER_LIST[state.tierIndex].key;
+    const sharing = exp.flow.sharing[tier];
+    const spoken = `${exp.title} ${sharing.script} ${sharing.invitation}`;
+    speakSection("xray_full", spoken, el.btnXrayListen);
+  });
+
+  // Interactive X-Ray Canvas: drag for finger X-Ray flashlight; tap hotspots or boost interior!
+  let xrayDownX = 0;
+  let xrayDownY = 0;
+  el.xrayCanvas.addEventListener("pointerdown", (e) => {
+    const rect = el.xrayCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    xrayDownX = x;
+    xrayDownY = y;
+    state.xrayPointerX = x;
+    state.xrayPointerY = y;
+    state.xrayPointerActive = true;
+    try {
+      el.xrayCanvas.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
+  });
+  el.xrayCanvas.addEventListener("pointermove", (e) => {
+    if (!state.xrayPointerActive) return;
+    const rect = el.xrayCanvas.getBoundingClientRect();
+    state.xrayPointerX = e.clientX - rect.left;
+    state.xrayPointerY = e.clientY - rect.top;
+  });
+  el.xrayCanvas.addEventListener("pointerup", (e) => {
+    if (!state.xrayPointerActive) return;
+    const rect = el.xrayCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    state.xrayPointerActive = false;
+    state.xrayPointerX = null;
+    state.xrayPointerY = null;
+    if (Math.hypot(x - xrayDownX, y - xrayDownY) <= 14 && state.selectedMechanismId) {
+      const node = corpusNodesMap().get(state.selectedMechanismId) ?? null;
+      const exp = selectedExperience();
+      const kind = resolveXRaySceneKind(node, exp);
+      const hotspots = resolveXRayHotspots(node, kind);
+      const hit = xrayRenderer.hitTest(x, y, hotspots);
+      xrayRenderer.triggerTapRipple(x, y);
+      if (hit.kind === "hotspot" && node) {
+        xraySound.playHotspotPop(hit.index);
+        focusAndSpeakPin(node, hit.index, true);
+      } else if (hit.kind === "portal") {
+        triggerXRayBoost();
+      }
+    }
+  });
+  el.xrayCanvas.addEventListener("pointercancel", () => {
+    state.xrayPointerActive = false;
+    state.xrayPointerX = null;
+    state.xrayPointerY = null;
+  });
 
   // Direct vertical drag on bottom sheet chrome (touch + pointer) to expand, peek, or close
   let dragStartY = Number.NaN;
@@ -1933,21 +2227,16 @@ async function init(): Promise<void> {
     const dy = endY - dragStartY;
     dragStartY = Number.NaN;
     if (dy < -32) {
-      if (state.arActive) toggleOnDemandAR(true);
       setSheetSnap("expanded");
     } else if (dy > 48) {
       if (el.inspectorSheet.dataset.snap === "expanded") {
         setSheetSnap("peek");
-      } else if (!state.arActive) {
+      } else {
         closeInspector();
       }
-    } else if (Math.abs(dy) <= 10) {
-      if (state.arActive) {
-        toggleOnDemandAR(true);
-      } else if (dragStartedOnHandle) {
-        const expanded = el.inspectorSheet.dataset.snap === "expanded";
-        setSheetSnap(expanded ? "peek" : "expanded");
-      }
+    } else if (Math.abs(dy) <= 10 && dragStartedOnHandle) {
+      const expanded = el.inspectorSheet.dataset.snap === "expanded";
+      setSheetSnap(expanded ? "peek" : "expanded");
     }
   };
   el.sheetChrome.addEventListener("pointerup", (e) => finishChromeDrag(e.clientY));
