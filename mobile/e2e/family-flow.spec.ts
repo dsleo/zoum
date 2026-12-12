@@ -21,9 +21,23 @@ test('adult brief leads to age-specific sharing, optional practical model, and s
   await expect(page.locator('.lesson-lead')).toContainText('frigo');
   await expect(page.locator('#lesson-next')).toHaveText('Avec l’enfant →');
 
-  // Top multi-discovery switcher exposes all 3 refrigerator discoveries
-  await expect(page.locator('#card-switcher .switcher-tab')).toHaveCount(3);
+  // Decluttered sheet: no flag/expand/top-switcher/progress/related pills; contextual audio & picker footer instead
+  await expect(page.locator('#btn-wrong-object')).toHaveCount(0);
+  await expect(page.locator('#btn-expand-sheet')).toHaveCount(0);
+  await expect(page.locator('#card-switcher')).toHaveCount(0);
+  await expect(page.locator('.stage-progress')).toHaveCount(0);
+  await expect(page.locator('.lesson-related')).toHaveCount(0);
+  await expect(page.locator('[data-speak-section="key_idea"]')).toBeVisible();
+  await expect(page.locator('[data-speak-section="adult_detail"]')).toBeVisible();
   await expect(page.locator('#card-caption-bar')).toBeVisible();
+
+  // Reopen multi-discovery picker modal from quiet bottom link and close via Escape
+  await page.locator('#btn-other-questions').click();
+  await expect(page.locator('#discovery-modal')).toBeVisible();
+  await expect(page.locator('#discovery-modal .discovery-option')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#discovery-modal')).toBeHidden();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
 
   // Switch to Lycée tier via top HUD without losing the open lesson, verify KaTeX Approfondir
   await page.locator('#btn-hud-age').click();
@@ -38,6 +52,8 @@ test('adult brief leads to age-specific sharing, optional practical model, and s
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-heading')).toBeFocused();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
+  await expect(page.locator('[data-speak-section="script"]')).toBeVisible();
+  await expect(page.locator('.lesson-support')).toHaveCount(0);
   await expect(page.locator('.lesson-lead')).toContainText('détente');
   await page.locator('#btn-hud-age').click();
   await page.locator('#hud-age-pills [data-age-idx="1"]').click();
@@ -45,6 +61,7 @@ test('adult brief leads to age-specific sharing, optional practical model, and s
   await expect(page.locator('.lesson-lead')).toContainText('fluide');
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'practical');
+  await expect(page.locator('[data-speak-section="practical"]')).toBeVisible();
   await expect(page.locator('.lesson-steps li')).toHaveCount(3);
   await expect(page.locator('.lesson-precaution')).toContainText('réfrigérateur');
   // Diagram stays parked in storage on Stage 3 (no detached DOM errors)
@@ -82,21 +99,33 @@ test('age changes refresh open content in place, reviewed corpus does not retain
   await expect(page.locator('[data-experience]')).toHaveCount(0);
 });
 
-test('kid mode starts at step 1 without adult back-leak and live AR toggles cleanly', async ({ page }) => {
+test('kid mode picks from discovery modal, starts without adult back-leak, and toggles live AR cleanly', async ({ page }) => {
   await page.goto('/');
   await page.locator('.mode-choice[data-mode="kid"]').click();
   await page.locator('#launch-age-pills [data-age-idx="3"]').click();
   await page.locator('#btn-start-sim').click();
   await page.locator('.anchor-dot[data-object="refrigerator"]').click();
+  // Multi-discovery object opens the clean selection modal first
+  await expect(page.locator('#discovery-modal')).toBeVisible();
+  await expect(page.locator('#discovery-modal .discovery-option')).toHaveCount(3);
+  await page.locator('#discovery-modal .discovery-option').first().click();
+  await expect(page.locator('#discovery-modal')).toBeHidden();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
   await expect(page.locator('#lesson-back')).toBeHidden();
   await expect(page.locator('.lesson-deepen')).toBeVisible();
 
-  // Toggle Live AR on & off cleanly via Masquer AR and via Fiche return button
+  // Toggle Live AR on & off cleanly via Fiche return button and via Masquer AR
   await page.locator('#btn-footer-ar').click();
   await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'true');
   await expect(page.locator('#ar-locked-card')).toBeVisible();
+  await expect(page.locator('#btn-ar-return')).toBeVisible();
   await expect(page.locator('#btn-close-sheet')).toBeHidden();
+  await page.locator('#btn-ar-return').click();
+  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'false');
+  await expect(page.locator('#btn-close-sheet')).toBeVisible();
+
+  await page.locator('#btn-footer-ar').click();
+  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'true');
   await page.locator('#btn-hide-ar').click();
   await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'false');
   await expect(page.locator('#btn-close-sheet')).toBeVisible();

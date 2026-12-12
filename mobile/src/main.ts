@@ -121,10 +121,13 @@ const state = {
   cardSiblingIndex: 0,
   activePinIndex: 0,
   tourRunning: false,
+  activeSpeakSection: null as string | null,
+  activeSpeakBtn: null as HTMLButtonElement | null,
+  pinLoopTimer: null as number | null,
+  pinLoopPaused: false,
   arSvgAspect: null as number | null,
   mapDomainFilter: "all" as string,
-  feedEpoch: 0,
-  falsePositiveLog: [] as Array<{ object: string; at: string }>
+  feedEpoch: 0
 };
 
 const narrator = new SpeechNarrator();
@@ -195,13 +198,17 @@ const el = {
   btnInspectReticle: document.getElementById("btn-inspect-reticle") as HTMLButtonElement,
   btnDockMap: document.getElementById("btn-dock-map") as HTMLButtonElement,
   dockNodeCount: document.getElementById("dock-node-count") as HTMLElement,
+  discoveryModal: document.getElementById("discovery-modal") as HTMLElement,
+  discoveryModalObject: document.getElementById("discovery-modal-object") as HTMLElement,
+  discoveryModalTitle: document.getElementById("discovery-modal-title") as HTMLElement,
+  discoveryModalList: document.getElementById("discovery-modal-list") as HTMLElement,
+  btnCloseDiscoveryModal: document.getElementById("btn-close-discovery-modal") as HTMLButtonElement,
   inspectorSheet: document.getElementById("inspector-sheet") as HTMLElement,
   sheetChrome: document.getElementById("sheet-chrome") as HTMLElement,
+  sheetHandle: document.getElementById("sheet-handle") as HTMLElement,
   sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
   sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
-  cardSwitcher: document.getElementById("card-switcher") as HTMLElement,
-  btnExpandSheet: document.getElementById("btn-expand-sheet") as HTMLButtonElement,
-  btnWrongObject: document.getElementById("btn-wrong-object") as HTMLButtonElement,
+  btnArReturn: document.getElementById("btn-ar-return") as HTMLButtonElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
   btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
@@ -217,7 +224,6 @@ const el = {
   btnCardCaptionSpeak: document.getElementById("btn-card-caption-speak") as HTMLButtonElement,
   cardCaptionNum: document.getElementById("card-caption-num") as HTMLElement,
   cardCaptionText: document.getElementById("card-caption-text") as HTMLElement,
-  btnListen: document.getElementById("btn-listen") as HTMLButtonElement,
   audioStatus: document.getElementById("audio-status") as HTMLElement,
   mapSheet: document.getElementById("map-sheet") as HTMLElement,
   mapSheetSubtitle: document.getElementById("map-sheet-subtitle") as HTMLElement,
@@ -243,15 +249,11 @@ const lessonReader = new LessonReader(
   {
     close: closeInspector,
     stop: stopNarrationUI,
-    jump: id => openInspector(id, null),
-    object: id => {
-      const e = eligibleExperiences().find(item => item.object === id);
-      if (e) openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' });
-    },
+    speak: speakSection,
+    openPicker: openCurrentObjectDiscoveryPicker,
     format: formatScienceText,
     label: objectLabel,
     mode: learningMode,
-    related: node => ageFilteredNodes().filter(n => (node.prerequisites.includes(n.id) || n.prerequisites.includes(node.id)) && eligibleExperiences().some(e => e.mechanism_id === n.id)).map(n => ({ id: n.id, title: n.title })),
     onStageChange: stage => {
       el.inspectorSheet.dataset.lessonStage = stage;
       requestAnimationFrame(syncSheetScrollFade);
@@ -427,6 +429,7 @@ function getStatesForObject(objectId: string, respectAge = true): Stage2StateCan
 }
 
 function applyAgeProfile(idx: number, preserveLesson = false): void {
+  if (!el.discoveryModal.hidden) closeDiscoveryModal();
   if (state.inspecting && !preserveLesson) closeInspector();
   state.ageProfileIndex = Math.max(0, Math.min(AGE_PROFILES.length - 1, idx));
   document.documentElement.dataset.ageTheme = "atelier";
@@ -508,6 +511,8 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
 /* ---------- Feed Lifecycle & Throttled Stage 1 Loop ---------- */
 
 function stopFeed(): void {
+  stopPinLoop();
+  el.discoveryModal.hidden = true;
   state.feedEpoch += 1;
   if (state.rafId !== null) {
     cancelAnimationFrame(state.rafId);
@@ -783,10 +788,6 @@ function syncARLayer(node: MechanismNode | null): void {
   el.inspectorSheet.setAttribute("aria-modal", String(!isArShowing));
   el.arFocusCaption.dataset.arActive = String(isArShowing);
 
-  const expandLabel = isArShowing ? "Retour à la fiche" : sheetExpanded ? "Réduire" : "Agrandir";
-  el.btnExpandSheet.setAttribute("aria-label", expandLabel);
-  el.btnExpandSheet.setAttribute("title", expandLabel);
-
   // Strict spatial AR rule: NEVER show AR overlay or brackets if object is out of frame or sheet is expanded!
   if (!node || !canProjectOnCamera || !state.lockedBox || sheetExpanded) {
     el.arLayer.hidden = true;
@@ -1018,8 +1019,7 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
     return;
   }
 
-  // Choose a stable first lesson and let the object-linked switcher expose the others.
-  // The object crop must not be used to claim which transient phenomenon is happening.
+  // Multiple discoveries for this object: show a clean modal with full, readable curiosity questions.
   let orderedCandidates = [...candidates];
   if (track.ontologyObject === "refrigerator") {
     orderedCandidates.sort((a, b) =>
@@ -1031,14 +1031,9 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
     );
   }
 
-  const first = orderedCandidates[0];
-  openInspector(
-    first.mechanism_id,
-    {
-      object: track.ontologyObject,
-      state: first.state,
-      visual_cue: first.visual_cue
-    },
+  openDiscoveryModal(
+    track.ontologyObject,
+    orderedCandidates,
     track.box,
     track.ontologyObject
   );
@@ -1206,6 +1201,80 @@ function hideAbstention(): void {
   el.abstentionPill.hidden = true;
 }
 
+/* ---------- Multi-Discovery Selection Modal ---------- */
+
+function closeDiscoveryModal(): void {
+  el.discoveryModal.hidden = true;
+  if (state.feedMode !== "idle" && el.inspectorSheet.hidden && el.stage2Sheet.hidden) {
+    el.bottomDock.hidden = false;
+  }
+}
+
+function openDiscoveryModal(
+  objectId: string,
+  candidates: Stage2StateCandidate[],
+  anchorBox: NormalizedBox | null,
+  lockedObjectId: string | null,
+  currentState?: string | null
+): void {
+  hideAbstention();
+  hideStage2Sheet();
+  el.agePopover.hidden = true;
+  el.bottomDock.hidden = true;
+
+  const isYoung = learningMode === "kid" || state.ageProfileIndex === 0;
+  el.discoveryModalObject.textContent = objectLabel(objectId);
+  el.discoveryModalTitle.textContent = isYoung
+    ? "Que veux-tu explorer\u00A0?"
+    : "Que souhaitez-vous explorer\u00A0?";
+
+  const allExps = eligibleExperiences();
+  el.discoveryModalList.innerHTML = candidates.map((cand, idx) => {
+    const exp = allExps.find(
+      (e) => e.mechanism_id === cand.mechanism_id && e.object === objectId && e.state === cand.state
+    );
+    const title = exp ? exp.title : cand.mechanism_title;
+    const activityKind = exp?.flow.follow_up ? ACTIVITY_KIND_LABELS[exp.flow.follow_up.kind] : null;
+    const isCurrent = Boolean(currentState && cand.state === currentState);
+    return `<button type="button" class="discovery-option${isCurrent ? " is-current" : ""}" data-discovery-idx="${idx}"${isCurrent ? ' aria-current="true"' : ""}>
+      <span class="discovery-option-copy">
+        <span class="discovery-option-title">${escapeHtml(frPunct(title))}</span>
+        ${activityKind || isCurrent ? `<span class="discovery-option-meta">
+          ${activityKind ? `<span class="discovery-option-badge">${escapeHtml(activityKind)}</span>` : ""}
+          ${isCurrent ? `<span class="discovery-option-current">En cours</span>` : ""}
+        </span>` : ""}
+      </span>
+      <span class="discovery-option-arrow" aria-hidden="true">→</span>
+    </button>`;
+  }).join("");
+
+  el.discoveryModalList.querySelectorAll<HTMLButtonElement>(".discovery-option").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const chosen = candidates[Number(btn.dataset.discoveryIdx)];
+      el.discoveryModal.hidden = true;
+      openInspector(
+        chosen.mechanism_id,
+        { object: objectId, state: chosen.state, visual_cue: chosen.visual_cue },
+        anchorBox,
+        lockedObjectId
+      );
+    });
+  });
+
+  el.discoveryModal.hidden = false;
+}
+
+function openCurrentObjectDiscoveryPicker(): void {
+  if (!state.cardObjectId || state.cardSiblings.length <= 1) return;
+  openDiscoveryModal(
+    state.cardObjectId,
+    state.cardSiblings,
+    state.lockedBox,
+    state.lockedObjectId,
+    state.selectedTrigger?.state ?? null
+  );
+}
+
 /* ---------- AR Overlay & Mobile Bottom Sheet ---------- */
 
 function setSheetSnap(snap: "peek" | "expanded"): void {
@@ -1214,62 +1283,17 @@ function setSheetSnap(snap: "peek" | "expanded"): void {
   }
   el.inspectorSheet.dataset.snap = snap;
   el.inspectorSheet.dataset.arActive = String(state.arActive);
-  el.btnExpandSheet.setAttribute("aria-label", snap === "expanded" ? "Réduire" : "Agrandir");
-  el.btnExpandSheet.setAttribute("title", snap === "expanded" ? "Réduire" : "Agrandir");
   const node = state.selectedMechanismId
     ? corpusNodesMap().get(state.selectedMechanismId) ?? null
     : null;
   syncARLayer(node);
 }
 
-function renderCardSwitcher(objectId: string | null, activeMechanismId: string, activeState: string | null, restoreFocus = false): void {
-  state.cardObjectId = objectId;
-  state.cardSiblings = objectId ? getStatesForObject(objectId, true) : [];
-  state.cardSiblingIndex = Math.max(0, state.cardSiblings.findIndex(e => e.mechanism_id === activeMechanismId && e.state === activeState));
-  const hasMultiple = state.cardSiblings.length > 1;
-  el.cardSwitcher.hidden = !hasMultiple;
-  if (!hasMultiple) {
-    el.cardSwitcher.innerHTML = "";
-    return;
-  }
-  el.cardSwitcher.innerHTML = state.cardSiblings.map((candidate, i) => {
-    const active = i === state.cardSiblingIndex;
-    const label = stateLabel(candidate.state);
-    return `<button type="button" class="switcher-tab${active ? " is-active" : ""}" data-sibling-idx="${i}" aria-current="${active ? "true" : "false"}"><span class="switcher-dot" aria-hidden="true"></span><span>${escapeHtml(frPunct(label))}</span></button>`;
-  }).join("");
-  el.cardSwitcher.querySelectorAll<HTMLButtonElement>(".switcher-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.siblingIdx);
-      if (idx !== state.cardSiblingIndex) jumpToSiblingCard(idx, true);
-    });
-  });
-  requestAnimationFrame(() => {
-    const activeTab = el.cardSwitcher.querySelector<HTMLButtonElement>(".switcher-tab.is-active");
-    activeTab?.scrollIntoView({ inline: "nearest", block: "nearest" });
-    if (restoreFocus) activeTab?.focus({ preventScroll: true });
-  });
-}
-
-function jumpToSiblingCard(targetIdx: number, restoreSwitcherFocus = false): void {
-  const siblings = state.cardSiblings;
-  if (siblings.length <= 1 || !state.cardObjectId) return;
-  const wrapped = ((targetIdx % siblings.length) + siblings.length) % siblings.length;
-  const cand = siblings[wrapped];
-  openInspector(
-    cand.mechanism_id,
-    { object: state.cardObjectId, state: cand.state, visual_cue: cand.visual_cue },
-    state.lockedBox,
-    state.lockedObjectId,
-    restoreSwitcherFocus
-  );
-}
-
 function openInspector(
   mechanismId: string,
   trigger: { object: string; state: string; visual_cue: string } | null,
   anchorBox: NormalizedBox | null = null,
-  lockedObjectId: string | null = null,
-  restoreSwitcherFocus = false
+  lockedObjectId: string | null = null
 ): void {
   const nodesMap = corpusNodesMap();
   const sourceNode = nodesMap.get(mechanismId);
@@ -1291,6 +1315,7 @@ function openInspector(
   state.arActive = false; // Strict on-demand AR: never overwhelms camera until user taps CTA
   el.inspectorSheet.dataset.arActive = "false";
   stopNarrationUI();
+  stopPinLoop();
   state.lockedObjectId = lockedObjectId;
   state.lockedBox = anchorBox;
   state.lastLockedSeenMs = anchorBox ? performance.now() : null;
@@ -1310,32 +1335,36 @@ function openInspector(
 
   hideAbstention();
   hideStage2Sheet();
+  el.discoveryModal.hidden = true;
   el.agePopover.hidden = true;
   el.bottomDock.hidden = true;
   el.reticlePill.hidden = true;
   renderTracks();
 
-  // Chrome object title + multi-phenomenon switcher + icon actions
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
+  state.cardObjectId = objId;
+  state.cardSiblings = objId ? getStatesForObject(objId, true) : [];
+  state.cardSiblingIndex = Math.max(
+    0,
+    state.cardSiblings.findIndex(e => e.mechanism_id === mechanismId && e.state === trigger?.state)
+  );
   el.sheetObjectPill.textContent = objId ? objectLabel(objId) : node.title;
-  el.btnWrongObject.hidden = lockedObjectId === null;
 
-  lessonReader.open(requested, node, state.tierIndex);
+  lessonReader.open(requested, node, state.tierIndex, state.cardSiblings.length);
 
   el.inspectorSheet.hidden = false;
   el.inspectorSheet.dataset.snap = "peek";
   el.inspectorSheet.dataset.arActive = "false";
   el.sheetScroll.scrollTop = 0;
-  el.btnExpandSheet.setAttribute("aria-label", "Agrandir");
-  el.btnExpandSheet.setAttribute("title", "Agrandir");
 
-  renderCardSwitcher(objId, mechanismId, trigger?.state ?? null, restoreSwitcherFocus);
   renderAROverlay(node);
   requestAnimationFrame(syncSheetScrollFade);
 }
 
 function closeInspector(): void {
   stopNarrationUI();
+  stopPinLoop();
+  el.discoveryModal.hidden = true;
   el.inspectorSheet.hidden = true;
   el.inspectorSheet.dataset.snap = "closed";
   el.inspectorSheet.dataset.arActive = "false";
@@ -1362,24 +1391,89 @@ function closeInspector(): void {
   renderTracks();
 }
 
-function setListenPlaying(playing: boolean): void {
-  el.btnListen.classList.toggle("is-playing", playing);
-
-  const speakSvg = el.btnListen.querySelector<SVGElement>(".icon-speak");
-  const stopSvg = el.btnListen.querySelector<SVGElement>(".icon-stop");
-  speakSvg?.toggleAttribute("hidden", playing);
-  stopSvg?.toggleAttribute("hidden", !playing);
-  el.btnListen.setAttribute("aria-label", playing ? "Arrêter la lecture" : "Écouter le texte affiché");
+function resetSectionAudioButton(btn: HTMLButtonElement): void {
+  btn.classList.remove("is-playing");
+  btn.setAttribute("aria-pressed", "false");
+  const originalLabel = btn.dataset.originalAriaLabel;
+  if (originalLabel) btn.setAttribute("aria-label", originalLabel);
+  btn.querySelector<SVGElement>(".icon-speak")?.removeAttribute("hidden");
+  btn.querySelector<SVGElement>(".icon-stop")?.setAttribute("hidden", "");
 }
 
 function stopNarrationUI(): void {
   narrator.stop();
   state.tourRunning = false;
-  setListenPlaying(false);
+  if (state.activeSpeakBtn) {
+    resetSectionAudioButton(state.activeSpeakBtn);
+  }
+  state.activeSpeakSection = null;
+  state.activeSpeakBtn = null;
   el.audioStatus.hidden = true;
 }
 
+function speakSection(sectionId: string, text: string, button: HTMLButtonElement): void {
+  const alreadyPlayingSame = state.activeSpeakSection === sectionId && narrator.isSpeaking;
+  stopNarrationUI();
+  if (alreadyPlayingSame || !text.trim()) return;
+
+  if (!narrator.localVoiceAvailable) {
+    el.audioStatus.hidden = false;
+    el.audioStatus.textContent = "Ajoutez une voix française dans les réglages de votre appareil.";
+    return;
+  }
+
+  if (!button.dataset.originalAriaLabel) {
+    button.dataset.originalAriaLabel = button.getAttribute("aria-label") ?? "Écouter";
+  }
+  state.activeSpeakSection = sectionId;
+  state.activeSpeakBtn = button;
+  button.classList.add("is-playing");
+  button.setAttribute("aria-pressed", "true");
+  button.setAttribute("aria-label", "Arrêter la lecture");
+  button.querySelector<SVGElement>(".icon-speak")?.setAttribute("hidden", "");
+  button.querySelector<SVGElement>(".icon-stop")?.removeAttribute("hidden");
+
+  const rate = state.tierIndex === 0 ? 0.9 : 0.98;
+  narrator.speakSingle(text, {
+    rate,
+    onEnd: () => stopNarrationUI()
+  });
+}
+
+function stopPinLoop(): void {
+  if (state.pinLoopTimer !== null) {
+    window.clearInterval(state.pinLoopTimer);
+    state.pinLoopTimer = null;
+  }
+  state.pinLoopPaused = true;
+}
+
+function startPinLoop(node: MechanismNode): void {
+  stopPinLoop();
+  const callouts = lessonCallouts(node);
+  if (callouts.length <= 1) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  state.pinLoopPaused = false;
+  state.pinLoopTimer = window.setInterval(() => {
+    if (
+      !state.inspecting ||
+      document.hidden ||
+      state.pinLoopPaused ||
+      state.tourRunning ||
+      state.selectedMechanismId !== node.id
+    ) {
+      return;
+    }
+    const latestCallouts = lessonCallouts(node);
+    if (latestCallouts.length <= 1) return;
+    state.activePinIndex = (state.activePinIndex + 1) % latestCallouts.length;
+    renderARPins(node);
+  }, 3400);
+}
+
 function renderAROverlay(node: MechanismNode): void {
+  stopPinLoop();
   const src = resolveARIllustration(node);
   state.arSvgAspect = null;
   if (!src) {
@@ -1404,9 +1498,11 @@ function renderAROverlay(node: MechanismNode): void {
   el.cardDiagramBox.hidden = false;
   syncARLayer(node);
   renderARPins(node);
+  startPinLoop(node);
 }
 
 function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true, focusedContainer?: HTMLElement): void {
+  stopPinLoop();
   const callouts = lessonCallouts(node);
   if (callouts.length === 0) return;
   const wrapped = ((idx % callouts.length) + callouts.length) % callouts.length;
@@ -1416,6 +1512,7 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true, focuse
     focusedContainer.querySelector<HTMLButtonElement>(`.ar-pin[data-pin-idx="${wrapped}"] .ar-pin-btn`)?.focus({ preventScroll: true });
   }
   if (speak) {
+    stopNarrationUI();
     const label = resolveCalloutLabel(callouts[wrapped], state.tierIndex);
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
     el.audioStatus.textContent = `Étape ${wrapped + 1} sur ${callouts.length}`;
@@ -1667,6 +1764,7 @@ async function init(): Promise<void> {
     { element: el.inspectorSheet, close: closeInspector },
     { element: el.agePopover, close: () => { el.agePopover.hidden = true; } },
     { element: el.stage2Sheet, close: hideStage2Sheet },
+    { element: el.discoveryModal, close: closeDiscoveryModal },
     { element: el.mapSheet, close: () => { el.mapSheet.hidden = true; } }
   ]);
   el.modeButtons.forEach(button => button.addEventListener('click', () => {
@@ -1776,49 +1874,13 @@ async function init(): Promise<void> {
 
   el.btnCloseAbstention.addEventListener("click", () => hideAbstention());
   el.btnCloseStage2.addEventListener("click", () => hideStage2Sheet());
+  el.btnCloseDiscoveryModal.addEventListener("click", () => closeDiscoveryModal());
+  el.discoveryModal.addEventListener("click", (e) => {
+    if (e.target === el.discoveryModal) closeDiscoveryModal();
+  });
   el.btnCloseSheet.addEventListener("click", () => closeInspector());
 
-  // "Wrong object?" quick false-positive feedback & dismissal
-  el.btnWrongObject.addEventListener("click", () => {
-    if (state.lockedObjectId) {
-      state.falsePositiveLog.push({
-        object: state.lockedObjectId,
-        at: new Date().toISOString()
-      });
-    }
-    closeInspector();
-    showAbstention("Fausse détection ignorée. Reculez légèrement ou recentrez l'objet.");
-  });
-
-  el.btnExpandSheet.addEventListener("click", () => {
-    if (state.arActive) {
-      toggleOnDemandAR(true);
-      return;
-    }
-    const expanded = el.inspectorSheet.dataset.snap === "expanded";
-    setSheetSnap(expanded ? "peek" : "expanded");
-  });
-
-  // Touch drag on bottom sheet chrome (ignore interactive buttons & horizontal switcher)
-  let touchStartY = 0;
-  el.sheetChrome.addEventListener("touchstart", (e) => {
-    touchStartY = (e.target as HTMLElement).closest("button, select, summary, .card-switcher-bar") ? Number.NaN : e.touches[0]?.clientY ?? 0;
-  });
-  el.sheetChrome.addEventListener("touchend", (e) => {
-    const endY = e.changedTouches[0]?.clientY ?? touchStartY;
-    const dy = endY - touchStartY;
-    if (dy < -36) {
-      setSheetSnap("expanded");
-    } else if (dy > 55) {
-      if (el.inspectorSheet.dataset.snap === "expanded") {
-        setSheetSnap("peek");
-      } else {
-        closeInspector();
-      }
-    }
-  });
-
-  // On-Demand AR CTA: if target is in frame, toggles live AR on the object; if out of frame, opens embedded card diagram!
+  // On-Demand AR CTA: if target is in frame, toggles live AR on the object; if out of frame, scrolls to card diagram.
   const toggleOnDemandAR = (forceOff = false) => {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
@@ -1839,32 +1901,51 @@ async function init(): Promise<void> {
     syncARLayer(node);
     requestAnimationFrame(syncSheetScrollFade);
   };
+  el.btnArReturn.addEventListener("click", () => toggleOnDemandAR(true));
   el.btnFooterAr.addEventListener("click", () => toggleOnDemandAR(false));
   el.btnHideAr.addEventListener("click", () => toggleOnDemandAR(true));
 
-  // Context-smart Voice Read-Aloud icon button (iOS Safari safe: no redundant cancel() before speak!)
-  el.btnListen.addEventListener("click", () => {
-    if (narrator.isSpeaking && !state.tourRunning) {
-      stopNarrationUI();
+  // Direct vertical drag on bottom sheet chrome (touch + pointer) to expand, peek, or close
+  let dragStartY = Number.NaN;
+  let dragStartedOnHandle = false;
+  el.sheetChrome.addEventListener("pointerdown", (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("button, select, summary")) {
+      dragStartY = Number.NaN;
       return;
     }
-    if (!state.selectedMechanismId) return;
-    const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (!node) return;
-
-    if (!narrator.localVoiceAvailable) { el.audioStatus.hidden = false; el.audioStatus.textContent = 'Ajoutez une voix française dans les réglages de votre appareil.'; return; }
-    const spoken = lessonReader.spokenText;
-    if (!spoken.trim()) return;
-
-    state.tourRunning = false;
-    setListenPlaying(true);
-
-    const rate = state.tierIndex === 0 ? 0.9 : 0.98;
-    narrator.speakSingle(spoken, {
-      rate,
-      onEnd: () => stopNarrationUI()
-    });
+    dragStartY = e.clientY;
+    dragStartedOnHandle = Boolean(target.closest("#sheet-handle"));
+    try {
+      el.sheetChrome.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointerId
+    }
   });
+  const finishChromeDrag = (endY: number) => {
+    if (!Number.isFinite(dragStartY)) return;
+    const dy = endY - dragStartY;
+    dragStartY = Number.NaN;
+    if (dy < -32) {
+      if (state.arActive) toggleOnDemandAR(true);
+      setSheetSnap("expanded");
+    } else if (dy > 48) {
+      if (el.inspectorSheet.dataset.snap === "expanded") {
+        setSheetSnap("peek");
+      } else if (!state.arActive) {
+        closeInspector();
+      }
+    } else if (Math.abs(dy) <= 10) {
+      if (state.arActive) {
+        toggleOnDemandAR(true);
+      } else if (dragStartedOnHandle) {
+        const expanded = el.inspectorSheet.dataset.snap === "expanded";
+        setSheetSnap(expanded ? "peek" : "expanded");
+      }
+    }
+  };
+  el.sheetChrome.addEventListener("pointerup", (e) => finishChromeDrag(e.clientY));
+  el.sheetChrome.addEventListener("pointercancel", () => { dragStartY = Number.NaN; });
 
   // Docked Active Pin Caption navigation (< / speak / >) — both live AR bar and embedded card bar!
   const stepPin = (delta: number, e: Event) => {
@@ -1908,5 +1989,5 @@ async function init(): Promise<void> {
   }
 }
 
-window.addEventListener("pagehide", () => { narrator.stop(); stopFeed(); vision.dispose(); });
+window.addEventListener("pagehide", () => { stopPinLoop(); narrator.stop(); stopFeed(); vision.dispose(); });
 void init();

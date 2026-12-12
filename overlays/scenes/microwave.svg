@@ -8,6 +8,16 @@
     <clipPath id="inside"><path d="M150 140 Q150 126 165 126 H633 Q648 126 648 141 V435 H150Z"/></clipPath>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#df7257"/></marker>
   </defs>
+  <style>
+    @media(prefers-reduced-motion:no-preference){
+      .mw-waves{animation:waveDrift 1.8s linear infinite}
+      .mw-energy{stroke-dasharray:14 10;animation:waveDrift 1.6s linear infinite}
+      .mw-glow{animation:foodWarm 2.2s ease-in-out infinite}
+    }
+    @keyframes waveDrift{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+    @keyframes foodWarm{0%,100%{opacity:.45}50%{opacity:.16}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
   <!-- appliance shell -->
   <path d="M82 89 Q82 60 112 60 H789 Q818 60 818 89 V519 Q818 548 789 548 H112 Q82 548 82 519Z" fill="url(#door)" stroke="#315cba" stroke-width="6"/>
   <path d="M99 103 Q99 79 124 79 H680 Q700 79 700 101 V500 Q700 523 678 523 H122 Q99 523 99 500Z" fill="#f7efdf" stroke="#5478c1" stroke-width="3"/>
@@ -21,7 +31,7 @@
     <path d="M180 171 H619 V412 H180Z" fill="#dbe7df" stroke="#315cba" stroke-width="2"/>
     <path d="M180 412 H619 L649 436 H150Z" fill="#b9cbc3" stroke="#315cba" stroke-width="2"/>
     <!-- microwave waves are behind the dish and food -->
-    <g fill="none" stroke="#d49b1d" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 12" opacity=".95">
+    <g class="mw-waves" fill="none" stroke="#d49b1d" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 12" opacity=".95">
       <path d="M211 231 C230 207 249 207 268 231 S306 255 325 231 S363 207 382 231"/>
       <path d="M413 218 C432 194 451 194 470 218 S508 242 527 218 S565 194 584 218"/>
       <path d="M218 300 C237 276 256 276 275 300 S313 324 332 300"/>
@@ -36,8 +46,8 @@
     <ellipse cx="398" cy="342" rx="53" ry="14" fill="#df7257"/>
     <circle cx="376" cy="340" r="6" fill="#e8b949"/><circle cx="400" cy="336" r="6" fill="#4d8a68"/><circle cx="421" cy="343" r="6" fill="#e8b949"/>
     <!-- one wave path terminates at the food to show energy entering it -->
-    <path d="M552 279 C530 257 509 257 488 279 S446 301 426 279" fill="none" stroke="#df7257" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
-    <path d="M555 275 C535 253 514 253 494 275 S454 297 434 275" fill="none" stroke="#f5a58d" stroke-width="13" opacity=".35" filter="url(#soft)"/>
+    <path class="mw-energy" d="M552 279 C530 257 509 257 488 279 S446 301 426 279" fill="none" stroke="#df7257" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path class="mw-glow" d="M555 275 C535 253 514 253 494 275 S454 297 434 275" fill="none" stroke="#f5a58d" stroke-width="13" opacity=".35" filter="url(#soft)"/>
   </g>
   <!-- control panel, separated from the food cavity -->
   <path d="M724 110 Q724 96 739 96 H787 Q801 96 801 111 V492 Q801 507 787 507 H739 Q724 507 724 492Z" fill="#e8dfd1" stroke="#315cba" stroke-width="3"/>

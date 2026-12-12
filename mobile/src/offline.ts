@@ -28,7 +28,7 @@ export async function prepareOffline(status: HTMLElement, button: HTMLButtonElem
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
       if (hash !== item.sha256) throw new Error('Une nouvelle version est disponible. Relancez la préparation pour obtenir les fichiers cohérents.');
       const headers = new Headers(asset.headers);
-      headers.delete('content-encoding'); headers.delete('content-length');
+      headers.delete('content-encoding'); headers.delete('content-length'); headers.delete('vary');
       await cache.put(url, new Response(bytes, { headers }));
     }
     await cache.put(new URL('./offline-ready', location.href).href, new Response(manifest.revision));

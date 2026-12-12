@@ -806,11 +806,21 @@ body {
   transition: transform 180ms var(--ease-out), background 180ms ease, box-shadow 180ms ease;
 }
 
+@keyframes pinHalo {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.36), 0 4px 12px rgba(0, 0, 0, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(255, 209, 102, 0.16), 0 4px 14px rgba(0, 0, 0, 0.42);
+  }
+}
+
 .ar-pin.is-active .ar-pin-btn {
-  transform: scale(1.18);
+  transform: scale(1.16);
   background: #ffd166;
   border-color: #131a23;
   box-shadow: 0 0 0 5px rgba(255, 209, 102, 0.42), 0 4px 14px rgba(0, 0, 0, 0.45);
+  animation: pinHalo 2.6s ease-in-out infinite;
 }
 
 /* Docked Active Pin Caption Bar (sits cleanly above bottom sheet, zero schematic overlap!) */
@@ -1066,14 +1076,6 @@ body {
   transition: background 150ms ease, color 150ms ease, transform 180ms ease;
 }
 
-.chevron-svg {
-  transition: transform 200ms var(--ease-out);
-}
-
-.inspector-sheet[data-snap="expanded"] .chevron-svg {
-  transform: rotate(180deg);
-}
-
 .card-diagram-box {
   margin-top: 12px;
   border-radius: 14px;
@@ -1231,8 +1233,9 @@ body {
   --accent-sage-ink: #285a3e;
   --accent-sage-tint: #e6f0e5;
   --accent-sage-border: #cadcc4;
-  --myth-bg: #faf0e6;
-  --myth-border: #e8d0bc;
+  --myth-bg: #f1f0eb;
+  --myth-border: #d4d1c7;
+  --myth-ink: #475264;
   --safety-bg: #fdf0ea;
   --safety-border: #e3b29d;
   --safety-ink: #54281b;
@@ -1944,11 +1947,10 @@ body {
 :root[data-age-theme="atelier"] .btn-primary:focus-visible,
 :root[data-age-theme="atelier"] .hud-age-btn:focus-visible,
 :root[data-age-theme="atelier"] .age-pill.is-active:focus-visible,
-:root[data-age-theme="atelier"] .switcher-tab.is-active:focus-visible,
 :root[data-age-theme="atelier"] .map-domain-chip.is-active:focus-visible,
 :root[data-age-theme="atelier"] .card-ar-cta:focus-visible,
-:root[data-age-theme="atelier"] .audio-icon.is-playing:focus-visible,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-expand-sheet:focus-visible,
+:root[data-age-theme="atelier"] .section-audio-btn.is-playing:focus-visible,
+:root[data-age-theme="atelier"] .ar-return-btn:focus-visible,
 :root[data-age-theme="atelier"] .ar-focus-caption button:focus-visible {
   outline: 3px solid var(--ink-dark);
   box-shadow: 0 0 0 2px var(--bg-sheet);
@@ -2002,7 +2004,132 @@ body {
 .mode-choice.is-selected { border: 2px solid var(--accent-cobalt); background: var(--accent-cobalt-tint); }
 
 /* ==========================================================================
-   ATELIER LESSON CARD BOTTOM SHEET (REDESIGNED)
+   MULTI-DISCOVERY SELECTION MODAL
+   ========================================================================== */
+.discovery-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 14px max(20px, env(safe-area-inset-bottom, 20px));
+  background: rgba(25, 22, 18, 0.54);
+  backdrop-filter: blur(4px);
+}
+
+.discovery-modal-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 78dvh;
+  overflow-y: auto;
+  padding: 18px 18px 20px;
+  border-radius: 26px;
+  border: 2px solid var(--surface-card);
+  background: var(--bg-sheet);
+  color: var(--ink-dark);
+  box-shadow: 0 20px 44px rgba(25, 22, 18, 0.32);
+}
+
+.discovery-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discovery-modal-title {
+  margin: 14px 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink-dark);
+}
+
+.discovery-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.discovery-option {
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 15px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 18px;
+  background: var(--surface-card);
+  color: var(--ink-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(41, 38, 32, 0.06);
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, background 140ms ease;
+}
+
+.discovery-option:active {
+  transform: translateY(1.5px);
+}
+
+.discovery-option.is-current {
+  border-color: var(--accent-cobalt);
+  background: var(--accent-cobalt-tint);
+}
+
+.discovery-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.discovery-option-title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--ink-dark);
+}
+
+.discovery-option-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.discovery-option-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-sage-tint);
+  color: var(--accent-sage-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.discovery-option-current {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-cobalt);
+  color: var(--ink-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.discovery-option-arrow {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent-cobalt);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   ATELIER LESSON CARD BOTTOM SHEET (DECLUTTERED)
    ========================================================================== */
 :root[data-age-theme="atelier"] .inspector-sheet {
   height: min(80dvh, 720px);
@@ -2030,33 +2157,29 @@ body {
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-scroll,
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .lesson-actions,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .card-switcher-bar,
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] > .audio-status,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-close-sheet,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-wrong-object {
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-close-sheet {
   display: none !important;
 }
 
-.ar-return-label {
+.ar-return-btn {
   display: none;
 }
 
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-expand-sheet {
-  width: auto;
-  padding: 0 13px 0 10px;
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .ar-return-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 44px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  border-radius: 14px;
   background: var(--accent-cobalt);
-  border-color: var(--accent-cobalt);
   color: var(--ink-light);
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 700;
-}
-
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .ar-return-label {
-  display: inline;
+  cursor: pointer;
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-chrome {
@@ -2104,8 +2227,16 @@ body {
 }
 
 :root[data-age-theme="atelier"] .sheet-chrome {
-  padding: 9px 16px 10px;
-  border-bottom: 1px solid #e8dcc8;
+  padding: 10px 18px 10px;
+  border-bottom: 1px solid #eadfcd;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+:root[data-age-theme="atelier"] .sheet-handle {
+  cursor: grab;
+  margin-bottom: 9px;
 }
 
 :root[data-age-theme="atelier"] .sheet-chrome-actions {
@@ -2140,86 +2271,10 @@ body {
   color: var(--ink-dark);
 }
 
-:root[data-age-theme="atelier"] .sheet-icon-btn.audio-icon {
-  color: var(--accent-cobalt);
-  background: #edf2fc;
-  border-color: var(--accent-cobalt-border);
-}
-
-:root[data-age-theme="atelier"] .sheet-icon-btn.audio-icon.is-playing {
-  background: var(--accent-cobalt);
-  border-color: var(--accent-cobalt);
-  color: var(--ink-light);
-}
-
-/* Top Multi-Discovery Switcher Strip (full-bleed with right fade; hidden during Stage 3 activity) */
-.card-switcher-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 9px -16px 0;
-  padding: 0 28px 2px 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
-}
-
-.inspector-sheet[data-lesson-stage="practical"] .card-switcher-bar {
-  display: none;
-}
-
-.card-switcher-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.switcher-tab {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  max-width: 235px;
-  padding: 6px 13px 6px 10px;
-  border: 1.5px solid var(--border-sheet);
-  border-radius: 999px;
-  background: var(--surface-warm);
-  color: var(--ink-soft);
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-.switcher-tab > span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.switcher-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #b9a98c;
-  flex-shrink: 0;
-}
-
-.switcher-tab.is-active {
-  background: var(--ink-dark);
-  border-color: var(--ink-dark);
-  color: var(--ink-light);
-}
-
-.switcher-tab.is-active .switcher-dot {
-  background: var(--accent-sunflower);
-}
-
 /* Audio status banner (hidden unless reading aloud) */
 .inspector-sheet > .audio-status {
   margin: 0;
-  padding: 6px 16px;
+  padding: 6px 18px;
   background: var(--accent-cobalt-tint);
   color: var(--accent-cobalt);
   font-family: var(--font-sans);
@@ -2229,96 +2284,45 @@ body {
 }
 
 :root[data-age-theme="atelier"] .sheet-scroll {
-  padding: 12px 18px 18px;
+  padding: 18px 20px 22px;
   min-height: 0;
 }
 
 /* Lesson Reader Content & Hierarchy */
 .lesson-reader {
   color: var(--ink-dark);
-  font: 400 1.04rem/1.55 Outfit, sans-serif;
+  font: 400 1.04rem/1.58 Outfit, sans-serif;
   overflow-wrap: anywhere;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.75rem;
 }
 
 .lesson-reader > p {
-  margin: 0 0 0.85rem;
-}
-
-.lesson-stage-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 8px;
-  margin: 0 0 0.65rem;
+  margin: 0 0 1rem;
 }
 
 .lesson-reader .lesson-role {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 32px;
-  padding: 0.24rem 0.72rem 0.24rem 0.34rem;
-  border-radius: 999px;
-  background: var(--accent-cobalt-tint);
-  color: var(--accent-cobalt);
-  font-size: 0.84rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-cobalt);
+}
+
+.lesson-practical-head {
+  margin-bottom: 0.35rem;
+}
+
+.lesson-practical-head .lesson-role {
   margin: 0;
 }
 
-.lesson-reader .lesson-role .step-number {
-  display: grid;
-  place-items: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: 50%;
-  background: var(--accent-cobalt);
-  color: var(--ink-light);
-  font-size: 0.78rem;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.stage-progress {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.stage-pip {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #d8cbb4;
-  transition: width 180ms var(--ease-out), background 180ms ease;
-}
-
-.stage-pip.is-done {
-  background: #8aa5de;
-}
-
-.stage-pip.is-current {
-  width: 18px;
-  background: var(--accent-cobalt);
-}
-
-.stage-progress-text {
-  margin-left: 3px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ink-mid);
-}
-
 .lesson-reader h2 {
-  font-size: 1.5rem;
-  line-height: 1.16;
-  letter-spacing: -0.02em;
+  font-size: 1.54rem;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
   font-weight: 700;
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.2rem;
   color: var(--ink-dark);
 }
 
@@ -2326,8 +2330,47 @@ body {
   font-size: 0.94rem;
   line-height: 1.35;
   font-weight: 700;
-  margin: 1.1rem 0 0.45rem;
+  margin: 1.25rem 0 0.55rem;
   color: var(--ink-dark);
+}
+
+/* Contextual Section Header + Inline Listen Button */
+.lesson-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.45rem;
+}
+
+.lesson-card-top .lesson-card-eyebrow {
+  margin-bottom: 0;
+}
+
+.section-audio-btn {
+  width: 44px;
+  height: 44px;
+  margin: -8px -6px -8px 0;
+  border-radius: 13px;
+  border: 1.5px solid transparent;
+  background: rgba(41, 79, 159, 0.08);
+  color: var(--accent-cobalt);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.section-audio-btn:active {
+  transform: scale(0.93);
+}
+
+.section-audio-btn.is-playing {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: var(--ink-light);
 }
 
 /* Tactile Card Eyebrows */
@@ -2339,51 +2382,53 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
 }
 
 .lesson-card-eyebrow.is-key { color: var(--accent-sunflower-ink); }
 .lesson-card-eyebrow.is-detail { color: var(--ink-mid); }
 .lesson-card-eyebrow.is-script { color: var(--accent-cobalt); }
 .lesson-card-eyebrow.is-invite { color: var(--accent-sunflower-ink); }
-.lesson-card-eyebrow.is-myth { color: var(--accent-copper); }
+.lesson-card-eyebrow.is-myth { color: var(--myth-ink); }
 .lesson-card-eyebrow.is-safety { color: var(--accent-copper); }
 
 /* Stage 1: Key Idea Callout */
 .lesson-key-card {
-  margin: 0 0 0.85rem;
-  padding: 0.85rem 1rem;
-  border-radius: 16px;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
   background: var(--accent-sunflower-tint);
   border: 1.5px solid var(--accent-sunflower-border);
-  box-shadow: 0 2px 0 rgba(197, 149, 45, 0.14);
+  box-shadow: 0 2px 0 rgba(197, 149, 45, 0.12);
 }
 
 .lesson-key-card .lesson-lead {
   margin: 0;
-  font-size: 1.06rem;
+  font-size: 1.07rem;
   font-weight: 600;
-  line-height: 1.42;
+  line-height: 1.46;
   color: var(--ink-dark);
 }
 
 .lesson-detail-block {
-  margin: 0.9rem 0 1rem;
+  margin: 1.35rem 0 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid #eadfcd;
 }
 
 .lesson-reader .lesson-detail {
   margin: 0;
   font-size: 1rem;
   font-weight: 400;
-  line-height: 1.58;
+  line-height: 1.62;
   color: var(--ink-soft);
 }
 
 /* Stage 2: Distinct Script vs Invitation Cards */
 .lesson-script-card {
-  margin: 0 0 0.65rem;
-  padding: 0.8rem 0.95rem;
-  border-radius: 16px;
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
   background: var(--surface-card);
   border: 1.5px solid #cddaf4;
   box-shadow: 0 2px 0 rgba(49, 92, 186, 0.08);
@@ -2391,31 +2436,31 @@ body {
 
 .lesson-script-card .lesson-lead {
   margin: 0;
-  font-size: 1.06rem;
+  font-size: 1.07rem;
   font-weight: 500;
-  line-height: 1.44;
+  line-height: 1.48;
   color: var(--ink-dark);
 }
 
 .lesson-invitation-card {
-  margin: 0 0 0.75rem;
-  padding: 0.78rem 0.95rem;
-  border-radius: 16px;
+  margin: 0 0 1.15rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 18px;
   background: var(--accent-sunflower-tint);
   border: 1.5px solid #e8c775;
 }
 
 .lesson-invitation-card .lesson-invitation {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.44;
   color: var(--ink-dark);
 }
 
-/* Embedded Interactive Diagram Card */
+/* Embedded Interactive Animated Diagram Card */
 :root[data-age-theme="atelier"] .lesson-reader .card-diagram-box {
-  margin: 0.85rem 0 1rem;
+  margin: 1.25rem 0 1.25rem;
   border: 1.5px solid var(--border-soft);
   border-radius: 18px;
   background: var(--surface-diagram);
@@ -2428,7 +2473,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px 8px 12px;
+  padding: 8px 10px 8px 14px;
   background: var(--surface-diagram-bar);
   border-bottom: 1px solid var(--border-soft);
 }
@@ -2512,17 +2557,17 @@ body {
   min-height: 44px;
 }
 
-/* Stage 1 Extras: Myth Card, Approfondir Accordion, Grouped Related Links */
+/* Stage 1 Extras: Calm Non-Red Myth Card + Approfondir Accordion */
 .lesson-extras {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  margin-top: 0.5rem;
+  gap: 1rem;
+  margin-top: 1.35rem;
 }
 
 .lesson-reader .lesson-myth {
   margin: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.05rem;
   border-radius: 16px;
   background: var(--myth-bg);
   border: 1.5px solid var(--myth-border);
@@ -2531,13 +2576,13 @@ body {
 .lesson-reader .lesson-myth p {
   margin: 0;
   font-size: 0.96rem;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--ink-soft);
 }
 
 .lesson-reader details {
   margin: 0;
-  padding: 0 0.9rem;
+  padding: 0 0.95rem;
   border: 1.5px solid var(--border-soft);
   border-radius: 15px;
   background: var(--surface-card);
@@ -2597,64 +2642,52 @@ body {
   padding: 0.4rem 0;
 }
 
-.lesson-related-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* Quiet bottom link to reopen the Multi-Discovery Picker */
+.lesson-other-questions {
+  margin-top: 1.4rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #eadfcd;
 }
 
-.lesson-related-heading {
-  margin: 0.2rem 0 0 !important;
-  font-size: 0.76rem !important;
-  font-weight: 700 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-mid) !important;
-}
-
-.lesson-related {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.lesson-reader .lesson-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0.45rem 0.9rem;
+.btn-other-questions {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
   border: 1.5px solid var(--border-sheet);
-  border-radius: 999px;
+  border-radius: 15px;
   background: var(--surface-warm);
   color: var(--ink-dark);
-  font: 600 0.84rem/1.2 Outfit, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: 600 0.9rem/1.3 var(--font-sans);
   text-align: left;
   cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
-.lesson-reader .lesson-pill.is-concept {
-  background: #edf2fc;
-  border-color: var(--accent-cobalt-border);
+.btn-other-questions:hover {
+  border-color: #c9b799;
+}
+
+.btn-other-questions > span:last-child {
   color: var(--accent-cobalt);
-}
-
-.lesson-reader .lesson-pill .pill-arrow {
-  opacity: 0.7;
-  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 /* Stage 3: Practical Follow-up */
 .lesson-conditions {
   color: var(--ink-mid);
-  font-size: 0.94rem;
-  margin-bottom: 0.8rem !important;
+  font-size: 0.95rem;
+  margin-bottom: 1rem !important;
 }
 
 .lesson-reader .lesson-precaution {
-  margin: 0 0 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 15px;
+  margin: 0 0 1.2rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
   background: var(--safety-bg);
   border: 1.5px solid var(--safety-border);
   color: var(--safety-ink);
@@ -2665,21 +2698,21 @@ body {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 500;
-  line-height: 1.46;
+  line-height: 1.48;
 }
 
 .lesson-material-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   list-style: none;
   padding: 0 !important;
-  margin: 0 0 1rem !important;
+  margin: 0 0 1.2rem !important;
 }
 
 .lesson-material-chips li {
   margin: 0 !important;
-  padding: 0.36rem 0.78rem !important;
+  padding: 0.38rem 0.82rem !important;
   border-radius: 999px;
   background: var(--bg-sheet-card);
   border: 1px solid var(--border-sheet);
@@ -2692,24 +2725,24 @@ body {
   list-style: none;
   counter-reset: practical-step;
   padding-left: 0 !important;
-  margin: 0.5rem 0 1.1rem !important;
+  margin: 0.5rem 0 1.3rem !important;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.8rem;
 }
 
 .lesson-reader .lesson-steps li {
   counter-increment: practical-step;
   display: flex;
   align-items: flex-start;
-  gap: 0.7rem;
+  gap: 0.75rem;
   margin: 0 !important;
-  padding: 0.75rem 0.9rem !important;
-  border-radius: 14px;
+  padding: 0.85rem 1rem !important;
+  border-radius: 15px;
   background: var(--surface-card);
   border: 1.5px solid #e5d8c3;
   font-size: 0.96rem;
-  line-height: 1.46;
+  line-height: 1.48;
 }
 
 .lesson-reader .lesson-steps li::before {
@@ -2728,21 +2761,21 @@ body {
 }
 
 .lesson-notice-card {
-  margin: 0 0 0.9rem;
-  padding: 0.9rem 1rem;
+  margin: 0 0 1.1rem;
+  padding: 1rem 1.1rem;
   border-radius: 16px;
   background: #eef4ea;
   border: 1.5px solid var(--accent-sage-border);
 }
 
 .lesson-notice-card h3 {
-  margin: 0 0 0.35rem !important;
+  margin: 0 0 0.4rem !important;
   color: var(--accent-sage-ink) !important;
 }
 
 .lesson-notice-card p {
   font-size: 0.95rem;
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
 .lesson-notice-card p:last-child {
@@ -2754,10 +2787,8 @@ body {
   font-size: 0.9rem;
 }
 
-.lesson-support,
-.lesson-answer,
 .lesson-extension {
-  margin-top: 0.75rem !important;
+  margin-top: 1rem !important;
 }
 
 /* Compact Action Footer with Scroll-Fade Affordance */
@@ -2836,6 +2867,5 @@ body {
   :root[data-age-theme="atelier"] .sheet-icon-btn { width: 40px; height: 42px; border-radius: 12px; }
   :root[data-age-theme="atelier"] .sheet-chrome { padding-left: 12px; padding-right: 12px; }
   :root[data-age-theme="atelier"] .sheet-scroll { padding-left: 14px; padding-right: 14px; }
-  .card-switcher-bar { margin-inline: -12px; padding-inline: 12px 24px; }
   .lesson-actions { padding-left: 10px; padding-right: 10px; }
 }

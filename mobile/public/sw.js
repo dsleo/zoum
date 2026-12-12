@@ -12,7 +12,7 @@ self.addEventListener('fetch', event => {
     for (const name of offline.reverse()) {
       const cache = await caches.open(name);
       if (!await cache.match(new URL('./offline-ready', self.registration.scope).href)) continue;
-      const hit = await cache.match(key);
+      const hit = await cache.match(key, { ignoreVary: true });
       if (hit && !preparedResponse) preparedResponse = hit;
       // Vite asset filenames contain content hashes. Serve a verified prepared
       // module directly rather than attempting a network request during startup.
@@ -26,7 +26,7 @@ self.addEventListener('fetch', event => {
       }
       return fresh;
     } catch {
-      return preparedResponse || await caches.match(key) || new Response('Ce fichier n’est pas encore prêt hors ligne. Reconnectez-vous et préparez les découvertes.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return preparedResponse || await caches.match(key, { ignoreVary: true }) || new Response('Ce fichier n’est pas encore prêt hors ligne. Reconnectez-vous et préparez les découvertes.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
   })());
 });
