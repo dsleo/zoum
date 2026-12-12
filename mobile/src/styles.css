@@ -2391,6 +2391,9 @@ body {
   width: 48px;
   height: 48px;
   background: #fff3d8;
+  color: #ad4029;
+  display: grid;
+  place-items: center;
 }
 
 :root[data-age-theme="atelier"] .optical-reticle::before,
@@ -2828,8 +2831,11 @@ body {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 0 4px;
+  margin-inline: -16px;
+  padding: 2px 28px 4px 16px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
 }
 
 .map-domain-filters::-webkit-scrollbar {
@@ -2841,17 +2847,35 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 11px;
+  min-height: 40px;
+  padding: 0 13px;
   border: 1.5px solid #dfd1b9;
   border-radius: 999px;
   background: #f5ede0;
   color: #292620;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+:root[data-age-theme="atelier"] .map-age-toggle {
+  min-height: 44px;
+  padding: 6px 12px;
+  width: max-content;
+  border-radius: 12px;
+  background: #f5ede0;
+  border: 1.5px solid #e2d4bc;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+:root[data-age-theme="atelier"] .map-age-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #294f9f;
+  margin: 0;
 }
 
 .map-domain-chip.is-active {
@@ -2905,26 +2929,29 @@ body {
 
 :root[data-age-theme="atelier"] .map-node-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
 }
 
 :root[data-age-theme="atelier"] .map-node-top strong {
-  font-size: 0.94rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: #292620;
+  color: #655d4f;
+  letter-spacing: 0.01em;
 }
 
 .map-card-badges {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
 }
 
 .map-activity-badge {
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: #e6f0e5;
   color: #285a3e;
@@ -2944,9 +2971,9 @@ body {
 :root[data-age-theme="atelier"] .map-node-sub {
   margin: 0;
   color: #292620;
-  font-size: 0.98rem;
-  font-weight: 500;
-  line-height: 1.32;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.28;
 }
 
 .map-node-foot {
@@ -2981,9 +3008,32 @@ body {
 }
 
 :root[data-age-theme="atelier"] :focus-visible {
-  outline: 3px solid #e8b949;
+  outline: 3px solid #294f9f;
   outline-offset: 2px;
 }
+
+:root[data-age-theme="atelier"] .lesson-next:focus-visible,
+:root[data-age-theme="atelier"] .btn-primary:focus-visible,
+:root[data-age-theme="atelier"] .hud-age-btn:focus-visible,
+:root[data-age-theme="atelier"] .switcher-tab.is-active:focus-visible,
+:root[data-age-theme="atelier"] .map-domain-chip.is-active:focus-visible,
+:root[data-age-theme="atelier"] .card-ar-cta:focus-visible {
+  outline: 3px solid #292620;
+  box-shadow: 0 0 0 2px #fff8eb;
+}
+
+/* ==========================================================================
+   LAUNCH MODE PICKER & SHARED UTILITIES
+   ========================================================================== */
+:root[data-age-theme="atelier"] { --action-ink: #80331f; --accent-copper: #b9472e; }
+:root[data-age-theme="atelier"] .btn-primary { background: #ad4029; color: #fff9ee; }
+.diagram-error { color: #80331f; padding: 16px; margin: 0; font-size: 0.9rem; }
+.demo-disclosure { font-size: .82rem; line-height: 1.45; color: #655d4f; margin: 14px 0 8px; }
+.btn-offline { color: #254b9a; font: inherit; font-size: .88rem; font-weight: 650; min-height: 44px; padding: 8px; border: 0; background: transparent; text-decoration: underline; cursor: pointer; }
+.search-label { display: block; color: #655d4f; margin-bottom: 2px; font-size: .84rem; font-weight: 600; }
+.launch-card { flex-shrink: 0; }
+:root[data-age-theme="atelier"] .launch-card { justify-content: flex-start; }
+:root[data-age-theme="atelier"] .launch-card > * { flex-shrink: 0; }
 
 @media (max-height: 740px) {
   :root[data-age-theme="atelier"] .launch-card {
@@ -3012,18 +3062,6 @@ body {
   }
 }
 
-/* ==========================================================================
-   LAUNCH MODE PICKER & SHARED UTILITIES
-   ========================================================================== */
-:root[data-age-theme="atelier"] { --action-ink: #80331f; --accent-copper: #b9472e; }
-:root[data-age-theme="atelier"] .btn-primary { background: #ad4029; color: #fff9ee; }
-.diagram-error { color: #80331f; padding: 16px; margin: 0; font-size: 0.9rem; }
-.demo-disclosure { font-size: .82rem; line-height: 1.45; color: #655d4f; margin: 14px 0 8px; }
-.btn-offline { color: #254b9a; font: inherit; font-size: .88rem; font-weight: 650; min-height: 44px; padding: 8px; border: 0; background: transparent; text-decoration: underline; cursor: pointer; }
-.search-label { display: block; color: #655d4f; margin-bottom: 2px; font-size: .84rem; font-weight: 600; }
-.launch-card { flex-shrink: 0; }
-:root[data-age-theme="atelier"] .launch-card { justify-content: flex-start; }
-:root[data-age-theme="atelier"] .launch-card > * { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 .mode-picker { display: flex; gap: .625rem; margin: 0 0 1rem; }
@@ -3036,7 +3074,7 @@ body {
    ATELIER LESSON CARD BOTTOM SHEET (REDESIGNED)
    ========================================================================== */
 :root[data-age-theme="atelier"] .inspector-sheet {
-  height: min(74dvh, 660px);
+  height: min(80dvh, 720px);
   border: 2px solid #fffdf8;
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
@@ -3046,7 +3084,7 @@ body {
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-snap="peek"] {
-  height: min(74dvh, 660px);
+  height: min(80dvh, 720px);
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-snap="expanded"] {
@@ -3054,36 +3092,84 @@ body {
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] {
-  height: calc(92px + env(safe-area-inset-bottom, 0px));
-  overflow: hidden;
+  height: auto;
+  min-height: calc(76px + env(safe-area-inset-bottom, 0px));
+  overflow: visible;
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-scroll,
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .lesson-actions,
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .card-switcher-bar,
-:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] > .audio-status {
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] > .audio-status,
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-close-sheet,
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-wrong-object {
   display: none !important;
 }
 
+.ar-return-label {
+  display: none;
+}
+
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] #btn-expand-sheet {
+  width: auto;
+  padding: 0 13px 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #294f9f;
+  border-color: #294f9f;
+  color: #fff9ee;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+:root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .ar-return-label {
+  display: inline;
+}
+
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-chrome {
-  padding-top: 6px;
-  padding-bottom: 8px;
+  padding-top: 8px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
   border-bottom: 0;
 }
 
 :root[data-age-theme="atelier"] .inspector-sheet[data-ar-active="true"] .sheet-handle {
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 :root[data-age-theme="atelier"] .ar-focus-caption[data-ar-active="true"] {
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px) + 10px);
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px) + 12px);
 }
 
-/* Narrow live-AR pin button sizing so pins don't crowd slim targets like refrigerators */
+/* Readable translucent Atelier backing for Live AR schematics + 40px pin tap area */
+:root[data-age-theme="atelier"] .ar-locked-card .ar-svg-wrap {
+  border-radius: 18px;
+  padding: 6px;
+  background: rgba(255, 248, 235, 0.9);
+  border: 2px solid #fffdf8;
+  box-shadow: 0 12px 28px rgba(20, 24, 32, 0.32);
+}
+
+:root[data-age-theme="atelier"] .ar-locked-card .ar-svg-img {
+  filter: none;
+}
+
+.ar-pin-btn {
+  position: relative;
+}
+
+.ar-pin-btn::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+
 .ar-locked-card .ar-pin-btn {
   width: 26px;
   height: 26px;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
 }
 
 :root[data-age-theme="atelier"] .sheet-chrome {
@@ -3135,15 +3221,21 @@ body {
   color: #fff9ee;
 }
 
-/* Top Multi-Discovery Switcher Strip (shown only on 2–3 discovery objects) */
+/* Top Multi-Discovery Switcher Strip (full-bleed with right fade; hidden during Stage 3 activity) */
 .card-switcher-bar {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 9px;
+  margin: 9px -16px 0;
+  padding: 0 28px 2px 16px;
   overflow-x: auto;
-  padding-bottom: 2px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+}
+
+.inspector-sheet[data-lesson-stage="practical"] .card-switcher-bar {
+  display: none;
 }
 
 .card-switcher-bar::-webkit-scrollbar {
@@ -3154,16 +3246,16 @@ body {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  max-width: 240px;
-  padding: 5px 11px 5px 7px;
+  gap: 7px;
+  min-height: 40px;
+  max-width: 235px;
+  padding: 6px 13px 6px 10px;
   border: 1.5px solid #dfd1b9;
   border-radius: 999px;
   background: #f5ede0;
   color: #4c453a;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -3175,28 +3267,22 @@ body {
   text-overflow: ellipsis;
 }
 
-.switcher-num {
-  width: 20px;
-  height: 20px;
+.switcher-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #e2d4bc;
-  color: #292620;
-  font-size: 0.72rem;
-  font-weight: 700;
+  background: #b9a98c;
   flex-shrink: 0;
 }
 
 .switcher-tab.is-active {
-  background: #294f9f;
-  border-color: #294f9f;
+  background: #292620;
+  border-color: #292620;
   color: #fff9ee;
 }
 
-.switcher-tab.is-active .switcher-num {
-  background: rgba(255, 249, 238, 0.22);
-  color: #fff9ee;
+.switcher-tab.is-active .switcher-dot {
+  background: #e8b949;
 }
 
 /* Audio status banner (hidden unless reading aloud) */
@@ -3212,7 +3298,7 @@ body {
 }
 
 :root[data-age-theme="atelier"] .sheet-scroll {
-  padding: 14px 18px 16px;
+  padding: 12px 18px 18px;
   min-height: 0;
 }
 
@@ -3221,19 +3307,20 @@ body {
   color: #292620;
   font: 400 1.04rem/1.55 Outfit, sans-serif;
   overflow-wrap: anywhere;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
 }
 
-.lesson-reader p {
-  margin: 0 0 0.9rem;
+.lesson-reader > p {
+  margin: 0 0 0.85rem;
 }
 
 .lesson-stage-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 0.75rem;
+  gap: 6px 8px;
+  margin: 0 0 0.65rem;
 }
 
 .lesson-reader .lesson-role {
@@ -3325,6 +3412,7 @@ body {
 }
 
 .lesson-card-eyebrow.is-key { color: #8c6211; }
+.lesson-card-eyebrow.is-detail { color: #655d4f; }
 .lesson-card-eyebrow.is-script { color: #294f9f; }
 .lesson-card-eyebrow.is-invite { color: #8c6211; }
 .lesson-card-eyebrow.is-myth { color: #ad4029; }
@@ -3332,8 +3420,8 @@ body {
 
 /* Stage 1: Key Idea Callout */
 .lesson-key-card {
-  margin: 0 0 1rem;
-  padding: 0.9rem 1rem;
+  margin: 0 0 0.85rem;
+  padding: 0.85rem 1rem;
   border-radius: 16px;
   background: #fff3d6;
   border: 1.5px solid #e6c670;
@@ -3342,14 +3430,18 @@ body {
 
 .lesson-key-card .lesson-lead {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 600;
-  line-height: 1.44;
+  line-height: 1.42;
   color: #292620;
 }
 
+.lesson-detail-block {
+  margin: 0.9rem 0 1rem;
+}
+
 .lesson-reader .lesson-detail {
-  margin: 0.95rem 0 1.1rem;
+  margin: 0;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.58;
@@ -3358,8 +3450,8 @@ body {
 
 /* Stage 2: Distinct Script vs Invitation Cards */
 .lesson-script-card {
-  margin: 0 0 0.75rem;
-  padding: 0.9rem 1rem;
+  margin: 0 0 0.65rem;
+  padding: 0.8rem 0.95rem;
   border-radius: 16px;
   background: #fffdf8;
   border: 1.5px solid #cddaf4;
@@ -3368,15 +3460,15 @@ body {
 
 .lesson-script-card .lesson-lead {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.06rem;
   font-weight: 500;
-  line-height: 1.48;
+  line-height: 1.44;
   color: #292620;
 }
 
 .lesson-invitation-card {
-  margin: 0 0 1rem;
-  padding: 0.85rem 1rem;
+  margin: 0 0 0.75rem;
+  padding: 0.78rem 0.95rem;
   border-radius: 16px;
   background: #fff3d6;
   border: 1.5px solid #e8c775;
@@ -3384,9 +3476,9 @@ body {
 
 .lesson-invitation-card .lesson-invitation {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.44;
+  line-height: 1.4;
   color: #292620;
 }
 
@@ -3428,25 +3520,28 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 13px;
   border: 0;
   border-radius: 999px;
   background: #294f9f;
   color: #fff9ee;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 2px 0 rgba(27, 51, 105, 0.28);
 }
 
-.card-ar-cta.is-active {
-  background: #ad4029;
+.caption-text {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
 }
 
-:root[data-age-theme="atelier"] .lesson-reader .card-diagram-status {
-  display: none;
+.caption-speak-icon {
+  flex-shrink: 0;
+  opacity: 0.68;
 }
 
 :root[data-age-theme="atelier"] .lesson-reader .card-svg-wrap {
@@ -3479,10 +3574,10 @@ body {
   color: #294f9f;
   background: #fffdf8;
   border: 1.5px solid #cfc0a5;
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
 }
 
 /* Stage 1 Extras: Myth Card, Approfondir Accordion, Grouped Related Links */
@@ -3595,8 +3690,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 0.4rem 0.8rem;
+  min-height: 42px;
+  padding: 0.45rem 0.85rem;
   border: 1.5px solid #dfd1b9;
   border-radius: 999px;
   background: #f5ede0;
@@ -3733,7 +3828,7 @@ body {
   margin-top: 0.75rem !important;
 }
 
-/* Compact Single-Row Action Footer */
+/* Compact Action Footer with Scroll-Fade Affordance */
 .lesson-text-button,
 .lesson-back,
 .lesson-skip {
@@ -3742,7 +3837,7 @@ body {
   color: #294f9f;
   font: 600 0.9rem/1.25 Outfit, sans-serif;
   min-height: 44px;
-  padding: 0.45rem 0.65rem;
+  padding: 0.45rem 0.6rem;
   border-radius: 12px;
   cursor: pointer;
   white-space: nowrap;
@@ -3759,18 +3854,36 @@ body {
 }
 
 .lesson-actions {
+  position: relative;
   flex-shrink: 0;
   background: #fbf5e9;
   border-top: 1px solid #e2d4bc;
   padding: 10px 14px max(10px, env(safe-area-inset-bottom));
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
+.lesson-actions::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 22px;
+  background: linear-gradient(180deg, rgba(255, 248, 235, 0) 0%, rgba(255, 248, 235, 0.95) 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.inspector-sheet.has-more-below .lesson-actions::before {
+  opacity: 1;
+}
+
 .lesson-next {
-  flex: 1 1 auto;
+  flex: 1 1 9.5rem;
   min-width: 0;
   min-height: 48px;
   border: 0;
@@ -3778,7 +3891,7 @@ body {
   padding: 0.65rem 0.9rem;
   background: #294f9f;
   color: #fff9ee;
-  font: 700 0.96rem/1.25 Outfit, sans-serif;
+  font: 700 0.95rem/1.25 Outfit, sans-serif;
   cursor: pointer;
   box-shadow: 0 3px 0 #1d3975;
 }
@@ -3788,8 +3901,9 @@ body {
 }
 
 @media (max-width: 350px) {
-  :root[data-age-theme="atelier"] .sheet-icon-btn { width: 38px; height: 40px; border-radius: 12px; }
+  :root[data-age-theme="atelier"] .sheet-icon-btn { width: 40px; height: 42px; border-radius: 12px; }
   :root[data-age-theme="atelier"] .sheet-chrome { padding-left: 12px; padding-right: 12px; }
   :root[data-age-theme="atelier"] .sheet-scroll { padding-left: 14px; padding-right: 14px; }
-  .lesson-actions { padding-left: 10px; padding-right: 10px; flex-wrap: wrap; }
+  .card-switcher-bar { margin-inline: -12px; padding-inline: 12px 24px; }
+  .lesson-actions { padding-left: 10px; padding-right: 10px; }
 }

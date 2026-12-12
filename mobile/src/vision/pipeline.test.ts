@@ -202,14 +202,24 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
     expect(contain.y + contain.h).toBeLessThan(0.65);
   });
 
-  it("formats inline LaTeX cleanly and escapes HTML safely", () => {
-    const formatted = formatScienceText("Heat $Q_H = Q_C + W$ and $T_1 < T_2$ & <script>");
+  it("formats inline and display LaTeX cleanly, preserves math punctuation, and escapes HTML safely", () => {
+    const formatted = formatScienceText("Coût \\$5 : $Q_H = Q_C + W$, $T_1 < T_2$, $\\{x : x > 0\\}$ & 'test' <script>");
+    expect(formatted).toContain("Coût $5\u00A0:");
     expect(formatted).toContain('class="katex"');
-    expect(formatted).toContain("<annotation encoding=\"application/x-tex\">Q_H = Q_C + W</annotation>");
-    expect(formatted).toContain("<annotation encoding=\"application/x-tex\">T_1 &lt; T_2</annotation>");
+    expect(formatted).toContain('<annotation encoding="application/x-tex">Q_H = Q_C + W</annotation>');
+    expect(formatted).toContain('<annotation encoding="application/x-tex">T_1 &lt; T_2</annotation>');
+    expect(formatted).toContain('<annotation encoding="application/x-tex">\\{x : x &gt; 0\\}</annotation>');
     expect(formatted).not.toContain("katex-error");
     expect(formatted).not.toContain("<script>");
+    expect(formatted).toContain("&#39;test&#39;");
     expect(formatted).toContain("&lt;script&gt;");
+
+    const displayFormatted = formatScienceText("Loi : $$E = mc^2$$");
+    expect(displayFormatted).toContain("katex-display");
+    expect(displayFormatted).toContain("Loi\u00A0:");
+
+    const emptyDollar = formatScienceText("Prix $ $ seul");
+    expect(emptyDollar).not.toContain('class="katex"');
   });
 
   it("hides stale live AR and keeps the shape overlay registered to the exact detector box", () => {

@@ -43,7 +43,15 @@ const AGE_STORAGE_KEY = "mechanism_atlas_age_idx";
 const ONBOARDED_STORAGE_KEY = "mechanism_atlas_onboarded";
 const MODE_STORAGE_KEY = 'mechanism_atlas_mode';
 type LearningMode = 'duo' | 'kid';
-let learningMode: LearningMode = localStorage.getItem(MODE_STORAGE_KEY) === 'kid' ? 'kid' : 'duo';
+function loadSavedLearningMode(): LearningMode {
+  try {
+    return localStorage.getItem(MODE_STORAGE_KEY) === 'kid' ? 'kid' : 'duo';
+  } catch {
+    return 'duo';
+  }
+}
+
+let learningMode: LearningMode = loadSavedLearningMode();
 type FeedMode = "idle" | "camera" | "photo" | "sim";
 
 function isReturningExplorer(): boolean {
@@ -199,7 +207,9 @@ const el = {
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
   cardDiagramHead: document.getElementById("card-diagram-head") as HTMLElement,
   cardDiagramBox: document.getElementById("card-diagram-box") as HTMLElement,
-  cardDiagramStatus: document.getElementById("card-diagram-status") as HTMLElement,
+  diagramStorage: document.getElementById("lesson-diagram-storage") as HTMLElement,
+  diagramError: document.getElementById("diagram-error") as HTMLElement,
+  cardCaptionBar: document.getElementById("card-caption-bar") as HTMLElement,
   cardSvgImg: document.getElementById("card-svg-img") as HTMLImageElement,
   cardPinsLayer: document.getElementById("card-pins-layer") as HTMLElement,
   btnCardPinPrev: document.getElementById("btn-card-pin-prev") as HTMLButtonElement,
@@ -208,7 +218,6 @@ const el = {
   cardCaptionNum: document.getElementById("card-caption-num") as HTMLElement,
   cardCaptionText: document.getElementById("card-caption-text") as HTMLElement,
   btnListen: document.getElementById("btn-listen") as HTMLButtonElement,
-  btnTourPins: document.getElementById("btn-tour-pins") as HTMLButtonElement,
   audioStatus: document.getElementById("audio-status") as HTMLElement,
   mapSheet: document.getElementById("map-sheet") as HTMLElement,
   mapSheetSubtitle: document.getElementById("map-sheet-subtitle") as HTMLElement,
@@ -220,14 +229,35 @@ const el = {
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
 
-const lessonReader = new LessonReader(document.getElementById('lesson-reader')!, el.cardDiagramBox, document.getElementById('lesson-actions')!, {
-  tier: index => applyAgeProfile(index, true), close: closeInspector, stop: stopNarrationUI,
-  jump: id => openInspector(id, null), object: id => {
-    const e = eligibleExperiences().find(item => item.object === id);
-    if (e) openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' });
-  }, format: formatScienceText, label: objectLabel,
-  mode: learningMode, related: node => ageFilteredNodes().filter(n => (node.prerequisites.includes(n.id) || n.prerequisites.includes(node.id)) && eligibleExperiences().some(e => e.mechanism_id === n.id)).map(n => ({ id: n.id, title: n.title }))
-});
+function syncSheetScrollFade(): void {
+  const s = el.sheetScroll;
+  const hasMore = !el.inspectorSheet.hidden && s.scrollHeight - s.scrollTop - s.clientHeight > 10;
+  el.inspectorSheet.classList.toggle("has-more-below", hasMore);
+}
+
+const lessonReader = new LessonReader(
+  document.getElementById('lesson-reader')!,
+  el.cardDiagramBox,
+  el.diagramStorage,
+  document.getElementById('lesson-actions')!,
+  {
+    close: closeInspector,
+    stop: stopNarrationUI,
+    jump: id => openInspector(id, null),
+    object: id => {
+      const e = eligibleExperiences().find(item => item.object === id);
+      if (e) openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' });
+    },
+    format: formatScienceText,
+    label: objectLabel,
+    mode: learningMode,
+    related: node => ageFilteredNodes().filter(n => (node.prerequisites.includes(n.id) || n.prerequisites.includes(node.id)) && eligibleExperiences().some(e => e.mechanism_id === n.id)).map(n => ({ id: n.id, title: n.title })),
+    onStageChange: stage => {
+      el.inspectorSheet.dataset.lessonStage = stage;
+      requestAnimationFrame(syncSheetScrollFade);
+    }
+  }
+);
 
 const vision = new VisionEngine((status) => {
   // Keep model loading status from overwriting the live camera telemetry.
@@ -703,13 +733,24 @@ function resolveARIllustration(node: MechanismNode): string | null {
   return selectedExperience() ? `./${selectedExperience()!.visual.asset}` : node.ar_overlay ? `./${node.ar_overlay.asset}` : null;
 }
 
+function computeReadableARCardRect(rawBox: NormalizedBox): NormalizedBox {
+  const rect = computeStrictObjectOverlayRect(rawBox);
+  const viewRect = el.viewfinder.getBoundingClientRect();
+  const viewW = viewRect.width || 390;
+  const viewH = viewRect.height || 844;
+  const minW = Math.min(0.72, 248 / viewW);
+  const minH = Math.min(0.32, 168 / viewH);
+  const w = Math.max(rect.w, minW);
+  const h = Math.max(rect.h, minH);
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  const x = Math.max(0.04, Math.min(0.96 - w, cx - w / 2));
+  const y = Math.max(0.13, Math.min(0.76 - h, cy - h / 2));
+  return { x, y, w, h };
+}
+
 function fitArSvgWrap(rect: NormalizedBox): void {
-  const aspect = state.arSvgAspect;
-  if (!aspect || aspect <= 0) {
-    el.arSvgWrap.style.width = "100%";
-    el.arSvgWrap.style.height = "100%";
-    return;
-  }
+  const aspect = state.arSvgAspect ?? 3 / 2;
   const viewRect = el.viewfinder.getBoundingClientRect();
   const boxW = Math.max(1, rect.w * (viewRect.width || 390));
   const boxH = Math.max(1, rect.h * (viewRect.height || 844));
@@ -729,10 +770,24 @@ function syncARLayer(node: MechanismNode | null): void {
   const sheetExpanded = el.inspectorSheet.dataset.snap === "expanded";
   const illustration = node ? resolveARIllustration(node) : null;
   const hasOverlay = Boolean(illustration);
-  el.arFocusCaption.dataset.arActive = String(state.arActive && hasOverlay);
+  const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
+
+  // Never trap the sheet in its compact AR dock if the object leaves the frame or has no overlay.
+  if (state.arActive && (!node || !hasOverlay || !canProjectOnCamera)) {
+    state.arActive = false;
+  }
+
+  const isArShowing = Boolean(node && hasOverlay && state.arActive && canProjectOnCamera && !sheetExpanded);
+  el.inspectorSheet.dataset.arActive = String(isArShowing);
+  el.inspectorSheet.setAttribute("aria-modal", String(!isArShowing));
+  el.arFocusCaption.dataset.arActive = String(isArShowing);
+
+  const expandLabel = isArShowing ? "Retour à la fiche" : sheetExpanded ? "Réduire" : "Agrandir";
+  el.btnExpandSheet.setAttribute("aria-label", expandLabel);
+  el.btnExpandSheet.setAttribute("title", expandLabel);
 
   // Strict spatial AR rule: NEVER show AR overlay or brackets if object is out of frame or sheet is expanded!
-  if (!node || !state.targetInFrame || !state.lockedBox || sheetExpanded) {
+  if (!node || !canProjectOnCamera || !state.lockedBox || sheetExpanded) {
     el.arLayer.hidden = true;
     el.arTargetBox.hidden = true;
     el.arLockedCard.classList.remove("is-visible");
@@ -747,14 +802,14 @@ function syncARLayer(node: MechanismNode | null): void {
     el.arTargetBox.style.width = `${state.lockedBox.w * 100}%`;
     el.arTargetBox.style.height = `${state.lockedBox.h * 100}%`;
 
-    // On-demand AR: transparent glowing blueprint fades & scales smoothly onto the object!
-    if (state.arActive && hasOverlay) {
-      const rect = computeStrictObjectOverlayRect(state.lockedBox);
-      el.arLockedCard.style.left = `${rect.x * 100}%`;
-      el.arLockedCard.style.top = `${rect.y * 100}%`;
-      el.arLockedCard.style.width = `${rect.w * 100}%`;
-      el.arLockedCard.style.height = `${rect.h * 100}%`;
-      fitArSvgWrap(rect);
+    // On-demand AR: readable schematic centered over the detected object without squashing slim boxes.
+    if (isArShowing) {
+      const cardRect = computeReadableARCardRect(state.lockedBox);
+      el.arLockedCard.style.left = `${cardRect.x * 100}%`;
+      el.arLockedCard.style.top = `${cardRect.y * 100}%`;
+      el.arLockedCard.style.width = `${cardRect.w * 100}%`;
+      el.arLockedCard.style.height = `${cardRect.h * 100}%`;
+      fitArSvgWrap(cardRect);
       const wasHidden = el.arLockedCard.hidden;
       el.arLockedCard.hidden = false;
       if (wasHidden) {
@@ -763,7 +818,7 @@ function syncARLayer(node: MechanismNode | null): void {
         el.arLockedCard.classList.add("is-visible");
       }
       el.arControlsBar.hidden = false;
-      el.arFocusCaption.hidden = (lessonCallouts(node).length) === 0;
+      el.arFocusCaption.hidden = lessonCallouts(node).length === 0;
     } else {
       el.arLockedCard.classList.remove("is-visible");
       el.arLockedCard.hidden = true;
@@ -772,31 +827,19 @@ function syncARLayer(node: MechanismNode | null): void {
     }
   }
 
-  // Keep footer AR icon tab ALWAYS visible whenever a schematic exists!
   if (!node || !hasOverlay) {
     el.btnFooterAr.hidden = true;
     el.cardDiagramBox.hidden = true;
     return;
   }
 
-  const canProjectOnCamera = state.targetInFrame && state.lockedBox !== null;
-  const isArShowing = state.arActive && canProjectOnCamera && !sheetExpanded;
-  el.inspectorSheet.setAttribute('aria-modal', String(!isArShowing));
+  const arLabel = isArShowing ? "Masquer AR" : "Sur l’objet";
+  el.cardDiagramHead.hidden = false;
   el.btnFooterAr.hidden = !canProjectOnCamera;
   el.btnFooterAr.classList.toggle("is-active", isArShowing);
-  el.btnFooterArLabel.textContent = isArShowing ? "Masquer AR" : "Sur l’objet";
-  el.cardDiagramHead.hidden = !canProjectOnCamera;
-
-  const pinCount = lessonCallouts(node).length;
-  if (isArShowing) {
-    el.cardDiagramStatus.textContent = "Sur l'objet · aussi ici";
-  } else if (state.lockedObjectId && !state.targetInFrame) {
-    el.cardDiagramStatus.textContent = "Hors champ · schéma ici";
-  } else {
-    el.cardDiagramStatus.textContent = pinCount > 0
-      ? `Schéma (1–${pinCount})`
-      : "Illustration du phénomène";
-  }
+  el.btnFooterAr.setAttribute("aria-pressed", String(isArShowing));
+  el.btnFooterAr.setAttribute("aria-label", arLabel);
+  el.btnFooterArLabel.textContent = arLabel;
 }
 
 function syncLiveLockedOverlay(): void {
@@ -834,8 +877,16 @@ function renderTracks(): void {
     }
   });
 
+  // Lightweight 2D collision avoidance so anchor pills never cover another object's pulsing dot.
+  const viewRect = el.viewfinder.getBoundingClientRect();
+  const viewW = viewRect.width || 390;
+  const viewH = viewRect.height || 844;
+  const placedTags: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+  const overlaps = (a: { x1: number; y1: number; x2: number; y2: number }, b: { x1: number; y1: number; x2: number; y2: number }) =>
+    a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+
   // Reuse existing DOM nodes in-place so pointerdown->click is NEVER dropped mid-frame on iPhone Safari!
-  state.tracks.forEach((track, trackIdx) => {
+  state.tracks.forEach((track) => {
     const states = getStatesForObject(track.ontologyObject, true);
     const isMulti = states.length > 1;
     const dotLabel = state.stage1Objects.find(e => e.object === track.ontologyObject)?.requires_confirmation ? track.displayName : objectLabel(track.ontologyObject);
@@ -862,17 +913,58 @@ function renderTracks(): void {
       el.anchorLayer.appendChild(btn);
     }
 
-    const placeAbove = track.centerY > 0.28 && trackIdx % 2 === 1;
-    btn.className = `anchor-dot${isMulti ? " is-multi" : ""}${placeAbove ? " tag-above" : ""}`;
+    const dotPxX = track.centerX * viewW;
+    const dotPxY = track.centerY * viewH;
+    const tagW = Math.min(116, Math.max(66, dotLabel.length * 7.2 + 20));
+    const tagH = dotLabel.length > 14 ? 44 : 32;
+
+    const candidateRect = (above: boolean, dx: number) => {
+      const cx = Math.max(tagW / 2 + 8, Math.min(viewW - tagW / 2 - 8, dotPxX + dx));
+      const y1 = above ? dotPxY - 26 - tagH : dotPxY + 22;
+      return { x1: cx - tagW / 2, y1, x2: cx + tagW / 2, y2: y1 + tagH, dx: cx - dotPxX };
+    };
+
+    const scoreCandidate = (cand: { x1: number; y1: number; x2: number; y2: number }, above: boolean) => {
+      let penalty = above ? 1 : 0;
+      if (cand.y1 < 74) penalty += 100;
+      if (cand.y2 > viewH - 154) penalty += 100;
+      for (const other of state.tracks) {
+        if (other.trackId === track.trackId) continue;
+        const ox = other.centerX * viewW;
+        const oy = other.centerY * viewH;
+        const dotBox = { x1: ox - 24, y1: oy - 24, x2: ox + 24, y2: oy + 24 };
+        if (overlaps(cand, dotBox)) penalty += 50;
+      }
+      for (const prev of placedTags) {
+        if (overlaps(cand, prev)) penalty += 25;
+      }
+      return penalty;
+    };
+
+    const options = [
+      { above: false, dx: 0 },
+      { above: true, dx: 0 },
+      { above: false, dx: 42 },
+      { above: false, dx: -42 },
+      { above: true, dx: 42 },
+      { above: true, dx: -42 }
+    ];
+    let best = { ...candidateRect(false, 0), above: false, score: Infinity };
+    for (const opt of options) {
+      const cand = candidateRect(opt.above, opt.dx);
+      const s = scoreCandidate(cand, opt.above);
+      if (s < best.score) best = { ...cand, above: opt.above, score: s };
+    }
+    placedTags.push({ x1: best.x1 - 4, y1: best.y1 - 4, x2: best.x2 + 4, y2: best.y2 + 4 });
+
+    btn.className = `anchor-dot${isMulti ? " is-multi" : ""}${best.above ? " tag-above" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
     btn.style.top = `${track.centerY * 100}%`;
-    btn.setAttribute(
-      "aria-label",
-      dotLabel
-    );
-    const tagEl = btn.querySelector(".anchor-dot-tag");
+    btn.setAttribute("aria-label", dotLabel);
+    const tagEl = btn.querySelector<HTMLElement>(".anchor-dot-tag");
     if (tagEl) {
       tagEl.textContent = dotLabel;
+      tagEl.style.transform = Math.abs(best.dx) > 1 ? `translateX(${Math.round(best.dx)}px)` : "";
     }
   });
 
@@ -1131,7 +1223,7 @@ function setSheetSnap(snap: "peek" | "expanded"): void {
   syncARLayer(node);
 }
 
-function renderCardSwitcher(objectId: string | null, activeMechanismId: string, activeState: string | null): void {
+function renderCardSwitcher(objectId: string | null, activeMechanismId: string, activeState: string | null, restoreFocus = false): void {
   state.cardObjectId = objectId;
   state.cardSiblings = objectId ? getStatesForObject(objectId, true) : [];
   state.cardSiblingIndex = Math.max(0, state.cardSiblings.findIndex(e => e.mechanism_id === activeMechanismId && e.state === activeState));
@@ -1144,19 +1236,22 @@ function renderCardSwitcher(objectId: string | null, activeMechanismId: string, 
   el.cardSwitcher.innerHTML = state.cardSiblings.map((candidate, i) => {
     const active = i === state.cardSiblingIndex;
     const label = stateLabel(candidate.state);
-    return `<button type="button" class="switcher-tab${active ? " is-active" : ""}" data-sibling-idx="${i}" aria-current="${active ? "true" : "false"}"><span class="switcher-num">${i + 1}</span><span>${escapeHtml(frPunct(label))}</span></button>`;
+    return `<button type="button" class="switcher-tab${active ? " is-active" : ""}" data-sibling-idx="${i}" aria-current="${active ? "true" : "false"}"><span class="switcher-dot" aria-hidden="true"></span><span>${escapeHtml(frPunct(label))}</span></button>`;
   }).join("");
   el.cardSwitcher.querySelectorAll<HTMLButtonElement>(".switcher-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.siblingIdx);
-      if (idx !== state.cardSiblingIndex) jumpToSiblingCard(idx);
+      if (idx !== state.cardSiblingIndex) jumpToSiblingCard(idx, true);
     });
   });
-  const activeTab = el.cardSwitcher.querySelector<HTMLButtonElement>(".switcher-tab.is-active");
-  activeTab?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  requestAnimationFrame(() => {
+    const activeTab = el.cardSwitcher.querySelector<HTMLButtonElement>(".switcher-tab.is-active");
+    activeTab?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    if (restoreFocus) activeTab?.focus({ preventScroll: true });
+  });
 }
 
-function jumpToSiblingCard(targetIdx: number): void {
+function jumpToSiblingCard(targetIdx: number, restoreSwitcherFocus = false): void {
   const siblings = state.cardSiblings;
   if (siblings.length <= 1 || !state.cardObjectId) return;
   const wrapped = ((targetIdx % siblings.length) + siblings.length) % siblings.length;
@@ -1165,7 +1260,8 @@ function jumpToSiblingCard(targetIdx: number): void {
     cand.mechanism_id,
     { object: state.cardObjectId, state: cand.state, visual_cue: cand.visual_cue },
     state.lockedBox,
-    state.lockedObjectId
+    state.lockedObjectId,
+    restoreSwitcherFocus
   );
 }
 
@@ -1173,7 +1269,8 @@ function openInspector(
   mechanismId: string,
   trigger: { object: string; state: string; visual_cue: string } | null,
   anchorBox: NormalizedBox | null = null,
-  lockedObjectId: string | null = null
+  lockedObjectId: string | null = null,
+  restoreSwitcherFocus = false
 ): void {
   const nodesMap = corpusNodesMap();
   const sourceNode = nodesMap.get(mechanismId);
@@ -1223,7 +1320,6 @@ function openInspector(
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
   el.sheetObjectPill.textContent = objId ? objectLabel(objId) : node.title;
   el.btnWrongObject.hidden = lockedObjectId === null;
-  renderCardSwitcher(objId, mechanismId, trigger?.state ?? null);
 
   lessonReader.open(requested, node, state.tierIndex);
 
@@ -1234,8 +1330,9 @@ function openInspector(
   el.btnExpandSheet.setAttribute("aria-label", "Agrandir");
   el.btnExpandSheet.setAttribute("title", "Agrandir");
 
-  el.btnTourPins.hidden = true;
+  renderCardSwitcher(objId, mechanismId, trigger?.state ?? null, restoreSwitcherFocus);
   renderAROverlay(node);
+  requestAnimationFrame(syncSheetScrollFade);
 }
 
 function closeInspector(): void {
@@ -1247,6 +1344,7 @@ function closeInspector(): void {
   state.selectedMechanismId = null;
   state.inspecting = false;
   state.arActive = false;
+  state.arSvgAspect = null;
   state.targetInFrame = false;
   state.lastLockedSeenMs = null;
   state.lockedObjectId = null;
@@ -1275,26 +1373,16 @@ function setListenPlaying(playing: boolean): void {
   el.btnListen.setAttribute("aria-label", playing ? "Arrêter la lecture" : "Écouter le texte affiché");
 }
 
-function setTourPlaying(playing: boolean): void {
-  el.btnTourPins.classList.toggle("is-playing", playing);
-  el.btnTourPins.textContent = playing ? "Arrêter les repères" : "Écouter les repères";
-  const playSvg = el.btnTourPins.querySelector<SVGElement>(".icon-play");
-  const stopSvg = el.btnTourPins.querySelector<SVGElement>(".icon-stop");
-  playSvg?.toggleAttribute("hidden", playing);
-  stopSvg?.toggleAttribute("hidden", !playing);
-  el.btnTourPins.setAttribute("aria-label", playing ? "Arrêter les repères" : "Écouter les repères");
-}
-
 function stopNarrationUI(): void {
   narrator.stop();
   state.tourRunning = false;
   setListenPlaying(false);
-  setTourPlaying(false);
   el.audioStatus.hidden = true;
 }
 
 function renderAROverlay(node: MechanismNode): void {
   const src = resolveARIllustration(node);
+  state.arSvgAspect = null;
   if (!src) {
     el.cardDiagramBox.hidden = true;
     syncARLayer(node);
@@ -1302,13 +1390,16 @@ function renderAROverlay(node: MechanismNode): void {
   }
   el.arSvgImg.hidden = false;
   el.cardSvgImg.hidden = false;
-  document.getElementById("diagram-error")!.hidden = true;
+  el.diagramError.hidden = true;
   el.arSvgImg.src = src;
+  if (el.arSvgImg.complete && el.arSvgImg.naturalWidth > 0 && el.arSvgImg.naturalHeight > 0) {
+    state.arSvgAspect = el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight;
+  }
   const trigger = state.selectedTrigger;
   el.arSvgImg.alt = trigger
     ? `Illustration AR : ${objectLabel(trigger.object)}, ${stateLabel(trigger.state)}`
     : `Illustration AR : ${node.title}`;
-  el.arSvgImg.style.opacity = "0.76";
+  el.arSvgImg.style.opacity = "0.86";
   el.cardSvgImg.src = src;
   el.cardSvgImg.alt = el.arSvgImg.alt;
   el.cardDiagramBox.hidden = false;
@@ -1316,12 +1407,15 @@ function renderAROverlay(node: MechanismNode): void {
   renderARPins(node);
 }
 
-function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true): void {
+function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true, focusedContainer?: HTMLElement): void {
   const callouts = lessonCallouts(node);
   if (callouts.length === 0) return;
   const wrapped = ((idx % callouts.length) + callouts.length) % callouts.length;
   state.activePinIndex = wrapped;
   renderARPins(node);
+  if (focusedContainer) {
+    focusedContainer.querySelector<HTMLButtonElement>(`.ar-pin[data-pin-idx="${wrapped}"] .ar-pin-btn`)?.focus({ preventScroll: true });
+  }
   if (speak) {
     const label = resolveCalloutLabel(callouts[wrapped], state.tierIndex);
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
@@ -1355,7 +1449,7 @@ function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
     btn.setAttribute("aria-label", `Point ${idx + 1} : ${label}`);
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      focusAndSpeakPin(node, idx, true);
+      focusAndSpeakPin(node, idx, true, container);
     });
     pin.appendChild(btn);
     container.appendChild(pin);
@@ -1366,8 +1460,7 @@ function renderARPins(node: MechanismNode): void {
   el.arPinsLayer.innerHTML = "";
   el.cardPinsLayer.innerHTML = "";
   const hasPins = Boolean(node.ar_overlay && lessonCallouts(node).length);
-  document.getElementById('card-caption-bar')!.hidden = !hasPins;
-  el.btnTourPins.hidden = true;
+  el.cardCaptionBar.hidden = !hasPins;
   if (!hasPins) {
     el.cardCaptionText.textContent = '';
     el.captionText.textContent = '';
@@ -1426,7 +1519,7 @@ const ACTIVITY_KIND_LABELS: Record<string, string> = {
   model: "Modèle"
 };
 
-function renderMapSheet(filter = ""): void {
+function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
   const nodesMap = corpusNodesMap();
   const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
   const searched = searchExperiences(eligibleExperiences(el.mapShowAllAges.checked), filter, state.fr?.objects ?? {}, aliases, nodesMap);
@@ -1440,41 +1533,57 @@ function renderMapSheet(filter = ""): void {
     state.mapDomainFilter = "all";
   }
 
-  const domainOrder = ["heat_and_matter", "light_and_optics", "fluids_and_pressure", "electricity_and_magnetism"];
+  const baseOrder = ["heat_and_matter", "light_and_optics", "fluids_and_pressure", "electricity_and_magnetism"];
+  const extraDomains = [...domainCounts.keys()].filter((d) => !baseOrder.includes(d));
+  const domainOrder = [...baseOrder, ...extraDomains];
   const filterChips = [
     { key: "all", label: "Tous", count: searched.length },
     ...domainOrder
       .filter((d) => (domainCounts.get(d) ?? 0) > 0)
-      .map((d) => ({ key: d, label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? d, count: domainCounts.get(d) ?? 0 }))
+      .map((d) => ({ key: d, label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? prettySnake(d), count: domainCounts.get(d) ?? 0 }))
   ];
-  el.mapDomainFilters.innerHTML = filterChips.map((chip) => {
-    const active = state.mapDomainFilter === chip.key;
-    return `<button type="button" class="map-domain-chip${active ? " is-active" : ""}" data-domain-filter="${escapeHtml(chip.key)}" aria-pressed="${active ? "true" : "false"}">${chip.key !== "all" ? `<span class="domain-dot" data-domain="${escapeHtml(chip.key)}" aria-hidden="true"></span>` : ""}<span>${escapeHtml(chip.label)}</span><span class="chip-count">${chip.count}</span></button>`;
-  }).join("");
+
+  el.mapDomainFilters.hidden = searched.length === 0;
+  el.mapDomainFilters.innerHTML = searched.length === 0
+    ? ""
+    : filterChips.map((chip) => {
+        const active = state.mapDomainFilter === chip.key;
+        return `<button type="button" class="map-domain-chip${active ? " is-active" : ""}" data-domain-filter="${escapeHtml(chip.key)}" aria-pressed="${active ? "true" : "false"}">${chip.key !== "all" ? `<span class="domain-dot" data-domain="${escapeHtml(chip.key)}" aria-hidden="true"></span>` : ""}<span>${escapeHtml(chip.label)}</span><span class="chip-count">${chip.count}</span></button>`;
+      }).join("");
+
   el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.mapDomainFilter = btn.dataset.domainFilter ?? "all";
-      renderMapSheet(el.mapSearchInput.value);
+      const chosen = btn.dataset.domainFilter ?? "all";
+      state.mapDomainFilter = chosen;
+      renderMapSheet(el.mapSearchInput.value, chosen);
     });
   });
+
+  if (restoreDomainFocus) {
+    el.mapDomainFilters
+      .querySelector<HTMLButtonElement>(`[data-domain-filter="${CSS.escape(restoreDomainFocus)}"]`)
+      ?.focus({ preventScroll: true });
+  }
 
   const results = state.mapDomainFilter === "all"
     ? searched
     : searched.filter((e) => (nodesMap.get(e.mechanism_id)?.domain ?? "other") === state.mapDomainFilter);
 
-  el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${currentAgeProfile().label}`;
+  const ageSuffix = el.mapShowAllAges.checked ? "Tous les âges" : currentAgeProfile().label;
+  el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${ageSuffix}`;
   el.mapSheetBody.innerHTML = results.length ? results.map(e => {
-    const domain = nodesMap.get(e.mechanism_id)?.domain ?? "heat_and_matter";
+    const domain = nodesMap.get(e.mechanism_id)?.domain ?? "other";
     const domainName = state.fr?.domains[domain] ?? prettySnake(domain);
     const activityKind = e.flow.follow_up ? ACTIVITY_KIND_LABELS[e.flow.follow_up.kind] : null;
+    const showAgeBadge = e.min_age > 5;
     const ageLabel = `Dès ${e.min_age}\u00A0ans`;
     return `<button type="button" class="map-node-card" data-experience="${escapeHtml(e.id)}" data-domain="${escapeHtml(domain)}">
       <div class="map-node-top">
         <strong>${escapeHtml(objectLabel(e.object))}</strong>
-        <span class="map-card-badges">
+        ${activityKind || showAgeBadge ? `<span class="map-card-badges">
           ${activityKind ? `<span class="map-activity-badge">${escapeHtml(activityKind)}</span>` : ""}
-          <span class="map-age-badge">${escapeHtml(ageLabel)}</span>
-        </span>
+          ${showAgeBadge ? `<span class="map-age-badge">${escapeHtml(ageLabel)}</span>` : ""}
+        </span>` : ""}
       </div>
       <p class="map-node-sub">${escapeHtml(frPunct(e.title))}</p>
       <div class="map-node-foot">
@@ -1528,21 +1637,30 @@ async function init(): Promise<void> {
     if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
   };
   el.arSvgImg.onload = () => {
-    if (el.arSvgImg.naturalWidth && el.arSvgImg.naturalHeight) {
-      state.arSvgAspect = el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight;
-      if (state.lockedBox && state.arActive) {
-        fitArSvgWrap(computeStrictObjectOverlayRect(state.lockedBox));
-      }
+    state.arSvgAspect =
+      el.arSvgImg.naturalWidth > 0 && el.arSvgImg.naturalHeight > 0
+        ? el.arSvgImg.naturalWidth / el.arSvgImg.naturalHeight
+        : 3 / 2;
+    if (state.lockedBox && state.arActive) {
+      fitArSvgWrap(computeReadableARCardRect(state.lockedBox));
     }
   };
   for (const img of [el.cardSvgImg, el.arSvgImg]) img.onerror = () => {
     img.hidden = true;
     el.cardPinsLayer.replaceChildren(); el.arPinsLayer.replaceChildren();
     el.arLayer.hidden = true; state.arActive = false;
-    document.getElementById('diagram-error')!.hidden = false;
+    el.diagramError.hidden = false;
     el.inspectorSheet.dataset.arActive = 'false';
     setSheetSnap('expanded');
   };
+  el.sheetScroll.addEventListener("scroll", syncSheetScrollFade, { passive: true });
+  window.addEventListener("resize", () => {
+    syncSheetScrollFade();
+    if (state.lockedBox && state.arActive) {
+      const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
+      syncARLayer(node);
+    }
+  });
   manageOverlayFocus([
     { element: el.inspectorSheet, close: closeInspector },
     { element: el.agePopover, close: () => { el.agePopover.hidden = true; } },
@@ -1551,7 +1669,11 @@ async function init(): Promise<void> {
   ]);
   el.modeButtons.forEach(button => button.addEventListener('click', () => {
     learningMode = button.dataset.mode === 'kid' ? 'kid' : 'duo';
-    localStorage.setItem(MODE_STORAGE_KEY, learningMode);
+    try {
+      localStorage.setItem(MODE_STORAGE_KEY, learningMode);
+    } catch {
+      // Ignore private mode storage errors
+    }
     lessonReader.setMode(learningMode);
     applyAgeProfile(state.ageProfileIndex);
   }));
@@ -1563,7 +1685,14 @@ async function init(): Promise<void> {
   });
   el.hudAgePills.forEach((btn) => {
     btn.addEventListener("click", () => {
-      applyAgeProfile(Number(btn.dataset.ageIdx));
+      const nextIdx = Number(btn.dataset.ageIdx);
+      const nextProfile = AGE_PROFILES[Math.max(0, Math.min(AGE_PROFILES.length - 1, nextIdx))];
+      const openExp = state.inspecting ? selectedExperience() : undefined;
+      const openNode = openExp ? corpusNodesMap().get(openExp.mechanism_id) : undefined;
+      const keepOpen = Boolean(
+        openExp && openNode && isExperienceEligible(openExp, openNode, nextProfile.maxAge, state.corpus === "canon")
+      );
+      applyAgeProfile(nextIdx, keepOpen);
       el.agePopover.hidden = true;
     });
   });
@@ -1660,6 +1789,10 @@ async function init(): Promise<void> {
   });
 
   el.btnExpandSheet.addEventListener("click", () => {
+    if (state.arActive) {
+      toggleOnDemandAR(true);
+      return;
+    }
     const expanded = el.inspectorSheet.dataset.snap === "expanded";
     setSheetSnap(expanded ? "peek" : "expanded");
   });
@@ -1702,6 +1835,7 @@ async function init(): Promise<void> {
       setSheetSnap("peek");
     }
     syncARLayer(node);
+    requestAnimationFrame(syncSheetScrollFade);
   };
   el.btnFooterAr.addEventListener("click", () => toggleOnDemandAR(false));
   el.btnHideAr.addEventListener("click", () => toggleOnDemandAR(true));
@@ -1721,48 +1855,12 @@ async function init(): Promise<void> {
     if (!spoken.trim()) return;
 
     state.tourRunning = false;
-    setTourPlaying(false);
     setListenPlaying(true);
 
     const rate = state.tierIndex === 0 ? 0.9 : 0.98;
     narrator.speakSingle(spoken, {
       rate,
       onEnd: () => stopNarrationUI()
-    });
-  });
-
-  // Guided Pin Tour icon button
-  el.btnTourPins.addEventListener("click", () => {
-    if (state.tourRunning) {
-      stopNarrationUI();
-      return;
-    }
-    if (!state.selectedMechanismId) return;
-    const node = corpusNodesMap().get(state.selectedMechanismId);
-    if (!node || !node.ar_overlay || lessonCallouts(node).length === 0) return;
-
-    if (!narrator.localVoiceAvailable) { el.audioStatus.hidden = false; el.audioStatus.textContent = 'Installez une voix française locale pour écouter la visite.'; return; }
-    const intro = "";
-    const pinLabels = lessonCallouts(node).map((c) =>
-      resolveCalloutLabel(c, state.tierIndex)
-    );
-    const rate = state.tierIndex === 0 ? 0.9 : 0.98;
-
-    state.tourRunning = true;
-    setListenPlaying(false);
-    setTourPlaying(true);
-    el.audioStatus.hidden = false;
-
-    narrator.startGuidedTour(intro, pinLabels, rate, {
-      onIntroStart: () => {
-        el.audioStatus.textContent = "Intro…";
-      },
-      onPinStep: (pinIdx) => {
-        state.activePinIndex = pinIdx;
-        renderARPins(node);
-        el.audioStatus.textContent = `${pinIdx + 1} / ${pinLabels.length}`;
-      },
-      onComplete: () => stopNarrationUI()
     });
   });
 

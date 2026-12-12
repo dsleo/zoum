@@ -395,28 +395,43 @@ export function escapeHtml(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export function formatFrenchPunctuation(text: string): string {
+  return text.replace(/ ([?!:;»])/g, "\u00A0$1").replace(/(«) /g, "$1\u00A0");
 }
 
 export function formatScienceText(raw: string): string {
-  const tokenPattern = /\$\$([^$]+)\$\$|\$([^$]+)\$/g;
+  const formatPlain = (segment: string) =>
+    escapeHtml(formatFrenchPunctuation(segment.replaceAll("\\$", "$")));
+
+  // Match $$...$$ or $...$ while ignoring escaped \$ delimiters and empty/whitespace-only spans.
+  const tokenPattern = /(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$|(?<!\\)\$(?!\$)((?:\\\$|[^$])+?)(?<!\\)\$/g;
   let result = "";
   let lastIndex = 0;
+
   for (const match of raw.matchAll(tokenPattern)) {
     const start = match.index ?? 0;
-    result += escapeHtml(raw.slice(lastIndex, start));
     const displayExpr = match[1];
     const inlineExpr = match[2];
     const expr = (displayExpr ?? inlineExpr ?? "").trim();
+    if (!expr) continue;
+
+    result += formatPlain(raw.slice(lastIndex, start));
     result += katex.renderToString(expr, {
       displayMode: displayExpr !== undefined,
       throwOnError: false,
       strict: "ignore",
+      trust: false,
+      maxExpand: 200,
       output: "htmlAndMathml"
     });
     lastIndex = start + match[0].length;
   }
-  result += escapeHtml(raw.slice(lastIndex));
+
+  result += formatPlain(raw.slice(lastIndex));
   return result;
 }
 

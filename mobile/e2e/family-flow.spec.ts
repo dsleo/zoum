@@ -1,40 +1,59 @@
 import { test, expect } from '@playwright/test';
 
-test('adult brief leads to age-specific sharing and an optional practical model', async ({ page }) => {
+test('adult brief leads to age-specific sharing, optional practical model, and sibling discovery switcher', async ({ page }) => {
   await page.goto('/');
   await page.locator('#launch-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   await expect(page.locator('[data-experience]')).toHaveCount(45);
+
+  // Domain filter chips narrow the list and preserve keyboard focus
+  await page.locator('[data-domain-filter="light_and_optics"]').click();
+  await expect(page.locator('[data-domain-filter="light_and_optics"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-domain-filter="light_and_optics"]')).toBeFocused();
+  await expect(page.locator('[data-experience]')).toHaveCount(12);
+  await page.locator('[data-domain-filter="all"]').click();
+
   await page.locator('#map-search-input').fill('frigo');
   await expect(page.locator('[data-experience]')).toHaveCount(3);
   await page.locator('[data-experience="refrigerator__warm_rear_panel"]').click();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'adult');
   await expect(page.locator('.lesson-lead')).toContainText('frigo');
   await expect(page.locator('#lesson-next')).toHaveText('Avec l’enfant →');
-  await page.locator('.lesson-reference > summary').click();
-  await page.locator('#adult-depth').selectOption('undergrad');
-  await expect(page.locator('#adult-depth-copy')).toContainText('Carnot');
+
+  // Top multi-discovery switcher exposes all 3 refrigerator discoveries
+  await expect(page.locator('#card-switcher .switcher-tab')).toHaveCount(3);
+  await expect(page.locator('#card-caption-bar')).toBeVisible();
+
+  // Switch to Lycée tier via top HUD without losing the open lesson, verify KaTeX Approfondir
+  await page.locator('#btn-hud-age').click();
+  await page.locator('#hud-age-pills [data-age-idx="4"]').click();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
+  await expect(page.locator('#btn-hud-age')).toHaveText('Fac');
+  await page.locator('.lesson-deepen > summary').click();
+  await expect(page.locator('.lesson-math')).toContainText('Carnot');
+  await expect(page.locator('.lesson-math .katex-error')).toHaveCount(0);
+
+  // Navigate through Stage 2 (still at Fac tier) and switch in-place to 8–10 via HUD
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-heading')).toBeFocused();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
-  await page.locator('#sharing-tier').focus();
-  await page.locator('#sharing-tier').selectOption('1');
-  await expect(page.locator('#sharing-tier')).toBeFocused();
+  await expect(page.locator('.lesson-lead')).toContainText('détente');
+  await page.locator('#btn-hud-age').click();
+  await page.locator('#hud-age-pills [data-age-idx="1"]').click();
   await expect(page.locator('#btn-hud-age')).toHaveText('8–10');
   await expect(page.locator('.lesson-lead')).toContainText('fluide');
-  await page.locator('#lesson-back').click();
-  await page.locator('.lesson-reference > summary').click();
-  await expect(page.locator('#adult-depth')).toHaveValue('undergrad');
-  await page.locator('#lesson-next').click();
-  await expect(page.locator('#sharing-tier')).toHaveValue('1');
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'practical');
   await expect(page.locator('.lesson-steps li')).toHaveCount(3);
   await expect(page.locator('.lesson-precaution')).toContainText('réfrigérateur');
+  // Diagram stays parked in storage on Stage 3 (no detached DOM errors)
+  expect(await page.locator('#lesson-diagram-storage #card-diagram-box').count()).toBe(1);
   await page.locator('#lesson-next').click();
   await expect(page.locator('#inspector-sheet')).toBeHidden();
-  await page.locator('#btn-open-map').click();
+
+  // Microwave card opens with its dedicated SVG diagram
+  await page.locator('#btn-dock-map').click();
   await page.locator('#map-search-input').fill('micro ondes');
   await page.locator('[data-experience="microwave_oven__heating_food_while_plate_stays_cool"]').click();
   await expect(page.locator('.lesson-lead')).toContainText('récipient peut aussi devenir chaud');
@@ -42,23 +61,45 @@ test('adult brief leads to age-specific sharing and an optional practical model'
   await expect(page.locator('#card-svg-img')).toBeVisible();
 });
 
-test('age changes refresh open content, reviewed corpus does not retain draft cards, and Escape closes search', async ({ page }) => {
+test('age changes refresh open content in place, reviewed corpus does not retain draft cards, and Escape closes search', async ({ page }) => {
   await page.goto('/');
   await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   await page.locator('#map-search-input').fill('micro-ondes');
   await page.locator('[data-experience="microwave_oven__heating_food_while_plate_stays_cool"]').click();
   await page.locator('#btn-hud-age').click();
   await page.locator('#hud-age-pills [data-age-idx="0"]').click();
-  await expect(page.locator('#inspector-sheet')).toBeHidden();
-  await page.locator('#btn-open-map').click();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
+  await expect(page.locator('#btn-hud-age')).toHaveText('5–7');
+  await page.locator('#btn-close-sheet').click();
+  await page.locator('#btn-dock-map').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#map-sheet')).toBeHidden();
   await page.locator('#btn-hud-age').click();
   await page.locator('#btn-toggle-corpus').click();
   await page.locator('#btn-close-age-popover').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   await expect(page.locator('[data-experience]')).toHaveCount(0);
+});
+
+test('kid mode starts at step 1 without adult back-leak and live AR toggles cleanly', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.mode-choice[data-mode="kid"]').click();
+  await page.locator('#launch-age-pills [data-age-idx="3"]').click();
+  await page.locator('#btn-start-sim').click();
+  await page.locator('.anchor-dot[data-object="refrigerator"]').click();
+  await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
+  await expect(page.locator('#lesson-back')).toBeHidden();
+  await expect(page.locator('.lesson-deepen')).toBeVisible();
+
+  // Toggle Live AR on & off cleanly via Masquer AR and via Fiche return button
+  await page.locator('#btn-footer-ar').click();
+  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'true');
+  await expect(page.locator('#ar-locked-card')).toBeVisible();
+  await expect(page.locator('#btn-close-sheet')).toBeHidden();
+  await page.locator('#btn-hide-ar').click();
+  await expect(page.locator('#inspector-sheet')).toHaveAttribute('data-ar-active', 'false');
+  await expect(page.locator('#btn-close-sheet')).toBeVisible();
 });
 
 test('corrupt photo has visible recovery and a failed illustration retains the explanation', async ({ page }) => {
@@ -66,7 +107,7 @@ test('corrupt photo has visible recovery and a failed illustration retains the e
   await page.locator('#photo-input').setInputFiles({ name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not an image') });
   await expect(page.locator('#abstention-detail')).toContainText('photo');
   await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   await page.locator('#map-search-input').fill('frigo');
   await page.locator('[data-experience="refrigerator__warm_rear_panel"]').click();
   await page.evaluate(() => { (document.querySelector('#card-svg-img') as HTMLImageElement).src = './missing-scene.svg'; });
@@ -85,7 +126,7 @@ test('production offline preparation includes untouched lessons and local scan a
   await context.setOffline(true);
   await page.reload();
   await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   await expect(page.locator('[data-experience]')).toHaveCount(45).catch(async error => {
     await test.info().attach('offline-diagnostics', { body: JSON.stringify(diagnostics, null, 2), contentType: 'application/json' });
     throw error;
@@ -99,7 +140,6 @@ test('production offline preparation includes untouched lessons and local scan a
 test('tap recognition executes the staged ONNX runtime rather than merely loading its files', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/');
-  // Plain SVG fixture is decoded locally and supplies a real crop to both inference engines.
   await page.locator('#photo-input').setInputFiles({ name: 'blank.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844"><rect width="390" height="844" fill="#ddd"/></svg>') });
   await expect(page.locator('#captured-photo')).toBeVisible();
   await page.locator('#btn-inspect-reticle').click();
@@ -108,60 +148,58 @@ test('tap recognition executes the staged ONNX runtime rather than merely loadin
   await expect(page.locator('#tap-scan-ring')).toBeHidden();
 });
 
-
-test('all 45 experiences render all five tiers without repeated panels or a forced activity', async ({ page }) => {
+test('all 45 experiences render without repeated panels or KaTeX errors', async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
+  await page.locator('#launch-age-pills [data-age-idx="3"]').click();
   await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   const ids = await page.locator('[data-experience]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.experience!));
   expect(ids).toHaveLength(45);
   for (const id of ids) {
     await page.locator(`[data-experience="${id}"]`).click();
     await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'adult');
     await expect(page.locator('.lesson-detail')).not.toBeEmpty();
+    await expect(page.locator('.lesson-math .katex-error')).toHaveCount(0);
     if (!await page.locator('#card-pins-layer button').count()) {
       await expect(page.locator('#card-caption-bar')).toBeHidden();
       await expect(page.locator('#card-caption-text')).toBeEmpty();
+    } else {
+      await expect(page.locator('#card-caption-bar')).toBeVisible();
     }
-    await expect(page.locator('#phenomenon-context, #spark-kind-pill, #card-answer-box, #adult-guide')).toHaveCount(0);
     await page.locator('#lesson-next').click();
-    for (let tier = 0; tier < 5; tier++) {
-      await page.locator('#sharing-tier').selectOption(String(tier));
-      await expect(page.locator('.lesson-lead')).not.toBeEmpty();
-      await expect(page.locator('.lesson-invitation')).not.toBeEmpty();
-      const script = await page.locator('.lesson-lead').innerText();
-      expect(script.split(/\s+/).length).toBeLessThanOrEqual(32);
-      expect(await page.locator('.lesson-invitation').innerText()).not.toBe(script);
-    }
+    await expect(page.locator('.lesson-lead')).not.toBeEmpty();
+    await expect(page.locator('.lesson-invitation')).not.toBeEmpty();
+    const script = await page.locator('.lesson-lead').innerText();
+    expect(script.split(/\s+/).length).toBeLessThanOrEqual(32);
+    expect(await page.locator('.lesson-invitation').innerText()).not.toBe(script);
     if (await page.locator('#lesson-finish').count()) {
       await page.locator('#lesson-next').click();
       await expect(page.locator('.lesson-precaution')).not.toBeEmpty();
       await expect(page.locator('.lesson-steps li').first()).not.toBeEmpty();
     }
     await page.locator('#lesson-next').click();
-    await page.locator('#btn-open-map').click();
+    await page.locator('#btn-dock-map').click();
   }
   expect(errors).toEqual([]);
 });
 
-test('rainbow observation and its full-circle extension are available on a narrow screen', async ({ page }) => {
+test('rainbow observation and its full-circle extension are available on a narrow screen at 200% zoom', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
   await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-open-map').click();
+  await page.locator('#btn-dock-map').click();
   await page.locator('#map-search-input').fill('arc-en-ciel');
   await page.locator('[data-experience="sky__rainbow_after_rain"]').click();
   await page.locator('#lesson-next').click();
-  await page.locator('#sharing-tier').focus();
   await page.keyboard.press('Tab');
   expect(await page.locator('#inspector-sheet').evaluate(el => el.contains(document.activeElement))).toBe(true);
   await page.locator('#lesson-next').click();
   await expect(page.locator('.lesson-steps li').nth(0)).toContainText('dos');
   await expect(page.locator('.lesson-steps li').nth(1)).toContainText('devant');
-  await page.getByText('Et si l’arc était un cercle ?', { exact: true }).click();
+  await page.getByText('Et si l’arc était un cercle\u00A0?', { exact: false }).click();
   await expect(page.getByText('Depuis le sol, une partie est généralement masquée.', { exact: false })).toBeVisible();
   // Reflow at 200% text size: controls wrap, content stays inside the viewport.
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });

@@ -53,17 +53,18 @@
           <!-- Active Pin Caption Pill (only shown when AR overlay is active on camera) -->
           <div class="ar-focus-caption" id="ar-focus-caption" hidden>
             <button type="button" class="caption-nav-btn" id="btn-pin-prev" aria-label="Point précédent">&lsaquo;</button>
-            <button type="button" class="caption-body-btn" id="btn-caption-speak">
+            <button type="button" class="caption-body-btn" id="btn-caption-speak" title="Écouter ce repère">
               <span class="caption-num" id="caption-num">1</span>
               <span class="caption-text" id="caption-text">Absorbe la chaleur à l'intérieur</span>
+              <svg class="caption-speak-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
             </button>
             <button type="button" class="caption-nav-btn" id="btn-pin-next" aria-label="Point suivant">&rsaquo;</button>
           </div>
 
           <!-- Clear floating dismiss pill when AR is active -->
           <div class="ar-controls-bar is-minimal" id="ar-controls-bar" hidden>
-            <button type="button" class="ar-icon-close" id="btn-hide-ar" aria-label="Masquer le schéma sur l’objet" title="Masquer le schéma">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <button type="button" class="ar-icon-close" id="btn-hide-ar" aria-label="Masquer AR" title="Masquer AR">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12"/>
               </svg>
               <span>Masquer AR</span>
@@ -220,7 +221,12 @@
             Accueil
           </button>
           <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Inspecter l'objet au centre">
-            <span></span>
+            <span>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
           </button>
           <button type="button" class="dock-btn" id="btn-dock-map">
             <span id="dock-map-label">Carte</span> (<span id="dock-node-count">19</span>)
@@ -254,9 +260,10 @@
                 </svg>
               </button>
               <button type="button" class="sheet-icon-btn" id="btn-expand-sheet" aria-label="Agrandir" title="Agrandir">
-                <svg class="chevron-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="chevron-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="18 15 12 9 6 15"/>
                 </svg>
+                <span class="ar-return-label">Fiche</span>
               </button>
               <button type="button" class="sheet-icon-btn" id="btn-close-sheet" aria-label="Fermer" title="Fermer">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -276,15 +283,13 @@
             <div class="card-diagram-head" id="card-diagram-head">
               <span class="card-diagram-label">Schéma explicatif</span>
               <div class="card-diagram-controls">
-                <button type="button" class="card-ar-cta" id="btn-footer-ar" aria-label="Afficher le schéma sur l’objet" hidden>
+                <button type="button" class="card-ar-cta" id="btn-footer-ar" aria-label="Sur l’objet" aria-pressed="false" hidden>
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
                     <circle cx="12" cy="12" r="3"/>
                   </svg>
                   <span id="btn-footer-ar-label">Sur l’objet</span>
                 </button>
-                <button type="button" class="lesson-text-button" id="btn-tour-pins" hidden>Écouter les repères</button>
-                <span class="card-diagram-status" id="card-diagram-status">Schéma (1–4)</span>
               </div>
             </div>
             <div class="card-svg-wrap">
@@ -295,9 +300,10 @@
 
             <div class="card-caption-bar" id="card-caption-bar">
               <button type="button" class="caption-nav-btn is-light" id="btn-card-pin-prev" aria-label="Point précédent">&lsaquo;</button>
-              <button type="button" class="caption-body-btn is-light" id="btn-card-caption-speak">
+              <button type="button" class="caption-body-btn is-light" id="btn-card-caption-speak" title="Écouter ce repère">
                 <span class="caption-num" id="card-caption-num">1</span>
                 <span class="caption-text" id="card-caption-text"></span>
+                <svg class="caption-speak-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
               </button>
               <button type="button" class="caption-nav-btn is-light" id="btn-card-pin-next" aria-label="Point suivant">&rsaquo;</button>
             </div>
@@ -310,7 +316,7 @@
         <header class="map-sheet-header">
           <div>
             <h2 id="map-sheet-title">Carte des mécanismes</h2>
-            <p id="map-sheet-subtitle">19 mécanismes · 43 états du quotidien</p>
+            <p id="map-sheet-subtitle" aria-live="polite">19 mécanismes · 43 états du quotidien</p>
           </div>
           <button type="button" class="sheet-action-btn" id="btn-close-map">Terminé</button>
         </header>

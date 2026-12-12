@@ -15,7 +15,7 @@ export function manageOverlayFocus(surfaces: Array<{ element: HTMLElement; close
     current = active;
     if (active) {
       saved.set(active, document.activeElement instanceof HTMLElement ? document.activeElement : null);
-      const target = active.querySelector<HTMLElement>('input[type="search"], button, summary');
+      const target = [...active.querySelectorAll<HTMLElement>('input[type="search"], button, summary, [tabindex="0"]')].find(visible);
       target?.focus({ preventScroll: true });
     }
   };
