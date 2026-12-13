@@ -104,8 +104,8 @@ mechanisms:
     explanations:
       age_5_7: Même si on ne voit pas l'air, il est fait de tout petits grains invisibles qui prennent
         de la place et poussent quand tu appuies sur un ballon.
-      age_8_10: L'air est un mélange de particules de gaz qui ont un poids et rebondissent sans arrêt,
-        en poussant vers l'extérieur dans les ballons et les pneus.
+      age_8_10: L'air est constitué de milliards de minuscules particules de gaz qui ont une masse et
+        rebondissent sans arrêt, en poussant vers l'extérieur dans les ballons et les pneus.
       age_11_13: 'L''air est composé surtout de molécules d''azote et d''oxygène qui filent à des centaines
         de mètres par seconde : leurs chocs contre les parois créent une pression mesurable.'
       high_school: La théorie cinétique des gaz relie la pression que l’on ressent aux chocs incessants
@@ -148,10 +148,10 @@ mechanisms:
       age_11_13: Comprimer un gaz exerce un travail mécanique sur ses molécules, ce qui augmente leur
         énergie cinétique moyenne (la température). À l'inverse, détendre rapidement un gaz le refroidit.
       high_school: 'Pourquoi comprimer un gaz le réchauffe-t-il tandis que le détendre le refroidit ?
-        Le premier principe de la thermodynamique relie la variation d’énergie interne $\Delta U$ à la
-        chaleur échangée $Q$ et au travail $W$ : $\Delta U = Q - W$. Lors d’une compression rapide (quasi
-        adiabatique, $Q \approx 0$), on fournit du travail au gaz ($W < 0$), ce qui augmente son énergie
-        interne et élève sa température $T$ ; lors d’une détente rapide ($W > 0$), le gaz cède du travail
+        Le premier principe de la thermodynamique relie la variation d’énergie interne $\Delta U$ au travail
+        $W$ et à la chaleur $Q$ reçus par le gaz : $\Delta U = W + Q$. Lors d’une compression rapide (quasi
+        adiabatique, $Q \approx 0$), on fournit du travail au gaz ($W > 0$), ce qui augmente son énergie
+        interne et élève sa température $T$ ; lors d’une détente rapide ($W < 0$), le gaz cède du travail
         et se refroidit.'
       undergrad: 'Lorsqu’un gaz parfait subit une compression ou une détente rapide sans échange thermique
         ni frottement (transformation isentropique), sa température $T$, son volume $V$ et sa pression
@@ -186,16 +186,16 @@ mechanisms:
         un obstacle qui la bloque, la réfléchit ou la dévie.
       age_11_13: Dans un milieu homogène d'indice optique constant, la lumière se propage selon des rayons
         rectilignes, ce qui explique les ombres nettes et les faisceaux visibles dans la poussière.
-      high_school: 'Pour prédire le trajet d’un rayon lumineux, l’optique s’appuie sur le principe de
-        Fermat : entre deux points, la lumière emprunte toujours le chemin qui minimise son temps de parcours.
-        Dans un milieu homogène où l’indice de réfraction $n$ est constant partout (donc la vitesse $v
-        = c/n$ aussi), le trajet le plus rapide est tout simplement la ligne droite, d’où les ombres nettes.'
+      high_school: 'Pour prédire le trajet d’un rayon lumineux dans un milieu homogène, l’optique s’appuie
+        sur le principe de Fermat : entre deux points, la lumière emprunte le chemin qui minimise son
+        temps de parcours. Comme l’indice de réfraction $n$ y est constant (donc la vitesse $v = c/n$
+        aussi), ce trajet est la ligne droite, d’où les ombres nettes.'
       undergrad: 'L’optique géométrique est la limite de l’optique ondulatoire lorsque la longueur d’onde
         $\lambda$ est très petite devant la taille $L$ des obstacles ($\lambda \ll L$). En introduisant
-        la surface d’onde $S(\mathbf{r})$, l’équation des ondes se réduit à l’équation eikonale $|\nabla
-        S|^2 = n(\mathbf{r})^2$, où $n(\mathbf{r})$ est l’indice optique local. La direction unitaire
-        $\mathbf{s}$ d’un rayon vérifie alors $d(n\,\mathbf{s})/ds = \nabla n$ : dès que le milieu est
-        homogène ($\nabla n = 0$), la trajectoire est rigoureusement rectiligne.'
+        la fonction eikonale $S(\mathbf{r})$ (dont les surfaces de niveau sont les surfaces d’onde), l’équation
+        des ondes se réduit à $|\nabla S|^2 = n(\mathbf{r})^2$, où $n(\mathbf{r})$ est l’indice optique
+        local. La direction unitaire $\mathbf{s}$ d’un rayon vérifie alors $d(n\,\mathbf{s})/ds = \nabla
+        n$ : dès que le milieu est homogène ($\nabla n = 0$), la trajectoire est rigoureusement rectiligne.'
     observables:
       flashlight::straight_beam_in_dust: Le faisceau d'une lampe de poche dessine un cône parfaitement
         droit dans l'air poussiéreux ou brumeux.
@@ -229,8 +229,9 @@ mechanisms:
         $\mathbf{E}(\mathbf{r}, t) = \mathbf{E}_0 e^{i(\mathbf{k}\cdot\mathbf{r} - \omega t)}$, où $\mathbf{E}_0$
         est l’amplitude du champ électrique, $\mathbf{k}$ le vecteur d’onde ($|\mathbf{k}| = 2\pi/\lambda$)
         et $\omega = 2\pi f$ la pulsation. Sur les micro-sillons périodiques d’un CD espacés d’un pas
-        $d$, chaque longueur d’onde est diffractée à un angle précis $\theta$ donné par la loi des réseaux
-        $d\sin\theta = m\lambda$ (ordre entier $m$), ce qui décompose la lumière blanche en arc-en-ciel.
+        $d$, chaque longueur d’onde est diffractée en incidence normale à un angle $\theta$ donné par
+        $d\sin\theta = m\lambda$ (et plus généralement $d(\sin\theta - \sin\theta_i) = m\lambda$ sous
+        incidence $\theta_i$), ce qui décompose la lumière blanche en arc-en-ciel.
     observables:
       compact_disc::rainbow_diffraction_sheen: Incliner un CD sous une lampe blanche fait apparaître de
         vives bandes arc-en-ciel.
@@ -258,11 +259,12 @@ mechanisms:
         pôles opposés s''attirent, les mêmes pôles se repoussent, et l''acier s''aimante à proximité.'
       age_11_13: Les champs magnétiques naissent des charges électriques en mouvement et de l'alignement
         des spins d'électrons dans les domaines ferromagnétiques.
-      high_school: Comment un aimant agit-il à distance sans toucher le métal ? Un champ magnétique $\mathbf{B}$
-        exerce sur toute charge $q$ en mouvement à la vitesse $\mathbf{v}$ la force de Lorentz $\mathbf{F}
-        = q\mathbf{v}\times\mathbf{B}$. Dans les matériaux ferromagnétiques comme le fer ou l’acier, les
-        moments magnétiques des électrons s’alignent en régions collectives (les domaines de Weiss) qui
-        s’orientent sous l’effet du champ extérieur et créent une attraction marquée.
+      high_school: 'Comment un aimant agit-il à distance sans toucher le métal ? Un champ magnétique $\mathbf{B}$
+        agit sur les charges en mouvement (force de Lorentz $\mathbf{F} = q\mathbf{v}\times\mathbf{B}$),
+        mais aussi sur le moment magnétique intrinsèque des électrons. Dans les matériaux ferromagnétiques
+        comme le fer ou l’acier, ces moments s’alignent par régions (domaines de Weiss) sous l’effet du
+        champ extérieur : le métal s’aimante et est fortement attiré vers les zones où le champ est plus
+        intense.'
       undergrad: 'Deux équations de Maxwell gouvernent la magnétostatique : $\nabla\cdot\mathbf{B} = 0$,
         qui exprime l’absence de monopôle magnétique (les lignes de champ forment toujours des boucles
         fermées), et $\nabla\times\mathbf{H} = \mathbf{J}_f$, qui relie le champ d’excitation $\mathbf{H}$
@@ -289,8 +291,8 @@ mechanisms:
     - Les ondes radio, le Wi-Fi, les micro-ondes et la lumière visible sont exactement la même famille
       d'ondes — non ionisantes et non radioactives — ne différant que par leur fréquence.
     explanations:
-      age_5_7: La lumière que tu vois est une onde électromagnétique. La radio et les micro-ondes sont
-        d'autres ondes de la même famille, invisibles pour nos yeux.
+      age_5_7: La lumière que tu vois est une sorte de vague invisible qui file très vite. La radio, le
+        Wi-Fi et les micro-ondes sont de la même famille, mais nos yeux ne les voient pas.
       age_8_10: 'Des champs électriques et magnétiques qui varient ensemble voyagent dans l''espace :
         les ondes longues portent la radio et le Wi-Fi, les plus courtes forment les micro-ondes et la
         lumière.'
@@ -318,7 +320,7 @@ mechanisms:
       kind: question
       hook: Pourquoi un carrelage paraît-il plus froid qu'un tapis alors qu'ils sont à la même température
         ?
-      answer: 'Parce que le carrelage conduit la chaleur beaucoup plus vite : il aspire rapidement la
+      answer: 'Parce que le carrelage conduit la chaleur beaucoup plus vite : il évacue rapidement la
         chaleur de ton pied, ce qui donne une sensation de froid.'
       curiosity: C'est le même effet qui chauffe le manche d'une cuillère en métal oubliée dans une soupe
         brûlante.
@@ -338,15 +340,16 @@ mechanisms:
       high_school: 'La conduction décrit le transfert de chaleur de proche en proche dans la matière,
         sans déplacement global du matériau. En régime stationnaire à travers une paroi d’épaisseur $L$
         et de surface $A$, le flux thermique suit la loi de Fourier : $P = k A \frac{\Delta T}{L}$, où
-        $\Delta T$ est l’écart de température et $k$ la conductivité thermique du matériau. Un métal à
-        fort $k$ (cuivre, acier) évacue vite la chaleur de la main et paraît froid, tandis que le bois
-        ou l’air (faible $k$) isolent.'
+        $\Delta T$ est l’écart de température et $k$ la conductivité thermique. Un matériau à forte conductivité
+        $k$ et forte capacité thermique (métal, carrelage) évacue vite la chaleur de la main et paraît
+        froid, tandis que le bois, la laine ou l’air (faible $k$) isolent.'
       undergrad: 'Localement, la loi de Fourier relie la densité de flux thermique $\mathbf{q}$ au gradient
         de température par $\mathbf{q} = -k\nabla T$. Combinée à la conservation de l’énergie, elle donne
         l’équation de diffusion de la chaleur $\partial T/\partial t = \alpha \nabla^2 T$, où $\alpha
         = k/(\rho c_p)$ est la diffusivité thermique (avec $\rho$ la masse volumique et $c_p$ la capacité
-        thermique massique). Dans les métaux, les électrons libres assurent l’essentiel du transport thermique,
-        comme le traduit la loi de Wiedemann-Franz : $k/\sigma = LT$.'
+        thermique massique). Dans les métaux, les électrons libres assurent l’essentiel du transport thermique
+        selon la loi de Wiedemann-Franz : $k/\sigma = LT$ (où $\sigma$ est la conductivité électrique
+        et $L$ le nombre de Lorenz).'
     observables:
       metal_spoon::warm_handle_in_hot_soup: Le manche sec d'une cuillère en métal posée dans une soupe
         fumante devient brûlant.
@@ -372,17 +375,17 @@ mechanisms:
       kind: question
       hook: Pourquoi les radiateurs sont-ils presque toujours posés en bas des murs et non au plafond
         ?
-      answer: 'Parce que l''air chauffé se dilate, devient plus léger et monte naturellement : en chauffant
-        par le bas, tout l''air de la pièce circule.'
+      answer: Quand l'air ou l'eau chauffe, il se dilate et devient moins dense à volume égal. Le fluide
+        plus froid et plus dense descend alors dessous et pousse le fluide chaud vers le haut.
       curiosity: C'est exactement la même poussée vers le haut qui fait décoller les montgolfières et
         tourbillonner l'eau dans une casserole.
     safety_rules:
     - Les panaches d'air brûlant et de vapeur au-dessus d'une casserole ou d'un radiateur peuvent brûler
       même à plusieurs centimètres au-dessus.
     common_myths:
-    - 'Dire que « la chaleur monte » est imprécis : la chaleur rayonne et conduit dans tous les sens ;
-      ce qui monte, c''est le fluide chaud, moins dense, poussé vers le haut par le fluide froid plus
-      lourd qui descend.'
+    - 'La chaleur ne « monte » pas d''elle-même : c''est la poussée d''Archimède qui soulève le fluide
+      chaud moins dense tandis que le fluide froid, plus dense, descend dessous. Dans l''espace sans gravité,
+      cette convection naturelle disparaît.'
     explanations:
       age_5_7: 'L''eau chaude et l''air chaud gonflent un peu et deviennent plus légers que l''eau ou
         l''air froid : ils flottent vers le haut pendant que le froid redescend.'
@@ -394,8 +397,9 @@ mechanisms:
       high_school: 'Lorsqu’un fluide (air ou eau) est chauffé par le bas, il se dilate et devient moins
         dense que le fluide plus frais qui l’entoure : sa variation de masse volumique vaut $\Delta \rho
         \approx -\rho\beta\Delta T$, où $\beta$ est le coefficient de dilatation thermique et $\Delta
-        T$ l’écart de température. La poussée d’Archimède lui imprime alors une accélération ascendante
-        $a_b = g\beta\Delta T$, amorçant des boucles de circulation appelées cellules de convection.'
+        T$ l’écart de température. Le bilan entre poussée d’Archimède et poids lui imprime alors (hors
+        frottements) une accélération ascendante $a_b \approx g\beta\Delta T$, amorçant des boucles de
+        circulation appelées cellules de convection.'
       undergrad: En mécanique des fluides, l’approximation de Boussinesq traite la masse volumique $\rho_0$
         comme constante partout sauf dans le terme de flottabilité $-\rho_0 \beta (T - T_0)\mathbf{g}$
         des équations de Navier-Stokes. Le passage de la conduction pure à la convection organisée dépend
@@ -441,13 +445,13 @@ mechanisms:
     common_myths:
     - 'La buée sur un verre glacé ne traverse pas le verre : c''est la vapeur d''eau invisible de la pièce
       qui se condense sur la paroi froide.'
-    - 'Mettre le feu à fond sous de l''eau qui bout ne la fait pas dépasser 100 C au niveau de la mer
-      : l''énergie supplémentaire transforme juste l''eau en vapeur plus vite.'
+    - 'Mettre le feu à fond sous de l''eau qui bout ne la fait pas dépasser 100 °C à pression atmosphérique
+      normale : toute l''énergie supplémentaire sert à la transformer plus vite en vapeur.'
     explanations:
       age_5_7: 'Transformer l''eau en vapeur invisible demande beaucoup de chaleur : c''est pour ça que
         tu as froid en sortant de la piscine quand l''eau sèche sur ta peau.'
-      age_8_10: Libérer les particules d'eau en gaz absorbe une chaleur cachée sans changer la température
-        ; quand la vapeur redevient gouttelettes, elle rend toute cette chaleur.
+      age_8_10: 'Pour faire fondre la glace ou évaporer l''eau, il faut beaucoup d''énergie cachée : la
+        température reste bloquée à 0 °C ou 100 °C tant que tout n''a pas changé d''état.'
       age_11_13: Pendant la fusion ou la vaporisation, l'énergie sert à rompre les liaisons entre molécules
         au lieu d'augmenter la température, qui reste donc bloquée sur un palier.
       high_school: 'Faire fondre de la glace ou évaporer de l’eau demande beaucoup d’énergie, même sans
@@ -456,15 +460,15 @@ mechanisms:
         Celle de vaporisation de l’eau est immense ($L_v \approx 2,26\,\text{MJ/kg}$), ce qui explique
         pourquoi l’eau qui s’évapore sur la peau rafraîchit si fortement.'
       undergrad: 'En thermodynamique, les transitions liquide-vapeur ou solide-liquide sont des transitions
-        du premier ordre caractérisées par une discontinuité d’entropie molaire $\Delta s = L/T$ et de
-        volume molaire $\Delta v$. La pente de la courbe d’équilibre entre deux phases dans le diagramme
+        du premier ordre caractérisées par une discontinuité d’entropie massique $\Delta s = L/T$ et de
+        volume massique $\Delta v$. La pente de la courbe d’équilibre entre deux phases dans le diagramme
         pression-température $(P, T)$ est fixée par la relation de Clausius-Clapeyron : $dP/dT = L / (T\Delta
         v)$, qui explique par exemple pourquoi l’eau bout en dessous de $100\,^\circ\text{C}$ en montagne.'
     observables:
       glass_of_water::condensation_droplets: Des perles d'eau apparaissent à l'extérieur d'un verre glacé
         par temps humide.
-      pot_of_water::rolling_boil: De grosses bulles de vapeur traversent l'eau bouillante tandis que le
-        thermomètre reste figé vers 100 C.
+      pot_of_water::rolling_boil: L'eau en ébullition reste à 100 °C pendant que la chaleur supplémentaire
+        accélère la vaporisation.
       wet_skin::chilly_in_breeze: La peau mouillée paraît vite glacée dès qu'une brise accélère l'évaporation.
       tea_kettle::white_mist_above_spout: Un espace transparent de vapeur pure sort du bec puis se condense
         en nuage blanc de micro-gouttelettes.
@@ -479,7 +483,7 @@ mechanisms:
         age_5_7: La vapeur refroidit en nuage blanc
         age_8_10: Des gouttelettes se forment et chauffent l'air
         age_11_13: La condensation libère la chaleur latente
-        high_school: Libère $Q = -mL_v$ dans l'air frais
+        high_school: Cède $mL_v$ à l'air frais
         undergrad: Nucléation sursaturée et rejet thermique
   vapor_compression_cycle:
     title: Cycle à compression de vapeur
@@ -504,9 +508,8 @@ mechanisms:
         la pièce. L'électricité permet ce transport.
       age_8_10: Un liquide spécial s'évapore à l'intérieur pour absorber la chaleur, puis est comprimé
         à l'arrière pour redevenir liquide et rejeter cette chaleur dans la cuisine.
-      age_11_13: Un compresseur élève la pression et la température du fluide frigorigène pour qu'il se
-        condense dehors en cédant sa chaleur latente ; un détendeur chute la pression pour qu'il s'évapore
-        dedans en absorbant la chaleur.
+      age_11_13: Un fluide frigorigène est comprimé pour devenir chaud et céder sa chaleur dehors, puis
+        un détendeur fait chuter sa pression pour qu'il s'évapore dedans en absorbant la chaleur.
       high_school: 'Spontanément, la chaleur va toujours du chaud vers le froid : d’après le second principe
         de la thermodynamique, pomper de la chaleur $Q_C$ depuis l’intérieur froid d’un frigo vers la
         pièce chaude exige un travail électrique $W$. Par conservation de l’énergie, la grille arrière
@@ -568,8 +571,8 @@ mechanisms:
     - 'Un prisme en verre n''« ajoute » pas de couleurs à la lumière blanche : celle-ci contient déjà
       toutes les longueurs d''onde, que le verre dévie simplement selon des angles légèrement différents.'
     explanations:
-      age_5_7: 'La lumière ralentit quand elle entre dans l''eau ou le verre, ce qui la fait tourner :
-        une paille semble cassée et le soleil s''étale en arc-en-ciel.'
+      age_5_7: 'La lumière ralentit quand elle entre dans l''eau ou le verre, ce qui la fait changer de
+        direction : une paille semble cassée et la lumière du Soleil s''étale en arc-en-ciel.'
       age_8_10: En passant de biais de l'air à l'eau ou au verre, la lumière change de vitesse et dévie.
         Le bleu ralentit et tourne un peu plus que le rouge, ouvrant un arc-en-ciel.
       age_11_13: La réfraction vient du ralentissement de la lumière dans l'eau ($n \approx 1,33$) ou
@@ -605,7 +608,7 @@ mechanisms:
         undergrad: Onde plane polychromatique ($k_0$)
       dispersed_spectrum:
         age_5_7: Le bleu tourne plus que le rouge !
-        age_8_10: Les couleurs s'éventent en arc-en-ciel
+        age_8_10: Les couleurs s'étalent en éventail
         age_11_13: Les courtes longueurs d'onde dévient plus
         high_school: 'Dispersion : $n(\lambda_{\text{violet}}) > n(\lambda_{\text{rouge}})$'
         undergrad: Dispersion angulaire $d\theta / d\lambda$
@@ -628,11 +631,11 @@ mechanisms:
       de violet que de bleu et nos yeux y sont beaucoup moins sensibles.
     explanations:
       age_5_7: Les minuscules grains d'air font rebondir les petites vagues bleues du Soleil dans tout
-        le ciel ; le soir, le trajet dans l'air est si long que le bleu s'est déjà dispersé, laissant
-        l'orange et le rouge.
+        le ciel ; le soir, le trajet dans l'air est si long que le bleu a déjà rebondi partout en chemin,
+        laissant l'orange et le rouge.
       age_8_10: Les molécules d'air sont bien plus petites que les ondes lumineuses et diffusent fortement
-        le bleu. En journée on voit ce bleu diffusé ; au coucher du Soleil, seul le rouge traverse tout
-        l'horizon.
+        le bleu. En journée on voit ce bleu diffusé ; au coucher du Soleil, seuls l'orange et le rouge
+        traversent toute cette épaisseur d'air jusqu'à nos yeux.
       age_11_13: 'Lorsque la lumière rencontre les molécules d''azote et d''oxygène ($d \ll \lambda$),
         les courtes longueurs d''onde sont beaucoup plus diffusées que les grandes : ciel bleu au zénith,
         coucher rouge à l''horizon.'
@@ -662,7 +665,7 @@ mechanisms:
         age_5_7: Le rouge passe tout droit
         age_8_10: Les grandes ondes rouges atteignent l'horizon
         age_11_13: Le rouge survit au long trajet dans l'air
-        high_school: Bleu appauvri -> rouge transmis
+        high_school: Faisceau appauvri en bleu → rouge transmis
         undergrad: Épaisseur optique $\tau(\lambda) \propto \lambda^{-4}$
   thin_film_interference:
     title: Interférences sur lames minces
@@ -680,8 +683,9 @@ mechanisms:
     explanations:
       age_5_7: 'La lumière rebondit sur le devant et sur le dos d''une peau de savon très fine : quand
         les deux vagues s''accordent, une jolie couleur brille et change quand la bulle tourne.'
-      age_8_10: 'Une bulle de savon n''a que quelques ondes lumineuses d''épaisseur. Les reflets de ses
-        deux faces se superposent : certaines couleurs se renforcent, d''autres s''effacent.'
+      age_8_10: L'épaisseur d'une bulle de savon ne mesure que quelques longueurs d'onde lumineuses. Les
+        reflets des deux faces se renforcent pour certaines couleurs et s'annulent pour d'autres selon
+        l'épaisseur locale.
       age_11_13: 'Les rayons réfléchis sur la face avant et la face arrière d''un film nanométrique parcourent
         des chemins légèrement différents : en phase ils s''additionnent (couleur vive), en opposition
         ils s''annulent.'
@@ -718,10 +722,9 @@ mechanisms:
     title: Chauffage diélectrique (four à micro-ondes)
     card:
       kind: fact
-      hook: Le four envoie des ondes invisibles. Les aliments absorbent une partie de leur énergie et
-        se réchauffent. Le récipient peut aussi devenir chaud.
-      answer: Les aliments absorbent une partie de l'énergie des micro-ondes. Le récipient peut aussi
-        chauffer ; sa température ne se déduit pas de l'image.
+      hook: Comment un four à micro-ondes chauffe-t-il un plat sans flamme ni résistance rougeoyante ?
+      answer: Des ondes invisibles agitent les molécules d'eau des aliments et leur cèdent de l'énergie,
+        transformée en chaleur. Le récipient peut aussi chauffer par contact ou absorption.
       curiosity: La grille métallique de la porte bloque les ondes de 12 cm mais laisse passer la lumière
         visible, 200 000 fois plus petite.
     safety_rules:
@@ -754,14 +757,15 @@ mechanisms:
         en chaleur (perte diélectrique). Contrairement au mythe, $2,45\,\text{GHz}$ n’est pas une fréquence
         de résonance de l’eau, mais une bande radio libre ISM choisie pour pénétrer de $1$ à $3\,\text{cm}$
         dans les aliments.
-      undergrad: Dans un milieu diélectrique à pertes, la permittivité complexe s’écrit $\varepsilon =
-        \varepsilon' - i\varepsilon''$, où la partie imaginaire $\varepsilon''(f)$ mesure la dissipation
-        d’énergie. La puissance volumique convertie en chaleur vaut $P_v = \pi f \varepsilon_0 \varepsilon''(f)
-        |\mathbf{E}|^2 = \frac{1}{2}\omega\varepsilon_0\varepsilon''|\mathbf{E}_0|^2$ (avec $\varepsilon_0$
-        la permittivité du vide et $\omega = 2\pi f$). Pour l’eau liquide à $20\,^\circ\text{C}$, $\varepsilon''(f)$
-        suit une relaxation de Debye sur-amortie centrée vers $18\text{–}20\,\text{GHz}$ ; quant à la
-        grille métallique de la porte, ses trous de diamètre $d \ll \lambda \approx 12,2\,\text{cm}$ forment
-        une cage de Faraday qui confine les ondes.
+      undergrad: Dans un milieu diélectrique à pertes, la permittivité relative complexe s’écrit $\varepsilon_r
+        = \varepsilon_r' - i\varepsilon_r''$, où la partie imaginaire $\varepsilon_r''(f)$ mesure la dissipation
+        d’énergie. La puissance volumique convertie en chaleur vaut $P_v = \pi f \varepsilon_0 \varepsilon_r''(f)
+        |\mathbf{E}_0|^2 = \frac{1}{2}\omega\varepsilon_0\varepsilon_r''|\mathbf{E}_0|^2$ (où $|\mathbf{E}_0|$
+        est l’amplitude crête du champ électrique, $\varepsilon_0$ la permittivité du vide et $\omega
+        = 2\pi f$). Pour l’eau liquide à $20\,^\circ\text{C}$, $\varepsilon_r''(f)$ suit une relaxation
+        de Debye sur-amortie centrée vers $18\text{–}20\,\text{GHz}$ ; quant à la grille métallique de
+        la porte, ses trous de diamètre $d \ll \lambda \approx 12,2\,\text{cm}$ forment une cage de Faraday
+        qui confine les ondes.
     observables:
       microwave_oven::heating_food_while_plate_stays_cool: Un micro-ondes sert d'exemple pour comprendre
         l'absorption d'énergie. Reconnaître le four ne renseigne ni sur son fonctionnement actuel ni sur
@@ -775,10 +779,10 @@ mechanisms:
         undergrad: Magnétron à cavités ($f = 2,45\,\text{GHz}$ ISM)
       polar_water:
         age_5_7: L'eau tourne et chauffe
-        age_8_10: Les molécules d'eau pivotent et frottent
+        age_8_10: Les molécules d'eau pivotent et s'entrechoquent
         age_11_13: Torsion des dipôles (pas de résonance !)
         high_school: Couple $\boldsymbol{\tau} = \mathbf{p}\times\mathbf{E}$ chauffe l'eau
-        undergrad: Perte de Debye $P_v = \pi f \varepsilon_0 \varepsilon'' |E|^2$
+        undergrad: $P_v = \pi f \varepsilon_0 \varepsilon_r'' |\mathbf{E}_0|^2$
       faraday_mesh:
         age_5_7: Grille métal garde les ondes dedans
         age_8_10: Les trous bloquent les ondes, laissent la lumière
@@ -831,8 +835,8 @@ mechanisms:
     callouts:
       primary_coil:
         age_5_7: Bobine cachée qui inverse son aimant
-        age_8_10: Bobine de cuivre -> champ magnétique variable
-        age_11_13: Bobine AC créant un champ B oscillant
+        age_8_10: Bobine sous la vitre → champ variable
+        age_11_13: Bobine en courant alternatif créant un champ $\mathbf{B}$ oscillant
         high_school: Bobine haute fréquence ($20\text{–}50\,\text{kHz}$)
         undergrad: Enroulement primaire pilotant $\partial\mathbf{B}/\partial t$
       eddy_currents:
@@ -847,15 +851,14 @@ mechanisms:
       kind: question
       hook: Quand tu bois avec une paille, est-ce vraiment ta bouche qui « tire » le liquide vers le haut
         ?
-      answer: Non ! En aspirant, tu réduis la pression dans la paille, et c'est le poids de toute l'atmosphère
-        extérieure qui pousse la boisson vers le haut.
+      answer: Aspirer ne fait que retirer l'air d'un côté. C'est la pression de l'air extérieur (due au
+        poids de l'atmosphère) qui pousse la boisson dans la paille et plaque la ventouse !
       curiosity: Même avec une pompe parfaite, impossible de faire monter de l'eau dans une paille de
         plus de 10 mètres de haut !
     safety_rules: []
     common_myths:
-    - 'Une paille ou une ventouse ne « tire » pas par une force d''aspiration magique : en diminuant la
-      pression à l''intérieur, c''est le poids énorme de l''air extérieur qui pousse la boisson vers le
-      haut ou plaque la ventouse sur la vitre.'
+    - 'Le vide n''« aspire » rien : il ne peut exercer aucune force de traction. C''est toujours la pression
+      de l''air extérieur (due au poids de l''atmosphère) qui pousse vers la zone de basse pression.'
     explanations:
       age_5_7: 'Un immense océan d''air au-dessus de nos têtes appuie sur tout : quand tu aspires dans
         une paille, c''est l''air de dehors qui pousse la boisson jusque dans ta bouche !'
@@ -865,10 +868,11 @@ mechanisms:
         dans toutes les directions. Créer une zone de basse pression déclenche une poussée depuis la haute
         pression.
       high_school: 'L’air au-dessus de nous pèse de tout son poids : au niveau de la mer, la pression
-        atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$ (environ $10\,\text{tonnes}$ par mètre carré).
-        Elle suffit à équilibrer une colonne d’eau haute de $h = P_0 / (\rho g) \approx 10,3\,\text{m}$
-        (limite absolue d’une paille !). De même, une ventouse d’aire $A$ vidée partiellement à une pression
-        interne $P_{\text{in}}$ est plaquée par l’air extérieur avec une force nette $F = (P_0 - P_{\text{in}})A$.'
+        atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$ (l’équivalent du poids d’environ $10\,\text{tonnes}$
+        sur chaque mètre carré). Elle suffit à équilibrer une colonne d’eau haute de $h = P_0 / (\rho
+        g) \approx 10,3\,\text{m}$ (limite absolue d’une paille !). De même, une ventouse d’aire $A$ vidée
+        partiellement à une pression interne $P_{\text{in}}$ est plaquée par l’air extérieur avec une
+        force nette $F = (P_0 - P_{\text{in}})A$.'
       undergrad: 'Dans une colonne d’air au repos, le bilan des forces de pression et de gravité conduit
         à l’équation de l’équilibre hydrostatique : $dP/dz = -\rho(z)g$, où $z$ est l’altitude, $\rho(z)$
         la masse volumique locale et $g$ la pesanteur. Pour un gaz parfait isotherme de masse moléculaire
@@ -893,7 +897,7 @@ mechanisms:
         undergrad: Hydrostatique $P_0 = \int_0^\infty \rho g\,dz$
       low_pressure_zone:
         age_5_7: Moins d'air qui pousse dedans
-        age_8_10: Pression plus basse -> la boisson monte
+        age_8_10: Air chassé dessous → pression plus basse
         age_11_13: Dépression ($P_{\text{in}} < P_0$)
         high_school: Poussée nette $\Delta P = P_0 - P_{\text{in}}$
         undergrad: Hauteur max $h_{\max} = P_0 / (\rho g) \approx 10,3\,\text{m}$
@@ -908,8 +912,8 @@ mechanisms:
       curiosity: Un sèche-cheveux utilise exactement le même fil résistant, combiné à un ventilateur pour
         souffler l'air chauffé.
     safety_rules:
-    - 'Ne glisse jamais de fourchette, de couteau ni les doigts dans un grille-pain : les fils rougeoyants
-      sont sous tension secteur et atteignent ~600–800 C.'
+    - 'Les fils chauffants dépassent 600 à 800 °C et sont sous tension secteur : n''insère jamais de couteau
+      ni d''objet métallique dans un grille-pain.'
     - Tiens toujours les sèche-cheveux loin des éviers, baignoires et de l'eau (danger d'électrocution).
     common_myths:
     - 'Un grille-pain ne dore pas le pain avec de l''air chaud comme un sèche-cheveux : les fils rouges
@@ -922,8 +926,8 @@ mechanisms:
       age_11_13: Quand le courant traverse un fil de Nichrome très résistant, les électrons percutent
         les atomes du métal (effet Joule), chauffant le fil jusqu'à émettre du rouge visible et de l'infrarouge.
       high_school: 'Lorsqu’un courant électrique $I$ traverse un fil résistant de résistance $R$ (sous
-        une tension $V$), les chocs des électrons avec les atomes dissipent une puissance thermique par
-        effet Joule : $P = I^2 R = V^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament
+        une tension $U$), les chocs des électrons avec les atomes dissipent une puissance thermique par
+        effet Joule : $P = I^2 R = U^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament
         du grille-pain rayonne une puissance électromagnétique qui croît très vite avec la température
         selon la loi de Stefan-Boltzmann ($P_{\text{rad}} = \epsilon \sigma A T^4$, où $\epsilon$ est
         l’émissivité, $\sigma$ la constante de Stefan et $A$ la surface), dorant le pain à distance.'
@@ -982,9 +986,10 @@ mechanisms:
       undergrad: 'Dans un écran LCD, chaque pixel contient des cristaux liquides nématiques torsadés placés
         entre deux polariseurs croisés. Ces molécules allongées présentent une biréfringence commandée
         électriquement ($\Delta n = n_e - n_o$, différence entre indices extraordinaire et ordinaire)
-        : sans tension, leur hélice fait tourner la polarisation de $90^\circ$ pour laisser passer la
-        lumière ; sous tension, elles s’alignent avec le champ et n’agissent plus. Le calcul matriciel
-        par vecteur de Jones donne alors la transmission $I/I_0 = \cos^2\theta$.'
+        : sans tension, l’hélice guide la polarisation et la fait pivoter de $90^\circ$ (régime de Mauguin)
+        pour traverser l’analyseur ; sous tension, les molécules s’alignent avec le champ et l’analyseur
+        croisé bloque la lumière. Le formalisme de Jones permet de calculer la transmission résultante
+        ($I/I_0 = \cos^2\theta$ pour un analyseur incliné de $\theta$).'
     observables:
       tv_screen::darkening_through_polarized_glasses: Un téléviseur ou moniteur lumineux devient totalement
         noir vu à travers des lunettes polarisées tournées à 90 degrés.
@@ -998,7 +1003,7 @@ mechanisms:
         high_school: Polarisation linéaire selon $\hat{e}_1$
         undergrad: Polariseur arrière ($\mathbf{E} \parallel \hat{x}$)
       liquid_crystal:
-        age_5_7: Un petit twist électrique tourne la vague
+        age_5_7: Un petit signal électrique fait pivoter la lumière
         age_8_10: Les cristaux liquides tordent la lumière
         age_11_13: Cellule à cristaux liquides commandée
         high_school: Fait pivoter l'angle de polarisation $\theta$
@@ -1049,15 +1054,15 @@ mechanisms:
         tonnes dans les airs.
     callouts:
       low_pressure_top:
-        age_5_7: L'air rapide en haut pousse moins
+        age_5_7: Au-dessus, l'air appuie moins fort
         age_8_10: Air plus rapide = pression plus basse dessus
         age_11_13: Écoulement accéléré, dépression sur l'extrados
         high_school: Dépression au-dessus ($P_{\text{haut}} < P_{\text{bas}}$)
         undergrad: Circulation liée $\Gamma$ accélère l'extrados
       downwash:
-        age_5_7: L'aile pousse l'air en bas -> l'air la soulève !
+        age_5_7: L'aile pousse l'air en bas → l'air la soulève !
         age_8_10: L'air dévié vers le bas crée la portance
-        age_11_13: Déviation de quantité de mouvement (downwash)
+        age_11_13: Déviation de l'air vers le bas (quantité de mouvement)
         high_school: Portance $L = \frac{1}{2}\rho v^2 A C_L$
         undergrad: Kutta-Joukowski $L' = \rho v_\infty \Gamma$
 object_aliases:
