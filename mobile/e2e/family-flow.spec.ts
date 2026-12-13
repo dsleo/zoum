@@ -2,14 +2,21 @@ import { test, expect } from '@playwright/test';
 
 test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and preserves Atlas back-stack', async ({ page }) => {
   await page.goto('/');
+  // Clean Home copy & CTAs: "Explore le monde", just "Atlas", zero "Photo" CTA
+  await expect(page.locator('#btn-start-camera-label')).toHaveText('Explore le monde');
+  await expect(page.locator('#btn-home-atlas')).toContainText('Atlas');
+  await expect(page.locator('#btn-home-atlas')).not.toContainText('37');
+  await expect(page.locator('[data-photo-picker]')).toHaveCount(0);
+
   // Set age 5–7 from Home unified Profile sheet, then open Atlas directly from Home
   await page.locator('#btn-home-profile').click();
   await page.locator('#settings-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
-  // Pure Carousel Atlas: 4 domain maps on top, external pager below, zero list toggle / domain pills / card subtitles
+  // Pure Carousel Atlas: 4 domain maps on top, external pager below, veiled objects waiting to be unlocked
   await expect(page.locator('#atlas-carousel .atlas-island-slide')).toHaveCount(4);
   await expect(page.locator('[data-atlas-object]')).toHaveCount(37);
+  await expect(page.locator('[data-atlas-object="refrigerator"]')).toHaveAttribute('data-unlocked', 'false');
   await expect(page.locator('.atlas-island-sub')).toHaveCount(0);
   await expect(page.locator('#atlas-view-toggle')).toHaveCount(0);
   await expect(page.locator('#map-domain-filters')).toHaveCount(0);
@@ -20,6 +27,11 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
     pagerTop: document.getElementById('atlas-pager')!.getBoundingClientRect().top,
   }));
   expect(atlasOrder.mapTop).toBeLessThan(atlasOrder.pagerTop);
+  // Tapping an undiscovered object opens the Exploration Mission modal with Escape/Peek paths
+  await page.locator('[data-atlas-object="refrigerator"]').click();
+  await expect(page.locator('#atlas-mission-modal')).toBeVisible();
+  await page.locator('#btn-close-mission-modal').click();
+  await expect(page.locator('#atlas-mission-modal')).toBeHidden();
   // External carousel arrows navigate between domain maps cleanly
   await page.locator('#btn-atlas-next').click();
   await expect(page.locator('.atlas-pager-dot[data-domain="light_and_optics"]')).toHaveAttribute('aria-pressed', 'true');
@@ -330,6 +342,9 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
 
   for (const objId of objIds) {
     await page.locator(`[data-atlas-object="${objId}"]`).click();
+    if (await page.locator('#atlas-mission-modal').isVisible()) {
+      await page.locator('#btn-mission-peek').click();
+    }
     if (await page.locator('#discovery-modal').isVisible()) {
       const optCount = await page.locator('#discovery-modal .discovery-option').count();
       for (let i = 0; i < optCount; i++) {
@@ -346,6 +361,7 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
   }
   expect(visited).toBe(45);
   expect(practicalCount).toBe(7);
+  await expect(page.locator('#map-sheet-subtitle')).toContainText('37 / 37 débloqués');
   expect(errors).toEqual([]);
 });
 
@@ -398,8 +414,9 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   await expect(page.locator('#launch-card')).toBeHidden();
   await expect(page.locator('#camera-video')).toBeVisible();
   await expect(page.locator('#bottom-dock')).toBeVisible();
-  // Bottom-left Photo CTA is hidden inside Live Camera (separate path!)
-  await expect(page.locator('#btn-dock-photo')).toBeHidden();
+  // Bottom-left Photo CTA removed completely; Atlas button says just "Atlas"
+  await expect(page.locator('#btn-dock-photo')).toHaveCount(0);
+  await expect(page.locator('#btn-dock-map')).toHaveText('Atlas');
 
   const videoState = await page.locator('#camera-video').evaluate((video: HTMLVideoElement) => {
     const stream = video.srcObject as MediaStream | null;

@@ -9,6 +9,7 @@ export interface AtlasObjectCluster {
   experiences: Experience[];
   thumb: string | null;
   hasActivity: boolean;
+  unlocked: boolean;
   mechanismIds: Set<string>;
 }
 
@@ -74,6 +75,7 @@ export function renderAtlasGraphMap(
     objectLabel: (id: string) => string;
     learningMode: "duo" | "kid";
     activeDomain?: string;
+    isObjectDiscovered: (objectId: string) => boolean;
     onSelectObject: (cluster: AtlasObjectCluster) => void;
     onActiveDomainChange?: (domain: string) => void;
   }
@@ -91,6 +93,7 @@ export function renderAtlasGraphMap(
         experiences: [],
         thumb: exp.visual?.asset ? `./${exp.visual.asset}` : null,
         hasActivity: false,
+        unlocked: options.isObjectDiscovered(exp.object),
         mechanismIds: new Set<string>()
       };
       byObject.set(exp.object, cluster);
@@ -212,21 +215,25 @@ export function renderAtlasGraphMap(
       );
     }
 
+    const unlockedInIsland = clusters.filter((c) => c.unlocked).length;
     const nodesHtml = positioned
       .map((p) => {
         const leftPct = ((p.cx / STAGE_W) * 100).toFixed(2);
         const topPct = ((p.cy / stageH) * 100).toFixed(2);
         const count = p.cluster.experiences.length;
         const labelShort = shortMapLabel(p.cluster.label);
-        const ariaLabel =
-          count > 1
+        const unlocked = p.cluster.unlocked;
+        const ariaLabel = unlocked
+          ? count > 1
             ? `${p.cluster.label} (${count} découvertes)`
-            : `${p.cluster.label} : ${p.cluster.experiences[0].title}`;
-        return `<button type="button" class="atlas-node${p.isHub ? " is-hub" : ""}" data-atlas-object="${escapeHtml(p.cluster.objectId)}" style="left:${leftPct}%;top:${topPct}%" aria-label="${escapeHtml(ariaLabel)}">
+            : `${p.cluster.label} : ${p.cluster.experiences[0].title}`
+          : `${p.cluster.label} — à débloquer en explorant`;
+        return `<button type="button" class="atlas-node${p.isHub ? " is-hub" : ""}${unlocked ? " is-unlocked" : " is-locked"}" data-atlas-object="${escapeHtml(p.cluster.objectId)}" data-unlocked="${unlocked ? "true" : "false"}" style="left:${leftPct}%;top:${topPct}%" aria-label="${escapeHtml(ariaLabel)}">
           <span class="atlas-node-medallion">
             ${p.cluster.thumb ? `<img class="atlas-node-thumb" src="${escapeHtml(p.cluster.thumb)}" alt="" aria-hidden="true" loading="lazy" />` : `<span class="atlas-node-dot" aria-hidden="true"></span>`}
-            ${count > 1 ? `<span class="atlas-node-count" aria-hidden="true">${count}</span>` : ""}
-            ${p.cluster.hasActivity ? `<span class="atlas-node-star" title="Atelier à deux" aria-hidden="true">★</span>` : ""}
+            ${unlocked
+              ? `${count > 1 ? `<span class="atlas-node-count" aria-hidden="true">${count}</span>` : ""}${p.cluster.hasActivity ? `<span class="atlas-node-star" title="Atelier à deux" aria-hidden="true">★</span>` : ""}`
+              : `<span class="atlas-node-lock" aria-hidden="true">?</span>`}
           </span>
           <span class="atlas-node-label">${escapeHtml(labelShort)}</span>
         </button>`;
@@ -240,6 +247,7 @@ export function renderAtlasGraphMap(
             <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
             <h3>${escapeHtml(domainTitle)}</h3>
           </div>
+          <span class="atlas-island-progress" aria-label="${unlockedInIsland} sur ${clusters.length} débloqués">${unlockedInIsland} / ${clusters.length}</span>
         </header>
         <div class="atlas-stage-scroll">
           <div class="atlas-stage" style="height:${stageH}px">

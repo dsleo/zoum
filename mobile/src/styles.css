@@ -3499,8 +3499,20 @@ body {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 0 6px 8px;
+}
+
+.atlas-island-progress {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid #e2d4bc;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink-mid);
 }
 
 .atlas-island-title-wrap {
@@ -3673,6 +3685,158 @@ body {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+.atlas-node.is-locked .atlas-node-medallion {
+  background: rgba(246, 239, 224, 0.88);
+  border-style: dashed;
+  border-color: #cfc1a7;
+  box-shadow: none;
+}
+
+.atlas-node.is-locked .atlas-node-thumb {
+  filter: grayscale(1) contrast(0.85) opacity(0.36);
+}
+
+.atlas-node.is-locked .atlas-node-label {
+  color: var(--ink-mid);
+  background: rgba(255, 253, 248, 0.78);
+}
+
+.atlas-node-lock {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #e5d8c2;
+  color: var(--ink-dark);
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fffdf8;
+}
+
+/* Gamified Exploration Mission Modal */
+.atlas-mission-card {
+  text-align: center;
+  align-items: center;
+}
+
+.atlas-mission-card .discovery-modal-head {
+  width: 100%;
+}
+
+.mission-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-sunflower-tint);
+  border: 1.5px solid var(--accent-sunflower-border);
+  color: var(--accent-sunflower-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.atlas-mission-preview {
+  width: 104px;
+  height: 104px;
+  margin: 0.5rem auto 0.65rem;
+  border-radius: 28px;
+  background: var(--bg-sheet-card);
+  border: 2px dashed #cfc1a7;
+  display: grid;
+  place-items: center;
+}
+
+.atlas-mission-thumb {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(0.9) opacity(0.5);
+}
+
+.atlas-mission-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+}
+
+.atlas-mission-copy {
+  margin: 0.45rem 0 1.15rem;
+  max-width: 26ch;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--ink-mid);
+}
+
+.atlas-mission-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mission-peek-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--accent-cobalt);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mission-peek-btn:active {
+  background: var(--bg-sheet-card);
+}
+
+/* Joyful Discovery Unlock Toast */
+.unlock-toast {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 10px) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  max-width: calc(100% - 28px);
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-sunflower);
+  background: var(--bg-sheet);
+  color: var(--ink-dark);
+  box-shadow: 0 8px 22px rgba(25, 22, 18, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.unlock-toast[hidden] {
+  display: none;
+}
+
+.unlock-toast-star {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-sunflower);
+  color: var(--ink-dark);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  flex-shrink: 0;
 }
 
 @media (max-width: 350px) {

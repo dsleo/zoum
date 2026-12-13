@@ -1,5 +1,6 @@
 import { frPunct, LessonReader } from './lessonFlow.ts';
-import { renderAtlasGraphMap, type AtlasCarouselHandle } from './atlasMap.ts';
+import { renderAtlasGraphMap, type AtlasCarouselHandle, type AtlasObjectCluster } from './atlasMap.ts';
+import { DiscoveryProgress } from './discoveryProgress.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
@@ -146,6 +147,9 @@ let atlasCarouselHandle: AtlasCarouselHandle | null = null;
 const narrator = new SpeechNarrator();
 const patchTracker = new HybridPatchTracker();
 const xraySound = new XRaySoundFX();
+const discoveryProgress = new DiscoveryProgress();
+let unlockToastTimer: number | null = null;
+let pendingMissionCluster: AtlasObjectCluster | null = null;
 
 // N=2 consecutive frame confirmation (~200 ms at ~100 ms/frame CPU SIMD) eliminates single-frame flicker
 const tracker = new IoUTracker({
@@ -189,7 +193,6 @@ const el = {
   btnHomeProfile: document.getElementById("btn-home-profile") as HTMLButtonElement,
   homeProfileLabel: document.getElementById("home-profile-label") as HTMLElement,
   btnHomeAtlas: document.getElementById("btn-home-atlas") as HTMLButtonElement,
-  homeAtlasCount: document.getElementById("home-atlas-count") as HTMLElement,
   btnHomeOfflineTrigger: document.getElementById("btn-home-offline-trigger") as HTMLButtonElement,
   homeOfflineNote: document.getElementById("home-offline-note") as HTMLElement,
   modeButtons: document.querySelectorAll<HTMLButtonElement>('.mode-choice'),
@@ -219,15 +222,22 @@ const el = {
   stage2List: document.getElementById("stage2-list") as HTMLElement,
   btnCloseStage2: document.getElementById("btn-close-stage2") as HTMLButtonElement,
   bottomDock: document.getElementById("bottom-dock") as HTMLElement,
-  btnDockPhoto: document.getElementById("btn-dock-photo") as HTMLButtonElement,
   btnInspectReticle: document.getElementById("btn-inspect-reticle") as HTMLButtonElement,
   btnDockMap: document.getElementById("btn-dock-map") as HTMLButtonElement,
-  dockNodeCount: document.getElementById("dock-node-count") as HTMLElement,
+  unlockToast: document.getElementById("unlock-toast") as HTMLElement,
+  unlockToastText: document.getElementById("unlock-toast-text") as HTMLElement,
   discoveryModal: document.getElementById("discovery-modal") as HTMLElement,
   discoveryModalObject: document.getElementById("discovery-modal-object") as HTMLElement,
   discoveryModalTitle: document.getElementById("discovery-modal-title") as HTMLElement,
   discoveryModalList: document.getElementById("discovery-modal-list") as HTMLElement,
   btnCloseDiscoveryModal: document.getElementById("btn-close-discovery-modal") as HTMLButtonElement,
+  atlasMissionModal: document.getElementById("atlas-mission-modal") as HTMLElement,
+  atlasMissionThumb: document.getElementById("atlas-mission-thumb") as HTMLImageElement,
+  atlasMissionTitle: document.getElementById("atlas-mission-title") as HTMLElement,
+  atlasMissionCopy: document.getElementById("atlas-mission-copy") as HTMLElement,
+  btnCloseMissionModal: document.getElementById("btn-close-mission-modal") as HTMLButtonElement,
+  btnMissionCamera: document.getElementById("btn-mission-camera") as HTMLButtonElement,
+  btnMissionPeek: document.getElementById("btn-mission-peek") as HTMLButtonElement,
   sheetBackdrop: document.getElementById("sheet-backdrop") as HTMLElement,
   inspectorSheet: document.getElementById("inspector-sheet") as HTMLElement,
   sheetChrome: document.getElementById("sheet-chrome") as HTMLElement,
@@ -275,8 +285,47 @@ function syncBackgroundInert(): void {
     !el.inspectorSheet.hidden ||
     !el.mapSheet.hidden ||
     !el.settingsSheet.hidden ||
-    !el.discoveryModal.hidden;
+    !el.discoveryModal.hidden ||
+    !el.atlasMissionModal.hidden;
   el.viewfinder.inert = modalOpen;
+}
+
+function showUnlockToast(objId: string): void {
+  const eligible = supportedObjectIds();
+  const total = eligible.size || 37;
+  const unlocked = discoveryProgress.discoveredObjectCount(eligible);
+  el.unlockToastText.textContent = `Débloqué : ${objectLabel(objId)} (${unlocked}/${total})`;
+  el.unlockToast.hidden = false;
+  xraySound.playHotspotPop(0);
+  if (unlockToastTimer !== null) window.clearTimeout(unlockToastTimer);
+  unlockToastTimer = window.setTimeout(() => {
+    el.unlockToast.hidden = true;
+    unlockToastTimer = null;
+  }, 3200);
+}
+
+function closeAtlasMissionModal(): void {
+  el.atlasMissionModal.hidden = true;
+  pendingMissionCluster = null;
+  syncBackgroundInert();
+}
+
+function openAtlasMissionModal(cluster: AtlasObjectCluster): void {
+  pendingMissionCluster = cluster;
+  el.atlasMissionTitle.textContent = cluster.label;
+  el.atlasMissionCopy.textContent =
+    learningMode === "kid" || state.ageProfileIndex === 0
+      ? "Trouve cet objet autour de toi avec la caméra pour le débloquer dans ton Atlas\u00A0!"
+      : "Pointez cet objet avec la caméra pour le débloquer dans votre Atlas\u00A0!";
+  if (cluster.thumb) {
+    el.atlasMissionThumb.src = cluster.thumb;
+    el.atlasMissionThumb.hidden = false;
+  } else {
+    el.atlasMissionThumb.hidden = true;
+  }
+  el.atlasMissionModal.hidden = false;
+  syncBackgroundInert();
+  pushNavHistory("mission");
 }
 
 function pushNavHistory(tag: string): void {
@@ -292,9 +341,6 @@ function syncSourcePopoverActive(): void {
     const action = btn.dataset.sourceAction;
     btn.classList.toggle("is-active", action === state.feedMode);
   });
-  // Only show the bottom-left "Autre photo" CTA when exploring in Photo mode;
-  // live Camera & Demo keep a minimal centered Scan + right Atlas dock.
-  el.btnDockPhoto.hidden = state.feedMode !== "photo";
 }
 
 function toggleSourcePopover(force?: boolean): void {
@@ -579,9 +625,9 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   el.launchCopy.textContent = learningMode === 'duo'
     ? "Pointez un objet du quotidien pour découvrir ensemble comment il fonctionne."
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";
-  el.btnStartCameraLabel.textContent = isYoungExplorer ? "Explorer avec la caméra" : "Lancer la caméra";
-  el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer" : "Scène démo";
-  el.dockMapLabel.textContent = isYoungExplorer ? "Objets" : "Atlas";
+  el.btnStartCameraLabel.textContent = "Explore le monde";
+  el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer la démo" : "Scène démo";
+  el.dockMapLabel.textContent = "Atlas";
   el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Tranche d’âge";
   el.stage2Badge.textContent = isYoungExplorer ? "Objet à choisir" : "Objet à identifier";
   el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
@@ -605,8 +651,6 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   el.settingsAgeSummary.textContent = isYoungExplorer
     ? `${count} découvertes · Chaleur, air, lumière et aimants`
     : `${count} objets · ${profile.tagline}`;
-  el.homeAtlasCount.textContent = String(count);
-  el.dockNodeCount.textContent = String(count);
 
   // Global age changes refresh detection; in-lesson age changes retain the selected target.
   if (!preserveLesson) {
@@ -1248,8 +1292,8 @@ function renderTracks(): void {
 
     const dotPxX = track.centerX * viewW;
     const dotPxY = track.centerY * viewH;
-    const tagW = Math.min(116, Math.max(66, dotLabel.length * 7.2 + 20));
-    const tagH = dotLabel.length > 14 ? 44 : 32;
+    const tagW = Math.min(126, Math.max(72, dotLabel.length * 7.6 + 24));
+    const tagH = dotLabel.length > 13 ? 46 : 34;
 
     const candidateRect = (above: boolean, dx: number) => {
       const cx = Math.max(tagW / 2 + 8, Math.min(viewW - tagW / 2 - 8, dotPxX + dx));
@@ -1265,11 +1309,11 @@ function renderTracks(): void {
         if (other.trackId === track.trackId) continue;
         const ox = other.centerX * viewW;
         const oy = other.centerY * viewH;
-        const dotBox = { x1: ox - 24, y1: oy - 24, x2: ox + 24, y2: oy + 24 };
-        if (overlaps(cand, dotBox)) penalty += 50;
+        const dotBox = { x1: ox - 26, y1: oy - 26, x2: ox + 26, y2: oy + 26 };
+        if (overlaps(cand, dotBox)) penalty += 70;
       }
       for (const prev of placedTags) {
-        if (overlaps(cand, prev)) penalty += 25;
+        if (overlaps(cand, prev)) penalty += 60;
       }
       return penalty;
     };
@@ -1288,7 +1332,7 @@ function renderTracks(): void {
       const s = scoreCandidate(cand, opt.above);
       if (s < best.score) best = { ...cand, above: opt.above, score: s };
     }
-    placedTags.push({ x1: best.x1 - 4, y1: best.y1 - 4, x2: best.x2 + 4, y2: best.y2 + 4 });
+    placedTags.push({ x1: best.x1 - 8, y1: best.y1 - 8, x2: best.x2 + 8, y2: best.y2 + 8 });
 
     btn.className = `anchor-dot${isMulti ? " is-multi" : ""}${best.above ? " tag-above" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
@@ -1707,6 +1751,10 @@ function openInspector(
   renderTracks();
 
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
+  const unlock = discoveryProgress.recordDiscovery(objId, requested.id);
+  if (unlock.isNewObject && objId && returnTo !== "atlas") {
+    showUnlockToast(objId);
+  }
   state.cardObjectId = objId;
   state.cardSiblings = objId ? getStatesForObject(objId, true) : [];
   state.cardSiblingIndex = Math.max(
@@ -1762,6 +1810,7 @@ function closeInspector(mode: "back" | "close" = "close"): void {
   state.lockedBox = null;
 
   if (returnTarget === "atlas") {
+    renderMapSheet(el.mapSearchInput.value);
     el.mapSheet.hidden = false;
     el.mapSheetBody.scrollTop = state.atlasScrollTop;
     syncBackgroundInert();
@@ -2012,14 +2061,40 @@ function syncCarouselPagerDots(activeDomain: string): void {
   });
 }
 
+function openAtlasCluster(cluster: AtlasObjectCluster): void {
+  const nodesMap = corpusNodesMap();
+  state.atlasScrollTop = el.mapSheetBody.scrollTop;
+  state.lockedTrackId = null;
+  if (cluster.experiences.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
+    const candidates: Stage2StateCandidate[] = cluster.experiences.map((exp) => ({
+      state: exp.state,
+      visual_cue: "",
+      clip_prompt: "",
+      mechanism_id: exp.mechanism_id,
+      mechanism_title: nodesMap.get(exp.mechanism_id)?.title ?? exp.title,
+      min_age: exp.min_age,
+      status: nodesMap.get(exp.mechanism_id)?.audit.status ?? "ai_draft"
+    }));
+    openDiscoveryModal(cluster.objectId, candidates, null, null, null, "atlas");
+    return;
+  }
+  const chosen = cluster.experiences[0];
+  el.mapSheet.hidden = true;
+  openInspector(chosen.mechanism_id, { object: chosen.object, state: chosen.state, visual_cue: "" }, null, null, false, "atlas");
+}
+
 function renderMapSheet(filter = ""): void {
   const nodesMap = corpusNodesMap();
   const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
   const searched = searchExperiences(eligibleExperiences(false), filter, state.fr?.objects ?? {}, aliases, nodesMap);
   const isSearching = filter.trim().length > 0;
 
+  const uniqueObjects = new Set(searched.map(e => e.object));
+  const unlockedCount = discoveryProgress.discoveredObjectCount(uniqueObjects);
   el.mapSheetBody.dataset.view = isSearching ? "list" : "map";
-  el.mapSheetSubtitle.textContent = `${new Set(searched.map(e => e.object)).size} objets · ${searched.length} découvertes · ${currentAgeProfile().label}`;
+  el.mapSheetSubtitle.textContent = isSearching
+    ? `${searched.length} résultat${searched.length > 1 ? "s" : ""} · ${currentAgeProfile().label}`
+    : `${unlockedCount} / ${uniqueObjects.size} débloqués · ${currentAgeProfile().label}`;
 
   if (!isSearching) {
     atlasCarouselHandle = renderAtlasGraphMap(el.mapSheetBody, searched, nodesMap, {
@@ -2027,29 +2102,17 @@ function renderMapSheet(filter = ""): void {
       objectLabel,
       learningMode,
       activeDomain: state.atlasCarouselDomain,
+      isObjectDiscovered: (objId) => discoveryProgress.isObjectDiscovered(objId),
       onActiveDomainChange: (domain) => {
         state.atlasCarouselDomain = domain;
         syncCarouselPagerDots(domain);
       },
       onSelectObject: (cluster) => {
-        state.atlasScrollTop = el.mapSheetBody.scrollTop;
-        state.lockedTrackId = null;
-        if (cluster.experiences.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
-          const candidates: Stage2StateCandidate[] = cluster.experiences.map((exp) => ({
-            state: exp.state,
-            visual_cue: "",
-            clip_prompt: "",
-            mechanism_id: exp.mechanism_id,
-            mechanism_title: nodesMap.get(exp.mechanism_id)?.title ?? exp.title,
-            min_age: exp.min_age,
-            status: nodesMap.get(exp.mechanism_id)?.audit.status ?? "ai_draft"
-          }));
-          openDiscoveryModal(cluster.objectId, candidates, null, null, null, "atlas");
+        if (!cluster.unlocked) {
+          openAtlasMissionModal(cluster);
           return;
         }
-        const chosen = cluster.experiences[0];
-        el.mapSheet.hidden = true;
-        openInspector(chosen.mechanism_id, { object: chosen.object, state: chosen.state, visual_cue: "" }, null, null, false, "atlas");
+        openAtlasCluster(cluster);
       }
     });
 
@@ -2203,6 +2266,7 @@ async function init(): Promise<void> {
     { element: el.sourcePopover, close: () => toggleSourcePopover(false) },
     { element: el.stage2Sheet, close: hideStage2Sheet },
     { element: el.discoveryModal, close: closeDiscoveryModal },
+    { element: el.atlasMissionModal, close: closeAtlasMissionModal },
     { element: el.settingsSheet, close: closeSettings }
   ]);
 
@@ -2275,7 +2339,6 @@ async function init(): Promise<void> {
       const action = btn.dataset.sourceAction;
       toggleSourcePopover(false);
       if (action === "camera") void startLiveCamera();
-      else if (action === "photo") el.photoInput.click();
       else if (action === "sim") startSimulatedStream();
       else if (action === "home") goHome();
     });
@@ -2323,6 +2386,22 @@ async function init(): Promise<void> {
   el.btnCloseDiscoveryModal.addEventListener("click", () => closeDiscoveryModal());
   el.discoveryModal.addEventListener("click", (e) => {
     if (e.target === el.discoveryModal) closeDiscoveryModal();
+  });
+  el.btnCloseMissionModal.addEventListener("click", () => closeAtlasMissionModal());
+  el.atlasMissionModal.addEventListener("click", (e) => {
+    if (e.target === el.atlasMissionModal) closeAtlasMissionModal();
+  });
+  el.btnMissionCamera.addEventListener("click", () => {
+    closeAtlasMissionModal();
+    closeAtlas();
+    void startLiveCamera();
+  });
+  el.btnMissionPeek.addEventListener("click", () => {
+    const cluster = pendingMissionCluster;
+    closeAtlasMissionModal();
+    if (!cluster) return;
+    discoveryProgress.recordDiscovery(cluster.objectId, null);
+    openAtlasCluster(cluster);
   });
   el.sheetBackdrop.addEventListener("click", () => closeInspector("close"));
   el.btnCloseSheet.addEventListener("click", () => closeInspector("close"));
@@ -2377,6 +2456,7 @@ async function init(): Promise<void> {
   // Browser Back / OS swipe-back pops the top surface cleanly without leaving the app
   window.addEventListener("popstate", () => {
     if (!el.settingsSheet.hidden) { closeSettings(); return; }
+    if (!el.atlasMissionModal.hidden) { closeAtlasMissionModal(); return; }
     if (!el.sourcePopover.hidden) { toggleSourcePopover(false); return; }
     if (!el.discoveryModal.hidden) { closeDiscoveryModal(); return; }
     if (!el.stage2Sheet.hidden) { hideStage2Sheet(); return; }

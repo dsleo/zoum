@@ -19,7 +19,7 @@
       <main class="viewfinder" id="viewfinder" aria-label="Viseur caméra">
         <video id="camera-video" class="camera-media" playsinline muted hidden></video>
         <img id="captured-photo" class="camera-media" alt="Photo capturée pour analyse" hidden />
-        <canvas id="sim-canvas" class="camera-media" width="390" height="844" hidden></canvas>
+        <canvas id="sim-canvas" class="camera-media" width="756" height="1636" hidden></canvas>
 
         <!-- Center optical reticle -->
         <div class="optical-reticle" aria-hidden="true"></div>
@@ -134,10 +134,6 @@
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             <span>Caméra en direct</span>
           </button>
-          <button type="button" class="source-option" data-source-action="photo" role="menuitem">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-            <span>Choisir une photo</span>
-          </button>
           <button type="button" class="source-option" data-source-action="sim" role="menuitem">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             <span>Scène démo</span>
@@ -148,7 +144,7 @@
           </button>
         </div>
 
-        <!-- ULTRA-LIGHT ATELIER POP-UP HOMEPAGE (5 calm controls total) -->
+        <!-- ULTRA-LIGHT ATELIER POP-UP HOMEPAGE (4 calm controls total) -->
         <section class="launch-card" id="launch-card" aria-label="Accueil Atlas des Mécanismes">
           <div class="launch-top-bar">
             <button type="button" class="home-chip is-profile" id="btn-home-profile" aria-haspopup="dialog" aria-label="Changer le profil ou l’âge">
@@ -156,9 +152,9 @@
               <span id="home-profile-label">Duo · 11–13</span>
               <span class="chip-caret" aria-hidden="true">▾</span>
             </button>
-            <button type="button" class="home-chip is-atlas" id="btn-home-atlas" aria-label="Ouvrir l’atlas des objets">
+            <button type="button" class="home-chip is-atlas" id="btn-home-atlas" aria-label="Ouvrir l’atlas">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/></svg>
-              <span>Atlas · <span id="home-atlas-count">37</span></span>
+              <span>Atlas</span>
             </button>
           </div>
 
@@ -195,23 +191,15 @@
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg>
-              <span id="btn-start-camera-label">Lancer la caméra</span>
+              <span id="btn-start-camera-label">Explore le monde</span>
             </button>
 
-            <div class="launch-secondary-row">
-              <button type="button" class="btn-secondary-quiet" data-photo-picker>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
-                </svg>
-                <span>Photo</span>
-              </button>
-              <button type="button" class="btn-secondary-quiet is-demo" id="btn-start-sim">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="6 3 20 12 6 21 6 3"/>
-                </svg>
-                <span id="btn-start-sim-label">Scène démo</span>
-              </button>
-            </div>
+            <button type="button" class="btn-secondary-quiet is-demo" id="btn-start-sim">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <span id="btn-start-sim-label">Scène démo</span>
+            </button>
           </div>
 
           <footer class="launch-footer">
@@ -249,16 +237,9 @@
           <div class="stage2-list" id="stage2-list"></div>
         </section>
 
-        <!-- BOTTOM CAMERA CONTROL DOCK (Clean: centered Scan + right Atlas; Photo button only in Photo mode) -->
+        <!-- BOTTOM CAMERA CONTROL DOCK (Clean: centered Scan + right Atlas) -->
         <footer class="bottom-dock" id="bottom-dock" hidden>
-          <div class="dock-slot-left">
-            <button type="button" class="dock-btn" id="btn-dock-photo" data-photo-picker aria-label="Choisir une autre photo" hidden>
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
-              </svg>
-              <span>Autre photo</span>
-            </button>
-          </div>
+          <div class="dock-slot-left" aria-hidden="true"></div>
           <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Scanner l’objet au centre">
             <span>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -269,11 +250,17 @@
           </button>
           <div class="dock-slot-right">
             <button type="button" class="dock-btn" id="btn-dock-map">
-              <span><span id="dock-map-label">Atlas</span> (<span id="dock-node-count">37</span>)</span>
+              <span id="dock-map-label">Atlas</span>
             </button>
           </div>
         </footer>
       </main>
+
+      <!-- JOYFUL DISCOVERY UNLOCK CELEBRATION TOAST -->
+      <div class="unlock-toast" id="unlock-toast" role="status" aria-live="polite" hidden>
+        <span class="unlock-toast-star" aria-hidden="true">★</span>
+        <span id="unlock-toast-text">Nouvel objet débloqué !</span>
+      </div>
 
       <!-- UNIFIED PROFILE & SETTINGS BOTTOM SHEET (Mode + Age + SFX + Offline + Corpus) -->
       <div class="sheet-backdrop" id="settings-backdrop" hidden></div>
@@ -334,6 +321,37 @@
           </div>
           <h2 class="discovery-modal-title" id="discovery-modal-title">Que souhaitez-vous explorer&#xA0;?</h2>
           <div class="discovery-modal-list" id="discovery-modal-list"></div>
+        </div>
+      </div>
+
+      <!-- GAMIFIED ATLAS EXPLORATION MISSION MODAL (when tapping an undiscovered veiled object) -->
+      <div class="discovery-modal-backdrop" id="atlas-mission-modal" role="dialog" aria-modal="true" aria-labelledby="atlas-mission-title" hidden>
+        <div class="discovery-modal-card atlas-mission-card">
+          <div class="discovery-modal-head">
+            <span class="mission-badge">À découvrir</span>
+            <button type="button" class="sheet-icon-btn" id="btn-close-mission-modal" aria-label="Fermer" title="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <div class="atlas-mission-preview">
+            <img id="atlas-mission-thumb" class="atlas-mission-thumb" alt="" aria-hidden="true" />
+          </div>
+          <h2 class="atlas-mission-title" id="atlas-mission-title">Grille-pain</h2>
+          <p class="atlas-mission-copy" id="atlas-mission-copy">
+            Trouve cet objet autour de toi avec la caméra pour le débloquer dans ton Atlas&#xA0;!
+          </p>
+          <div class="atlas-mission-actions">
+            <button type="button" class="btn-primary" id="btn-mission-camera">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Explore le monde</span>
+            </button>
+            <button type="button" class="mission-peek-btn" id="btn-mission-peek">Découvrir quand même</button>
+          </div>
         </div>
       </div>
 
