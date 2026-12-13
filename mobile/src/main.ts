@@ -1,5 +1,5 @@
 import { frPunct, LessonReader } from './lessonFlow.ts';
-import { renderAtlasGraphMap } from './atlasMap.ts';
+import { renderAtlasGraphMap, type AtlasCarouselHandle } from './atlasMap.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
@@ -137,10 +137,13 @@ const state = {
   xrayPhotoRafId: null as number | null,
   mapDomainFilter: "all" as string,
   atlasViewMode: "map" as "map" | "list",
+  atlasCarouselDomain: "heat_and_matter" as string,
   cardReturnTo: "viewfinder" as CardReturnTarget,
   atlasScrollTop: 0,
   feedEpoch: 0
 };
+
+let atlasCarouselHandle: AtlasCarouselHandle | null = null;
 
 const narrator = new SpeechNarrator();
 const patchTracker = new HybridPatchTracker();
@@ -262,7 +265,6 @@ const el = {
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
   mapDomainFilters: document.getElementById("map-domain-filters") as HTMLElement,
   atlasViewButtons: document.querySelectorAll<HTMLButtonElement>("#atlas-view-toggle [data-atlas-view]"),
-  mapShowAllAges: document.getElementById("map-show-all-ages") as HTMLInputElement,
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
 
@@ -585,11 +587,8 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
   el.mapSheetTitle.textContent = isYoungExplorer ? "Les objets à découvrir" : "Atlas des objets";
   el.mapSearchInput.placeholder = isYoungExplorer
-    ? "Chercher un objet : air, eau, lumière…"
-    : "Chercher frigo, ciel, micro-ondes, paille…";
-  el.mapSheet.querySelector(".map-age-toggle span")!.textContent = isYoungExplorer
-    ? "Autres âges aussi"
-    : "Afficher tous les âges";
+    ? "Air, eau, lumière, frigo…"
+    : "Frigo, ciel, micro-ondes, paille…";
 
   const ageChoices = ["5–7", "8–10", "11–13", "13–18", "18+"];
   el.settingsAgePills.forEach((b) => {
@@ -2012,15 +2011,35 @@ const ACTIVITY_KIND_LABELS: Record<string, string> = {
   model: "Atelier à deux"
 };
 
+function syncCarouselDomainPills(activeDomain: string): void {
+  el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
+    const active = btn.dataset.domainFilter === activeDomain;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+
 function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
   const nodesMap = corpusNodesMap();
   const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
-  const searched = searchExperiences(eligibleExperiences(el.mapShowAllAges.checked), filter, state.fr?.objects ?? {}, aliases, nodesMap);
+  const searched = searchExperiences(eligibleExperiences(false), filter, state.fr?.objects ?? {}, aliases, nodesMap);
+
+  const effectiveView: "map" | "list" = filter.trim().length > 0 ? "list" : state.atlasViewMode;
+  el.mapSheetBody.dataset.view = effectiveView;
+  el.atlasViewButtons.forEach((btn) => {
+    const active = btn.dataset.atlasView === effectiveView;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
 
   const domainCounts = new Map<string, number>();
+  const domainObjectCounts = new Map<string, Set<string>>();
   for (const e of searched) {
     const dom = nodesMap.get(e.mechanism_id)?.domain ?? "other";
     domainCounts.set(dom, (domainCounts.get(dom) ?? 0) + 1);
+    const set = domainObjectCounts.get(dom) ?? new Set<string>();
+    set.add(e.object);
+    domainObjectCounts.set(dom, set);
   }
   if (state.mapDomainFilter !== "all" && !domainCounts.has(state.mapDomainFilter)) {
     state.mapDomainFilter = "all";
@@ -2028,12 +2047,79 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
 
   const baseOrder = ["heat_and_matter", "light_and_optics", "fluids_and_pressure", "electricity_and_magnetism"];
   const extraDomains = [...domainCounts.keys()].filter((d) => !baseOrder.includes(d));
-  const domainOrder = [...baseOrder, ...extraDomains];
+  const domainOrder = [...baseOrder, ...extraDomains].filter((d) => (domainCounts.get(d) ?? 0) > 0);
+
+  if (effectiveView === "map") {
+    if (!domainOrder.includes(state.atlasCarouselDomain) && domainOrder.length > 0) {
+      state.atlasCarouselDomain = domainOrder[0];
+    }
+    const carouselChips = domainOrder.map((d) => ({
+      key: d,
+      label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? prettySnake(d),
+      count: domainObjectCounts.get(d)?.size ?? 0
+    }));
+
+    el.mapDomainFilters.hidden = carouselChips.length === 0;
+    el.mapDomainFilters.innerHTML = carouselChips
+      .map((chip) => {
+        const active = state.atlasCarouselDomain === chip.key;
+        return `<button type="button" class="map-domain-chip${active ? " is-active" : ""}" data-domain-filter="${escapeHtml(chip.key)}" aria-pressed="${active ? "true" : "false"}"><span class="domain-dot" data-domain="${escapeHtml(chip.key)}" aria-hidden="true"></span><span>${escapeHtml(chip.label)}</span><span class="chip-count">${chip.count}</span></button>`;
+      })
+      .join("");
+
+    el.mapSheetSubtitle.textContent = `${new Set(searched.map(e => e.object)).size} objets · ${searched.length} découvertes · ${currentAgeProfile().label}`;
+
+    atlasCarouselHandle = renderAtlasGraphMap(el.mapSheetBody, searched, nodesMap, {
+      domainNames: state.fr?.domains ?? {},
+      objectLabel,
+      learningMode,
+      activeDomain: state.atlasCarouselDomain,
+      onActiveDomainChange: (domain) => {
+        state.atlasCarouselDomain = domain;
+        syncCarouselDomainPills(domain);
+      },
+      onSelectObject: (cluster) => {
+        state.atlasScrollTop = el.mapSheetBody.scrollTop;
+        state.lockedTrackId = null;
+        if (cluster.experiences.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
+          const candidates: Stage2StateCandidate[] = cluster.experiences.map((exp) => ({
+            state: exp.state,
+            visual_cue: "",
+            clip_prompt: "",
+            mechanism_id: exp.mechanism_id,
+            mechanism_title: nodesMap.get(exp.mechanism_id)?.title ?? exp.title,
+            min_age: exp.min_age,
+            status: nodesMap.get(exp.mechanism_id)?.audit.status ?? "ai_draft"
+          }));
+          openDiscoveryModal(cluster.objectId, candidates, null, null, null, "atlas");
+          return;
+        }
+        const chosen = cluster.experiences[0];
+        el.mapSheet.hidden = true;
+        openInspector(chosen.mechanism_id, { object: chosen.object, state: chosen.state, visual_cue: "" }, null, null, false, "atlas");
+      }
+    });
+
+    el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.dataset.domainFilter;
+        if (!chosen) return;
+        state.atlasCarouselDomain = chosen;
+        syncCarouselDomainPills(chosen);
+        atlasCarouselHandle?.scrollToDomain(chosen, true);
+      });
+    });
+    return;
+  }
+
+  atlasCarouselHandle = null;
   const filterChips = [
     { key: "all", label: "Tous", count: searched.length },
-    ...domainOrder
-      .filter((d) => (domainCounts.get(d) ?? 0) > 0)
-      .map((d) => ({ key: d, label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? prettySnake(d), count: domainCounts.get(d) ?? 0 }))
+    ...domainOrder.map((d) => ({
+      key: d,
+      label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? prettySnake(d),
+      count: domainCounts.get(d) ?? 0
+    }))
   ];
 
   el.mapDomainFilters.hidden = searched.length === 0;
@@ -2062,44 +2148,7 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
     ? searched
     : searched.filter((e) => (nodesMap.get(e.mechanism_id)?.domain ?? "other") === state.mapDomainFilter);
 
-  const ageSuffix = el.mapShowAllAges.checked ? "Tous les âges" : currentAgeProfile().label;
-  el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${ageSuffix}`;
-
-  const effectiveView: "map" | "list" = filter.trim().length > 0 ? "list" : state.atlasViewMode;
-  el.atlasViewButtons.forEach((btn) => {
-    const active = btn.dataset.atlasView === effectiveView;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-
-  if (effectiveView === "map") {
-    renderAtlasGraphMap(el.mapSheetBody, results, nodesMap, {
-      domainNames: state.fr?.domains ?? {},
-      objectLabel,
-      learningMode,
-      onSelectObject: (cluster) => {
-        state.atlasScrollTop = el.mapSheetBody.scrollTop;
-        state.lockedTrackId = null;
-        if (cluster.experiences.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
-          const candidates: Stage2StateCandidate[] = cluster.experiences.map((exp) => ({
-            state: exp.state,
-            visual_cue: "",
-            clip_prompt: "",
-            mechanism_id: exp.mechanism_id,
-            mechanism_title: nodesMap.get(exp.mechanism_id)?.title ?? exp.title,
-            min_age: exp.min_age,
-            status: nodesMap.get(exp.mechanism_id)?.audit.status ?? "ai_draft"
-          }));
-          openDiscoveryModal(cluster.objectId, candidates, null, null, null, "atlas");
-          return;
-        }
-        const chosen = cluster.experiences[0];
-        el.mapSheet.hidden = true;
-        openInspector(chosen.mechanism_id, { object: chosen.object, state: chosen.state, visual_cue: "" }, null, null, false, "atlas");
-      }
-    });
-    return;
-  }
+  el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${currentAgeProfile().label}`;
 
   el.mapSheetBody.innerHTML = results.length ? results.map(e => {
     const domain = nodesMap.get(e.mechanism_id)?.domain ?? "other";
@@ -2527,7 +2576,6 @@ async function init(): Promise<void> {
   el.btnDockMap.addEventListener("click", openAtlas);
   el.btnCloseMap.addEventListener("click", closeAtlas);
   el.mapSearchInput.addEventListener("input", () => renderMapSheet(el.mapSearchInput.value));
-  el.mapShowAllAges.addEventListener("change", () => renderMapSheet(el.mapSearchInput.value));
   el.atlasViewButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.atlasView === "list" ? "list" : "map";

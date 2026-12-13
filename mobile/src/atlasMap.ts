@@ -12,6 +12,11 @@ export interface AtlasObjectCluster {
   mechanismIds: Set<string>;
 }
 
+export interface AtlasCarouselHandle {
+  domains: string[];
+  scrollToDomain: (domain: string, smooth?: boolean) => void;
+}
+
 interface PositionedNode {
   cluster: AtlasObjectCluster;
   cx: number; // 0..360 SVG space
@@ -75,9 +80,9 @@ function shortMapLabel(full: string): string {
 }
 
 /**
- * Renders an interactive, tactile Atelier Pop-Up constellation graph of everyday objects
- * grouped into 4 domain islands with curved SVG connections between objects that share
- * a mechanism or prerequisite relationship in the knowledge graph.
+ * Renders a horizontal swipeable carousel of Atelier Pop-Up domain constellation maps.
+ * Swiping or tapping prev/next arrows keeps the domain pills below synchronized, and
+ * tapping any domain pill smoothly glides directly to that island map.
  */
 export function renderAtlasGraphMap(
   container: HTMLElement,
@@ -87,10 +92,11 @@ export function renderAtlasGraphMap(
     domainNames: Record<string, string>;
     objectLabel: (id: string) => string;
     learningMode: "duo" | "kid";
+    activeDomain?: string;
     onSelectObject: (cluster: AtlasObjectCluster) => void;
+    onActiveDomainChange?: (domain: string) => void;
   }
-): void {
-  // Group experiences by physical object (so Réfrigérateur / Verre d'eau appear as one rich node)
+): AtlasCarouselHandle {
   const byObject = new Map<string, AtlasObjectCluster>();
   for (const exp of experiences) {
     const node = nodesMap.get(exp.mechanism_id);
@@ -121,11 +127,10 @@ export function renderAtlasGraphMap(
   const allClusters = [...byObject.values()];
   if (allClusters.length === 0) {
     container.innerHTML =
-      '<p class="map-empty-state">Aucun objet trouvé pour ce filtre. Essayez «\u00A0Tous\u00A0» ou cochez «\u00A0Afficher tous les âges\u00A0».</p>';
-    return;
+      '<p class="map-empty-state">Aucun objet disponible pour cette tranche d’âge. Changez l’âge en haut à droite pour en explorer d’autres.</p>';
+    return { domains: [], scrollToDomain: () => {} };
   }
 
-  // Group into ordered domain islands
   const islands = new Map<string, AtlasObjectCluster[]>();
   for (const c of allClusters) {
     const list = islands.get(c.domain) ?? [];
@@ -138,7 +143,6 @@ export function renderAtlasGraphMap(
     ...[...islands.keys()].filter((d) => !(DOMAIN_ORDER as readonly string[]).includes(d))
   ];
 
-  // Build prerequisite adjacency lookup from the real mechanism DAG
   const prereqPairs = new Set<string>();
   for (const node of nodesMap.values()) {
     for (const pre of node.prerequisites ?? []) {
@@ -148,11 +152,10 @@ export function renderAtlasGraphMap(
   }
 
   const STAGE_W = 360;
-  const htmlParts: string[] = ['<div class="atlas-constellation">'];
+  const htmlParts: string[] = ['<div class="atlas-carousel" id="atlas-carousel" role="region" aria-label="Cartes des domaines">'];
 
-  for (const domain of orderedDomains) {
+  orderedDomains.forEach((domain, slideIndex) => {
     const clusters = islands.get(domain)!;
-    // Place flagship / multi-discovery hubs first so they anchor the visual rhythm
     clusters.sort((a, b) => {
       const scoreA = a.experiences.length * 3 + (a.hasActivity ? 1 : 0);
       const scoreB = b.experiences.length * 3 + (b.hasActivity ? 1 : 0);
@@ -166,18 +169,16 @@ export function renderAtlasGraphMap(
     };
     const domainTitle = options.domainNames[domain] ?? domain;
 
-    // Position nodes in organic staggered 3-column constellation rows (zero overlap)
     const cols = clusters.length <= 2 ? clusters.length : 3;
-    const rowPitch = 114;
+    const rowPitch = 112;
     const topPad = 56;
     const positioned: PositionedNode[] = clusters.map((cluster, idx) => {
       const row = Math.floor(idx / cols);
       const col = idx % cols;
       const itemsInRow = Math.min(cols, clusters.length - row * cols);
       const xSpacing = STAGE_W / (itemsInRow + 1);
-      // Gentle alternating horizontal & vertical constellation sway
       const rowSway = itemsInRow === 3 ? (row % 2 === 1 ? 8 : -6) : 0;
-      const colArc = itemsInRow === 3 ? (col === 1 ? -11 : 7) : col === 0 ? -4 : 6;
+      const colArc = itemsInRow === 3 ? (col === 1 ? -10 : 7) : col === 0 ? -4 : 6;
       const cx = Math.max(54, Math.min(STAGE_W - 54, Math.round(xSpacing * (col + 1) + rowSway)));
       const cy = Math.round(topPad + row * rowPitch + colArc);
       return {
@@ -189,10 +190,8 @@ export function renderAtlasGraphMap(
     });
 
     const rowsCount = Math.ceil(clusters.length / cols);
-    const stageH = Math.max(140, topPad + (rowsCount - 1) * rowPitch + 72);
+    const stageH = Math.max(220, topPad + (rowsCount - 1) * rowPitch + 72);
 
-    // Build clean, airy curved SVG graph edges (capped to nearest 2 links per node so dense
-    // islands read like a calm star-chart instead of a spiderweb):
     const candidateEdges: Array<{ i: number; j: number; dist: number; sharedMech: boolean }> = [];
     for (let i = 0; i < positioned.length; i++) {
       for (let j = i + 1; j < positioned.length; j++) {
@@ -238,7 +237,6 @@ export function renderAtlasGraphMap(
       );
     }
 
-    // Connect any standalone node softly to its nearest neighbor so the island feels cohesive
     for (let i = 0; i < positioned.length; i++) {
       if (connected.has(i) || positioned.length < 2) continue;
       let bestJ = i === 0 ? 1 : i - 1;
@@ -281,35 +279,108 @@ export function renderAtlasGraphMap(
       })
       .join("");
 
+    const prevDomain = orderedDomains[(slideIndex - 1 + orderedDomains.length) % orderedDomains.length];
+    const nextDomain = orderedDomains[(slideIndex + 1) % orderedDomains.length];
+    const showArrows = orderedDomains.length > 1;
+
     htmlParts.push(`
-      <section class="atlas-island" data-domain="${escapeHtml(domain)}" aria-label="${escapeHtml(domainTitle)}">
+      <section class="atlas-island atlas-island-slide" data-domain="${escapeHtml(domain)}" data-slide-index="${slideIndex}" aria-label="${escapeHtml(domainTitle)}">
         <header class="atlas-island-head">
-          <div class="atlas-island-title-wrap">
-            <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
-            <h3>${escapeHtml(domainTitle)}</h3>
+          <div class="atlas-island-title-block">
+            <div class="atlas-island-title-wrap">
+              <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
+              <h3>${escapeHtml(domainTitle)}</h3>
+            </div>
+            <p class="atlas-island-sub">${escapeHtml(style.subtitle)} · ${clusters.length} objet${clusters.length > 1 ? "s" : ""}</p>
           </div>
-          <span class="atlas-island-count">${clusters.length} objet${clusters.length > 1 ? "s" : ""}</span>
+          ${showArrows ? `<div class="atlas-carousel-nav">
+            <button type="button" class="atlas-nav-btn" data-carousel-target="${escapeHtml(prevDomain)}" aria-label="Carte précédente">&lsaquo;</button>
+            <button type="button" class="atlas-nav-btn" data-carousel-target="${escapeHtml(nextDomain)}" aria-label="Carte suivante">&rsaquo;</button>
+          </div>` : ""}
         </header>
-        <p class="atlas-island-sub">${escapeHtml(style.subtitle)}</p>
-        <div class="atlas-stage" style="height:${stageH}px">
-          <svg class="atlas-edges-svg" viewBox="0 0 ${STAGE_W} ${stageH}" preserveAspectRatio="none" aria-hidden="true">
-            <circle cx="${STAGE_W * 0.5}" cy="${stageH * 0.5}" r="${Math.min(STAGE_W, stageH) * 0.42}" fill="none" stroke="${style.thread}" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="3 6" />
-            ${edgePaths.join("")}
-          </svg>
-          ${nodesHtml}
+        <div class="atlas-stage-scroll">
+          <div class="atlas-stage" style="height:${stageH}px">
+            <svg class="atlas-edges-svg" viewBox="0 0 ${STAGE_W} ${stageH}" preserveAspectRatio="none" aria-hidden="true">
+              <circle cx="${STAGE_W * 0.5}" cy="${stageH * 0.5}" r="${Math.min(STAGE_W, stageH) * 0.42}" fill="none" stroke="${style.thread}" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="3 6" />
+              ${edgePaths.join("")}
+            </svg>
+            ${nodesHtml}
+          </div>
         </div>
       </section>
     `);
-  }
+  });
 
   htmlParts.push("</div>");
   container.innerHTML = htmlParts.join("");
 
-  container.querySelectorAll<HTMLButtonElement>("[data-atlas-object]").forEach((btn) => {
+  const carousel = container.querySelector<HTMLElement>("#atlas-carousel")!;
+  const slides = [...carousel.querySelectorAll<HTMLElement>(".atlas-island-slide")];
+
+  const scrollToDomain = (domain: string, smooth = true) => {
+    const target = slides.find((s) => s.dataset.domain === domain);
+    if (!target) return;
+    const targetLeft = Math.max(0, target.offsetLeft - (carousel.clientWidth - target.clientWidth) / 2);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    carousel.scrollTo({ left: targetLeft, behavior: smooth && !reduced ? "smooth" : "auto" });
+  };
+
+  // Wire prev/next arrows inside each island card
+  carousel.querySelectorAll<HTMLButtonElement>("[data-carousel-target]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetDomain = btn.dataset.carouselTarget;
+      if (!targetDomain) return;
+      scrollToDomain(targetDomain, true);
+      options.onActiveDomainChange?.(targetDomain);
+    });
+  });
+
+  // Wire object node clicks
+  carousel.querySelectorAll<HTMLButtonElement>("[data-atlas-object]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const objId = btn.dataset.atlasObject;
       const cluster = objId ? byObject.get(objId) : undefined;
       if (cluster) options.onSelectObject(cluster);
     });
   });
+
+  // Sync active domain pill when the user swipes horizontally
+  let scrollDebounce: number | null = null;
+  let lastReportedDomain = options.activeDomain && orderedDomains.includes(options.activeDomain)
+    ? options.activeDomain
+    : orderedDomains[0];
+
+  const detectCenteredSlide = () => {
+    const center = carousel.scrollLeft + carousel.clientWidth / 2;
+    let bestDomain = lastReportedDomain;
+    let bestDist = Infinity;
+    for (const slide of slides) {
+      const slideCenter = slide.offsetLeft + slide.clientWidth / 2;
+      const dist = Math.abs(slideCenter - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestDomain = slide.dataset.domain ?? bestDomain;
+      }
+    }
+    if (bestDomain && bestDomain !== lastReportedDomain) {
+      lastReportedDomain = bestDomain;
+      options.onActiveDomainChange?.(bestDomain);
+    }
+  };
+
+  carousel.addEventListener(
+    "scroll",
+    () => {
+      if (scrollDebounce !== null) window.clearTimeout(scrollDebounce);
+      scrollDebounce = window.setTimeout(detectCenteredSlide, 70);
+    },
+    { passive: true }
+  );
+
+  // Restore active carousel slide immediately on render
+  if (lastReportedDomain && lastReportedDomain !== orderedDomains[0]) {
+    requestAnimationFrame(() => scrollToDomain(lastReportedDomain, false));
+  }
+
+  return { domains: orderedDomains, scrollToDomain };
 }

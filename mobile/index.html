@@ -408,7 +408,7 @@
         </div>
       </aside>
 
-      <!-- FULL-SCREEN MOBILE ATLAS & SEARCH SHEET -->
+      <!-- FULL-SCREEN MOBILE ATLAS & CAROUSEL SHEET -->
       <section class="map-sheet" id="map-sheet" role="dialog" aria-modal="true" aria-label="Atlas des objets" hidden>
         <header class="map-sheet-header">
           <div class="map-header-copy">
@@ -427,16 +427,21 @@
             </button>
           </div>
         </header>
-        <div class="map-search-wrap">
-          <label for="map-search-input" class="search-label">Chercher un objet ou une découverte</label>
-          <input
-            type="search"
-            id="map-search-input"
-            placeholder="Chercher frigo, ciel, micro-ondes, paille…"
-            autocomplete="off"
-          />
-          <div class="map-domain-filters" id="map-domain-filters" role="group" aria-label="Filtrer par domaine"></div>
-          <div class="atlas-controls-row">
+
+        <!-- MAP CAROUSEL / LIST STAGE AT THE TOP -->
+        <div class="map-sheet-body" id="map-sheet-body"></div>
+
+        <!-- DOMAIN PILLS & COMPACT SEARCH / VIEW SWITCH BELOW THE MAP -->
+        <div class="atlas-bottom-controls" id="atlas-bottom-controls">
+          <div class="map-domain-filters" id="map-domain-filters" role="group" aria-label="Choisir une carte de domaine"></div>
+          <div class="atlas-search-bar">
+            <input
+              type="search"
+              id="map-search-input"
+              aria-label="Chercher un objet ou une découverte"
+              placeholder="Frigo, ciel, micro-ondes, paille…"
+              autocomplete="off"
+            />
             <div class="atlas-view-toggle" id="atlas-view-toggle" role="group" aria-label="Affichage de l’atlas">
               <button type="button" class="atlas-view-btn is-active" data-atlas-view="map" aria-pressed="true">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.2 8.2 10.6 15M16 7.8 13.4 15M8.5 6.8 15.5 6.2"/></svg>
@@ -447,13 +452,8 @@
                 <span>Liste</span>
               </button>
             </div>
-            <label class="map-age-toggle">
-              <input type="checkbox" id="map-show-all-ages" />
-              <span>Tous les âges</span>
-            </label>
           </div>
         </div>
-        <div class="map-sheet-body" id="map-sheet-body"></div>
       </section>
     </div>
 

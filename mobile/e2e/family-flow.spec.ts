@@ -7,9 +7,19 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('#settings-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
-  // Default Atlas view is the interactive Atelier Pop-Up Graph Map (37 object medallions + SVG edges)
+  // Default Atlas view is the horizontal Carousel of 4 domain maps ON TOP, pills BELOW, zero clutter
+  await expect(page.locator('#atlas-carousel .atlas-island-slide')).toHaveCount(4);
   await expect(page.locator('[data-atlas-object]')).toHaveCount(37);
-  await expect(page.locator('.atlas-edges-svg path').first()).toBeVisible();
+  await expect(page.locator('#map-show-all-ages')).toHaveCount(0);
+  await expect(page.locator('.search-label')).toHaveCount(0);
+  const atlasOrder = await page.evaluate(() => ({
+    mapTop: document.getElementById('map-sheet-body')!.getBoundingClientRect().top,
+    pillsTop: document.getElementById('map-domain-filters')!.getBoundingClientRect().top,
+  }));
+  expect(atlasOrder.mapTop).toBeLessThan(atlasOrder.pillsTop);
+  // Tapping a domain pill below the carousel switches active pill cleanly
+  await page.locator('#map-domain-filters [data-domain-filter="light_and_optics"]').click();
+  await expect(page.locator('#map-domain-filters [data-domain-filter="light_and_optics"]')).toHaveAttribute('aria-pressed', 'true');
   // Switch to List view to check full 45-experience catalog + domain filter focus preservation
   await page.locator('[data-atlas-view="list"]').click();
   await expect(page.locator('[data-experience]')).toHaveCount(45);
