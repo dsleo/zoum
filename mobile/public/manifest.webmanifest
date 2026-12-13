@@ -1,7 +1,7 @@
 {
-  "name": "Atlas des Mécanismes du Quotidien",
-  "short_name": "Atlas Mécanismes",
-  "description": "Pointez votre téléphone vers les objets du quotidien pour découvrir les mécanismes physiques à travers 5 niveaux d'explication.",
+  "name": "Voir l’invisible",
+  "short_name": "Voir l’invisible",
+  "description": "Pointez un objet du quotidien pour découvrir comment il fonctionne grâce à la vision Rayons X.",
   "lang": "fr",
   "start_url": "./",
   "display": "standalone",

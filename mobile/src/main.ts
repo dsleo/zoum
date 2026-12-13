@@ -613,13 +613,9 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
     b.classList.toggle('is-selected', selected);
     b.setAttribute('aria-pressed', String(selected));
   });
-  el.launchTitle.textContent = learningMode === "duo"
-    ? "Les sciences autour de vous"
-    : isYoungExplorer || state.ageProfileIndex === 1
-      ? "Secrets des objets"
-      : "Les sciences autour de toi";
+  el.launchTitle.textContent = "Voir l’invisible";
   el.launchCopy.textContent = learningMode === 'duo'
-    ? "Pointez un objet du quotidien pour découvrir ensemble comment il fonctionne."
+    ? "Pointez un objet du quotidien pour découvrir comment il fonctionne."
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";
   el.btnStartCameraLabel.textContent = "Explore le monde";
   el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer la démo" : "Scène démo";
