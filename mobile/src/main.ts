@@ -948,8 +948,16 @@ function resolveXRayHotspots(node: MechanismNode | null, kind: XRaySceneKind): X
       [0.70, 0.81]
     ];
     const defaults = young
-      ? ["Prend la chaleur dedans", "Rejette la chaleur dehors", "Pompe grâce à l’électricité"]
-      : ["Évaporateur : absorbe la chaleur", "Condenseur : libère la chaleur", "Compresseur alimenté en électricité"];
+      ? [
+          "Prend la chaleur des aliments",
+          "Rejette la chaleur dans la pièce",
+          "La pompe pousse la chaleur vers dehors"
+        ]
+      : [
+          "Évaporateur : le liquide devient gaz et prend la chaleur",
+          "Condenseur : le gaz redevient liquide et libère la chaleur",
+          "Compresseur : pompe qui serre le gaz pour le faire chauffer"
+        ];
     return coords.map(([nx, ny], i) => ({
       index: i,
       nx,

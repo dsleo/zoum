@@ -31,12 +31,12 @@ TIERS = ("age_5_7", "age_8_10", "age_11_13", "high_school", "undergrad")
 
 # Hardcoded X-Ray hotspot strings from mobile/src/main.ts
 EXTRA_XRAY_STRINGS = (
-    "Prend la chaleur dedans",
-    "Rejette la chaleur dehors",
-    "Pompe grâce à l’électricité",
-    "Évaporateur : absorbe la chaleur",
-    "Condenseur : libère la chaleur",
-    "Compresseur alimenté en électricité",
+    "Prend la chaleur des aliments",
+    "Rejette la chaleur dans la pièce",
+    "La pompe pousse la chaleur vers dehors",
+    "Évaporateur : le liquide devient gaz et prend la chaleur",
+    "Condenseur : le gaz redevient liquide et libère la chaleur",
+    "Compresseur : pompe qui serre le gaz pour le faire chauffer",
     "Envoie des micro-ondes invisibles",
     "Les molécules d’eau s’agitent très vite",
     "La nourriture chauffe, l’assiette reste fraîche",

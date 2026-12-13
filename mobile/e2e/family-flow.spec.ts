@@ -59,7 +59,10 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('[data-speak-section="adult_detail"]')).toBeVisible();
   await expect(page.locator('#card-caption-bar')).toBeVisible();
 
-  // Reopen multi-discovery picker modal from quiet bottom link and close via Escape
+  // Generic other-questions CTA (no object name, no count, no "secret")
+  await expect(page.locator('#btn-other-questions')).toContainText('Voir d’autres questions');
+  await expect(page.locator('#btn-other-questions')).not.toContainText('Réfrigérateur');
+  await expect(page.locator('#btn-other-questions')).not.toContainText('(2)');
   await page.locator('#btn-other-questions').click();
   await expect(page.locator('#discovery-modal')).toBeVisible();
   await expect(page.locator('#discovery-modal .discovery-option')).toHaveCount(3);
@@ -89,7 +92,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('#settings-age-pills [data-age-idx="1"]').click();
   await page.locator('#btn-close-settings').click();
   await expect(page.locator('#sheet-profile-label')).toHaveText('8–10');
-  await expect(page.locator('.lesson-lead')).toContainText('liquide devient gaz');
+  await expect(page.locator('.lesson-lead')).toContainText('liquide spécial vole la chaleur');
   // Refrigerator has no invented hands-on activity: Stage 2 closes back to Atlas with search intact!
   await expect(page.locator('#lesson-next')).toHaveText('Fermer');
   await page.locator('#lesson-next').click();
@@ -228,7 +231,9 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   });
   expect(positions.diag).toBeLessThan(positions.text);
 
-  // 1-tap switcher cycles directly to the next refrigerator phenomenon
+  // 1-tap switcher cycles directly to the next refrigerator phenomenon (clean generic CTA)
+  await expect(page.locator('#btn-next-secret')).toContainText('Voir une autre question');
+  await expect(page.locator('#btn-next-secret')).not.toContainText('secret');
   await page.locator('#btn-next-secret').click();
   await expect(page.locator('#discovery-modal')).toBeHidden();
   await expect(page.locator('#lesson-heading')).not.toContainText('refroidit-il');

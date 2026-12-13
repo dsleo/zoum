@@ -8,17 +8,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le vent pousse sous le cerf-volant incliné et le soulève. La ficelle qui tire le retient
-        pour qu’il reste face au vent.
+      explanation: Le vent pousse sous le cerf-volant et le soulève. La ficelle le retient pour qu’il
+        ne s’envole pas loin.
     age_8_10:
-      explanation: Le vent pousse sous le cerf-volant incliné et le soulève. La ficelle qui tire le retient
-        pour qu’il reste face au vent. La toile inclinée dévie le vent vers le bas ; la ficelle retient
-        le cerf-volant pour qu’il monte au lieu de partir avec le vent.
+      explanation: Le vent pousse sous le cerf-volant et le soulève. La ficelle le retient pour qu’il
+        ne s’envole pas loin. Le vent tape contre la toile penchée et la pousse vers le haut. La ficelle
+        tire dessus pour garder le cerf-volant bien face au vent.
     age_11_13:
-      explanation: Le vent crée une portance vers le haut et une traînée vers l’arrière, équilibrées par
-        le poids et la tension de la ficelle. Le vent frappe la toile inclinée et est dévié vers le bas,
-        créant une portance vers le haut et une traînée vers l’arrière. La tension de la ficelle retient
-        le cerf-volant et fixe son angle face au vent pour l’équilibrer.
+      explanation: Le vent dévié vers le bas par la toile inclinée crée une force vers le haut (la portance).
+        La tension de la ficelle équilibre le cerf-volant. Le vent frappe la toile inclinée et est dévié
+        vers le bas, créant une portance vers le haut et une traînée vers l’arrière. La tension de la
+        ficelle retient le cerf-volant et fixe son angle face au vent pour l’équilibrer.
     high_school:
       explanation: 'Pour qu’un cerf-volant reste stable en l’air, la somme vectorielle de la portance
         $\mathbf{L}$, de la traînée $\mathbf{D}$, de la tension de la ficelle $\mathbf{T}$ et du poids
@@ -71,20 +71,20 @@ experiences:
       angle face au vent pour l’équilibrer.
     sharing:
       age_5_7:
-        script: Le vent pousse sous le cerf-volant incliné et le soulève. La ficelle qui tire le retient
-          pour qu’il reste face au vent.
+        script: Le vent pousse sous le cerf-volant et le soulève. La ficelle le retient pour qu’il ne
+          s’envole pas loin.
         invitation: Montre sur le dessin où le vent pousse la toile et où la ficelle tire.
         support: 'S’il ne cite que le vent, ajoutez la ficelle au dessin : elle retient le cerf-volant
           et participe à son équilibre.'
       age_8_10:
-        script: La toile inclinée dévie le vent vers le bas ; la ficelle retient le cerf-volant pour qu’il
-          monte au lieu de partir avec le vent.
+        script: Le vent tape contre la toile penchée et la pousse vers le haut. La ficelle tire dessus
+          pour garder le cerf-volant bien face au vent.
         invitation: Montre sur le dessin où le vent pousse la toile et où la ficelle tire.
         support: 'S’il ne cite que le vent, ajoutez la ficelle au dessin : elle retient le cerf-volant
           et participe à son équilibre.'
       age_11_13:
-        script: Le vent crée une portance vers le haut et une traînée vers l’arrière, équilibrées par
-          le poids et la tension de la ficelle.
+        script: Le vent dévié vers le bas par la toile inclinée crée une force vers le haut (la portance).
+          La tension de la ficelle équilibre le cerf-volant.
         invitation: Montre sur le dessin où le vent pousse la toile et où la ficelle tire.
         support: 'S’il ne cite que le vent, ajoutez la ficelle au dessin : elle retient le cerf-volant
           et participe à son équilibre.'
@@ -110,18 +110,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: En avançant, l’aile pousse l’air vers le bas. En retour, l’air pousse l’aile vers le
-        haut et porte l’avion.
+      explanation: Quand l’avion fonce, ses ailes poussent l’air vers le bas. L’air pousse alors les ailes
+        vers le haut !
     age_8_10:
-      explanation: En avançant, l’aile pousse l’air vers le bas. En retour, l’air pousse l’aile vers le
-        haut et porte l’avion. En avançant, l’aile inclinée et courbée accélère l’air au-dessus et le
-        dévie vers le bas, créant une poussée vers le haut.
+      explanation: Quand l’avion fonce, ses ailes poussent l’air vers le bas. L’air pousse alors les ailes
+        vers le haut ! En avançant très vite, la forme de l’aile pousse l’air vers le bas. En retour,
+        l’air pousse l’aile vers le haut et porte l’avion.
     age_11_13:
-      explanation: La différence de pression entre les deux faces de l’aile et la déviation de l’air vers
-        le bas créent la force de portance. En fendant l’air, le profil courbé et légèrement incliné de
-        l’aile accélère l’écoulement au-dessus (pression plus basse) et le ralentit dessous (pression
-        plus haute), tout en déviant l’air vers le bas. Cette poussée vers le haut crée la portance qui
-        équilibre le poids de l’avion.
+      explanation: L’aile courbée et inclinée fait baisser la pression au-dessus et dévie l’air vers le
+        bas. Cette poussée vers le haut s’appelle la portance. En fendant l’air, le profil courbé et légèrement
+        incliné de l’aile accélère l’écoulement au-dessus (pression plus basse) et le ralentit dessous
+        (pression plus haute), tout en déviant l’air vers le bas. Cette poussée vers le haut crée la portance
+        qui équilibre le poids de l’avion.
     high_school:
       explanation: 'Pour qu’un avion vole en palier, la portance $L$ créée par ses ailes doit compenser
         exactement son poids $mg$. Cette force aérodynamique augmente avec la masse volumique de l’air
@@ -162,20 +162,20 @@ experiences:
       vers le bas. Cette poussée vers le haut crée la portance qui équilibre le poids de l’avion.
     sharing:
       age_5_7:
-        script: En avançant, l’aile pousse l’air vers le bas. En retour, l’air pousse l’aile vers le haut
-          et porte l’avion.
+        script: Quand l’avion fonce, ses ailes poussent l’air vers le bas. L’air pousse alors les ailes
+          vers le haut !
         invitation: Dessine une flèche pour l’air dévié, puis une pour la force sur l’aile.
         support: Si l’aile semble seulement flotter, reliez son mouvement à l’air dévié vers le bas. Les
           forces concernent deux objets différents.
       age_8_10:
-        script: En avançant, l’aile inclinée et courbée accélère l’air au-dessus et le dévie vers le bas,
-          créant une poussée vers le haut.
+        script: En avançant très vite, la forme de l’aile pousse l’air vers le bas. En retour, l’air pousse
+          l’aile vers le haut et porte l’avion.
         invitation: Dessine une flèche pour l’air dévié, puis une pour la force sur l’aile.
         support: Si l’aile semble seulement flotter, reliez son mouvement à l’air dévié vers le bas. Les
           forces concernent deux objets différents.
       age_11_13:
-        script: La différence de pression entre les deux faces de l’aile et la déviation de l’air vers
-          le bas créent la force de portance.
+        script: L’aile courbée et inclinée fait baisser la pression au-dessus et dévie l’air vers le bas.
+          Cette poussée vers le haut s’appelle la portance.
         invitation: Dessine une flèche pour l’air dévié, puis une pour la force sur l’aile.
         support: Si l’aile semble seulement flotter, reliez son mouvement à l’air dévié vers le bas. Les
           forces concernent deux objets différents.
@@ -201,16 +201,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Un ballon gonflé contient de l'air. Cet air occupe de la place et pousse sur la paroi.
+      explanation: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
+        bien rond.
     age_8_10:
-      explanation: Un ballon gonflé contient de l'air. Cet air occupe de la place et pousse sur la paroi.
-        L’air du ballon est fait de milliards de particules invisibles qui rebondissent sans arrêt sur
-        la paroi élastique.
+      explanation: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
+        bien rond. L’air dans le ballon est fait de minuscules grains invisibles qui bougent vite. Ils
+        tapent sans arrêt contre le caoutchouc et le tendent.
     age_11_13:
-      explanation: Les chocs incessants des molécules d’air sur la paroi créent une pression intérieure
-        légèrement supérieure à celle de l’air extérieur. L'air possède une masse et occupe un volume.
-        La pression résulte des interactions des molécules avec les parois ; le dessin de particules reste
-        un modèle grossi.
+      explanation: Les milliards de molécules d’air enfermées rebondissent sans arrêt contre la paroi.
+        Leurs chocs créent une pression qui maintient le ballon gonflé. L'air possède une masse et occupe
+        un volume. La pression résulte des interactions des molécules avec les parois ; le dessin de particules
+        reste un modèle grossi.
     high_school:
       explanation: La théorie cinétique des gaz relie la pression que l’on ressent aux chocs incessants
         des molécules d’air. Au niveau de la mer, l’air a une masse volumique $\rho \approx 1,2\,\text{kg/m}^3$
@@ -259,19 +260,20 @@ experiences:
       molécules avec les parois ; le dessin de particules reste un modèle grossi.
     sharing:
       age_5_7:
-        script: Un ballon gonflé contient de l'air. Cet air occupe de la place et pousse sur la paroi.
+        script: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
+          bien rond.
         invitation: Dessine ce qui occupe l’intérieur du ballon, même si on ne le voit pas.
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
       age_8_10:
-        script: L’air du ballon est fait de milliards de particules invisibles qui rebondissent sans arrêt
-          sur la paroi élastique.
+        script: L’air dans le ballon est fait de minuscules grains invisibles qui bougent vite. Ils tapent
+          sans arrêt contre le caoutchouc et le tendent.
         invitation: Dessine ce qui occupe l’intérieur du ballon, même si on ne le voit pas.
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
       age_11_13:
-        script: Les chocs incessants des molécules d’air sur la paroi créent une pression intérieure légèrement
-          supérieure à celle de l’air extérieur.
+        script: Les milliards de molécules d’air enfermées rebondissent sans arrêt contre la paroi. Leurs
+          chocs créent une pression qui maintient le ballon gonflé.
         invitation: Dessine ce qui occupe l’intérieur du ballon, même si on ne le voit pas.
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
@@ -297,17 +299,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Même sans eau, une bouteille fermée est pleine d’air. Cet air prend de la place et
-        pousse quand on la serre.
+      explanation: Même sans eau, une bouteille fermée est pleine d’air. Quand tu appuies dessus, cet
+        air pousse pour garder sa place.
     age_8_10:
-      explanation: Même sans eau, une bouteille fermée est pleine d’air. Cet air prend de la place et
-        pousse quand on la serre. L’air enfermé dans la bouteille est fait de particules qui rebondissent
-        partout et t’empêchent de l’aplatir facilement.
+      explanation: Même sans eau, une bouteille fermée est pleine d’air. Quand tu appuies dessus, cet
+        air pousse pour garder sa place. Une bouteille vide est en fait remplie d’air invisible. Si le
+        bouchon est fermé, l’air ne peut pas sortir et t’empêche de l’écraser.
     age_11_13:
-      explanation: 'En comprimant la bouteille fermée, les molécules d’air occupent moins de volume :
-        leurs chocs deviennent plus fréquents et la pression augmente. L''air possède une masse et occupe
-        un volume. La pression résulte des interactions des molécules avec les parois ; le dessin de particules
-        reste un modèle grossi.'
+      explanation: Quand tu presses une bouteille fermée, les molécules d’air ont moins de place. Elles
+        frappent plus souvent les parois et la pression augmente. L'air possède une masse et occupe un
+        volume. La pression résulte des interactions des molécules avec les parois ; le dessin de particules
+        reste un modèle grossi.
     high_school:
       explanation: La théorie cinétique des gaz relie la pression que l’on ressent aux chocs incessants
         des molécules d’air. Au niveau de la mer, l’air a une masse volumique $\rho \approx 1,2\,\text{kg/m}^3$
@@ -346,20 +348,20 @@ experiences:
       molécules avec les parois ; le dessin de particules reste un modèle grossi.
     sharing:
       age_5_7:
-        script: Même sans eau, une bouteille fermée est pleine d’air. Cet air prend de la place et pousse
-          quand on la serre.
+        script: Même sans eau, une bouteille fermée est pleine d’air. Quand tu appuies dessus, cet air
+          pousse pour garder sa place.
         invitation: Sur le dessin de la bouteille fermée, montre où se trouve l’air.
         support: Si « vide » veut dire sans eau, acceptez ce sens courant puis distinguez absence de liquide
           et absence de matière.
       age_8_10:
-        script: L’air enfermé dans la bouteille est fait de particules qui rebondissent partout et t’empêchent
-          de l’aplatir facilement.
+        script: Une bouteille vide est en fait remplie d’air invisible. Si le bouchon est fermé, l’air
+          ne peut pas sortir et t’empêche de l’écraser.
         invitation: Sur le dessin de la bouteille fermée, montre où se trouve l’air.
         support: Si « vide » veut dire sans eau, acceptez ce sens courant puis distinguez absence de liquide
           et absence de matière.
       age_11_13:
-        script: 'En comprimant la bouteille fermée, les molécules d’air occupent moins de volume : leurs
-          chocs deviennent plus fréquents et la pression augmente.'
+        script: Quand tu presses une bouteille fermée, les molécules d’air ont moins de place. Elles frappent
+          plus souvent les parois et la pression augmente.
         invitation: Sur le dessin de la bouteille fermée, montre où se trouve l’air.
         support: Si « vide » veut dire sans eau, acceptez ce sens courant puis distinguez absence de liquide
           et absence de matière.
@@ -385,15 +387,15 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand tu aspires, il y a moins d’air qui appuie dans la paille. L’air dehors pousse
-        alors la boisson vers ta bouche.
+      explanation: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
+        vers ta bouche.
     age_8_10:
-      explanation: 'Quand tu aspires, il y a moins d’air qui appuie dans la paille. L’air dehors pousse
-        alors la boisson vers ta bouche. En aspirant, tu réduis la pression d’air dans la paille : la
-        pression de l’air extérieur sur le verre pousse la boisson vers le haut.'
+      explanation: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
+        vers ta bouche. En aspirant, tu retires de l’air dans la paille. L’air de la pièce appuie alors
+        plus fort sur le verre et fait monter la boisson.
     age_11_13:
-      explanation: La boisson monte non parce qu’elle est tirée, mais parce que la pression atmosphérique
-        sur la surface du liquide dépasse celle dans la paille. Aspirer diminue la pression au-dessus
+      explanation: Aspirer fait baisser la pression dans la paille. La pression de l’air extérieur sur
+        la boisson devient plus forte et la pousse vers le haut. Aspirer diminue la pression au-dessus
         du liquide dans la paille. La pression sur la surface de la boisson est alors plus élevée et produit
         la poussée qui la fait monter.
     high_school:
@@ -448,20 +450,20 @@ experiences:
       surface de la boisson est alors plus élevée et produit la poussée qui la fait monter.
     sharing:
       age_5_7:
-        script: Quand tu aspires, il y a moins d’air qui appuie dans la paille. L’air dehors pousse alors
-          la boisson vers ta bouche.
+        script: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
+          vers ta bouche.
         invitation: Suis sur le dessin le trajet de la boisson et indique ce qui la pousse.
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
       age_8_10:
-        script: 'En aspirant, tu réduis la pression d’air dans la paille : la pression de l’air extérieur
-          sur le verre pousse la boisson vers le haut.'
+        script: En aspirant, tu retires de l’air dans la paille. L’air de la pièce appuie alors plus fort
+          sur le verre et fait monter la boisson.
         invitation: Suis sur le dessin le trajet de la boisson et indique ce qui la pousse.
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
       age_11_13:
-        script: La boisson monte non parce qu’elle est tirée, mais parce que la pression atmosphérique
-          sur la surface du liquide dépasse celle dans la paille.
+        script: Aspirer fait baisser la pression dans la paille. La pression de l’air extérieur sur la
+          boisson devient plus forte et la pousse vers le haut.
         invitation: Suis sur le dessin le trajet de la boisson et indique ce qui la pousse.
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
@@ -487,17 +489,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand on appuie sur la ventouse, on chasse l’air dessous. L’air dehors pousse alors
-        très fort et la plaque contre la vitre.
+      explanation: Quand tu appuies sur la ventouse, l’air sort dessous. L’air de la pièce la colle alors
+        très fort contre la vitre.
     age_8_10:
-      explanation: 'Quand on appuie sur la ventouse, on chasse l’air dessous. L’air dehors pousse alors
-        très fort et la plaque contre la vitre. Sous une ventouse écrasée, il reste moins d’air : la pression
-        extérieure plus forte la plaque contre la vitre tant que le bord reste étanche.'
+      explanation: Quand tu appuies sur la ventouse, l’air sort dessous. L’air de la pièce la colle alors
+        très fort contre la vitre. En écrasant la ventouse, tu chasses l’air qui était dessous. L’air
+        dehors appuie beaucoup plus fort et la plaque contre la vitre.
     age_11_13:
-      explanation: La force qui plaque la ventouse vient de l’écart entre la pression atmosphérique extérieure
-        et la faible pression sous la coupelle. La déformation chasse une partie de l’air sous la ventouse.
-        Si le bord reste étanche, la pression extérieure plus élevée la plaque contre le support. Une
-        entrée d’air peut réduire cet effet.
+      explanation: Il reste très peu d’air sous la ventouse écrasée. La pression de l’air extérieur, bien
+        plus élevée, la plaque solidement tant qu’aucun air ne rentre. La déformation chasse une partie
+        de l’air sous la ventouse. Si le bord reste étanche, la pression extérieure plus élevée la plaque
+        contre le support. Une entrée d’air peut réduire cet effet.
     high_school:
       explanation: 'Au niveau de la mer, la pression atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$,
         soit l’équivalent du poids d’environ $10\,\text{tonnes}$ sur chaque mètre carré. Quand on écrase
@@ -540,20 +542,20 @@ experiences:
       effet.
     sharing:
       age_5_7:
-        script: Quand on appuie sur la ventouse, on chasse l’air dessous. L’air dehors pousse alors très
-          fort et la plaque contre la vitre.
+        script: Quand tu appuies sur la ventouse, l’air sort dessous. L’air de la pièce la colle alors
+          très fort contre la vitre.
         invitation: Montre de quel côté l’air pousse sur la ventouse.
         support: 'Si l’enfant parle de colle, cherchez ensemble ce qui change quand de l’air entre sous
           le bord : l’écart de pression diminue.'
       age_8_10:
-        script: 'Sous une ventouse écrasée, il reste moins d’air : la pression extérieure plus forte la
-          plaque contre la vitre tant que le bord reste étanche.'
+        script: En écrasant la ventouse, tu chasses l’air qui était dessous. L’air dehors appuie beaucoup
+          plus fort et la plaque contre la vitre.
         invitation: Montre de quel côté l’air pousse sur la ventouse.
         support: 'Si l’enfant parle de colle, cherchez ensemble ce qui change quand de l’air entre sous
           le bord : l’écart de pression diminue.'
       age_11_13:
-        script: La force qui plaque la ventouse vient de l’écart entre la pression atmosphérique extérieure
-          et la faible pression sous la coupelle.
+        script: Il reste très peu d’air sous la ventouse écrasée. La pression de l’air extérieur, bien
+          plus élevée, la plaque solidement tant qu’aucun air ne rentre.
         invitation: Montre de quel côté l’air pousse sur la ventouse.
         support: 'Si l’enfant parle de colle, cherchez ensemble ce qui change quand de l’air entre sous
           le bord : l’écart de pression diminue.'
@@ -599,17 +601,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: En descendant d’altitude, une bouteille fermée peut se déformer si l’air extérieur
-        pousse plus fort.
+      explanation: En bas de la montagne, l’air appuie plus fort qu’en haut. Il écrase alors la bouteille
+        fermée là-haut.
     age_8_10:
-      explanation: En descendant d’altitude, une bouteille fermée peut se déformer si l’air extérieur
-        pousse plus fort. Si l’air extérieur pousse plus fort que l’air enfermé, la bouteille peut se
-        déformer pendant une descente.
+      explanation: En bas de la montagne, l’air appuie plus fort qu’en haut. Il écrase alors la bouteille
+        fermée là-haut. En haut d’une montagne, l’air appuie moins fort qu’en bas. Quand on redescend,
+        l’air dehors appuie plus fort et écrase la bouteille fermée.
     age_11_13:
-      explanation: Une bouteille fermée en altitude peut se comprimer quand la pression extérieure augmente
-        pendant la descente. Son air occupe alors moins de volume. Une bouteille fermée en altitude peut
-        se déformer pendant la descente si la pression extérieure augmente. La quantité d’air enfermée
-        n’a pas disparu ; température et souplesse de la paroi interviennent aussi.
+      explanation: La pression de l’air est plus faible en altitude qu’en vallée. En redescendant, la
+        pression extérieure augmente et comprime la bouteille fermée en haut. Une bouteille fermée en
+        altitude peut se déformer pendant la descente si la pression extérieure augmente. La quantité
+        d’air enfermée n’a pas disparu ; température et souplesse de la paroi interviennent aussi.
     high_school:
       explanation: Plus on monte en altitude, moins il y a d’air au-dessus de nous, donc plus la pression
         atmosphérique diminue. Si l’on referme une bouteille souple en montagne ou en avion à une pression
@@ -651,20 +653,20 @@ experiences:
       paroi interviennent aussi.
     sharing:
       age_5_7:
-        script: En descendant d’altitude, une bouteille fermée peut se déformer si l’air extérieur pousse
-          plus fort.
+        script: En bas de la montagne, l’air appuie plus fort qu’en haut. Il écrase alors la bouteille
+          fermée là-haut.
         invitation: Compare sur le dessin les poussées de l’air dedans et dehors.
         support: Si l’air semble avoir disparu, rappelez qu’il est encore là. Une pression extérieure
           plus forte peut déformer la bouteille fermée.
       age_8_10:
-        script: Si l’air extérieur pousse plus fort que l’air enfermé, la bouteille peut se déformer pendant
-          une descente.
+        script: En haut d’une montagne, l’air appuie moins fort qu’en bas. Quand on redescend, l’air dehors
+          appuie plus fort et écrase la bouteille fermée.
         invitation: Compare sur le dessin les poussées de l’air dedans et dehors.
         support: Si l’air semble avoir disparu, rappelez qu’il est encore là. Une pression extérieure
           plus forte peut déformer la bouteille fermée.
       age_11_13:
-        script: Une bouteille fermée en altitude peut se comprimer quand la pression extérieure augmente
-          pendant la descente. Son air occupe alors moins de volume.
+        script: La pression de l’air est plus faible en altitude qu’en vallée. En redescendant, la pression
+          extérieure augmente et comprime la bouteille fermée en haut.
         invitation: Compare sur le dessin les poussées de l’air dedans et dehors.
         support: Si l’air semble avoir disparu, rappelez qu’il est encore là. Une pression extérieure
           plus forte peut déformer la bouteille fermée.
@@ -692,16 +694,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Sous beaucoup d'éviers, un tuyau courbé garde un peu d'eau. Cette eau forme une barrière
-        contre les gaz des canalisations.
+      explanation: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon
+        qui bloque les mauvaises odeurs.
     age_8_10:
-      explanation: Sous beaucoup d'éviers, un tuyau courbé garde un peu d'eau. Cette eau forme une barrière
-        contre les gaz des canalisations. Le coude conserve de l’eau après l’écoulement. Elle ferme le
-        passage direct des gaz venant des canalisations.
+      explanation: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon
+        qui bloque les mauvaises odeurs. Le virage du tuyau garde toujours un petit fond d’eau. Cette
+        eau bloque les mauvaises odeurs des égouts tout en laissant passer l’eau sale.
     age_11_13:
-      explanation: La garde d’eau du siphon sépare l’air de la pièce des gaz des canalisations, tout en
-        laissant s’écouler les eaux usées. Le coude du siphon retient une garde d’eau après l’écoulement.
-        Elle coupe le passage direct des gaz des canalisations ; ce mécanisme n’est pas celui d’une ventouse.
+      explanation: Le coude du siphon retient une petite réserve d’eau. Elle forme un joint étanche qui
+        empêche les gaz des canalisations de remonter dans la pièce. Le coude du siphon retient une garde
+        d’eau après l’écoulement. Elle coupe le passage direct des gaz des canalisations ; ce mécanisme
+        n’est pas celui d’une ventouse.
     high_school:
       explanation: Sous un évier, le tuyau courbé (siphon en U) conserve toujours une petite garde d’eau
         de hauteur $h$ (typiquement $5\,\text{cm}$). Cette colonne d’eau oppose une barrière hydrostatique
@@ -739,20 +742,20 @@ experiences:
       direct des gaz des canalisations ; ce mécanisme n’est pas celui d’une ventouse.
     sharing:
       age_5_7:
-        script: Sous beaucoup d'éviers, un tuyau courbé garde un peu d'eau. Cette eau forme une barrière
-          contre les gaz des canalisations.
+        script: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon qui
+          bloque les mauvaises odeurs.
         invitation: Trace sur le schéma le chemin de l’eau, puis montre l’eau qui reste.
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
       age_8_10:
-        script: Le coude conserve de l’eau après l’écoulement. Elle ferme le passage direct des gaz venant
-          des canalisations.
+        script: Le virage du tuyau garde toujours un petit fond d’eau. Cette eau bloque les mauvaises
+          odeurs des égouts tout en laissant passer l’eau sale.
         invitation: Trace sur le schéma le chemin de l’eau, puis montre l’eau qui reste.
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
       age_11_13:
-        script: La garde d’eau du siphon sépare l’air de la pièce des gaz des canalisations, tout en laissant
-          s’écouler les eaux usées.
+        script: Le coude du siphon retient une petite réserve d’eau. Elle forme un joint étanche qui empêche
+          les gaz des canalisations de remonter dans la pièce.
         invitation: Trace sur le schéma le chemin de l’eau, puis montre l’eau qui reste.
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
@@ -778,17 +781,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Dans une casserole chauffée par le bas, l’eau chaude monte et l’eau plus froide redescend.
-        Cela fait tourner l’eau en boucle.
+      explanation: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
+        et ça tourne en rond.
     age_8_10:
-      explanation: 'Dans une casserole chauffée par le bas, l’eau chaude monte et l’eau plus froide redescend.
-        Cela fait tourner l’eau en boucle. En chauffant au fond, l’eau se dilate et devient moins dense
-        : elle monte pendant que l’eau plus froide redescend.'
+      explanation: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
+        et ça tourne en rond. En chauffant au fond, l’eau devient un peu plus légère et monte. L’eau plus
+        fraîche du dessus redescend alors prendre sa place.
     age_11_13:
-      explanation: Chauffée par le bas, l’eau moins dense subit une poussée d’Archimède vers le haut,
-        créant une boucle de convection naturelle. Chauffée par le fond, l’eau se dilate légèrement et
-        sa masse volumique diminue. Poussée vers le haut par l’eau plus froide et plus dense qui redescend,
-        elle forme des boucles de convection naturelle.
+      explanation: Chauffée par le fond, l’eau se dilate, devient moins dense et monte. L’eau plus fraîche
+        redescend, créant une boucle de mouvement appelée convection. Chauffée par le fond, l’eau se dilate
+        légèrement et sa masse volumique diminue. Poussée vers le haut par l’eau plus froide et plus dense
+        qui redescend, elle forme des boucles de convection naturelle.
     high_school:
       explanation: 'Lorsqu’un fluide (air ou eau) est chauffé par le bas, il se dilate et devient moins
         dense que le fluide plus frais qui l’entoure : sa variation de masse volumique vaut $\Delta \rho
@@ -842,20 +845,20 @@ experiences:
       naturelle.
     sharing:
       age_5_7:
-        script: Dans une casserole chauffée par le bas, l’eau chaude monte et l’eau plus froide redescend.
-          Cela fait tourner l’eau en boucle.
+        script: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
+          et ça tourne en rond.
         invitation: Avec ton doigt, dessine une boucle de circulation sur le schéma.
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
       age_8_10:
-        script: 'En chauffant au fond, l’eau se dilate et devient moins dense : elle monte pendant que
-          l’eau plus froide redescend.'
+        script: En chauffant au fond, l’eau devient un peu plus légère et monte. L’eau plus fraîche du
+          dessus redescend alors prendre sa place.
         invitation: Avec ton doigt, dessine une boucle de circulation sur le schéma.
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
       age_11_13:
-        script: Chauffée par le bas, l’eau moins dense subit une poussée d’Archimède vers le haut, créant
-          une boucle de convection naturelle.
+        script: Chauffée par le fond, l’eau se dilate, devient moins dense et monte. L’eau plus fraîche
+          redescend, créant une boucle de mouvement appelée convection.
         invitation: Avec ton doigt, dessine une boucle de circulation sur le schéma.
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
@@ -881,17 +884,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte vers le plafond
-        et fait tourner l’air dans la pièce.
+      explanation: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte au plafond et fait
+        tourner l’air de la pièce.
     age_8_10:
-      explanation: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte vers le plafond
-        et fait tourner l’air dans la pièce. L’air chauffé par le radiateur se dilate, devient moins dense
-        et monte, pendant que l’air plus frais redescend vers le radiateur.
+      explanation: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte au plafond et fait
+        tourner l’air de la pièce. L’air réchauffé par le radiateur devient plus léger et monte vers le
+        plafond. L’air plus frais redescend vers le radiateur pour se réchauffer à son tour.
     age_11_13:
-      explanation: 'Le radiateur chauffe la pièce par rayonnement et par convection naturelle : l’air
-        chauffé, moins dense, s’élève par poussée d’Archimède. Un radiateur transfère son énergie par
-        rayonnement infrarouge dans toutes les directions et par convection : l’air réchauffé à son contact
-        se dilate, devient moins dense et monte, mettant l’air de la pièce en mouvement.'
+      explanation: 'Le radiateur réchauffe l’air à son contact : devenu moins dense, cet air chaud monte
+        pendant que l’air frais redescend. C’est la convection naturelle. Un radiateur transfère son énergie
+        par rayonnement infrarouge dans toutes les directions et par convection : l’air réchauffé à son
+        contact se dilate, devient moins dense et monte, mettant l’air de la pièce en mouvement.'
     high_school:
       explanation: 'Lorsqu’un fluide (air ou eau) est chauffé par le bas, il se dilate et devient moins
         dense que le fluide plus frais qui l’entoure : sa variation de masse volumique vaut $\Delta \rho
@@ -933,20 +936,20 @@ experiences:
       l’air de la pièce en mouvement.'
     sharing:
       age_5_7:
-        script: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte vers le plafond et
-          fait tourner l’air dans la pièce.
+        script: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte au plafond et fait
+          tourner l’air de la pièce.
         invitation: Trace le trajet de l’air réchauffé sur le schéma de la pièce.
         support: Si « la chaleur monte », distinguez l’air chaud qui se déplace du rayonnement, qui peut
           transmettre de l’énergie dans d’autres directions.
       age_8_10:
-        script: L’air chauffé par le radiateur se dilate, devient moins dense et monte, pendant que l’air
-          plus frais redescend vers le radiateur.
+        script: L’air réchauffé par le radiateur devient plus léger et monte vers le plafond. L’air plus
+          frais redescend vers le radiateur pour se réchauffer à son tour.
         invitation: Trace le trajet de l’air réchauffé sur le schéma de la pièce.
         support: Si « la chaleur monte », distinguez l’air chaud qui se déplace du rayonnement, qui peut
           transmettre de l’énergie dans d’autres directions.
       age_11_13:
-        script: 'Le radiateur chauffe la pièce par rayonnement et par convection naturelle : l’air chauffé,
-          moins dense, s’élève par poussée d’Archimède.'
+        script: 'Le radiateur réchauffe l’air à son contact : devenu moins dense, cet air chaud monte
+          pendant que l’air frais redescend. C’est la convection naturelle.'
         invitation: Trace le trajet de l’air réchauffé sur le schéma de la pièce.
         support: Si « la chaleur monte », distinguez l’air chaud qui se déplace du rayonnement, qui peut
           transmettre de l’énergie dans d’autres directions.
@@ -972,17 +975,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand on chauffe l’air dans le ballon, il gonfle et devient plus léger que l’air frais
-        dehors. L’air dehors soulève alors la montgolfière.
+      explanation: Le feu réchauffe l’air dans le gros ballon. Cet air chaud est plus léger que l’air
+        dehors, alors la montgolfière monte !
     age_8_10:
-      explanation: 'Quand on chauffe l’air dans le ballon, il gonfle et devient plus léger que l’air frais
-        dehors. L’air dehors soulève alors la montgolfière. L’air chauffé dans la montgolfière se dilate
-        et devient moins dense que l’air extérieur : la poussée de l’air frais soulève le ballon.'
+      explanation: Le feu réchauffe l’air dans le gros ballon. Cet air chaud est plus léger que l’air
+        dehors, alors la montgolfière monte ! En chauffant l’air dans le ballon, il gonfle et devient
+        plus léger que l’air frais autour. L’air frais pousse alors la montgolfière vers le haut.
     age_11_13:
-      explanation: 'Comme l’air chaud dans l’enveloppe a une masse volumique plus faible que l’air ambiant,
-        la poussée d’Archimède dépasse le poids total du ballon. Chauffé à pression quasi constante, l’air
-        dans l’enveloppe se dilate et une partie s’échappe par le bas : sa masse volumique baisse. La
-        montgolfière monte dès que la poussée d’Archimède dépasse son poids total.'
+      explanation: 'L’air chauffé dans l’enveloppe se dilate et devient moins dense que l’air extérieur.
+        La poussée de l’air ambiant soulève alors tout le ballon. Chauffé à pression quasi constante,
+        l’air dans l’enveloppe se dilate et une partie s’échappe par le bas : sa masse volumique baisse.
+        La montgolfière monte dès que la poussée d’Archimède dépasse son poids total.'
     high_school:
       explanation: 'Pourquoi chauffer l’air fait-il décoller une montgolfière ? À pression atmosphérique
         constante, l’air chauffé dans l’enveloppe ouverte se dilate : sa masse volumique diminue comme
@@ -1024,20 +1027,20 @@ experiences:
       dépasse son poids total.'
     sharing:
       age_5_7:
-        script: Quand on chauffe l’air dans le ballon, il gonfle et devient plus léger que l’air frais
-          dehors. L’air dehors soulève alors la montgolfière.
+        script: Le feu réchauffe l’air dans le gros ballon. Cet air chaud est plus léger que l’air dehors,
+          alors la montgolfière monte !
         invitation: 'Dessine deux volumes d’air de même taille : lequel contient le moins de matière ?'
         support: Si « chaud » signifie « sans poids », gardez de la matière dans les deux dessins. À volume
           égal, l’air chauffé est moins dense.
       age_8_10:
-        script: 'L’air chauffé dans la montgolfière se dilate et devient moins dense que l’air extérieur
-          : la poussée de l’air frais soulève le ballon.'
+        script: En chauffant l’air dans le ballon, il gonfle et devient plus léger que l’air frais autour.
+          L’air frais pousse alors la montgolfière vers le haut.
         invitation: 'Dessine deux volumes d’air de même taille : lequel contient le moins de matière ?'
         support: Si « chaud » signifie « sans poids », gardez de la matière dans les deux dessins. À volume
           égal, l’air chauffé est moins dense.
       age_11_13:
-        script: Comme l’air chaud dans l’enveloppe a une masse volumique plus faible que l’air ambiant,
-          la poussée d’Archimède dépasse le poids total du ballon.
+        script: L’air chauffé dans l’enveloppe se dilate et devient moins dense que l’air extérieur. La
+          poussée de l’air ambiant soulève alors tout le ballon.
         invitation: 'Dessine deux volumes d’air de même taille : lequel contient le moins de matière ?'
         support: Si « chaud » signifie « sans poids », gardez de la matière dans les deux dessins. À volume
           égal, l’air chauffé est moins dense.
@@ -1063,17 +1066,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: L’air froid est un peu plus lourd que l’air tiède, alors il descend vers le bas du
-        frigo. Souvent, un ventilateur aide aussi à le mélanger.
+      explanation: L’air froid est un peu plus lourd, alors il descend en bas du frigo. Souvent, un petit
+        ventilateur aide à le mélanger.
     age_8_10:
-      explanation: 'L’air froid est un peu plus lourd que l’air tiède, alors il descend vers le bas du
-        frigo. Souvent, un ventilateur aide aussi à le mélanger. L’air refroidi se contracte et devient
-        plus dense : il descend vers le bas, sauf quand un ventilateur répartit le froid partout.'
+      explanation: L’air froid est un peu plus lourd, alors il descend en bas du frigo. Souvent, un petit
+        ventilateur aide à le mélanger. L’air refroidi devient plus lourd et descend vers le bas du frigo.
+        Dans beaucoup de frigos, un ventilateur souffle pour garder le même froid partout.
     age_11_13:
-      explanation: 'Sans ventilateur, l’air refroidi plus dense descend par gravité ; dans un réfrigérateur
-        ventilé, la convection forcée homogénéise la température. Dans un fluide, une différence de masse
-        volumique peut provoquer une circulation naturelle. Un réfrigérateur ventilé ajoute une circulation
-        forcée : la température de chaque zone ne se déduit pas de ce seul dessin.'
+      explanation: 'Sans ventilateur, l’air refroidi, plus dense, descend vers le bas du frigo. Dans un
+        modèle ventilé, le brassage de l’air répartit le froid partout. Dans un fluide, une différence
+        de masse volumique peut provoquer une circulation naturelle. Un réfrigérateur ventilé ajoute une
+        circulation forcée : la température de chaque zone ne se déduit pas de ce seul dessin.'
     high_school:
       explanation: Dans un réfrigérateur à froid statique, l’air refroidi près de l’évaporateur se contracte
         et sa masse volumique augmente ($\Delta\rho \approx -\rho\beta\Delta T > 0$ puisque $\Delta T
@@ -1116,20 +1119,20 @@ experiences:
       pas de ce seul dessin.'
     sharing:
       age_5_7:
-        script: L’air froid est un peu plus lourd que l’air tiède, alors il descend vers le bas du frigo.
-          Souvent, un ventilateur aide aussi à le mélanger.
+        script: L’air froid est un peu plus lourd, alors il descend en bas du frigo. Souvent, un petit
+          ventilateur aide à le mélanger.
         invitation: Montre sur le dessin un trajet de l’air, puis ajoute un ventilateur.
         support: Si tout l’air froid doit forcément rester en bas, rappelez qu’un ventilateur peut modifier
           la circulation. Le dessin ne mesure pas ce modèle précis.
       age_8_10:
-        script: 'L’air refroidi se contracte et devient plus dense : il descend vers le bas, sauf quand
-          un ventilateur répartit le froid partout.'
+        script: L’air refroidi devient plus lourd et descend vers le bas du frigo. Dans beaucoup de frigos,
+          un ventilateur souffle pour garder le même froid partout.
         invitation: Montre sur le dessin un trajet de l’air, puis ajoute un ventilateur.
         support: Si tout l’air froid doit forcément rester en bas, rappelez qu’un ventilateur peut modifier
           la circulation. Le dessin ne mesure pas ce modèle précis.
       age_11_13:
-        script: Sans ventilateur, l’air refroidi plus dense descend par gravité ; dans un réfrigérateur
-          ventilé, la convection forcée homogénéise la température.
+        script: Sans ventilateur, l’air refroidi, plus dense, descend vers le bas du frigo. Dans un modèle
+          ventilé, le brassage de l’air répartit le froid partout.
         invitation: Montre sur le dessin un trajet de l’air, puis ajoute un ventilateur.
         support: Si tout l’air froid doit forcément rester en bas, rappelez qu’un ventilateur peut modifier
           la circulation. Le dessin ne mesure pas ce modèle précis.
@@ -1155,18 +1158,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le four envoie des ondes invisibles qui secouent l’eau dans les aliments et les réchauffent.
-        L’assiette peut aussi devenir très chaude.
+      explanation: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
+        les aliments deviennent chauds !
     age_8_10:
-      explanation: Le four envoie des ondes invisibles qui secouent l’eau dans les aliments et les réchauffent.
-        L’assiette peut aussi devenir très chaude. Les micro-ondes secouent l’eau contenue dans les aliments
-        pour les réchauffer ; la chaleur se transmet ensuite par contact au reste du plat.
+      explanation: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
+        les aliments deviennent chauds ! Le four envoie des ondes invisibles qui font trembler très vite
+        l’eau dans les aliments. Ce mouvement crée de la chaleur, qui réchauffe ensuite l’assiette.
     age_11_13:
-      explanation: Le champ électrique alternatif agit sur les molécules polaires et les ions. Les pertes
-        convertissent de l'énergie électromagnétique en énergie thermique. À 2,45 GHz (une bande radio
-        libre, pas une résonance de l’eau), le champ électrique fait pivoter avec retard les molécules
-        d’eau et agite les ions. Cette dissipation chauffe les premiers centimètres, puis la conduction
-        réchauffe le cœur et le récipient.
+      explanation: Les micro-ondes font pivoter très vite les molécules d’eau des aliments. Cette agitation
+        se transforme en chaleur, puis se transmet au reste du plat. À 2,45 GHz (une bande radio libre,
+        pas une résonance de l’eau), le champ électrique fait pivoter avec retard les molécules d’eau
+        et agite les ions. Cette dissipation chauffe les premiers centimètres, puis la conduction réchauffe
+        le cœur et le récipient.
     high_school:
       explanation: Dans un four à micro-ondes, le champ électrique oscille à $f = 2,45\,\text{GHz}$ (2,45
         milliards de fois par seconde) et exerce un couple $\boldsymbol{\tau} = \mathbf{p}\times\mathbf{E}$
@@ -1221,20 +1224,20 @@ experiences:
       - 0.62
       - 0.45
       labels:
-        age_5_7: Des ondes invisibles
-        age_8_10: L’énergie entre dans le four
-        age_11_13: Ondes électromagnétiques
-        high_school: Champ alternatif à 2,45 GHz
-        undergrad: Source et couplage dans la cavité
+        age_5_7: Des vagues invisibles entrent dans le four
+        age_8_10: Le four envoie des ondes invisibles vers le plat
+        age_11_13: Ondes invisibles envoyées dans le four
+        high_school: Champ électromagnétique alternatif à 2,45 GHz
+        undergrad: 'Magnétron : couplage des micro-ondes dans la cavité'
     - id: food
       position:
       - 0.45
       - 0.56
       labels:
-        age_5_7: Les aliments se réchauffent
-        age_8_10: Les aliments absorbent de l’énergie
-        age_11_13: Absorption puis conduction
-        high_school: Dissipation de l’énergie électromagnétique
+        age_5_7: Les aliments chauffent vite dedans
+        age_8_10: L’eau des aliments s’agite et chauffe le plat
+        age_11_13: L’eau absorbe les ondes, puis la chaleur se répand
+        high_school: Dissipation diélectrique dans l’eau, puis conduction
         undergrad: Pertes diélectriques et conduction thermique
   claims:
     object_intro: Les aliments absorbent l’énergie des micro-ondes et chauffent. Le récipient peut aussi
@@ -1252,20 +1255,20 @@ experiences:
       centimètres, puis la conduction réchauffe le cœur et le récipient.
     sharing:
       age_5_7:
-        script: Le four envoie des ondes invisibles qui secouent l’eau dans les aliments et les réchauffent.
-          L’assiette peut aussi devenir très chaude.
+        script: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
+          les aliments deviennent chauds !
         invitation: Suis sur le dessin le trajet de l’énergie jusqu’aux aliments.
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
       age_8_10:
-        script: Les micro-ondes secouent l’eau contenue dans les aliments pour les réchauffer ; la chaleur
-          se transmet ensuite par contact au reste du plat.
+        script: Le four envoie des ondes invisibles qui font trembler très vite l’eau dans les aliments.
+          Ce mouvement crée de la chaleur, qui réchauffe ensuite l’assiette.
         invitation: Suis sur le dessin le trajet de l’énergie jusqu’aux aliments.
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
       age_11_13:
-        script: Le champ électrique alternatif agit sur les molécules polaires et les ions. Les pertes
-          convertissent de l'énergie électromagnétique en énergie thermique.
+        script: Les micro-ondes font pivoter très vite les molécules d’eau des aliments. Cette agitation
+          se transforme en chaleur, puis se transmet au reste du plat.
         invitation: Suis sur le dessin le trajet de l’énergie jusqu’aux aliments.
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
@@ -1291,18 +1294,19 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Sous la vitre, un aimant invisible change très vite et réchauffe directement le fond
-        de la casserole. La casserole chaude peut ensuite brûler la vitre.
+      explanation: Sous la vitre, un aimant invisible change très vite et chauffe direct la casserole.
+        Attention, la casserole chaude chauffe ensuite la vitre !
     age_8_10:
-      explanation: Sous la vitre, un aimant invisible change très vite et réchauffe directement le fond
-        de la casserole. La casserole chaude peut ensuite brûler la vitre. Sous la vitre, un champ magnétique
-        qui change très vite crée des courants électriques directement dans le fond métallique de la casserole.
+      explanation: Sous la vitre, un aimant invisible change très vite et chauffe direct la casserole.
+        Attention, la casserole chaude chauffe ensuite la vitre ! Sous la vitre, un aimant électrique
+        invisible change très vite. Il fabrique du courant directement dans le fond en métal de la casserole,
+        qui chauffe vite.
     age_11_13:
-      explanation: Le champ magnétique oscillant induit des courants de Foucault dans le fond en acier
-        de la casserole, qui chauffe par effet Joule. Sous la vitre, une bobine parcourue par un courant
-        haute fréquence crée un champ magnétique qui change très vite. Il fait naître des courants électriques
-        tourbillonnaires (courants de Foucault) directement dans le fond en acier de la casserole, qui
-        chauffe par effet Joule puis réchauffe la vitre par contact.
+      explanation: Un champ magnétique qui oscille très vite crée des courants électriques directement
+        dans le fond en acier de la casserole. Ce courant chauffe le métal. Sous la vitre, une bobine
+        parcourue par un courant haute fréquence crée un champ magnétique qui change très vite. Il fait
+        naître des courants électriques tourbillonnaires (courants de Foucault) directement dans le fond
+        en acier de la casserole, qui chauffe par effet Joule puis réchauffe la vitre par contact.
     high_school:
       explanation: 'Une plaque à induction ou un chargeur sans fil transfèrent de l’énergie sans contact
         grâce à la loi de Faraday : toute variation du flux magnétique $\Phi_B$ à travers une boucle de
@@ -1359,22 +1363,22 @@ experiences:
       vitre par contact.
     sharing:
       age_5_7:
-        script: Sous la vitre, un aimant invisible change très vite et réchauffe directement le fond de
-          la casserole. La casserole chaude peut ensuite brûler la vitre.
+        script: Sous la vitre, un aimant invisible change très vite et chauffe direct la casserole. Attention,
+          la casserole chaude chauffe ensuite la vitre !
         invitation: Sur le schéma, distingue l’énergie reçue par la casserole et la chaleur transmise
           à la vitre.
         support: Si la vitre semble sans danger, précisez qu’une casserole chaude peut la réchauffer.
           La différence de mécanisme ne garantit pas une surface froide.
       age_8_10:
-        script: Sous la vitre, un champ magnétique qui change très vite crée des courants électriques
-          directement dans le fond métallique de la casserole.
+        script: Sous la vitre, un aimant électrique invisible change très vite. Il fabrique du courant
+          directement dans le fond en métal de la casserole, qui chauffe vite.
         invitation: Sur le schéma, distingue l’énergie reçue par la casserole et la chaleur transmise
           à la vitre.
         support: Si la vitre semble sans danger, précisez qu’une casserole chaude peut la réchauffer.
           La différence de mécanisme ne garantit pas une surface froide.
       age_11_13:
-        script: Le champ magnétique oscillant induit des courants de Foucault dans le fond en acier de
-          la casserole, qui chauffe par effet Joule.
+        script: Un champ magnétique qui oscille très vite crée des courants électriques directement dans
+          le fond en acier de la casserole. Ce courant chauffe le métal.
         invitation: Sur le schéma, distingue l’énergie reçue par la casserole et la chaleur transmise
           à la vitre.
         support: Si la vitre semble sans danger, précisez qu’une casserole chaude peut la réchauffer.
@@ -1401,17 +1405,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le chargeur crée une force d’aimant qui change très vite. Elle traverse la coque sans
-        fil et recharge la batterie du téléphone.
+      explanation: Le chargeur crée une force d’aimant invisible qui change très vite. Elle traverse la
+        coque sans fil et remplit la batterie.
     age_8_10:
-      explanation: Le chargeur crée une force d’aimant qui change très vite. Elle traverse la coque sans
-        fil et recharge la batterie du téléphone. Une bobine dans le chargeur crée un champ magnétique
-        qui change vite et met en mouvement un courant dans la bobine du téléphone.
+      explanation: Le chargeur crée une force d’aimant invisible qui change très vite. Elle traverse la
+        coque sans fil et remplit la batterie. Dans le chargeur, un fil enroulé crée une force d’aimant
+        qui change vite. Elle réveille un courant électrique dans le téléphone pour le recharger.
     age_11_13:
-      explanation: La variation du champ magnétique entre la bobine émettrice et la bobine réceptrice
-        induit une tension électrique qui recharge la batterie. Les bobines échangent de l’énergie par
-        un champ magnétique variable. Leur proximité et leur alignement comptent ; la recharge comporte
-        des pertes, ce qui peut échauffer les appareils.
+      explanation: La bobine du chargeur crée un champ magnétique qui varie sans arrêt. Ce champ fait
+        naître un courant dans la bobine du téléphone pour charger la batterie. Les bobines échangent
+        de l’énergie par un champ magnétique variable. Leur proximité et leur alignement comptent ; la
+        recharge comporte des pertes, ce qui peut échauffer les appareils.
     high_school:
       explanation: 'Un chargeur sans fil fonctionne comme un transformateur en deux parties grâce à la
         loi de Faraday : un courant alternatif (typiquement autour de $100\text{–}200\,\text{kHz}$) dans
@@ -1450,20 +1454,20 @@ experiences:
       et leur alignement comptent ; la recharge comporte des pertes, ce qui peut échauffer les appareils.
     sharing:
       age_5_7:
-        script: Le chargeur crée une force d’aimant qui change très vite. Elle traverse la coque sans
-          fil et recharge la batterie du téléphone.
+        script: Le chargeur crée une force d’aimant invisible qui change très vite. Elle traverse la coque
+          sans fil et remplit la batterie.
         invitation: Relie les deux bobines du dessin par une flèche d’énergie.
         support: Si l’électricité semble sauter comme une étincelle, montrez le champ magnétique changeant
           entre les bobines. Il n’y a pas de contact électrique direct.
       age_8_10:
-        script: Une bobine dans le chargeur crée un champ magnétique qui change vite et met en mouvement
-          un courant dans la bobine du téléphone.
+        script: Dans le chargeur, un fil enroulé crée une force d’aimant qui change vite. Elle réveille
+          un courant électrique dans le téléphone pour le recharger.
         invitation: Relie les deux bobines du dessin par une flèche d’énergie.
         support: Si l’électricité semble sauter comme une étincelle, montrez le champ magnétique changeant
           entre les bobines. Il n’y a pas de contact électrique direct.
       age_11_13:
-        script: La variation du champ magnétique entre la bobine émettrice et la bobine réceptrice induit
-          une tension électrique qui recharge la batterie.
+        script: La bobine du chargeur crée un champ magnétique qui varie sans arrêt. Ce champ fait naître
+          un courant dans la bobine du téléphone pour charger la batterie.
         invitation: Relie les deux bobines du dessin par une flèche d’énergie.
         support: Si l’électricité semble sauter comme une étincelle, montrez le champ magnétique changeant
           entre les bobines. Il n’y a pas de contact électrique direct.
@@ -1489,19 +1493,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: L’antenne envoie des vagues invisibles à travers l’air et les murs. En changeant leur
-        rythme, elles transportent un message jusqu’à l’appareil.
+      explanation: L’antenne envoie des vagues invisibles à travers l’air et les murs. Elles transportent
+        la musique ou les messages jusqu’à toi.
     age_8_10:
-      explanation: 'L’antenne envoie des vagues invisibles à travers l’air et les murs. En changeant leur
-        rythme, elles transportent un message jusqu’à l’appareil. Les ondes radio et Wi-Fi sont de la
-        même famille que la lumière, mais beaucoup plus longues : elles traversent les murs pour porter
-        un signal.'
+      explanation: L’antenne envoie des vagues invisibles à travers l’air et les murs. Elles transportent
+        la musique ou les messages jusqu’à toi. Les ondes radio et Wi-Fi sont des vagues invisibles qui
+        traversent les murs. En changeant leur rythme, elles transportent de la musique ou des messages.
     age_11_13:
-      explanation: Des champs électrique et magnétique variables transportent de l'énergie ; leurs interactions
-        dépendent du matériau et de la fréquence. L’antenne émettrice fait osciller un courant électrique
-        qui rayonne une onde invisible (de même nature que la lumière, mais bien plus longue). En faisant
-        varier légèrement son rythme ou son amplitude, on y code son ou données ; l’antenne réceptrice
-        capte l’onde et reconvertit ces variations en signal électrique.
+      explanation: Une antenne émet des ondes électromagnétiques invisibles qui traversent l’air et les
+        cloisons. Leurs petites variations codent un message capté par une autre antenne. L’antenne émettrice
+        fait osciller un courant électrique qui rayonne une onde invisible (de même nature que la lumière,
+        mais bien plus longue). En faisant varier légèrement son rythme ou son amplitude, on y code son
+        ou données ; l’antenne réceptrice capte l’onde et reconvertit ces variations en signal électrique.
     high_school:
       explanation: La lumière visible, la radio FM et le Wi-Fi sont toutes des ondes électromagnétiques
         de même nature, qui ne diffèrent que par leur fréquence. Toute charge électrique accélérée rayonne
@@ -1558,20 +1561,20 @@ experiences:
       variations en signal électrique.
     sharing:
       age_5_7:
-        script: L’antenne envoie des vagues invisibles à travers l’air et les murs. En changeant leur
-          rythme, elles transportent un message jusqu’à l’appareil.
+        script: L’antenne envoie des vagues invisibles à travers l’air et les murs. Elles transportent
+          la musique ou les messages jusqu’à toi.
         invitation: Dessine une antenne qui émet, une qui reçoit et un message entre les deux.
         support: Si le message devient un objet transporté, distinguez l’onde et l’information portée
           par ses variations. Les murs peuvent atténuer la réception.
       age_8_10:
-        script: 'Les ondes radio et Wi-Fi sont de la même famille que la lumière, mais beaucoup plus longues
-          : elles traversent les murs pour porter un signal.'
+        script: Les ondes radio et Wi-Fi sont des vagues invisibles qui traversent les murs. En changeant
+          leur rythme, elles transportent de la musique ou des messages.
         invitation: Dessine une antenne qui émet, une qui reçoit et un message entre les deux.
         support: Si le message devient un objet transporté, distinguez l’onde et l’information portée
           par ses variations. Les murs peuvent atténuer la réception.
       age_11_13:
-        script: Des champs électrique et magnétique variables transportent de l'énergie ; leurs interactions
-          dépendent du matériau et de la fréquence.
+        script: Une antenne émet des ondes électromagnétiques invisibles qui traversent l’air et les cloisons.
+          Leurs petites variations codent un message capté par une autre antenne.
         invitation: Dessine une antenne qui émet, une qui reçoit et un message entre les deux.
         support: Si le message devient un objet transporté, distinguez l’onde et l’information portée
           par ses variations. Les murs peuvent atténuer la réception.
@@ -1597,15 +1600,15 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La grille de la porte aide à garder les micro-ondes dedans. La lumière que nos yeux
-        voient peut, elle, passer à travers.
+      explanation: Les petits trous de la porte bloquent les vagues du four dedans. Mais la lumière passe
+        à travers pour que tu voies ton plat !
     age_8_10:
-      explanation: 'La grille de la porte aide à garder les micro-ondes dedans. La lumière que nos yeux
-        voient peut, elle, passer à travers. Les micro-ondes mesurent environ douze centimètres : elles
-        sont trop grandes pour passer par les trous de la grille, contrairement à la lumière visible.'
+      explanation: 'Les petits trous de la porte bloquent les vagues du four dedans. Mais la lumière passe
+        à travers pour que tu voies ton plat ! Les micro-ondes sont beaucoup plus grandes que les trous
+        de la grille : elles restent coincées dedans. La lumière, elle, est minuscule et passe facilement.'
     age_11_13:
-      explanation: 'Les trous d’environ un millimètre sont bien plus petits que la longueur d’onde des
-        micro-ondes, mais immensément plus grands que celle de la lumière visible. La lumière visible
+      explanation: 'Les trous d’un millimètre sont bien trop petits pour les micro-ondes (longues de 12
+        centimètres), mais géants pour la lumière visible qui les traverse librement. La lumière visible
         et les micro-ondes sont toutes deux des ondes électromagnétiques, mais leurs longueurs d’onde
         diffèrent d’un facteur 200 000 : les trous d’environ 1 mm bloquent les micro-ondes (~12 cm) tout
         en laissant passer la lumière visible (~0,5 µm).'
@@ -1649,20 +1652,20 @@ experiences:
       micro-ondes (~12 cm) tout en laissant passer la lumière visible (~0,5 µm).'
     sharing:
       age_5_7:
-        script: La grille de la porte aide à garder les micro-ondes dedans. La lumière que nos yeux voient
-          peut, elle, passer à travers.
+        script: Les petits trous de la porte bloquent les vagues du four dedans. Mais la lumière passe
+          à travers pour que tu voies ton plat !
         invitation: Sur le dessin, compare la taille des trous aux deux sortes d’ondes.
         support: Si les trous semblent laisser passer toutes les ondes, comparez les longueurs d’onde.
           Voir à travers la porte ne permet pas de tester son étanchéité.
       age_8_10:
-        script: 'Les micro-ondes mesurent environ douze centimètres : elles sont trop grandes pour passer
-          par les trous de la grille, contrairement à la lumière visible.'
+        script: 'Les micro-ondes sont beaucoup plus grandes que les trous de la grille : elles restent
+          coincées dedans. La lumière, elle, est minuscule et passe facilement.'
         invitation: Sur le dessin, compare la taille des trous aux deux sortes d’ondes.
         support: Si les trous semblent laisser passer toutes les ondes, comparez les longueurs d’onde.
           Voir à travers la porte ne permet pas de tester son étanchéité.
       age_11_13:
-        script: Les trous d’environ un millimètre sont bien plus petits que la longueur d’onde des micro-ondes,
-          mais immensément plus grands que celle de la lumière visible.
+        script: Les trous d’un millimètre sont bien trop petits pour les micro-ondes (longues de 12 centimètres),
+          mais géants pour la lumière visible qui les traverse librement.
         invitation: Sur le dessin, compare la taille des trous aux deux sortes d’ondes.
         support: Si les trous semblent laisser passer toutes les ondes, comparez les longueurs d’onde.
           Voir à travers la porte ne permet pas de tester son étanchéité.
@@ -1688,17 +1691,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La chaleur de la soupe voyage le long du métal jusqu’au bout du manche. Une cuillère
-        en bois la laisse passer beaucoup moins vite.
+      explanation: La chaleur de la soupe grimpe vite le long du métal jusqu’au manche. Dans une cuillère
+        en bois, elle avance beaucoup moins vite.
     age_8_10:
-      explanation: La chaleur de la soupe voyage le long du métal jusqu’au bout du manche. Une cuillère
-        en bois la laisse passer beaucoup moins vite. Le métal transporte rapidement la chaleur de la
-        partie plongée dans la soupe jusqu’au manche, même sans que la cuillère ne bouge.
+      explanation: La chaleur de la soupe grimpe vite le long du métal jusqu’au manche. Dans une cuillère
+        en bois, elle avance beaucoup moins vite. Le métal laisse passer la chaleur très vite du bol jusqu’au
+        bout du manche. Le bois la bloque presque, alors il reste frais.
     age_11_13:
-      explanation: Par conduction, l’énergie thermique progresse le long de la cuillère ; les électrons
-        libres des métaux accélèrent beaucoup ce transfert. Dans une cuillère en métal, l’agitation thermique
-        et surtout les électrons libres transfèrent vite l’énergie du bol chaud vers le manche. Un manche
-        en bois ou plastique, peu conducteur, reste frais bien plus longtemps.
+      explanation: Par conduction, la chaleur voyage de proche en proche le long du métal. Les métaux
+        conduisent très bien la chaleur, contrairement au bois ou au plastique. Dans une cuillère en métal,
+        l’agitation thermique et surtout les électrons libres transfèrent vite l’énergie du bol chaud
+        vers le manche. Un manche en bois ou plastique, peu conducteur, reste frais bien plus longtemps.
     high_school:
       explanation: 'La conduction décrit le transfert de chaleur de proche en proche dans la matière,
         sans déplacement global du matériau. En régime stationnaire à travers une paroi d’épaisseur $L$
@@ -1753,20 +1756,20 @@ experiences:
       frais bien plus longtemps.
     sharing:
       age_5_7:
-        script: La chaleur de la soupe voyage le long du métal jusqu’au bout du manche. Une cuillère en
-          bois la laisse passer beaucoup moins vite.
+        script: La chaleur de la soupe grimpe vite le long du métal jusqu’au manche. Dans une cuillère
+          en bois, elle avance beaucoup moins vite.
         invitation: Dessine une flèche de la partie chaude vers la partie plus froide de la cuillère.
         support: Si la chaleur paraît rester dans la soupe, suivez le métal continu jusqu’au manche. N’utilisez
           pas de cuillère chaude pour le montrer.
       age_8_10:
-        script: Le métal transporte rapidement la chaleur de la partie plongée dans la soupe jusqu’au
-          manche, même sans que la cuillère ne bouge.
+        script: Le métal laisse passer la chaleur très vite du bol jusqu’au bout du manche. Le bois la
+          bloque presque, alors il reste frais.
         invitation: Dessine une flèche de la partie chaude vers la partie plus froide de la cuillère.
         support: Si la chaleur paraît rester dans la soupe, suivez le métal continu jusqu’au manche. N’utilisez
           pas de cuillère chaude pour le montrer.
       age_11_13:
-        script: Par conduction, l’énergie thermique progresse le long de la cuillère ; les électrons libres
-          des métaux accélèrent beaucoup ce transfert.
+        script: Par conduction, la chaleur voyage de proche en proche le long du métal. Les métaux conduisent
+          très bien la chaleur, contrairement au bois ou au plastique.
         invitation: Dessine une flèche de la partie chaude vers la partie plus froide de la cuillère.
         support: Si la chaleur paraît rester dans la soupe, suivez le métal continu jusqu’au manche. N’utilisez
           pas de cuillère chaude pour le montrer.
@@ -1816,17 +1819,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Dans une poêle en métal, la chaleur se transmet des zones les plus chaudes vers les
-        zones plus froides. Le manche peut aussi chauffer.
+      explanation: La chaleur du feu voyage dans tout le métal de la poêle. Elle finit par arriver jusqu’au
+        manche !
     age_8_10:
-      explanation: Dans une poêle en métal, la chaleur se transmet des zones les plus chaudes vers les
-        zones plus froides. Le manche peut aussi chauffer. La fonte conduit la chaleur du fond brûlant
-        jusqu’à la poignée, de proche en proche, sans que le métal ne se déplace.
+      explanation: La chaleur du feu voyage dans tout le métal de la poêle. Elle finit par arriver jusqu’au
+        manche ! La poêle en fonte laisse circuler la chaleur du fond brûlant jusqu’à la poignée. C’est
+        pour ça qu’un manche en métal peut brûler.
     age_11_13:
-      explanation: La conduction diffuse l’énergie thermique du fond vers la poignée ; comme la fonte
-        conduit bien la chaleur, une poignée métallique devient vite brûlante. Le métal conduit l’énergie
+      explanation: 'La fonte conduit bien la chaleur par conduction : l’énergie thermique se propage du
+        fond chauffé jusqu’au manche s’il n’est pas protégé par un isolant. Le métal conduit l’énergie
         dans la poêle. La distance à la source ne suffit donc pas à garantir un manche froid ; sa matière,
-        sa forme et la durée de chauffe interviennent.
+        sa forme et la durée de chauffe interviennent.'
     high_school:
       explanation: 'La conduction décrit le transfert de chaleur de proche en proche dans la matière,
         sans déplacement global du métal. En régime stationnaire le long d’un manche de section $A$ et
@@ -1867,20 +1870,20 @@ experiences:
       à garantir un manche froid ; sa matière, sa forme et la durée de chauffe interviennent.
     sharing:
       age_5_7:
-        script: Dans une poêle en métal, la chaleur se transmet des zones les plus chaudes vers les zones
-          plus froides. Le manche peut aussi chauffer.
+        script: La chaleur du feu voyage dans tout le métal de la poêle. Elle finit par arriver jusqu’au
+          manche !
         invitation: Sur le dessin, relie le fond de la poêle au manche par un trajet de chaleur.
         support: 'Si seul le fond semble pouvoir chauffer, suivez le métal jusqu’au manche. Le dessin
           suffit : aucun contact avec la poêle.'
       age_8_10:
-        script: La fonte conduit la chaleur du fond brûlant jusqu’à la poignée, de proche en proche, sans
-          que le métal ne se déplace.
+        script: La poêle en fonte laisse circuler la chaleur du fond brûlant jusqu’à la poignée. C’est
+          pour ça qu’un manche en métal peut brûler.
         invitation: Sur le dessin, relie le fond de la poêle au manche par un trajet de chaleur.
         support: 'Si seul le fond semble pouvoir chauffer, suivez le métal jusqu’au manche. Le dessin
           suffit : aucun contact avec la poêle.'
       age_11_13:
-        script: La conduction diffuse l’énergie thermique du fond vers la poignée ; comme la fonte conduit
-          bien la chaleur, une poignée métallique devient vite brûlante.
+        script: 'La fonte conduit bien la chaleur par conduction : l’énergie thermique se propage du fond
+          chauffé jusqu’au manche s’il n’est pas protégé par un isolant.'
         invitation: Sur le dessin, relie le fond de la poêle au manche par un trajet de chaleur.
         support: 'Si seul le fond semble pouvoir chauffer, suivez le métal jusqu’au manche. Le dessin
           suffit : aucun contact avec la poêle.'
@@ -1906,18 +1909,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Même à la même température, le carrelage prend la chaleur de ton pied beaucoup plus
-        vite qu’un tapis. C’est pour ça qu’il semble plus frais.
+      explanation: Le carrelage n’est pas vraiment plus froid que le tapis. Il vole juste la chaleur de
+        ton pied beaucoup plus vite !
     age_8_10:
-      explanation: Même à la même température, le carrelage prend la chaleur de ton pied beaucoup plus
-        vite qu’un tapis. C’est pour ça qu’il semble plus frais. Carrelage et tapis sont à la même température,
-        mais le carrelage évacue beaucoup plus vite la chaleur de ton pied.
+      explanation: Le carrelage n’est pas vraiment plus froid que le tapis. Il vole juste la chaleur de
+        ton pied beaucoup plus vite ! Le carrelage et le tapis ont exactement la même température. Mais
+        le carrelage prend la chaleur de ton pied bien plus vite, alors il semble froid.
     age_11_13:
-      explanation: 'Le carrelage a une conductivité et une capacité thermique plus fortes que le tapis
-        : il absorbe plus vite la chaleur de ta peau. Dans une même pièce, carrelage et tapis sont à la
-        même température (environ 20 °C), bien plus frais que notre peau. Mais le carrelage conduit et
-        stocke la chaleur beaucoup plus vite que la laine : il évacue rapidement la chaleur de votre pied,
-        ce que vos capteurs traduisent en sensation de froid.'
+      explanation: 'Carrelage et tapis sont à la même température, mais le carrelage conduit mieux la
+        chaleur. Il évacue plus vite la chaleur de ta peau, donnant l’impression de froid. Dans une même
+        pièce, carrelage et tapis sont à la même température (environ 20 °C), bien plus frais que notre
+        peau. Mais le carrelage conduit et stocke la chaleur beaucoup plus vite que la laine : il évacue
+        rapidement la chaleur de votre pied, ce que vos capteurs traduisent en sensation de froid.'
     high_school:
       explanation: 'Pourquoi un carrelage à $20\,^\circ\text{C}$ paraît-il plus froid qu’un tapis à $20\,^\circ\text{C}$
         ? Nos capteurs cutanés mesurent surtout le flux thermique qui quitte la peau, gouverné par la
@@ -1961,20 +1964,20 @@ experiences:
       sensation de froid.'
     sharing:
       age_5_7:
-        script: Même à la même température, le carrelage prend la chaleur de ton pied beaucoup plus vite
-          qu’un tapis. C’est pour ça qu’il semble plus frais.
+        script: Le carrelage n’est pas vraiment plus froid que le tapis. Il vole juste la chaleur de ton
+          pied beaucoup plus vite !
         invitation: Dessine où va la chaleur de ta peau quand elle touche un sol plus frais.
         support: 'Si le sol semble produire du froid, inversez le trajet proposé : c’est la peau qui perd
           de l’énergie. La sensation seule ne mesure pas la température.'
       age_8_10:
-        script: Carrelage et tapis sont à la même température, mais le carrelage évacue beaucoup plus
-          vite la chaleur de ton pied.
+        script: Le carrelage et le tapis ont exactement la même température. Mais le carrelage prend la
+          chaleur de ton pied bien plus vite, alors il semble froid.
         invitation: Dessine où va la chaleur de ta peau quand elle touche un sol plus frais.
         support: 'Si le sol semble produire du froid, inversez le trajet proposé : c’est la peau qui perd
           de l’énergie. La sensation seule ne mesure pas la température.'
       age_11_13:
-        script: 'Le carrelage a une conductivité et une capacité thermique plus fortes que le tapis :
-          il absorbe plus vite la chaleur de ta peau.'
+        script: Carrelage et tapis sont à la même température, mais le carrelage conduit mieux la chaleur.
+          Il évacue plus vite la chaleur de ta peau, donnant l’impression de froid.
         invitation: Dessine où va la chaleur de ta peau quand elle touche un sol plus frais.
         support: 'Si le sol semble produire du froid, inversez le trajet proposé : c’est la peau qui perd
           de l’énergie. La sensation seule ne mesure pas la température.'
@@ -2017,18 +2020,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: L’électricité chauffe des fils métalliques jusqu’à ce qu’ils deviennent rouges. Leur
-        chaleur traverse l’air sans toucher le pain et le fait dorer.
+      explanation: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
+        traverse l’air et grille le pain sans le toucher.
     age_8_10:
-      explanation: L’électricité chauffe des fils métalliques jusqu’à ce qu’ils deviennent rouges. Leur
-        chaleur traverse l’air sans toucher le pain et le fait dorer. Le courant chauffe des fils métalliques
-        résistants jusqu’au rouge ; ils envoient alors de la chaleur au pain à travers l’air.
+      explanation: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
+        traverse l’air et grille le pain sans le toucher. Le courant chauffe très fort des fils métalliques
+        jusqu’au rouge. Ils envoient alors une chaleur invisible à travers l’air qui dore le pain.
     age_11_13:
-      explanation: L’effet Joule chauffe les fils de nichrome jusqu’à rougir ; ils dorent surtout le pain
-        à distance par rayonnement infrarouge. En traversant les fils résistants en nichrome, les électrons
-        du courant percutent les atomes du métal et chauffent les fils au rouge (600 à 800 °C) par effet
-        Joule. Portés à haute température, ces fils émettent un intense rayonnement infrarouge qui dore
-        le pain à distance, sans le toucher.
+      explanation: Le courant électrique chauffe des fils résistants jusqu’au rouge (effet Joule). Ils
+        dorent ensuite le pain à distance en émettant des rayons infrarouges. En traversant les fils résistants
+        en nichrome, les électrons du courant percutent les atomes du métal et chauffent les fils au rouge
+        (600 à 800 °C) par effet Joule. Portés à haute température, ces fils émettent un intense rayonnement
+        infrarouge qui dore le pain à distance, sans le toucher.
     high_school:
       explanation: 'Lorsqu’un courant électrique $I$ traverse un fil résistant de résistance $R$ (sous
         une tension $U$), les chocs des électrons avec les atomes dissipent une puissance thermique par
@@ -2077,20 +2080,20 @@ experiences:
       ces fils émettent un intense rayonnement infrarouge qui dore le pain à distance, sans le toucher.
     sharing:
       age_5_7:
-        script: L’électricité chauffe des fils métalliques jusqu’à ce qu’ils deviennent rouges. Leur chaleur
-          traverse l’air sans toucher le pain et le fait dorer.
+        script: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
+          traverse l’air et grille le pain sans le toucher.
         invitation: Sur le dessin, montre le trajet de l’énergie du fil chauffant vers le pain.
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
       age_8_10:
-        script: Le courant chauffe des fils métalliques résistants jusqu’au rouge ; ils envoient alors
-          de la chaleur au pain à travers l’air.
+        script: Le courant chauffe très fort des fils métalliques jusqu’au rouge. Ils envoient alors une
+          chaleur invisible à travers l’air qui dore le pain.
         invitation: Sur le dessin, montre le trajet de l’énergie du fil chauffant vers le pain.
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
       age_11_13:
-        script: L’effet Joule chauffe les fils de nichrome jusqu’à rougir ; ils dorent surtout le pain
-          à distance par rayonnement infrarouge.
+        script: Le courant électrique chauffe des fils résistants jusqu’au rouge (effet Joule). Ils dorent
+          ensuite le pain à distance en émettant des rayons infrarouges.
         invitation: Sur le dessin, montre le trajet de l’énergie du fil chauffant vers le pain.
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
@@ -2116,17 +2119,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Un sèche-cheveux peut transformer l'énergie électrique en chaleur. Un ventilateur transporte
-        l'air près de l'élément chauffant, puis vers la sortie.
+      explanation: Dedans, l’électricité chauffe un fil métallique. Un petit ventilateur souffle dessus
+        pour t’envoyer de l’air tout chaud !
     age_8_10:
-      explanation: Un sèche-cheveux peut transformer l'énergie électrique en chaleur. Un ventilateur transporte
-        l'air près de l'élément chauffant, puis vers la sortie. Le courant chauffe un fil métallique à
-        l’intérieur, et un ventilateur souffle de l’air dessus pour envoyer un jet chaud dehors.
+      explanation: Dedans, l’électricité chauffe un fil métallique. Un petit ventilateur souffle dessus
+        pour t’envoyer de l’air tout chaud ! Le courant chauffe un fil métallique caché dans le sèche-cheveux.
+        Un ventilateur pousse alors l’air dessus pour souffler un vent chaud dehors.
     age_11_13:
-      explanation: La résistance chauffe par effet Joule, et le ventilateur transfère cette chaleur vers
-        les cheveux par convection forcée. Un fil résistant transforme l’énergie électrique en chaleur
-        par effet Joule. Un ventilateur pousse alors l’air sur cette résistance pour évacuer la chaleur
-        par convection forcée et projeter un souffle chaud.
+      explanation: Une résistance électrique chauffe grâce au courant (effet Joule), puis un ventilateur
+        pousse l’air dessus pour transporter cette chaleur vers tes cheveux. Un fil résistant transforme
+        l’énergie électrique en chaleur par effet Joule. Un ventilateur pousse alors l’air sur cette résistance
+        pour évacuer la chaleur par convection forcée et projeter un souffle chaud.
     high_school:
       explanation: 'Dans un sèche-cheveux, le courant électrique $I$ chauffe une résistance $R$ par effet
         Joule : $P = U I = I^2 R$. Contrairement au grille-pain qui rayonne surtout à distance, un ventilateur
@@ -2167,20 +2170,20 @@ experiences:
       un souffle chaud.
     sharing:
       age_5_7:
-        script: Un sèche-cheveux peut transformer l'énergie électrique en chaleur. Un ventilateur transporte
-          l'air près de l'élément chauffant, puis vers la sortie.
+        script: Dedans, l’électricité chauffe un fil métallique. Un petit ventilateur souffle dessus pour
+          t’envoyer de l’air tout chaud !
         invitation: 'Donne deux rôles sur le dessin : un à la résistance, un au ventilateur.'
         support: Si le ventilateur semble fabriquer la chaleur, distinguez l’élément qui chauffe et celui
           qui fait circuler l’air. Restez sur le schéma.
       age_8_10:
-        script: Le courant chauffe un fil métallique à l’intérieur, et un ventilateur souffle de l’air
-          dessus pour envoyer un jet chaud dehors.
+        script: Le courant chauffe un fil métallique caché dans le sèche-cheveux. Un ventilateur pousse
+          alors l’air dessus pour souffler un vent chaud dehors.
         invitation: 'Donne deux rôles sur le dessin : un à la résistance, un au ventilateur.'
         support: Si le ventilateur semble fabriquer la chaleur, distinguez l’élément qui chauffe et celui
           qui fait circuler l’air. Restez sur le schéma.
       age_11_13:
-        script: La résistance chauffe par effet Joule, et le ventilateur transfère cette chaleur vers
-          les cheveux par convection forcée.
+        script: Une résistance électrique chauffe grâce au courant (effet Joule), puis un ventilateur
+          pousse l’air dessus pour transporter cette chaleur vers tes cheveux.
         invitation: 'Donne deux rôles sur le dessin : un à la résistance, un au ventilateur.'
         support: Si le ventilateur semble fabriquer la chaleur, distinguez l’élément qui chauffe et celui
           qui fait circuler l’air. Restez sur le schéma.
@@ -2206,18 +2209,19 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La lumière de certains écrans vibre dans un seul sens. Si on tourne des lunettes spéciales
-        sur le côté, elles la bloquent et l’écran devient noir.
+      explanation: La lumière de cet écran sort toute droite dans un seul sens. Si tu penches des lunettes
+        spéciales, elles la bloquent et l’écran devient noir !
     age_8_10:
-      explanation: La lumière de certains écrans vibre dans un seul sens. Si on tourne des lunettes spéciales
-        sur le côté, elles la bloquent et l’écran devient noir. Un écran LCD envoie une lumière qui vibre
-        dans une seule direction ; des lunettes polarisées tournées de côté bloquent cette lumière.
+      explanation: La lumière de cet écran sort toute droite dans un seul sens. Si tu penches des lunettes
+        spéciales, elles la bloquent et l’écran devient noir ! La lumière d’un écran LCD vibre dans une
+        seule direction. Des lunettes polarisées tournées sur le côté fonctionnent comme des barreaux
+        qui la bloquent.
     age_11_13:
-      explanation: 'La lumière d’un écran LCD sort polarisée linéairement : un second filtre croisé, comme
-        des lunettes polarisées tournées à angle droit, l’arrête. Beaucoup d’écrans LCD émettent une lumière
-        polarisée linéairement. En tournant des lunettes polarisées à 90 degrés, leur filtre bloque cette
-        vibration et l’écran s’assombrit. Certains écrans récents utilisent d’autres technologies ou une
-        polarisation circulaire.'
+      explanation: Un écran LCD émet une lumière polarisée dans un seul axe. Si des lunettes polarisées
+        sont tournées à angle droit, leur filtre bloque cette lumière. Beaucoup d’écrans LCD émettent
+        une lumière polarisée linéairement. En tournant des lunettes polarisées à 90 degrés, leur filtre
+        bloque cette vibration et l’écran s’assombrit. Certains écrans récents utilisent d’autres technologies
+        ou une polarisation circulaire.
     high_school:
       explanation: 'La lumière est une onde transversale dont le champ électrique peut osciller selon
         une direction privilégiée : c’est la polarisation. Quand une lumière déjà polarisée d’intensité
@@ -2264,20 +2268,20 @@ experiences:
       récents utilisent d’autres technologies ou une polarisation circulaire.
     sharing:
       age_5_7:
-        script: La lumière de certains écrans vibre dans un seul sens. Si on tourne des lunettes spéciales
-          sur le côté, elles la bloquent et l’écran devient noir.
+        script: La lumière de cet écran sort toute droite dans un seul sens. Si tu penches des lunettes
+          spéciales, elles la bloquent et l’écran devient noir !
         invitation: Sur le schéma d’un écran LCD, montre la lumière avant et après le filtre.
         support: Si tous les écrans semblent identiques, précisez que le schéma décrit un LCD. Un changement
           de luminosité ne suffit pas à identifier toute sa technologie.
       age_8_10:
-        script: Un écran LCD envoie une lumière qui vibre dans une seule direction ; des lunettes polarisées
-          tournées de côté bloquent cette lumière.
+        script: La lumière d’un écran LCD vibre dans une seule direction. Des lunettes polarisées tournées
+          sur le côté fonctionnent comme des barreaux qui la bloquent.
         invitation: Sur le schéma d’un écran LCD, montre la lumière avant et après le filtre.
         support: Si tous les écrans semblent identiques, précisez que le schéma décrit un LCD. Un changement
           de luminosité ne suffit pas à identifier toute sa technologie.
       age_11_13:
-        script: 'La lumière d’un écran LCD sort polarisée linéairement : un second filtre croisé, comme
-          des lunettes polarisées tournées à angle droit, l’arrête.'
+        script: Un écran LCD émet une lumière polarisée dans un seul axe. Si des lunettes polarisées sont
+          tournées à angle droit, leur filtre bloque cette lumière.
         invitation: Sur le schéma d’un écran LCD, montre la lumière avant et après le filtre.
         support: Si tous les écrans semblent identiques, précisez que le schéma décrit un LCD. Un changement
           de luminosité ne suffit pas à identifier toute sa technologie.
@@ -2303,18 +2307,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Dans certains écrans, chaque minuscule point fonctionne comme un petit volet électrique
-        qui laisse passer ou bloque la lumière.
+      explanation: Dans cet écran, des millions de tout petits volets s’ouvrent ou se ferment avec l’électricité.
+        Ils dosent la lumière pour dessiner l’image.
     age_8_10:
-      explanation: Dans certains écrans, chaque minuscule point fonctionne comme un petit volet électrique
-        qui laisse passer ou bloque la lumière. Dans un écran LCD, chaque pixel utilise un petit signal
-        électrique et des filtres pour laisser passer plus ou moins de lumière.
+      explanation: Dans cet écran, des millions de tout petits volets s’ouvrent ou se ferment avec l’électricité.
+        Ils dosent la lumière pour dessiner l’image. Chaque minuscule point de l’écran agit comme un petit
+        volet électrique entre deux filtres. Il laisse passer plus ou moins de lumière pour créer l’image.
     age_11_13:
-      explanation: Dans un écran LCD, des cristaux liquides font pivoter la polarisation de la lumière
-        entre deux filtres pour doser la luminosité de chaque pixel. Dans un écran LCD, le rétroéclairage
-        traverse deux filtres polarisants croisés. Entre eux, des cristaux liquides commandés électriquement
-        font pivoter la polarisation pour régler la luminosité de chaque pixel. (Les écrans OLED fonctionnent
-        différemment.)
+      explanation: Dans un écran LCD, de minuscules cristaux liquides commandés par électricité font pivoter
+        la lumière entre deux filtres pour régler la brillance de chaque pixel. Dans un écran LCD, le
+        rétroéclairage traverse deux filtres polarisants croisés. Entre eux, des cristaux liquides commandés
+        électriquement font pivoter la polarisation pour régler la luminosité de chaque pixel. (Les écrans
+        OLED fonctionnent différemment.)
     high_school:
       explanation: 'La lumière est une onde transversale dont le champ électrique peut osciller selon
         une direction privilégiée : c’est la polarisation. Quand une lumière déjà polarisée d’intensité
@@ -2355,20 +2359,20 @@ experiences:
       luminosité de chaque pixel. (Les écrans OLED fonctionnent différemment.)
     sharing:
       age_5_7:
-        script: Dans certains écrans, chaque minuscule point fonctionne comme un petit volet électrique
-          qui laisse passer ou bloque la lumière.
+        script: Dans cet écran, des millions de tout petits volets s’ouvrent ou se ferment avec l’électricité.
+          Ils dosent la lumière pour dessiner l’image.
         invitation: Sur le schéma d’un LCD, repère les filtres et le trajet de la lumière.
         support: 'Si le filtre semble seulement colorer la lumière, distinguez couleur et polarisation
           : le filtre sélectionne une direction de vibration.'
       age_8_10:
-        script: Dans un écran LCD, chaque pixel utilise un petit signal électrique et des filtres pour
-          laisser passer plus ou moins de lumière.
+        script: Chaque minuscule point de l’écran agit comme un petit volet électrique entre deux filtres.
+          Il laisse passer plus ou moins de lumière pour créer l’image.
         invitation: Sur le schéma d’un LCD, repère les filtres et le trajet de la lumière.
         support: 'Si le filtre semble seulement colorer la lumière, distinguez couleur et polarisation
           : le filtre sélectionne une direction de vibration.'
       age_11_13:
-        script: Dans un écran LCD, des cristaux liquides font pivoter la polarisation de la lumière entre
-          deux filtres pour doser la luminosité de chaque pixel.
+        script: Dans un écran LCD, de minuscules cristaux liquides commandés par électricité font pivoter
+          la lumière entre deux filtres pour régler la brillance de chaque pixel.
         invitation: Sur le schéma d’un LCD, repère les filtres et le trajet de la lumière.
         support: 'Si le filtre semble seulement colorer la lumière, distinguez couleur et polarisation
           : le filtre sélectionne une direction de vibration.'
@@ -2394,17 +2398,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Les pistes très rapprochées d'un CD dévient la lumière dans différentes directions
-        selon sa couleur. Le disque peut ainsi montrer des reflets arc-en-ciel.
+      explanation: Un CD a des lignes minuscules qui renvoient chaque couleur ailleurs. C’est pour ça
+        qu’il brille comme un arc-en-ciel !
     age_8_10:
-      explanation: 'Les pistes très rapprochées d''un CD dévient la lumière dans différentes directions
-        selon sa couleur. Le disque peut ainsi montrer des reflets arc-en-ciel. Un CD n’est pas peint
-        : ses minuscules sillons renvoient chaque couleur de la lumière blanche dans une direction différente.'
+      explanation: 'Un CD a des lignes minuscules qui renvoient chaque couleur ailleurs. C’est pour ça
+        qu’il brille comme un arc-en-ciel ! Un CD n’est pas peint : il est gravé de milliers de tout petits
+        sillons. Quand la lumière rebondit dessus, chaque couleur part dans une direction différente.'
     age_11_13:
-      explanation: 'Les micro-sillons espacés régulièrement diffractent la lumière blanche : chaque longueur
-        d’onde se renforce dans un angle précis. Les pistes rapprochées du CD forment une structure régulière.
-        Les ondes réfléchies s’ajoutent différemment selon la couleur et la direction ; les reflets changent
-        quand le disque ou le regard bouge.'
+      explanation: 'Les micro-sillons très réguliers du CD séparent la lumière blanche par diffraction
+        : chaque couleur est renvoyée sous un angle précis, créant des reflets arc-en-ciel. Les pistes
+        rapprochées du CD forment une structure régulière. Les ondes réfléchies s’ajoutent différemment
+        selon la couleur et la direction ; les reflets changent quand le disque ou le regard bouge.'
     high_school:
       explanation: La lumière se propage comme une onde caractérisée par sa longueur d’onde $\lambda$
         (qui fixe la couleur) et sa fréquence $f$, reliées à la vitesse de la lumière $c$ par $c = \lambda
@@ -2459,20 +2463,20 @@ experiences:
       bouge.
     sharing:
       age_5_7:
-        script: Les pistes très rapprochées d'un CD dévient la lumière dans différentes directions selon
-          sa couleur. Le disque peut ainsi montrer des reflets arc-en-ciel.
+        script: Un CD a des lignes minuscules qui renvoient chaque couleur ailleurs. C’est pour ça qu’il
+          brille comme un arc-en-ciel !
         invitation: Prédis ce qui pourrait changer si tu inclines le CD, puis compare les reflets.
         support: Si le disque semble peint en arc-en-ciel, observez les couleurs qui se déplacent avec
           le point de vue. Les pistes organisent la lumière réfléchie.
       age_8_10:
-        script: 'Un CD n’est pas peint : ses minuscules sillons renvoient chaque couleur de la lumière
-          blanche dans une direction différente.'
+        script: 'Un CD n’est pas peint : il est gravé de milliers de tout petits sillons. Quand la lumière
+          rebondit dessus, chaque couleur part dans une direction différente.'
         invitation: Prédis ce qui pourrait changer si tu inclines le CD, puis compare les reflets.
         support: Si le disque semble peint en arc-en-ciel, observez les couleurs qui se déplacent avec
           le point de vue. Les pistes organisent la lumière réfléchie.
       age_11_13:
-        script: 'Les micro-sillons espacés régulièrement diffractent la lumière blanche : chaque longueur
-          d’onde se renforce dans un angle précis.'
+        script: 'Les micro-sillons très réguliers du CD séparent la lumière blanche par diffraction :
+          chaque couleur est renvoyée sous un angle précis, créant des reflets arc-en-ciel.'
         invitation: Prédis ce qui pourrait changer si tu inclines le CD, puis compare les reflets.
         support: Si le disque semble peint en arc-en-ciel, observez les couleurs qui se déplacent avec
           le point de vue. Les pistes organisent la lumière réfléchie.
@@ -2517,16 +2521,15 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'Quand deux petites vagues se croisent sur l’eau, elles s’additionnent : parfois la
-        bosse devient plus haute, parfois l’eau s’aplatit, puis elles continuent leur chemin.'
+      explanation: Quand deux petites vagues se croisent, elles s’additionnent sur le coup. Puis chacune
+        continue sa route comme si de rien n’était !
     age_8_10:
-      explanation: 'Quand deux petites vagues se croisent sur l’eau, elles s’additionnent : parfois la
-        bosse devient plus haute, parfois l’eau s’aplatit, puis elles continuent leur chemin. Quand deux
-        rides se croisent, deux crêtes forment une vague plus haute, tandis qu’une crête et un creux s’annulent
-        sur le moment.'
+      explanation: Quand deux petites vagues se croisent, elles s’additionnent sur le coup. Puis chacune
+        continue sa route comme si de rien n’était ! Quand deux vagues se croisent, deux bosses ensemble
+        font une plus grosse bosse. Une bosse et un creux s’aplatissent, puis chaque vague repart.
     age_11_13:
-      explanation: 'C’est le principe de superposition : deux ondes qui se croisent interfèrent de façon
-        constructive ou destructive, puis poursuivent leur route intactes. Pour de petites déformations,
+      explanation: 'Deux ondes qui se croisent sur l’eau s’additionnent : elles se renforcent ou s’annulent
+        sur le moment (interférences), puis poursuivent leur chemin intactes. Pour de petites déformations,
         les déplacements de la surface s’additionnent au croisement. Une atténuation locale n’efface pas
         définitivement les deux rides : chacune poursuit sa propagation.'
     high_school:
@@ -2567,20 +2570,20 @@ experiences:
       Une atténuation locale n’efface pas définitivement les deux rides : chacune poursuit sa propagation.'
     sharing:
       age_5_7:
-        script: 'Quand deux petites vagues se croisent sur l’eau, elles s’additionnent : parfois la bosse
-          devient plus haute, parfois l’eau s’aplatit, puis elles continuent leur chemin.'
+        script: Quand deux petites vagues se croisent, elles s’additionnent sur le coup. Puis chacune
+          continue sa route comme si de rien n’était !
         invitation: Sur le dessin, montre ce qui arrive à la surface quand deux rides se croisent.
         support: Si les rides semblent disparaître pour toujours, suivez-les après le croisement. Dans
           le modèle de petites ondes, leurs déplacements s’ajoutent localement.
       age_8_10:
-        script: Quand deux rides se croisent, deux crêtes forment une vague plus haute, tandis qu’une
-          crête et un creux s’annulent sur le moment.
+        script: Quand deux vagues se croisent, deux bosses ensemble font une plus grosse bosse. Une bosse
+          et un creux s’aplatissent, puis chaque vague repart.
         invitation: Sur le dessin, montre ce qui arrive à la surface quand deux rides se croisent.
         support: Si les rides semblent disparaître pour toujours, suivez-les après le croisement. Dans
           le modèle de petites ondes, leurs déplacements s’ajoutent localement.
       age_11_13:
-        script: 'C’est le principe de superposition : deux ondes qui se croisent interfèrent de façon
-          constructive ou destructive, puis poursuivent leur route intactes.'
+        script: 'Deux ondes qui se croisent sur l’eau s’additionnent : elles se renforcent ou s’annulent
+          sur le moment (interférences), puis poursuivent leur chemin intactes.'
         invitation: Sur le dessin, montre ce qui arrive à la surface quand deux rides se croisent.
         support: Si les rides semblent disparaître pour toujours, suivez-les après le croisement. Dans
           le modèle de petites ondes, leurs déplacements s’ajoutent localement.
@@ -2606,16 +2609,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La lumière de la lampe avance tout droit. Quand un objet la bloque, une ombre apparaît
-        derrière lui.
+      explanation: La lumière avance toujours tout droit. Quand un objet se met devant, elle ne peut pas
+        le contourner et cela fait une ombre.
     age_8_10:
-      explanation: 'La lumière de la lampe avance tout droit. Quand un objet la bloque, une ombre apparaît
-        derrière lui. La lumière voyage en ligne droite : un objet opaque la bloque et crée une ombre,
-        tandis que la poussière renvoie un peu de lumière vers nos yeux.'
+      explanation: La lumière avance toujours tout droit. Quand un objet se met devant, elle ne peut pas
+        le contourner et cela fait une ombre. La lumière voyage en ligne droite. Un objet qui ne laisse
+        pas passer la lumière la bloque et dessine une ombre derrière lui.
     age_11_13:
-      explanation: Le modèle des rayons explique les ombres dans un milieu homogène ; la diffusion permet
-        de voir un faisceau de côté. Dans un milieu homogène, le modèle des rayons explique beaucoup d'ombres.
-        Un faisceau devient visible de côté quand une partie de la lumière est diffusée vers l'œil.
+      explanation: 'Dans l’air homogène, la lumière se propage en ligne droite : un obstacle crée une
+        ombre, et les grains de poussière diffusent un peu de lumière vers l’œil. Dans un milieu homogène,
+        le modèle des rayons explique beaucoup d''ombres. Un faisceau devient visible de côté quand une
+        partie de la lumière est diffusée vers l''œil.'
     high_school:
       explanation: 'Pour prédire le trajet d’un rayon lumineux dans un milieu homogène, l’optique s’appuie
         sur le principe de Fermat : entre deux points, la lumière emprunte le chemin qui minimise son
@@ -2657,20 +2661,20 @@ experiences:
       devient visible de côté quand une partie de la lumière est diffusée vers l'œil.
     sharing:
       age_5_7:
-        script: La lumière de la lampe avance tout droit. Quand un objet la bloque, une ombre apparaît
-          derrière lui.
+        script: La lumière avance toujours tout droit. Quand un objet se met devant, elle ne peut pas
+          le contourner et cela fait une ombre.
         invitation: Place sur le dessin la lampe, l’objet opaque et l’ombre dans cet ordre.
         support: Si l’ombre semble sortir de l’objet, cherchez les endroits que la lumière ne peut plus
           atteindre. Ne rajoutez pas de poussière pour voir le faisceau.
       age_8_10:
-        script: 'La lumière voyage en ligne droite : un objet opaque la bloque et crée une ombre, tandis
-          que la poussière renvoie un peu de lumière vers nos yeux.'
+        script: La lumière voyage en ligne droite. Un objet qui ne laisse pas passer la lumière la bloque
+          et dessine une ombre derrière lui.
         invitation: Place sur le dessin la lampe, l’objet opaque et l’ombre dans cet ordre.
         support: Si l’ombre semble sortir de l’objet, cherchez les endroits que la lumière ne peut plus
           atteindre. Ne rajoutez pas de poussière pour voir le faisceau.
       age_11_13:
-        script: Le modèle des rayons explique les ombres dans un milieu homogène ; la diffusion permet
-          de voir un faisceau de côté.
+        script: 'Dans l’air homogène, la lumière se propage en ligne droite : un obstacle crée une ombre,
+          et les grains de poussière diffusent un peu de lumière vers l’œil.'
         invitation: Place sur le dessin la lampe, l’objet opaque et l’ombre dans cet ordre.
         support: Si l’ombre semble sortir de l’objet, cherchez les endroits que la lumière ne peut plus
           atteindre. Ne rajoutez pas de poussière pour voir le faisceau.
@@ -2716,17 +2720,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Un aimant a une zone invisible autour de lui qui attire le fer et l’acier, et pousse
-        ou attire un autre aimant sans le toucher.
+      explanation: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
+        même les toucher avant !
     age_8_10:
-      explanation: Un aimant a une zone invisible autour de lui qui attire le fer et l’acier, et pousse
-        ou attire un autre aimant sans le toucher. Les pôles de deux aimants peuvent s'attirer ou se repousser.
+      explanation: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
+        même les toucher avant ! Un aimant crée une zone invisible qui attire le fer et l’acier, mais
+        pas le bois ni l’aluminium. Deux aimants peuvent aussi s’attirer ou se repousser.
     age_11_13:
-      explanation: Le champ magnétique décrit comment l'action d'un aimant dépend de la position et de
-        l'orientation. Un aimant crée un champ magnétique invisible autour de lui. Dans le fer et l’acier,
-        ce champ aligne les minuscules aimants atomiques (domaines magnétiques) du métal, qui s’aimante
-        temporairement et est attiré. L’aluminium ou le cuivre ne possèdent pas ces domaines et ne collent
-        donc pas.
+      explanation: Un aimant crée un champ magnétique autour de lui. Il oriente les minuscules aimants
+        internes du fer et de l’acier, qui s’aimantent à leur tour et sont attirés. Un aimant crée un
+        champ magnétique invisible autour de lui. Dans le fer et l’acier, ce champ aligne les minuscules
+        aimants atomiques (domaines magnétiques) du métal, qui s’aimante temporairement et est attiré.
+        L’aluminium ou le cuivre ne possèdent pas ces domaines et ne collent donc pas.
     high_school:
       explanation: 'Comment un aimant agit-il à distance sans toucher le métal ? Un champ magnétique $\mathbf{B}$
         agit sur les charges en mouvement (force de Lorentz $\mathbf{F} = q\mathbf{v}\times\mathbf{B}$),
@@ -2776,18 +2781,20 @@ experiences:
       donc pas.
     sharing:
       age_5_7:
-        script: Un aimant a une zone invisible autour de lui qui attire le fer et l’acier, et pousse ou
-          attire un autre aimant sans le toucher.
+        script: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
+          même les toucher avant !
         invitation: Propose deux objets métalliques qui pourraient réagir différemment à un aimant.
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
       age_8_10:
-        script: Les pôles de deux aimants peuvent s'attirer ou se repousser.
+        script: Un aimant crée une zone invisible qui attire le fer et l’acier, mais pas le bois ni l’aluminium.
+          Deux aimants peuvent aussi s’attirer ou se repousser.
         invitation: Propose deux objets métalliques qui pourraient réagir différemment à un aimant.
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
       age_11_13:
-        script: Le champ magnétique décrit comment l'action d'un aimant dépend de la position et de l'orientation.
+        script: Un aimant crée un champ magnétique autour de lui. Il oriente les minuscules aimants internes
+          du fer et de l’acier, qui s’aimantent à leur tour et sont attirés.
         invitation: Propose deux objets métalliques qui pourraient réagir différemment à un aimant.
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
@@ -2813,17 +2820,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Beaucoup de portes de réfrigérateur ont un joint qui contient un aimant souple. Il
-        aide le joint à rester contre le cadre en acier.
+      explanation: Dans le bord mou de la porte du frigo, il y a un aimant caché. Il se colle au cadre
+        en métal pour bien fermer la porte.
     age_8_10:
-      explanation: Beaucoup de portes de réfrigérateur ont un joint qui contient un aimant souple. Il
-        aide le joint à rester contre le cadre en acier. L’aimant souple caché dans le joint aimante temporairement
-        le cadre en acier et plaque la porte tout autour.
+      explanation: Dans le bord mou de la porte du frigo, il y a un aimant caché. Il se colle au cadre
+        en métal pour bien fermer la porte. Un aimant souple est caché tout autour du joint de la porte.
+        Il s’accroche au cadre en acier pour garder la porte bien fermée.
     age_11_13:
-      explanation: Le champ magnétique du joint attire le cadre ferromagnétique en acier et assure une
-        fermeture étanche qui limite les entrées d’air chaud. Un aimant souple peut être intégré au joint.
-        L’attraction vers le cadre en acier aide à fermer le passage de l’air ; elle ne produit pas le
-        refroidissement, assuré par le circuit frigorifique.
+      explanation: Une bande aimantée cachée dans le joint attire le cadre en acier du réfrigérateur.
+        Cette fermeture étanche empêche l’air chaud de la pièce d’entrer. Un aimant souple peut être intégré
+        au joint. L’attraction vers le cadre en acier aide à fermer le passage de l’air ; elle ne produit
+        pas le refroidissement, assuré par le circuit frigorifique.
     high_school:
       explanation: 'Dans le joint souple d’une porte de réfrigérateur, une bande magnétique crée un champ
         $\mathbf{B}$ intense tout près du bord. En approchant du cadre en acier (matériau ferromagnétique),
@@ -2861,20 +2868,20 @@ experiences:
       à fermer le passage de l’air ; elle ne produit pas le refroidissement, assuré par le circuit frigorifique.
     sharing:
       age_5_7:
-        script: Beaucoup de portes de réfrigérateur ont un joint qui contient un aimant souple. Il aide
-          le joint à rester contre le cadre en acier.
+        script: Dans le bord mou de la porte du frigo, il y a un aimant caché. Il se colle au cadre en
+          métal pour bien fermer la porte.
         invitation: Repère sur le dessin le joint et la partie du cadre qu’il rejoint.
         support: 'Si l’aimant semble refroidir l’air, séparez les rôles : il aide à maintenir le joint
           fermé, ce qui limite les échanges d’air.'
       age_8_10:
-        script: L’aimant souple caché dans le joint aimante temporairement le cadre en acier et plaque
-          la porte tout autour.
+        script: Un aimant souple est caché tout autour du joint de la porte. Il s’accroche au cadre en
+          acier pour garder la porte bien fermée.
         invitation: Repère sur le dessin le joint et la partie du cadre qu’il rejoint.
         support: 'Si l’aimant semble refroidir l’air, séparez les rôles : il aide à maintenir le joint
           fermé, ce qui limite les échanges d’air.'
       age_11_13:
-        script: Le champ magnétique du joint attire le cadre ferromagnétique en acier et assure une fermeture
-          étanche qui limite les entrées d’air chaud.
+        script: Une bande aimantée cachée dans le joint attire le cadre en acier du réfrigérateur. Cette
+          fermeture étanche empêche l’air chaud de la pièce d’entrer.
         invitation: Repère sur le dessin le joint et la partie du cadre qu’il rejoint.
         support: 'Si l’aimant semble refroidir l’air, séparez les rôles : il aide à maintenir le joint
           fermé, ce qui limite les échanges d’air.'
@@ -2900,17 +2907,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'L’air autour de nous contient de l’eau invisible. Sur un verre bien froid, elle redevient
-        liquide en gouttelettes : l’eau ne traverse pas le verre.'
+      explanation: Il y a de l’eau invisible dans l’air autour de nous. Sur un verre tout froid, elle
+        se transforme en petites gouttes dehors !
     age_8_10:
-      explanation: 'L’air autour de nous contient de l’eau invisible. Sur un verre bien froid, elle redevient
-        liquide en gouttelettes : l’eau ne traverse pas le verre. La vapeur d’eau invisible de l’air refroidit
-        au contact du verre glacé et redevient liquide en formant des gouttelettes dehors.'
+      explanation: Il y a de l’eau invisible dans l’air autour de nous. Sur un verre tout froid, elle
+        se transforme en petites gouttes dehors ! L’air contient toujours de la vapeur d’eau invisible.
+        En touchant le verre glacé, elle refroidit et redevient des gouttes d’eau sur l’extérieur du verre.
     age_11_13:
-      explanation: Quand l’air humide touche la paroi froide, sa vapeur d’eau se condense en gouttelettes
-        et libère de la chaleur vers le verre. La vapeur d’eau est déjà présente dans l’air, même quand
-        on ne la voit pas. Si la surface passe sous le point de rosée local, une partie de cette vapeur
-        devient liquide à l’extérieur du récipient.
+      explanation: L’air humide contient de la vapeur d’eau invisible. Au contact de la paroi très froide,
+        cette vapeur se condense en gouttelettes liquides sur l’extérieur du verre. La vapeur d’eau est
+        déjà présente dans l’air, même quand on ne la voit pas. Si la surface passe sous le point de rosée
+        local, une partie de cette vapeur devient liquide à l’extérieur du récipient.
     high_school:
       explanation: 'L’air ambiant contient toujours de la vapeur d’eau invisible. Lorsque la paroi d’un
         verre glacé descend sous le point de rosée, une masse $m$ de cette vapeur se condense en gouttelettes
@@ -2961,20 +2968,20 @@ experiences:
       récipient.
     sharing:
       age_5_7:
-        script: 'L’air autour de nous contient de l’eau invisible. Sur un verre bien froid, elle redevient
-          liquide en gouttelettes : l’eau ne traverse pas le verre.'
+        script: Il y a de l’eau invisible dans l’air autour de nous. Sur un verre tout froid, elle se
+          transforme en petites gouttes dehors !
         invitation: Avant de regarder les gouttes, propose d’où leur eau pourrait venir.
         support: Si l’eau semble traverser le récipient, distinguez l’eau intérieure de la vapeur d’eau
           déjà présente dans l’air extérieur.
       age_8_10:
-        script: La vapeur d’eau invisible de l’air refroidit au contact du verre glacé et redevient liquide
-          en formant des gouttelettes dehors.
+        script: L’air contient toujours de la vapeur d’eau invisible. En touchant le verre glacé, elle
+          refroidit et redevient des gouttes d’eau sur l’extérieur du verre.
         invitation: Avant de regarder les gouttes, propose d’où leur eau pourrait venir.
         support: Si l’eau semble traverser le récipient, distinguez l’eau intérieure de la vapeur d’eau
           déjà présente dans l’air extérieur.
       age_11_13:
-        script: Quand l’air humide touche la paroi froide, sa vapeur d’eau se condense en gouttelettes
-          et libère de la chaleur vers le verre.
+        script: L’air humide contient de la vapeur d’eau invisible. Au contact de la paroi très froide,
+          cette vapeur se condense en gouttelettes liquides sur l’extérieur du verre.
         invitation: Avant de regarder les gouttes, propose d’où leur eau pourrait venir.
         support: Si l’eau semble traverser le récipient, distinguez l’eau intérieure de la vapeur d’eau
           déjà présente dans l’air extérieur.
@@ -3000,18 +3007,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand l’eau bout, elle se transforme en vapeur invisible qui fait de grosses bulles.
-        Chauffer plus fort fait bouillir plus vite, sans la rendre plus chaude.
+      explanation: Quand l’eau bout, elle se transforme en gaz invisible qui fait de grosses bulles. Elle
+        ne devient pas plus chaude même si on monte le feu.
     age_8_10:
-      explanation: 'Quand l’eau bout, elle se transforme en vapeur invisible qui fait de grosses bulles.
-        Chauffer plus fort fait bouillir plus vite, sans la rendre plus chaude. Quand l’eau bout, toute
-        la chaleur ajoutée sert à transformer l’eau liquide en vapeur : sa température reste bloquée autour
-        de cent degrés.'
+      explanation: Quand l’eau bout, elle se transforme en gaz invisible qui fait de grosses bulles. Elle
+        ne devient pas plus chaude même si on monte le feu. Quand l’eau bout, elle reste bloquée à 100
+        degrés. Toute la chaleur en plus sert à transformer l’eau liquide en bulles de vapeur.
     age_11_13:
-      explanation: 'À pression normale, l’eau bout à cent degrés : l’énergie supplémentaire sert à rompre
-        les liaisons entre molécules pour former la vapeur. Pendant l’ébullition à pression presque constante,
-        de l’énergie supplémentaire peut surtout transformer le liquide en gaz. Les bulles d’ébullition
-        contiennent de la vapeur d’eau ; le nuage visible au-dessus est constitué de gouttelettes.'
+      explanation: 'À pression normale, l’eau bout à 100 degrés : toute la chaleur ajoutée sert à changer
+        l’eau liquide en vapeur, sans faire grimper la température. Pendant l’ébullition à pression presque
+        constante, de l’énergie supplémentaire peut surtout transformer le liquide en gaz. Les bulles
+        d’ébullition contiennent de la vapeur d’eau ; le nuage visible au-dessus est constitué de gouttelettes.'
     high_school:
       explanation: 'Vaporiser une masse $m$ d’eau liquide demande une énergie considérable, même sans
         élever sa température : c’est la chaleur latente $Q = m L_v$, avec $L_v \approx 2,26\,\text{MJ/kg}$.
@@ -3051,20 +3057,20 @@ experiences:
       le nuage visible au-dessus est constitué de gouttelettes.
     sharing:
       age_5_7:
-        script: Quand l’eau bout, elle se transforme en vapeur invisible qui fait de grosses bulles. Chauffer
-          plus fort fait bouillir plus vite, sans la rendre plus chaude.
+        script: Quand l’eau bout, elle se transforme en gaz invisible qui fait de grosses bulles. Elle
+          ne devient pas plus chaude même si on monte le feu.
         invitation: Sur le dessin, distingue l’eau liquide, la vapeur invisible et les gouttelettes visibles.
         support: Si tout le nuage blanc est appelé gaz, précisez que ce que l’on voit est constitué de
           gouttelettes. La vapeur d’eau elle-même est invisible.
       age_8_10:
-        script: 'Quand l’eau bout, toute la chaleur ajoutée sert à transformer l’eau liquide en vapeur
-          : sa température reste bloquée autour de cent degrés.'
+        script: Quand l’eau bout, elle reste bloquée à 100 degrés. Toute la chaleur en plus sert à transformer
+          l’eau liquide en bulles de vapeur.
         invitation: Sur le dessin, distingue l’eau liquide, la vapeur invisible et les gouttelettes visibles.
         support: Si tout le nuage blanc est appelé gaz, précisez que ce que l’on voit est constitué de
           gouttelettes. La vapeur d’eau elle-même est invisible.
       age_11_13:
-        script: 'À pression normale, l’eau bout à cent degrés : l’énergie supplémentaire sert à rompre
-          les liaisons entre molécules pour former la vapeur.'
+        script: 'À pression normale, l’eau bout à 100 degrés : toute la chaleur ajoutée sert à changer
+          l’eau liquide en vapeur, sans faire grimper la température.'
         invitation: Sur le dessin, distingue l’eau liquide, la vapeur invisible et les gouttelettes visibles.
         support: Si tout le nuage blanc est appelé gaz, précisez que ce que l’on voit est constitué de
           gouttelettes. La vapeur d’eau elle-même est invisible.
@@ -3090,17 +3096,19 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand l’eau sèche sur ta peau, elle emporte de la chaleur avec elle. C’est pour ça
-        que tu frissonnes en sortant de l’eau !
+      explanation: Quand l’eau sèche sur ta peau, elle part dans l’air en emportant ta chaleur. C’est
+        pour ça que tu as froid en sortant du bain !
     age_8_10:
-      explanation: Quand l’eau sèche sur ta peau, elle emporte de la chaleur avec elle. C’est pour ça
-        que tu frissonnes en sortant de l’eau ! Pour passer de liquide à gaz invisible, l’eau sur ta peau
-        prend de la chaleur à ton corps ; le vent accélère ce séchage.
+      explanation: Quand l’eau sèche sur ta peau, elle part dans l’air en emportant ta chaleur. C’est
+        pour ça que tu as froid en sortant du bain ! Pour sécher et devenir invisible dans l’air, l’eau
+        sur ta peau prend de la chaleur à ton corps. Le vent fait sécher plus vite et refroidit encore
+        plus.
     age_11_13:
-      explanation: L’évaporation absorbe beaucoup d’énergie thermique prise à ta peau ; la brise chasse
-        l’air humide et accélère encore le refroidissement. L’évaporation reçoit de l’énergie de l’eau,
-        de la peau et de l’environnement. Un courant d’air peut renouveler l’air humide près de la surface
-        et accélérer le séchage ; le résultat dépend aussi de l’humidité ambiante.
+      explanation: Pour s’évaporer, l’eau prélève de la chaleur directement sur ta peau. Le vent chasse
+        l’air humide autour de toi, ce qui accélère l’évaporation et le froid ressenti. L’évaporation
+        reçoit de l’énergie de l’eau, de la peau et de l’environnement. Un courant d’air peut renouveler
+        l’air humide près de la surface et accélérer le séchage ; le résultat dépend aussi de l’humidité
+        ambiante.
     high_school:
       explanation: 'Faire fondre de la glace ou évaporer de l’eau demande beaucoup d’énergie, même sans
         changer la température : cette énergie sert à briser les liaisons entre molécules. Pour une masse
@@ -3139,20 +3147,20 @@ experiences:
       aussi de l’humidité ambiante.
     sharing:
       age_5_7:
-        script: Quand l’eau sèche sur ta peau, elle emporte de la chaleur avec elle. C’est pour ça que
-          tu frissonnes en sortant de l’eau !
+        script: Quand l’eau sèche sur ta peau, elle part dans l’air en emportant ta chaleur. C’est pour
+          ça que tu as froid en sortant du bain !
         invitation: Dessine une flèche pour l’énergie que l’eau reçoit quand elle s’évapore.
         support: 'Si le vent semble produire du froid, cherchez ce qui fournit l’énergie à l’évaporation
           : la peau et l’environnement peuvent se refroidir.'
       age_8_10:
-        script: Pour passer de liquide à gaz invisible, l’eau sur ta peau prend de la chaleur à ton corps
-          ; le vent accélère ce séchage.
+        script: Pour sécher et devenir invisible dans l’air, l’eau sur ta peau prend de la chaleur à ton
+          corps. Le vent fait sécher plus vite et refroidit encore plus.
         invitation: Dessine une flèche pour l’énergie que l’eau reçoit quand elle s’évapore.
         support: 'Si le vent semble produire du froid, cherchez ce qui fournit l’énergie à l’évaporation
           : la peau et l’environnement peuvent se refroidir.'
       age_11_13:
-        script: L’évaporation absorbe beaucoup d’énergie thermique prise à ta peau ; la brise chasse l’air
-          humide et accélère encore le refroidissement.
+        script: Pour s’évaporer, l’eau prélève de la chaleur directement sur ta peau. Le vent chasse l’air
+          humide autour de toi, ce qui accélère l’évaporation et le froid ressenti.
         invitation: Dessine une flèche pour l’énergie que l’eau reçoit quand elle s’évapore.
         support: 'Si le vent semble produire du froid, cherchez ce qui fournit l’énergie à l’évaporation
           : la peau et l’environnement peuvent se refroidir.'
@@ -3178,17 +3186,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'Quand l''eau bout, une partie devient un gaz invisible : la vapeur d''eau. Le petit
-        nuage blanc est fait de gouttelettes qui se reforment dans l''air.'
+      explanation: La vraie vapeur qui sort du bec est invisible ! Le petit nuage blanc au-dessus, ce
+        sont de minuscules gouttes d’eau qui se reforment dans l’air.
     age_8_10:
-      explanation: 'Quand l''eau bout, une partie devient un gaz invisible : la vapeur d''eau. Le petit
-        nuage blanc est fait de gouttelettes qui se reforment dans l''air. Juste au bec, la vraie vapeur
-        d’eau est un gaz invisible ; un peu plus loin, elle refroidit et redevient un nuage blanc de micro-gouttelettes.'
+      explanation: La vraie vapeur qui sort du bec est invisible ! Le petit nuage blanc au-dessus, ce
+        sont de minuscules gouttes d’eau qui se reforment dans l’air. Juste au bec, la vraie vapeur d’eau
+        est un gaz invisible. Un peu plus loin, elle refroidit dans l’air et forme un nuage blanc de petites
+        gouttes.
     age_11_13:
-      explanation: 'La vapeur pure sortant du bec est invisible ; au contact de l’air frais, elle se condense
-        en gouttelettes liquides visibles en libérant sa chaleur latente. La vapeur d’eau gazeuse est
-        invisible. En se mélangeant à de l’air plus frais, elle peut se condenser en minuscules gouttes
-        : c’est ce brouillard que l’on voit, et non le gaz lui-même.'
+      explanation: 'À la sortie du bec, la vapeur d’eau gazeuse est invisible. En rencontrant l’air plus
+        frais, elle se condense en minuscules gouttelettes visibles qui forment le nuage blanc. La vapeur
+        d’eau gazeuse est invisible. En se mélangeant à de l’air plus frais, elle peut se condenser en
+        minuscules gouttes : c’est ce brouillard que l’on voit, et non le gaz lui-même.'
     high_school:
       explanation: À la sortie immédiate du bec d’une bouilloire, l’eau est sous forme de vapeur gazeuse
         pure, totalement invisible. Quelques centimètres plus loin, en se mélangeant à l’air plus frais,
@@ -3228,20 +3237,20 @@ experiences:
       peut se condenser en minuscules gouttes : c’est ce brouillard que l’on voit, et non le gaz lui-même.'
     sharing:
       age_5_7:
-        script: 'Quand l''eau bout, une partie devient un gaz invisible : la vapeur d''eau. Le petit nuage
-          blanc est fait de gouttelettes qui se reforment dans l''air.'
+        script: La vraie vapeur qui sort du bec est invisible ! Le petit nuage blanc au-dessus, ce sont
+          de minuscules gouttes d’eau qui se reforment dans l’air.
         invitation: Sur le schéma, repère le gaz invisible puis le nuage de gouttelettes.
         support: Si vapeur veut dire nuage blanc, distinguez le mot courant du gaz invisible. Ne vous
           approchez pas du bec pour chercher une zone transparente.
       age_8_10:
-        script: Juste au bec, la vraie vapeur d’eau est un gaz invisible ; un peu plus loin, elle refroidit
-          et redevient un nuage blanc de micro-gouttelettes.
+        script: Juste au bec, la vraie vapeur d’eau est un gaz invisible. Un peu plus loin, elle refroidit
+          dans l’air et forme un nuage blanc de petites gouttes.
         invitation: Sur le schéma, repère le gaz invisible puis le nuage de gouttelettes.
         support: Si vapeur veut dire nuage blanc, distinguez le mot courant du gaz invisible. Ne vous
           approchez pas du bec pour chercher une zone transparente.
       age_11_13:
-        script: La vapeur pure sortant du bec est invisible ; au contact de l’air frais, elle se condense
-          en gouttelettes liquides visibles en libérant sa chaleur latente.
+        script: À la sortie du bec, la vapeur d’eau gazeuse est invisible. En rencontrant l’air plus frais,
+          elle se condense en minuscules gouttelettes visibles qui forment le nuage blanc.
         invitation: Sur le schéma, repère le gaz invisible puis le nuage de gouttelettes.
         support: Si vapeur veut dire nuage blanc, distinguez le mot courant du gaz invisible. Ne vous
           approchez pas du bec pour chercher une zone transparente.
@@ -3267,17 +3276,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'Quand tu écrases l’air très vite dans la pompe, tu lui donnes de l’énergie en poussant
-        : l’air et le bout de la pompe deviennent chauds.'
+      explanation: Quand tu pousses fort sur la pompe, tu écrases l’air très vite dedans. Cet effort réchauffe
+        l’air et le bout de la pompe !
     age_8_10:
-      explanation: 'Quand tu écrases l’air très vite dans la pompe, tu lui donnes de l’énergie en poussant
-        : l’air et le bout de la pompe deviennent chauds. En appuyant sur le piston, tu comprimes l’air
-        et donnes de l’énergie à ses particules : elles bougent plus vite et réchauffent la pompe.'
+      explanation: Quand tu pousses fort sur la pompe, tu écrases l’air très vite dedans. Cet effort réchauffe
+        l’air et le bout de la pompe ! En poussant vite le piston, tu serres très fort les petits grains
+        d’air ensemble. Ils s’agitent plus vite et font chauffer le bas de la pompe.
     age_11_13:
-      explanation: Le travail mécanique de ta main augmente l’énergie interne de l’air comprimé, ce qui
-        élève sa température bien plus que le seul frottement. Le travail mécanique fourni à l’air augmente
-        son énergie interne, surtout lors d’une compression rapide. Des échanges avec le cylindre et des
-        frottements modifient aussi la température observée.
+      explanation: Comprimer rapidement l’air lui transfère l’énergie mécanique de ta main. Les molécules
+        s’agitent davantage et la température de l’air et de la pompe grimpe. Le travail mécanique fourni
+        à l’air augmente son énergie interne, surtout lors d’une compression rapide. Des échanges avec
+        le cylindre et des frottements modifient aussi la température observée.
     high_school:
       explanation: 'Pourquoi comprimer de l’air dans une pompe la réchauffe-t-il ? Le premier principe
         de la thermodynamique relie la variation d’énergie interne $\Delta U$ au travail $W$ et à la chaleur
@@ -3332,20 +3341,20 @@ experiences:
       observée.
     sharing:
       age_5_7:
-        script: 'Quand tu écrases l’air très vite dans la pompe, tu lui donnes de l’énergie en poussant
-          : l’air et le bout de la pompe deviennent chauds.'
+        script: Quand tu pousses fort sur la pompe, tu écrases l’air très vite dedans. Cet effort réchauffe
+          l’air et le bout de la pompe !
         invitation: Sur le dessin, montre d’où vient l’énergie utilisée pour comprimer l’air.
         support: Si la pompe semble créer de l’énergie, remontez jusqu’au travail fourni par la personne.
           Le frottement peut aussi participer à l’échauffement.
       age_8_10:
-        script: 'En appuyant sur le piston, tu comprimes l’air et donnes de l’énergie à ses particules
-          : elles bougent plus vite et réchauffent la pompe.'
+        script: En poussant vite le piston, tu serres très fort les petits grains d’air ensemble. Ils
+          s’agitent plus vite et font chauffer le bas de la pompe.
         invitation: Sur le dessin, montre d’où vient l’énergie utilisée pour comprimer l’air.
         support: Si la pompe semble créer de l’énergie, remontez jusqu’au travail fourni par la personne.
           Le frottement peut aussi participer à l’échauffement.
       age_11_13:
-        script: Le travail mécanique de ta main augmente l’énergie interne de l’air comprimé, ce qui élève
-          sa température bien plus que le seul frottement.
+        script: Comprimer rapidement l’air lui transfère l’énergie mécanique de ta main. Les molécules
+          s’agitent davantage et la température de l’air et de la pompe grimpe.
         invitation: Sur le dessin, montre d’où vient l’énergie utilisée pour comprimer l’air.
         support: Si la pompe semble créer de l’énergie, remontez jusqu’au travail fourni par la personne.
           Le frottement peut aussi participer à l’échauffement.
@@ -3371,18 +3380,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand le gaz très serré sort d’un coup de la bombe et que le liquide s’évapore dedans,
-        ils prennent de la chaleur et la bombe devient froide.
+      explanation: Quand le gaz très serré sort vite de la bombe, il prend de la chaleur autour de lui.
+        La bombe devient alors toute froide !
     age_8_10:
-      explanation: 'Quand le gaz très serré sort d’un coup de la bombe et que le liquide s’évapore dedans,
-        ils prennent de la chaleur et la bombe devient froide. Quand tu pulvérises, le gaz comprimé se
-        détend et du liquide propulseur s’évapore dedans : tous deux prennent de la chaleur à la bombe.'
+      explanation: Quand le gaz très serré sort vite de la bombe, il prend de la chaleur autour de lui.
+        La bombe devient alors toute froide ! Quand tu appuies, le gaz comprimé s’échappe et du liquide
+        s’évapore dedans. Pour faire cela, ils prennent de la chaleur à la bombe, qui devient froide.
     age_11_13:
-      explanation: 'La détente du gaz et la vaporisation du propulseur liquide absorbent de l’énergie
-        thermique, ce qui refroidit fortement la paroi métallique. Quand vous appuyez sur la buse, la
-        pression baisse dans la bombe : le gaz comprimé se détend et une partie du gaz propulseur liquéfié
-        s’évapore immédiatement pour rétablir la pression. Comme cette évaporation absorbe beaucoup de
-        chaleur, la paroi métallique refroidit vite.'
+      explanation: 'Lorsque tu pulvérises, le gaz se détend et le liquide interne se vaporise pour rétablir
+        la pression. Ces deux effets absorbent de la chaleur et refroidissent la bombe. Quand vous appuyez
+        sur la buse, la pression baisse dans la bombe : le gaz comprimé se détend et une partie du gaz
+        propulseur liquéfié s’évapore immédiatement pour rétablir la pression. Comme cette évaporation
+        absorbe beaucoup de chaleur, la paroi métallique refroidit vite.'
     high_school:
       explanation: Pourquoi une bombe aérosol devient-elle glacée quand on pulvérise ? Deux effets s’additionnent.
         D’abord, d’après le premier principe ($\Delta U = W + Q$), le gaz comprimé qui se détend rapidement
@@ -3424,20 +3433,20 @@ experiences:
       Comme cette évaporation absorbe beaucoup de chaleur, la paroi métallique refroidit vite.'
     sharing:
       age_5_7:
-        script: Quand le gaz très serré sort d’un coup de la bombe et que le liquide s’évapore dedans,
-          ils prennent de la chaleur et la bombe devient froide.
+        script: Quand le gaz très serré sort vite de la bombe, il prend de la chaleur autour de lui. La
+          bombe devient alors toute froide !
         invitation: Distingue sur le schéma le gaz qui se détend et le liquide qui s’évapore.
         support: Si une seule cause semble certaine, comparez les deux changements possibles. La composition
           de l’aérosol compte ; on ne pulvérise rien pour le vérifier.
       age_8_10:
-        script: 'Quand tu pulvérises, le gaz comprimé se détend et du liquide propulseur s’évapore dedans
-          : tous deux prennent de la chaleur à la bombe.'
+        script: Quand tu appuies, le gaz comprimé s’échappe et du liquide s’évapore dedans. Pour faire
+          cela, ils prennent de la chaleur à la bombe, qui devient froide.
         invitation: Distingue sur le schéma le gaz qui se détend et le liquide qui s’évapore.
         support: Si une seule cause semble certaine, comparez les deux changements possibles. La composition
           de l’aérosol compte ; on ne pulvérise rien pour le vérifier.
       age_11_13:
-        script: La détente du gaz et la vaporisation du propulseur liquide absorbent de l’énergie thermique,
-          ce qui refroidit fortement la paroi métallique.
+        script: Lorsque tu pulvérises, le gaz se détend et le liquide interne se vaporise pour rétablir
+          la pression. Ces deux effets absorbent de la chaleur et refroidissent la bombe.
         invitation: Distingue sur le schéma le gaz qui se détend et le liquide qui s’évapore.
         support: Si une seule cause semble certaine, comparez les deux changements possibles. La composition
           de l’aérosol compte ; on ne pulvérise rien pour le vérifier.
@@ -3465,17 +3474,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'La lumière du Soleil rencontre l’air qui renvoie surtout le bleu dans toutes les directions
-        : c’est pour ça que le ciel paraît bleu.'
+      explanation: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu
+        partout dans le ciel !
     age_8_10:
-      explanation: 'La lumière du Soleil rencontre l’air qui renvoie surtout le bleu dans toutes les directions
-        : c’est pour ça que le ciel paraît bleu. Les minuscules molécules de l’air diffusent bien plus
-        la lumière bleue du Soleil que la rouge, illuminant tout le ciel en bleu.'
+      explanation: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu
+        partout dans le ciel ! La lumière blanche du Soleil mélange toutes les couleurs. En traversant
+        l’air, la lumière bleue rebondit dans toutes les directions et colore tout le ciel.
     age_11_13:
-      explanation: Par diffusion de Rayleigh, les molécules d’air renvoient beaucoup plus efficacement
-        les courtes longueurs d’onde bleues dans toutes les directions. La diffusion moléculaire favorise
-        les courtes longueurs d'onde. Le spectre solaire, la sensibilité de l'œil, les aérosols et les
-        nuages contribuent aussi à la couleur perçue.
+      explanation: 'Les molécules de l’air diffusent la lumière solaire dans toutes les directions, mais
+        beaucoup plus le bleu que le rouge : c’est ce bleu diffusé qui colore le ciel. La diffusion moléculaire
+        favorise les courtes longueurs d''onde. Le spectre solaire, la sensibilité de l''œil, les aérosols
+        et les nuages contribuent aussi à la couleur perçue.'
     high_school:
       explanation: 'Pourquoi le ciel est-il bleu en plein jour et rouge au coucher du Soleil ? Les molécules
         de l’atmosphère (diazote, dioxygène), bien plus petites que la longueur d’onde $\lambda$ de la
@@ -3527,20 +3536,20 @@ experiences:
       la sensibilité de l'œil, les aérosols et les nuages contribuent aussi à la couleur perçue.
     sharing:
       age_5_7:
-        script: 'La lumière du Soleil rencontre l’air qui renvoie surtout le bleu dans toutes les directions
-          : c’est pour ça que le ciel paraît bleu.'
+        script: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu partout
+          dans le ciel !
         invitation: Dessine un trajet de lumière du Soleil vers l’air, puis de l’air vers tes yeux.
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
       age_8_10:
-        script: Les minuscules molécules de l’air diffusent bien plus la lumière bleue du Soleil que la
-          rouge, illuminant tout le ciel en bleu.
+        script: La lumière blanche du Soleil mélange toutes les couleurs. En traversant l’air, la lumière
+          bleue rebondit dans toutes les directions et colore tout le ciel.
         invitation: Dessine un trajet de lumière du Soleil vers l’air, puis de l’air vers tes yeux.
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
       age_11_13:
-        script: Par diffusion de Rayleigh, les molécules d’air renvoient beaucoup plus efficacement les
-          courtes longueurs d’onde bleues dans toutes les directions.
+        script: 'Les molécules de l’air diffusent la lumière solaire dans toutes les directions, mais
+          beaucoup plus le bleu que le rouge : c’est ce bleu diffusé qui colore le ciel.'
         invitation: Dessine un trajet de lumière du Soleil vers l’air, puis de l’air vers tes yeux.
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
@@ -3567,18 +3576,17 @@ experiences:
   tiers:
     age_5_7:
       explanation: Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
-        ailleurs en chemin, et il reste l’orange et le rouge.
+        en chemin, et il reste l’orange et le rouge !
     age_8_10:
-      explanation: 'Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
-        ailleurs en chemin, et il reste l’orange et le rouge. Quand le Soleil est bas, sa lumière traverse
-        une couche d’air bien plus épaisse : le bleu est diffusé en route, laissant passer le rouge et
-        l’orange.'
+      explanation: Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
+        en chemin, et il reste l’orange et le rouge ! Le soir, le Soleil est bas et sa lumière traverse
+        une énorme couche d’air. Le bleu part ailleurs en chemin, laissant arriver l’orange et le rouge.
     age_11_13:
-      explanation: 'À l’horizon, le trajet dans l’atmosphère est beaucoup plus long : la diffusion de
-        Rayleigh appauvrit le faisceau direct en bleu et laisse dominer le rouge. Les molécules d’air
-        diffusent beaucoup plus la lumière bleue que la rouge. Quand le Soleil est bas sur l’horizon,
-        ses rayons traversent une couche d’atmosphère bien plus épaisse : presque tout le bleu est diffusé
-        sur le trajet avant d’arriver jusqu’à nos yeux, laissant dominer l’orange et le rouge.'
+      explanation: 'Quand le Soleil est bas, sa lumière parcourt un trajet bien plus long dans l’atmosphère.
+        Le bleu est diffusé en route, laissant dominer le rouge et l’orange. Les molécules d’air diffusent
+        beaucoup plus la lumière bleue que la rouge. Quand le Soleil est bas sur l’horizon, ses rayons
+        traversent une couche d’atmosphère bien plus épaisse : presque tout le bleu est diffusé sur le
+        trajet avant d’arriver jusqu’à nos yeux, laissant dominer l’orange et le rouge.'
     high_school:
       explanation: 'Pourquoi le ciel est-il bleu en plein jour et rouge au coucher du Soleil ? Les molécules
         de l’atmosphère (diazote, dioxygène), bien plus petites que la longueur d’onde $\lambda$ de la
@@ -3623,19 +3631,19 @@ experiences:
     sharing:
       age_5_7:
         script: Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
-          ailleurs en chemin, et il reste l’orange et le rouge.
+          en chemin, et il reste l’orange et le rouge !
         invitation: Compare sur le dessin un trajet de lumière court et un trajet plus long dans l’air.
         support: Si le Soleil semble changer de matière le soir, déplacez l’explication vers le trajet
           atmosphérique. Ne regardez pas le Soleil pour comparer.
       age_8_10:
-        script: 'Quand le Soleil est bas, sa lumière traverse une couche d’air bien plus épaisse : le
-          bleu est diffusé en route, laissant passer le rouge et l’orange.'
+        script: Le soir, le Soleil est bas et sa lumière traverse une énorme couche d’air. Le bleu part
+          ailleurs en chemin, laissant arriver l’orange et le rouge.
         invitation: Compare sur le dessin un trajet de lumière court et un trajet plus long dans l’air.
         support: Si le Soleil semble changer de matière le soir, déplacez l’explication vers le trajet
           atmosphérique. Ne regardez pas le Soleil pour comparer.
       age_11_13:
-        script: 'À l’horizon, le trajet dans l’atmosphère est beaucoup plus long : la diffusion de Rayleigh
-          appauvrit le faisceau direct en bleu et laisse dominer le rouge.'
+        script: Quand le Soleil est bas, sa lumière parcourt un trajet bien plus long dans l’atmosphère.
+          Le bleu est diffusé en route, laissant dominer le rouge et l’orange.
         invitation: Compare sur le dessin un trajet de lumière court et un trajet plus long dans l’air.
         support: Si le Soleil semble changer de matière le soir, déplacez l’explication vers le trajet
           atmosphérique. Ne regardez pas le Soleil pour comparer.
@@ -3661,17 +3669,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La lumière peut changer de direction en passant de l'eau à l'air. Une paille dans un
-        verre peut alors paraître décalée à la surface.
+      explanation: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que
+        la paille semble cassée alors qu’elle est droite !
     age_8_10:
-      explanation: 'La lumière peut changer de direction en passant de l''eau à l''air. Une paille dans
-        un verre peut alors paraître décalée à la surface. En sortant de l’eau vers l’air, la lumière
-        change de vitesse et de direction : tes yeux voient la partie trempée décalée.'
+      explanation: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que
+        la paille semble cassée alors qu’elle est droite ! En sortant de l’eau vers l’air, la lumière
+        accélère et change de direction. Ton œil croit qu’elle vient tout droit et voit la paille décalée.
     age_11_13:
-      explanation: 'L’eau a un indice optique plus grand que l’air : la lumière y ralentit et se réfracte
-        à la surface, décalant l’image de la paille. La lumière venant de la partie immergée change de
-        direction aux interfaces. L’œil la prolonge comme si elle arrivait en ligne droite : la position
-        vue est décalée, alors que la paille reste droite.'
+      explanation: 'La lumière va moins vite dans l’eau que dans l’air et change de direction à la surface
+        (réfraction). Notre cerveau prolonge les rayons en ligne droite, décalant la paille. La lumière
+        venant de la partie immergée change de direction aux interfaces. L’œil la prolonge comme si elle
+        arrivait en ligne droite : la position vue est décalée, alors que la paille reste droite.'
     high_school:
       explanation: 'Lorsque la lumière issue de la paille immergée passe de l’eau ($n_1 \approx 1,33$)
         vers l’air ($n_2 \approx 1,00$), elle accélère et s’écarte de la normale selon la loi de Snell-Descartes
@@ -3726,22 +3734,22 @@ experiences:
       reste droite.'
     sharing:
       age_5_7:
-        script: La lumière peut changer de direction en passant de l'eau à l'air. Une paille dans un verre
-          peut alors paraître décalée à la surface.
+        script: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que la
+          paille semble cassée alors qu’elle est droite !
         invitation: Avant d’ajouter l’eau, prédis l’apparence de la paille. Compare ensuite depuis le
           côté.
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
           trajets de lumière qui modifient sa position apparente.
       age_8_10:
-        script: 'En sortant de l’eau vers l’air, la lumière change de vitesse et de direction : tes yeux
-          voient la partie trempée décalée.'
+        script: En sortant de l’eau vers l’air, la lumière accélère et change de direction. Ton œil croit
+          qu’elle vient tout droit et voit la paille décalée.
         invitation: Avant d’ajouter l’eau, prédis l’apparence de la paille. Compare ensuite depuis le
           côté.
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
           trajets de lumière qui modifient sa position apparente.
       age_11_13:
-        script: 'L’eau a un indice optique plus grand que l’air : la lumière y ralentit et se réfracte
-          à la surface, décalant l’image de la paille.'
+        script: La lumière va moins vite dans l’eau que dans l’air et change de direction à la surface
+          (réfraction). Notre cerveau prolonge les rayons en ligne droite, décalant la paille.
         invitation: Avant d’ajouter l’eau, prédis l’apparence de la paille. Compare ensuite depuis le
           côté.
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
@@ -3792,17 +3800,17 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'En traversant le prisme en verre, chaque couleur de la lumière blanche change un peu
-        de direction : elles s’étalent en arc-en-ciel.'
+      explanation: La lumière blanche cache toutes les couleurs de l’arc-en-ciel. En traversant le verre
+        en triangle, elles se séparent !
     age_8_10:
-      explanation: 'En traversant le prisme en verre, chaque couleur de la lumière blanche change un peu
-        de direction : elles s’étalent en arc-en-ciel. Le prisme ne fabrique pas les couleurs : il dévie
-        davantage le bleu et le violet que le rouge, ce qui étale la lumière blanche.'
+      explanation: 'La lumière blanche cache toutes les couleurs de l’arc-en-ciel. En traversant le verre
+        en triangle, elles se séparent ! Le prisme en verre ne fabrique pas les couleurs : elles étaient
+        déjà dans la lumière blanche. Le verre dévie plus le bleu que le rouge, ce qui les sépare.'
     age_11_13:
-      explanation: 'L''indice optique décrit la propagation dans un milieu ; sa variation avec la couleur
-        produit la dispersion. L’indice du verre dépend de la couleur. Les deux faces du prisme dévient
-        donc différemment les composantes d’une lumière blanche : elles existaient avant de traverser
-        le verre.'
+      explanation: 'En traversant les deux faces du prisme, chaque couleur de la lumière blanche est réfractée
+        sous un angle légèrement différent (dispersion), étalant tout le spectre. L’indice du verre dépend
+        de la couleur. Les deux faces du prisme dévient donc différemment les composantes d’une lumière
+        blanche : elles existaient avant de traverser le verre.'
     high_school:
       explanation: 'En entrant dans un prisme en verre ($n \approx 1,5$) puis en en sortant, la lumière
         change deux fois de direction selon la loi de Snell-Descartes : $n_1 \sin\theta_1 = n_2 \sin\theta_2$.
@@ -3843,20 +3851,20 @@ experiences:
       les composantes d’une lumière blanche : elles existaient avant de traverser le verre.'
     sharing:
       age_5_7:
-        script: 'En traversant le prisme en verre, chaque couleur de la lumière blanche change un peu
-          de direction : elles s’étalent en arc-en-ciel.'
+        script: La lumière blanche cache toutes les couleurs de l’arc-en-ciel. En traversant le verre
+          en triangle, elles se séparent !
         invitation: Dessine la lumière blanche avant le prisme, puis plusieurs couleurs après.
         support: Si le prisme semble fabriquer les couleurs, rappelez qu’elles sont déjà présentes dans
           la lumière blanche. Le prisme les sépare par direction.
       age_8_10:
-        script: 'Le prisme ne fabrique pas les couleurs : il dévie davantage le bleu et le violet que
-          le rouge, ce qui étale la lumière blanche.'
+        script: 'Le prisme en verre ne fabrique pas les couleurs : elles étaient déjà dans la lumière
+          blanche. Le verre dévie plus le bleu que le rouge, ce qui les sépare.'
         invitation: Dessine la lumière blanche avant le prisme, puis plusieurs couleurs après.
         support: Si le prisme semble fabriquer les couleurs, rappelez qu’elles sont déjà présentes dans
           la lumière blanche. Le prisme les sépare par direction.
       age_11_13:
-        script: L'indice optique décrit la propagation dans un milieu ; sa variation avec la couleur produit
-          la dispersion.
+        script: En traversant les deux faces du prisme, chaque couleur de la lumière blanche est réfractée
+          sous un angle légèrement différent (dispersion), étalant tout le spectre.
         invitation: Dessine la lumière blanche avant le prisme, puis plusieurs couleurs après.
         support: Si le prisme semble fabriquer les couleurs, rappelez qu’elles sont déjà présentes dans
           la lumière blanche. Le prisme les sépare par direction.
@@ -3883,16 +3891,17 @@ experiences:
   tiers:
     age_5_7:
       explanation: Les gouttes de pluie attrapent la lumière du Soleil, la font rebondir dedans et renvoient
-        toutes ses couleurs séparées vers tes yeux.
+        toutes ses couleurs vers tes yeux !
     age_8_10:
       explanation: Les gouttes de pluie attrapent la lumière du Soleil, la font rebondir dedans et renvoient
-        toutes ses couleurs séparées vers tes yeux. La lumière du Soleil entre dans chaque goutte de pluie,
-        rebondit au fond et ressort en séparant ses couleurs vers nos yeux.
+        toutes ses couleurs vers tes yeux ! La lumière du Soleil entre dans chaque goutte de pluie, rebondit
+        au fond et ressort en séparant ses couleurs vers nous.
     age_11_13:
-      explanation: 'Dans chaque goutte, réfraction, réflexion interne et dispersion renvoient chaque couleur
-        sous un angle précis, autour de quarante-deux degrés pour le rouge. La lumière est déviée à l’entrée
-        d’une goutte, réfléchie à l’intérieur puis déviée à la sortie. Chaque couleur ressort surtout
-        dans certaines directions : la position de l’observateur compte autant que celle des gouttes.'
+      explanation: 'Dans chaque goutte, la lumière est réfractée, réfléchie au fond puis réfractée à nouveau.
+        Chaque couleur ressort sous un angle précis, formant un arc à l’opposé du Soleil. La lumière est
+        déviée à l’entrée d’une goutte, réfléchie à l’intérieur puis déviée à la sortie. Chaque couleur
+        ressort surtout dans certaines directions : la position de l’observateur compte autant que celle
+        des gouttes.'
     high_school:
       explanation: 'Dans un arc-en-ciel primaire, chaque rayon solaire subit une réfraction en entrant
         dans la goutte d’eau ($n_1 \sin\theta_1 = n_2 \sin\theta_2$), une réflexion interne sur sa face
@@ -3937,19 +3946,19 @@ experiences:
     sharing:
       age_5_7:
         script: Les gouttes de pluie attrapent la lumière du Soleil, la font rebondir dedans et renvoient
-          toutes ses couleurs séparées vers tes yeux.
+          toutes ses couleurs vers tes yeux !
         invitation: Montre sur le dessin où se trouvent le Soleil, les gouttes et la personne qui regarde.
         support: 'Si l’arc semble accroché à un lieu fixe, déplacez la personne sur le dessin : ce qu’elle
           voit dépend de sa position par rapport au Soleil et aux gouttes.'
       age_8_10:
         script: La lumière du Soleil entre dans chaque goutte de pluie, rebondit au fond et ressort en
-          séparant ses couleurs vers nos yeux.
+          séparant ses couleurs vers nous.
         invitation: Montre sur le dessin où se trouvent le Soleil, les gouttes et la personne qui regarde.
         support: 'Si l’arc semble accroché à un lieu fixe, déplacez la personne sur le dessin : ce qu’elle
           voit dépend de sa position par rapport au Soleil et aux gouttes.'
       age_11_13:
-        script: Dans chaque goutte, réfraction, réflexion interne et dispersion renvoient chaque couleur
-          sous un angle précis, autour de quarante-deux degrés pour le rouge.
+        script: Dans chaque goutte, la lumière est réfractée, réfléchie au fond puis réfractée à nouveau.
+          Chaque couleur ressort sous un angle précis, formant un arc à l’opposé du Soleil.
         invitation: Montre sur le dessin où se trouvent le Soleil, les gouttes et la personne qui regarde.
         support: 'Si l’arc semble accroché à un lieu fixe, déplacez la personne sur le dessin : ce qu’elle
           voit dépend de sa position par rapport au Soleil et aux gouttes.'
@@ -4000,18 +4009,19 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La lumière rebondit sur le devant et le dos de la peau de savon. Ces deux reflets se
-        mélangent et font briller de jolies couleurs qui tournent.
+      explanation: La lumière rebondit sur le devant et le dos de la bulle. Ces deux reflets se mélangent
+        et font briller des couleurs qui tournent !
     age_8_10:
-      explanation: La lumière rebondit sur le devant et le dos de la peau de savon. Ces deux reflets se
-        mélangent et font briller de jolies couleurs qui tournent. Deux reflets d'une même lumière peuvent
-        renforcer certaines couleurs et en atténuer d'autres.
+      explanation: La lumière rebondit sur le devant et le dos de la bulle. Ces deux reflets se mélangent
+        et font briller des couleurs qui tournent ! La paroi d’une bulle est si fine que la lumière rebondit
+        sur ses deux côtés. Les deux reflets se mélangent et font briller des couleurs différentes selon
+        l’épaisseur.
     age_11_13:
-      explanation: 'La différence de trajet dans une fine couche et les déphasages à la réflexion changent
-        la combinaison des reflets. La lumière blanche rebondit sur les deux faces de la très fine paroi
-        de savon. Le rayon réfléchi au dos parcourt un trajet légèrement plus long : les deux ondes s’additionnent
-        pour renforcer certaines couleurs et en effacer d’autres, selon l’épaisseur locale de la bulle
-        et l’angle du regard.'
+      explanation: 'La lumière se réfléchit sur les deux faces du film de savon. Selon l’épaisseur locale,
+        les deux ondes se renforcent pour certaines couleurs et s’annulent pour d’autres. La lumière blanche
+        rebondit sur les deux faces de la très fine paroi de savon. Le rayon réfléchi au dos parcourt
+        un trajet légèrement plus long : les deux ondes s’additionnent pour renforcer certaines couleurs
+        et en effacer d’autres, selon l’épaisseur locale de la bulle et l’angle du regard.'
     high_school:
       explanation: 'Les reflets irisés d’une bulle de savon naissent de l’interférence entre deux rayons
         : celui réfléchi sur la face externe du film et celui réfléchi sur sa face interne. Pour un film
@@ -4065,19 +4075,20 @@ experiences:
       certaines couleurs et en effacer d’autres, selon l’épaisseur locale de la bulle et l’angle du regard.'
     sharing:
       age_5_7:
-        script: La lumière rebondit sur le devant et le dos de la peau de savon. Ces deux reflets se mélangent
-          et font briller de jolies couleurs qui tournent.
+        script: La lumière rebondit sur le devant et le dos de la bulle. Ces deux reflets se mélangent
+          et font briller des couleurs qui tournent !
         invitation: Sur le schéma, suis les deux reflets qui viennent des deux faces du film.
         support: Si le savon semble contenir une peinture changeante, reliez les reflets à la fine épaisseur.
           Les couleurs peuvent changer sans ajout de pigment.
       age_8_10:
-        script: Deux reflets d'une même lumière peuvent renforcer certaines couleurs et en atténuer d'autres.
+        script: La paroi d’une bulle est si fine que la lumière rebondit sur ses deux côtés. Les deux
+          reflets se mélangent et font briller des couleurs différentes selon l’épaisseur.
         invitation: Sur le schéma, suis les deux reflets qui viennent des deux faces du film.
         support: Si le savon semble contenir une peinture changeante, reliez les reflets à la fine épaisseur.
           Les couleurs peuvent changer sans ajout de pigment.
       age_11_13:
-        script: La différence de trajet dans une fine couche et les déphasages à la réflexion changent
-          la combinaison des reflets.
+        script: La lumière se réfléchit sur les deux faces du film de savon. Selon l’épaisseur locale,
+          les deux ondes se renforcent pour certaines couleurs et s’annulent pour d’autres.
         invitation: Sur le schéma, suis les deux reflets qui viennent des deux faces du film.
         support: Si le savon semble contenir une peinture changeante, reliez les reflets à la fine épaisseur.
           Les couleurs peuvent changer sans ajout de pigment.
@@ -4102,18 +4113,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Une toute fine peau d’huile flotte sur l’eau. La lumière rebondit dessus et dessous,
-        et ces deux reflets font apparaître des couleurs d’arc-en-ciel.
+      explanation: Une peau d’huile toute fine flotte sur la flaque. La lumière rebondit dessus et dessous,
+        et cela fait des couleurs d’arc-en-ciel !
     age_8_10:
-      explanation: Une toute fine peau d’huile flotte sur l’eau. La lumière rebondit dessus et dessous,
-        et ces deux reflets font apparaître des couleurs d’arc-en-ciel. Deux reflets d'une même lumière
-        peuvent renforcer certaines couleurs et en atténuer d'autres.
+      explanation: Une peau d’huile toute fine flotte sur la flaque. La lumière rebondit dessus et dessous,
+        et cela fait des couleurs d’arc-en-ciel ! La lumière rebondit sur le dessus et le dessous de la
+        fine couche d’huile. Ces deux reflets se combinent et font apparaître des bandes de couleurs.
     age_11_13:
-      explanation: 'La différence de trajet dans une fine couche et les déphasages à la réflexion changent
-        la combinaison des reflets. La lumière se réfléchit à la fois sur le dessus de la fine pellicule
-        d’huile et à la frontière huile-eau. Le second rayon parcourt un peu plus de distance : les deux
-        ondes se combinent et renforcent ou annulent chaque couleur selon l’épaisseur d’huile, dessinant
-        des bandes irisées.'
+      explanation: 'Les reflets sur le dessus de la couche d’huile et à la frontière huile-eau interfèrent
+        entre eux, renforçant certaines couleurs selon l’épaisseur de la pellicule. La lumière se réfléchit
+        à la fois sur le dessus de la fine pellicule d’huile et à la frontière huile-eau. Le second rayon
+        parcourt un peu plus de distance : les deux ondes se combinent et renforcent ou annulent chaque
+        couleur selon l’épaisseur d’huile, dessinant des bandes irisées.'
     high_school:
       explanation: 'Les reflets irisés d’une flaque viennent des interférences entre la lumière réfléchie
         sur la face supérieure de la fine couche d’huile ($n_{\text{huile}} \approx 1,47$) et celle réfléchie
@@ -4155,19 +4166,20 @@ experiences:
       et renforcent ou annulent chaque couleur selon l’épaisseur d’huile, dessinant des bandes irisées.'
     sharing:
       age_5_7:
-        script: Une toute fine peau d’huile flotte sur l’eau. La lumière rebondit dessus et dessous, et
-          ces deux reflets font apparaître des couleurs d’arc-en-ciel.
+        script: Une peau d’huile toute fine flotte sur la flaque. La lumière rebondit dessus et dessous,
+          et cela fait des couleurs d’arc-en-ciel !
         invitation: Sur le dessin, distingue la couche d’huile, l’eau et les deux reflets.
         support: 'Si la flaque semble être un arc-en-ciel de pluie, comparez les trajets : ici, deux reflets
           d’un film fin se combinent. Ne touchez pas la flaque.'
       age_8_10:
-        script: Deux reflets d'une même lumière peuvent renforcer certaines couleurs et en atténuer d'autres.
+        script: La lumière rebondit sur le dessus et le dessous de la fine couche d’huile. Ces deux reflets
+          se combinent et font apparaître des bandes de couleurs.
         invitation: Sur le dessin, distingue la couche d’huile, l’eau et les deux reflets.
         support: 'Si la flaque semble être un arc-en-ciel de pluie, comparez les trajets : ici, deux reflets
           d’un film fin se combinent. Ne touchez pas la flaque.'
       age_11_13:
-        script: La différence de trajet dans une fine couche et les déphasages à la réflexion changent
-          la combinaison des reflets.
+        script: Les reflets sur le dessus de la couche d’huile et à la frontière huile-eau interfèrent
+          entre eux, renforçant certaines couleurs selon l’épaisseur de la pellicule.
         invitation: Sur le dessin, distingue la couche d’huile, l’eau et les deux reflets.
         support: 'Si la flaque semble être un arc-en-ciel de pluie, comparez les trajets : ici, deux reflets
           d’un film fin se combinent. Ne touchez pas la flaque.'
@@ -4192,20 +4204,19 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'Un frigo ne fabrique pas du froid : dans des tuyaux cachés, un liquide spécial prend
-        la chaleur des aliments et va la rejeter dans la cuisine.'
+      explanation: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la
+        cuisine !
     age_8_10:
-      explanation: 'Un frigo ne fabrique pas du froid : dans des tuyaux cachés, un liquide spécial prend
-        la chaleur des aliments et va la rejeter dans la cuisine. Dans les tuyaux du frigo, un liquide
-        devient gaz dedans en prenant la chaleur des aliments, puis une pompe le comprime pour rejeter
-        cette chaleur dans la pièce.'
+      explanation: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la
+        cuisine ! Dans des tuyaux, un liquide spécial vole la chaleur des aliments. Une pompe l’envoie
+        ensuite derrière le frigo pour rejeter cette chaleur dans la cuisine.
     age_11_13:
-      explanation: 'À l’intérieur, un fluide s’évapore à basse pression et absorbe la chaleur des aliments
-        ; le compresseur le comprime ensuite pour qu’il se condense et cède cette chaleur à la cuisine.
-        Un fluide circule en boucle fermée. À l’intérieur, il se détend et s’évapore à très basse température,
-        absorbant la chaleur des aliments (comme l’eau qui rafraîchit la peau en séchant). Ensuite, le
-        compresseur électrique le comprime : il chauffe et redevient liquide à l’arrière en rejetant cette
-        chaleur dans la cuisine.'
+      explanation: 'À l’intérieur, un liquide s’évapore en prenant la chaleur des aliments. Puis une pompe
+        (le compresseur) serre ce gaz : il chauffe et rejette sa chaleur derrière le frigo. Un fluide
+        circule en boucle fermée. À l’intérieur, il se détend et s’évapore à très basse température, absorbant
+        la chaleur des aliments (comme l’eau qui rafraîchit la peau en séchant). Ensuite, le compresseur
+        électrique le comprime : il chauffe et redevient liquide à l’arrière en rejetant cette chaleur
+        dans la cuisine.'
     high_school:
       explanation: 'Spontanément, la chaleur va toujours du chaud vers le froid : d’après le second principe
         de la thermodynamique, pomper de la chaleur $Q_C$ depuis l’intérieur froid d’un frigo vers la
@@ -4258,31 +4269,31 @@ experiences:
       - 0.44
       - 0.35
       labels:
-        age_5_7: Prend la chaleur dedans
-        age_8_10: Un fluide absorbe la chaleur
-        age_11_13: Évaporateur côté intérieur
-        high_school: Absorption de chaleur à basse pression
-        undergrad: Évaporation du frigorigène
+        age_5_7: Prend la chaleur des aliments
+        age_8_10: Le liquide prend la chaleur des aliments
+        age_11_13: 'Évaporateur : le liquide devient gaz et prend la chaleur'
+        high_school: 'Évaporateur : le fluide s’évapore et absorbe la chaleur'
+        undergrad: 'Évaporateur : évaporation isobare à basse pression'
     - id: outside
       position:
       - 0.74
       - 0.4
       labels:
         age_5_7: Rejette la chaleur dans la pièce
-        age_8_10: La chaleur sort du réfrigérateur
-        age_11_13: Condenseur côté pièce
-        high_school: Rejet de chaleur à plus haute température
-        undergrad: Condensation et rejet thermique
+        age_8_10: La grille arrière rejette la chaleur dehors
+        age_11_13: 'Condenseur : le gaz redevient liquide et libère la chaleur'
+        high_school: 'Condenseur : le fluide se condense et cède sa chaleur'
+        undergrad: 'Condenseur : condensation et rejet thermique'
     - id: compressor
       position:
       - 0.64
       - 0.77
       labels:
-        age_5_7: L’électricité fait fonctionner la pompe
-        age_8_10: Le compresseur utilise de l’énergie
-        age_11_13: Compression du frigorigène
-        high_school: Travail fourni au cycle
-        undergrad: 'Compression : pression et enthalpie augmentent'
+        age_5_7: La pompe pousse la chaleur vers dehors
+        age_8_10: La pompe électrique pousse le gaz et le réchauffe
+        age_11_13: 'Compresseur : pompe qui serre le gaz pour le faire chauffer'
+        high_school: 'Compresseur : pompe électrique qui comprime et chauffe le gaz'
+        undergrad: 'Compresseur : élève pression et température (travail W)'
   claims:
     object_intro: 'Un frigo ne fabrique pas de froid : un liquide spécial s’évapore dedans pour absorber
       la chaleur des aliments, puis la rejette dans la pièce.'
@@ -4301,20 +4312,20 @@ experiences:
       rejetant cette chaleur dans la cuisine.'
     sharing:
       age_5_7:
-        script: 'Un frigo ne fabrique pas du froid : dans des tuyaux cachés, un liquide spécial prend
-          la chaleur des aliments et va la rejeter dans la cuisine.'
+        script: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la cuisine
+          !
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       age_8_10:
-        script: Dans les tuyaux du frigo, un liquide devient gaz dedans en prenant la chaleur des aliments,
-          puis une pompe le comprime pour rejeter cette chaleur dans la pièce.
+        script: Dans des tuyaux, un liquide spécial vole la chaleur des aliments. Une pompe l’envoie ensuite
+          derrière le frigo pour rejeter cette chaleur dans la cuisine.
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       age_11_13:
-        script: À l’intérieur, un fluide s’évapore à basse pression et absorbe la chaleur des aliments
-          ; le compresseur le comprime ensuite pour qu’il se condense et cède cette chaleur à la cuisine.
+        script: 'À l’intérieur, un liquide s’évapore en prenant la chaleur des aliments. Puis une pompe
+          (le compresseur) serre ce gaz : il chauffe et rejette sa chaleur derrière le frigo.'
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
@@ -4342,17 +4353,18 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La pompe à chaleur déplace de la chaleur de l’extérieur vers la maison grâce à l’électricité.
+      explanation: La pompe à chaleur marche comme un frigo à l’envers. Elle prend la chaleur dehors et
+        l’envoie chauffer la maison !
     age_8_10:
-      explanation: 'La pompe à chaleur déplace de la chaleur de l’extérieur vers la maison grâce à l’électricité.
-        Un fluide spécial circule en boucle : il prend de la chaleur dans l’air dehors, même frais, pour
-        la libérer dans la maison.'
+      explanation: La pompe à chaleur marche comme un frigo à l’envers. Elle prend la chaleur dehors et
+        l’envoie chauffer la maison ! Même quand l’air dehors semble frais, il contient encore un peu
+        de chaleur. Un liquide spécial la capte dehors et une pompe l’envoie chauffer la maison.
     age_11_13:
-      explanation: 'Le fluide s''évapore en absorbant de la chaleur, puis est comprimé et se condense
-        en cédant de la chaleur. Un fluide circule en boucle fermée. Dehors, il est si froid qu’il s’évapore
-        en captant de la chaleur dans l’air extérieur (même à 0 °C !). Le compresseur électrique le comprime
-        alors fortement : il devient brûlant et se condense dans la maison en libérant la chaleur captée
-        plus l’énergie électrique.'
+      explanation: 'Comme un frigo inversé, un fluide très froid s’évapore dehors pour capter de la chaleur,
+        puis un compresseur le chauffe avant qu’il ne la libère dans la maison. Un fluide circule en boucle
+        fermée. Dehors, il est si froid qu’il s’évapore en captant de la chaleur dans l’air extérieur
+        (même à 0 °C !). Le compresseur électrique le comprime alors fortement : il devient brûlant et
+        se condense dans la maison en libérant la chaleur captée plus l’énergie électrique.'
     high_school:
       explanation: 'Comment une pompe à chaleur peut-elle fournir $3$ à $4$ fois plus de chaleur que l’électricité
         consommée ? Au lieu de fabriquer toute la chaleur par effet Joule, elle utilise un travail électrique
@@ -4405,19 +4417,20 @@ experiences:
       l’énergie électrique.'
     sharing:
       age_5_7:
-        script: La pompe à chaleur déplace de la chaleur de l’extérieur vers la maison grâce à l’électricité.
+        script: La pompe à chaleur marche comme un frigo à l’envers. Elle prend la chaleur dehors et l’envoie
+          chauffer la maison !
         invitation: Sur le dessin, relie l’air extérieur à la maison par une flèche de chaleur.
         support: Si l’air froid semble sans énergie, distinguez froid au toucher et absence d’énergie.
           Le travail électrique permet le transfert vers l’intérieur plus chaud.
       age_8_10:
-        script: 'Un fluide spécial circule en boucle : il prend de la chaleur dans l’air dehors, même
-          frais, pour la libérer dans la maison.'
+        script: Même quand l’air dehors semble frais, il contient encore un peu de chaleur. Un liquide
+          spécial la capte dehors et une pompe l’envoie chauffer la maison.
         invitation: Sur le dessin, relie l’air extérieur à la maison par une flèche de chaleur.
         support: Si l’air froid semble sans énergie, distinguez froid au toucher et absence d’énergie.
           Le travail électrique permet le transfert vers l’intérieur plus chaud.
       age_11_13:
-        script: Le fluide s'évapore en absorbant de la chaleur, puis est comprimé et se condense en cédant
-          de la chaleur.
+        script: Comme un frigo inversé, un fluide très froid s’évapore dehors pour capter de la chaleur,
+          puis un compresseur le chauffe avant qu’il ne la libère dans la maison.
         invitation: Sur le dessin, relie l’air extérieur à la maison par une flèche de chaleur.
         support: Si l’air froid semble sans énergie, distinguez froid au toucher et absence d’énergie.
           Le travail électrique permet le transfert vers l’intérieur plus chaud.
@@ -4443,19 +4456,19 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le climatiseur prend la chaleur de la pièce et la rejette dehors. Sur ses tuyaux froids,
-        l’eau invisible de l’air redevient aussi des gouttes.
+      explanation: Le climatiseur prend la chaleur de la pièce et la jette dehors. L’eau invisible de
+        l’air fait aussi des gouttes sur ses tuyaux tout froids !
     age_8_10:
-      explanation: Le climatiseur prend la chaleur de la pièce et la rejette dehors. Sur ses tuyaux froids,
-        l’eau invisible de l’air redevient aussi des gouttes. Un fluide transporte la chaleur de la pièce
-        vers l’extérieur ; en même temps, l’humidité de l’air refroidi se transforme en gouttes évacuées
-        dehors.
+      explanation: Le climatiseur prend la chaleur de la pièce et la jette dehors. L’eau invisible de
+        l’air fait aussi des gouttes sur ses tuyaux tout froids ! Un liquide dans le climatiseur prend
+        la chaleur de la pièce et la rejette dehors. En même temps, l’humidité de l’air fait des gouttes
+        sur ses tuyaux froids.
     age_11_13:
-      explanation: Le fluide s’évapore dedans pour refroidir la pièce et se condense dehors ; l’échangeur
-        intérieur froid condense aussi la vapeur d’eau de l’air. Un fluide s’évapore dans l’unité intérieure
-        pour absorber la chaleur de la pièce, puis un compresseur le renvoie dehors où il se condense
-        et rejette cette chaleur. En passant sur les tubes intérieurs très froids, la vapeur d’eau de
-        l’air se condense en gouttelettes évacuées par le tuyau.
+      explanation: Un fluide absorbe la chaleur de la pièce puis la rejette dehors grâce à une pompe.
+        Les tuyaux intérieurs très froids condensent aussi l’humidité de l’air en gouttes. Un fluide s’évapore
+        dans l’unité intérieure pour absorber la chaleur de la pièce, puis un compresseur le renvoie dehors
+        où il se condense et rejette cette chaleur. En passant sur les tubes intérieurs très froids, la
+        vapeur d’eau de l’air se condense en gouttelettes évacuées par le tuyau.
     high_school:
       explanation: 'Un climatiseur pompe la chaleur $Q_C$ hors de la pièce pour la rejeter dans l’air
         extérieur chaud grâce au travail électrique $W$ du compresseur : l’unité extérieure rejette donc
@@ -4507,20 +4520,20 @@ experiences:
       le tuyau.
     sharing:
       age_5_7:
-        script: Le climatiseur prend la chaleur de la pièce et la rejette dehors. Sur ses tuyaux froids,
-          l’eau invisible de l’air redevient aussi des gouttes.
+        script: Le climatiseur prend la chaleur de la pièce et la jette dehors. L’eau invisible de l’air
+          fait aussi des gouttes sur ses tuyaux tout froids !
         invitation: 'Dessine deux trajets différents : celui de la chaleur et celui de l’eau condensée.'
         support: 'Si l’eau semble être la chaleur évacuée, séparez les bilans : la chaleur part vers l’extérieur
           et de la vapeur d’eau peut devenir liquide sur l’échangeur froid.'
       age_8_10:
-        script: Un fluide transporte la chaleur de la pièce vers l’extérieur ; en même temps, l’humidité
-          de l’air refroidi se transforme en gouttes évacuées dehors.
+        script: Un liquide dans le climatiseur prend la chaleur de la pièce et la rejette dehors. En même
+          temps, l’humidité de l’air fait des gouttes sur ses tuyaux froids.
         invitation: 'Dessine deux trajets différents : celui de la chaleur et celui de l’eau condensée.'
         support: 'Si l’eau semble être la chaleur évacuée, séparez les bilans : la chaleur part vers l’extérieur
           et de la vapeur d’eau peut devenir liquide sur l’échangeur froid.'
       age_11_13:
-        script: Le fluide s’évapore dedans pour refroidir la pièce et se condense dehors ; l’échangeur
-          intérieur froid condense aussi la vapeur d’eau de l’air.
+        script: Un fluide absorbe la chaleur de la pièce puis la rejette dehors grâce à une pompe. Les
+          tuyaux intérieurs très froids condensent aussi l’humidité de l’air en gouttes.
         invitation: 'Dessine deux trajets différents : celui de la chaleur et celui de l’eau condensée.'
         support: 'Si l’eau semble être la chaleur évacuée, séparez les bilans : la chaleur part vers l’extérieur
           et de la vapeur d’eau peut devenir liquide sur l’échangeur froid.'

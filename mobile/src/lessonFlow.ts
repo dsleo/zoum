@@ -148,19 +148,17 @@ export class LessonReader {
 
   private otherQuestionsFooter(): string {
     if (this.siblingCount <= 1 || !this.experience) return '';
-    const others = this.siblingCount - 1;
-    const objName = this.hooks.label(this.experience.object);
     if (isYoungAutonomousKid(this.mode, this.tier)) {
       return `<div class="lesson-other-questions">
         <button type="button" class="btn-other-questions is-kid-next" id="btn-next-secret">
-          <span>Découvrir un autre secret sur ${esc(objName)}</span>
+          <span>Voir une autre question</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>`;
     }
     return `<div class="lesson-other-questions">
       <button type="button" class="btn-other-questions" id="btn-other-questions">
-        <span>Autres questions sur ${esc(objName)} (${others})</span>
+        <span>Voir d’autres questions</span>
         <span aria-hidden="true">→</span>
       </button>
     </div>`;
