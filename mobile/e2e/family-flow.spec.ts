@@ -2,14 +2,16 @@ import { test, expect } from '@playwright/test';
 
 test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and preserves Atlas back-stack', async ({ page }) => {
   await page.goto('/');
-  // Clean Home copy & CTAs: "Explore le monde", just "Atlas", zero "Photo" CTA
+  // Clean Home copy & CTAs: "Explore le monde", "Découvertes" (no count), zero "Photo" CTA
   await expect(page.locator('#btn-start-camera-label')).toHaveText('Explore le monde');
-  await expect(page.locator('#btn-home-atlas')).toContainText('Atlas');
+  await expect(page.locator('#btn-home-atlas')).toContainText('Découvertes');
   await expect(page.locator('#btn-home-atlas')).not.toContainText('37');
   await expect(page.locator('[data-photo-picker]')).toHaveCount(0);
 
-  // Set age 5–7 from Home unified Profile sheet, then open Atlas directly from Home
+  // Set age 5–7 from Home unified Profile sheet (clean: no age summary line, no X-Ray toggle), then open Découvertes
   await page.locator('#btn-home-profile').click();
+  await expect(page.locator('#settings-age-summary')).toHaveCount(0);
+  await expect(page.locator('#btn-sfx-toggle')).toHaveCount(0);
   await page.locator('#settings-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
@@ -43,7 +45,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('[data-experience="refrigerator__warm_rear_panel"]').click();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'adult');
   await expect(page.locator('#btn-sheet-back')).toBeVisible();
-  await expect(page.locator('#sheet-back-label')).toHaveText('Atlas');
+  await expect(page.locator('#sheet-back-label')).toHaveText('Découvertes');
   await expect(page.locator('.lesson-lead')).toContainText('frigo');
   await expect(page.locator('#lesson-next')).toHaveText('Avec l’enfant →');
 
@@ -414,9 +416,9 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   await expect(page.locator('#launch-card')).toBeHidden();
   await expect(page.locator('#camera-video')).toBeVisible();
   await expect(page.locator('#bottom-dock')).toBeVisible();
-  // Bottom-left Photo CTA removed completely; Atlas button says just "Atlas"
+  // Bottom-left Photo CTA removed completely; right dock button says "Découvertes"
   await expect(page.locator('#btn-dock-photo')).toHaveCount(0);
-  await expect(page.locator('#btn-dock-map')).toHaveText('Atlas');
+  await expect(page.locator('#btn-dock-map')).toContainText('Découvertes');
 
   const videoState = await page.locator('#camera-video').evaluate((video: HTMLVideoElement) => {
     const stream = video.srcObject as MediaStream | null;

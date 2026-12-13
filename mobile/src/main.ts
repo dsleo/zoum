@@ -208,8 +208,6 @@ const el = {
   settingsSheet: document.getElementById("settings-sheet") as HTMLElement,
   btnCloseSettings: document.getElementById("btn-close-settings") as HTMLButtonElement,
   settingsAgePills: document.querySelectorAll<HTMLButtonElement>("#settings-age-pills .age-pill"),
-  settingsAgeSummary: document.getElementById("settings-age-summary") as HTMLElement,
-  btnSfxToggle: document.getElementById("btn-sfx-toggle") as HTMLButtonElement,
   btnToggleCorpus: document.getElementById("btn-toggle-corpus") as HTMLButtonElement,
   btnPrepareOffline: document.getElementById("btn-prepare-offline") as HTMLButtonElement,
   offlineStatus: document.getElementById("offline-status") as HTMLElement,
@@ -315,8 +313,8 @@ function openAtlasMissionModal(cluster: AtlasObjectCluster): void {
   el.atlasMissionTitle.textContent = cluster.label;
   el.atlasMissionCopy.textContent =
     learningMode === "kid" || state.ageProfileIndex === 0
-      ? "Trouve cet objet autour de toi avec la caméra pour le débloquer dans ton Atlas\u00A0!"
-      : "Pointez cet objet avec la caméra pour le débloquer dans votre Atlas\u00A0!";
+      ? "Trouve cet objet autour de toi avec la caméra pour l’ajouter à tes découvertes\u00A0!"
+      : "Pointez cet objet avec la caméra pour l’ajouter à vos découvertes\u00A0!";
   if (cluster.thumb) {
     el.atlasMissionThumb.src = cluster.thumb;
     el.atlasMissionThumb.hidden = false;
@@ -621,17 +619,17 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
     ? "Les sciences autour de vous"
     : isYoungExplorer || state.ageProfileIndex === 1
       ? "Secrets des objets"
-      : "Atlas des Mécanismes";
+      : "Les sciences autour de toi";
   el.launchCopy.textContent = learningMode === 'duo'
     ? "Pointez un objet du quotidien pour découvrir ensemble comment il fonctionne."
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";
   el.btnStartCameraLabel.textContent = "Explore le monde";
   el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer la démo" : "Scène démo";
-  el.dockMapLabel.textContent = "Atlas";
+  el.dockMapLabel.textContent = "Découvertes";
   el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Tranche d’âge";
   el.stage2Badge.textContent = isYoungExplorer ? "Objet à choisir" : "Objet à identifier";
   el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
-  el.mapSheetTitle.textContent = isYoungExplorer ? "Les objets à découvrir" : "Atlas des objets";
+  el.mapSheetTitle.textContent = "Mes découvertes";
   el.mapSearchInput.placeholder = isYoungExplorer
     ? "Air, eau, lumière, frigo…"
     : "Frigo, ciel, micro-ondes, paille…";
@@ -646,11 +644,6 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
       ? ageChoices[idxVal] ?? b.textContent
       : ["5–7", "8–10", "11–13", "Lycée", "Fac"][idxVal] ?? b.textContent;
   });
-
-  const count = new Set(eligibleExperiences().map(e => e.object)).size;
-  el.settingsAgeSummary.textContent = isYoungExplorer
-    ? `${count} découvertes · Chaleur, air, lumière et aimants`
-    : `${count} objets · ${profile.tagline}`;
 
   // Global age changes refresh detection; in-lesson age changes retain the selected target.
   if (!preserveLesson) {
@@ -1768,7 +1761,7 @@ function openInspector(
   );
   el.sheetObjectPill.textContent = objId ? objectLabel(objId) : node.title;
   el.btnSheetBack.hidden = state.cardReturnTo === "viewfinder";
-  el.sheetBackLabel.textContent = state.cardReturnTo === "atlas" ? "Atlas" : "Rayons X";
+  el.sheetBackLabel.textContent = state.cardReturnTo === "atlas" ? "Découvertes" : "Rayons X";
   el.inspectorSheet.dataset.from = returnTo === "atlas" ? "atlas" : state.feedMode;
 
   lessonReader.open(requested, node, state.tierIndex, state.cardSiblings.length);
@@ -2306,12 +2299,6 @@ async function init(): Promise<void> {
       );
       applyAgeProfile(nextIdx, keepOpen);
     });
-  });
-
-  el.btnSfxToggle.addEventListener("click", () => {
-    xraySound.muted = !xraySound.muted;
-    el.btnSfxToggle.setAttribute("aria-pressed", String(!xraySound.muted));
-    el.btnSfxToggle.textContent = xraySound.muted ? "Effets Rayons X : Coupés" : "Effets Rayons X : Activés";
   });
 
   el.btnHomeAtlas.addEventListener("click", openAtlas);
