@@ -249,14 +249,16 @@
           <div class="stage2-list" id="stage2-list"></div>
         </section>
 
-        <!-- BOTTOM CAMERA CONTROL DOCK (Photo | Scan | Atlas) -->
+        <!-- BOTTOM CAMERA CONTROL DOCK (Clean: centered Scan + right Atlas; Photo button only in Photo mode) -->
         <footer class="bottom-dock" id="bottom-dock" hidden>
-          <button type="button" class="dock-btn" id="btn-dock-photo" data-photo-picker aria-label="Choisir une photo">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
-            </svg>
-            <span>Photo</span>
-          </button>
+          <div class="dock-slot-left">
+            <button type="button" class="dock-btn" id="btn-dock-photo" data-photo-picker aria-label="Choisir une autre photo" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+              </svg>
+              <span>Autre photo</span>
+            </button>
+          </div>
           <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Scanner l’objet au centre">
             <span>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -265,9 +267,11 @@
               </svg>
             </span>
           </button>
-          <button type="button" class="dock-btn" id="btn-dock-map">
-            <span><span id="dock-map-label">Atlas</span> (<span id="dock-node-count">37</span>)</span>
-          </button>
+          <div class="dock-slot-right">
+            <button type="button" class="dock-btn" id="btn-dock-map">
+              <span><span id="dock-map-label">Atlas</span> (<span id="dock-node-count">37</span>)</span>
+            </button>
+          </div>
         </footer>
       </main>
 
@@ -432,10 +436,22 @@
             autocomplete="off"
           />
           <div class="map-domain-filters" id="map-domain-filters" role="group" aria-label="Filtrer par domaine"></div>
-          <label class="map-age-toggle">
-            <input type="checkbox" id="map-show-all-ages" />
-            <span>Afficher tous les âges</span>
-          </label>
+          <div class="atlas-controls-row">
+            <div class="atlas-view-toggle" id="atlas-view-toggle" role="group" aria-label="Affichage de l’atlas">
+              <button type="button" class="atlas-view-btn is-active" data-atlas-view="map" aria-pressed="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.2 8.2 10.6 15M16 7.8 13.4 15M8.5 6.8 15.5 6.2"/></svg>
+                <span>Carte</span>
+              </button>
+              <button type="button" class="atlas-view-btn" data-atlas-view="list" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                <span>Liste</span>
+              </button>
+            </div>
+            <label class="map-age-toggle">
+              <input type="checkbox" id="map-show-all-ages" />
+              <span>Tous les âges</span>
+            </label>
+          </div>
         </div>
         <div class="map-sheet-body" id="map-sheet-body"></div>
       </section>

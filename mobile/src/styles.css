@@ -1721,8 +1721,28 @@ body {
 }
 
 :root[data-age-theme="atelier"] .bottom-dock {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
   padding: 12px 18px calc(env(safe-area-inset-bottom, 12px) + 16px);
   background: linear-gradient(0deg, rgba(31, 35, 40, 0.42), transparent);
+}
+
+.dock-slot-left {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.dock-slot-right {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.dock-btn[hidden] {
+  display: none !important;
 }
 
 :root[data-age-theme="atelier"] .dock-btn {
@@ -3306,6 +3326,266 @@ body {
 
 .xray-fiche-btn[hidden] {
   display: none;
+}
+
+/* ==========================================================================
+   INTERACTIVE ATELIER POP-UP GRAPH / CONSTELLATION MAP (ATLAS DES OBJETS)
+   ========================================================================== */
+.atlas-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.atlas-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--bg-sheet-card);
+  border: 1.5px solid #e2d4bc;
+  gap: 3px;
+}
+
+.atlas-view-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-mid);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.atlas-view-btn.is-active {
+  background: var(--surface-card);
+  color: var(--accent-cobalt);
+  box-shadow: 0 2px 0 rgba(41, 38, 32, 0.1);
+}
+
+.atlas-constellation {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.atlas-island {
+  position: relative;
+  border-radius: 24px;
+  padding: 14px 12px 12px;
+  border: 1.5px solid #e6d8be;
+  background: #fdf8ee;
+  box-shadow: 0 3px 0 rgba(41, 38, 32, 0.06);
+  overflow: hidden;
+}
+
+.atlas-island[data-domain="heat_and_matter"] {
+  background: linear-gradient(180deg, #fdf1ea 0%, #fbf6ee 100%);
+  border-color: #ebc4b4;
+}
+
+.atlas-island[data-domain="light_and_optics"] {
+  background: linear-gradient(180deg, #fdf6df 0%, #fcf8ee 100%);
+  border-color: #ecd692;
+}
+
+.atlas-island[data-domain="fluids_and_pressure"] {
+  background: linear-gradient(180deg, #ebf5ef 0%, #f8fbf8 100%);
+  border-color: #b7d8c5;
+}
+
+.atlas-island[data-domain="electricity_and_magnetism"] {
+  background: linear-gradient(180deg, #ecf1fc 0%, #f7f9fe 100%);
+  border-color: #bccdf0;
+}
+
+.atlas-island-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.atlas-island-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.atlas-island-head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+}
+
+.atlas-island-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-mid);
+  white-space: nowrap;
+}
+
+.atlas-island-sub {
+  margin: 2px 4px 6px;
+  font-size: 0.78rem;
+  color: var(--ink-mid);
+}
+
+.atlas-stage {
+  position: relative;
+  width: 100%;
+}
+
+.atlas-edges-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.atlas-edge {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.atlas-edge.is-shared {
+  stroke-width: 2.3;
+  stroke-opacity: 0.48;
+}
+
+.atlas-edge.is-prereq {
+  stroke-width: 1.8;
+  stroke-dasharray: 5 5;
+  stroke-opacity: 0.42;
+}
+
+.atlas-edge.is-soft {
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+  stroke-opacity: 0.3;
+}
+
+.atlas-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 68px;
+  min-height: 68px;
+  max-width: 104px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.atlas-node:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+
+.atlas-node-medallion {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 19px;
+  background: var(--surface-card);
+  border: 2px solid #e4d6be;
+  box-shadow: 0 3px 0 rgba(41, 38, 32, 0.12);
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+
+.atlas-node.is-hub .atlas-node-medallion {
+  width: 66px;
+  height: 66px;
+  border-radius: 21px;
+  border-width: 2.5px;
+  border-color: var(--accent-cobalt);
+  box-shadow: 0 4px 0 rgba(41, 79, 159, 0.18);
+}
+
+.atlas-node-thumb {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.atlas-node-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-cobalt);
+}
+
+.atlas-node-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-cobalt);
+  color: var(--ink-light);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fffdf8;
+}
+
+.atlas-node-star {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-sunflower);
+  color: var(--ink-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fffdf8;
+}
+
+.atlas-node-label {
+  max-width: 96px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.18;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 @media (max-width: 350px) {

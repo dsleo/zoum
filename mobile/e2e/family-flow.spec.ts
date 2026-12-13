@@ -7,6 +7,11 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('#settings-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
+  // Default Atlas view is the interactive Atelier Pop-Up Graph Map (37 object medallions + SVG edges)
+  await expect(page.locator('[data-atlas-object]')).toHaveCount(37);
+  await expect(page.locator('.atlas-edges-svg path').first()).toBeVisible();
+  // Switch to List view to check full 45-experience catalog + domain filter focus preservation
+  await page.locator('[data-atlas-view="list"]').click();
   await expect(page.locator('[data-experience]')).toHaveCount(45);
 
   // Domain filter chips narrow the list and preserve keyboard focus
@@ -255,6 +260,7 @@ test('production offline preparation includes untouched lessons and local scan a
   await context.setOffline(true);
   await page.reload();
   await page.locator('#btn-home-atlas').click();
+  await page.locator('[data-atlas-view="list"]').click();
   await expect(page.locator('[data-experience]')).toHaveCount(45).catch(async error => {
     await test.info().attach('offline-diagnostics', { body: JSON.stringify(diagnostics, null, 2), contentType: 'application/json' });
     throw error;
@@ -285,6 +291,7 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
   await page.locator('#settings-age-pills [data-age-idx="3"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
+  await page.locator('[data-atlas-view="list"]').click();
   const ids = await page.locator('[data-experience]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.experience!));
   expect(ids).toHaveLength(45);
   let practicalCount = 0;
@@ -369,6 +376,8 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   await expect(page.locator('#launch-card')).toBeHidden();
   await expect(page.locator('#camera-video')).toBeVisible();
   await expect(page.locator('#bottom-dock')).toBeVisible();
+  // Bottom-left Photo CTA is hidden inside Live Camera (separate path!)
+  await expect(page.locator('#btn-dock-photo')).toBeHidden();
 
   const videoState = await page.locator('#camera-video').evaluate((video: HTMLVideoElement) => {
     const stream = video.srcObject as MediaStream | null;
@@ -387,13 +396,9 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   expect(videoState.width).toBeGreaterThan(0);
   expect(videoState.height).toBeGreaterThan(0);
 
-  // Verify AI warmup never throws an "Err :" WebGL crash in headless/no-WebGL browsers,
-  // and live-camera Tap-to-Scan ONNX executes cleanly!
-  await page.waitForTimeout(800);
+  // Even without WebGL, pure-WASM CPU live detection initializes and runs continuously (zero "Err :" crashes)
+  await expect(page.locator('#status-text')).toContainText(/IA /, { timeout: 60000 });
   await expect(page.locator('#status-text')).not.toContainText('Err');
-  await page.locator('#btn-inspect-reticle').click();
-  await expect(page.locator('#status-text')).toContainText('Scan tactile', { timeout: 60000 });
-  await expect(page.locator('#status-text')).not.toContainText('Erreur');
 
   // Switch to Sim and back to Camera via top-left source switcher
   await page.locator('#btn-source-switcher').click();

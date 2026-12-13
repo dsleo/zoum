@@ -36,18 +36,26 @@ export interface VisionStatus {
  * - `lite0_int8` + `CPU` (XNNPACK SIMD) initializes cleanly with 117ms cold frame / ~95ms warm frames,
  *   4.4 MB cached locally in Service Worker, and requires validation on supported iOS Safari / Android Chrome devices.
  */
-function probeDomWebGLSupport(): boolean {
-  try {
-    const probe = document.createElement("canvas");
-    probe.width = 2;
-    probe.height = 2;
-    const gl = probe.getContext("webgl2") || probe.getContext("webgl");
-    if (!gl) return false;
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
+function createPermissiveWebGLCanvas(): HTMLCanvasElement {
+  const glCanvas = document.createElement("canvas");
+  glCanvas.width = 384;
+  glCanvas.height = 384;
+  // Ensure browsers with software/low-power WebGL (e.g. Firefox, iOS battery saver)
+  // do not reject Emscripten's context creation due to failIfMajorPerformanceCaveat.
+  const origGetContext = glCanvas.getContext.bind(glCanvas);
+  (glCanvas as unknown as { getContext: (id: string, attrs?: Record<string, unknown>) => RenderingContext | null }).getContext = (
+    contextId: string,
+    attrs?: Record<string, unknown>
+  ) => {
+    if (contextId === "webgl2" || contextId === "webgl" || contextId === "experimental-webgl") {
+      return origGetContext(contextId as "webgl2", {
+        ...(attrs ?? {}),
+        failIfMajorPerformanceCaveat: false
+      });
+    }
+    return origGetContext(contextId as "2d", attrs);
+  };
+  return glCanvas;
 }
 
 function isWebGLRuntimeError(err: unknown): boolean {
@@ -67,7 +75,7 @@ export class VisionEngine {
   private lastVideoTimestampMs = 0;
 
   public stage1Ready = false;
-  public stage1Unavailable = false;
+  public stage1ClipFallback = false;
   public lastLatencyMs: number | null = null;
   public delegate: "CPU" = "CPU";
   public lastRawLabels: string[] = [];
@@ -106,30 +114,45 @@ export class VisionEngine {
     return this.clipMatcher.ready;
   }
 
-  private fallbackToTapOnlyMode(): void {
+  public get liveDetectionReady(): boolean {
+    return this.stage1Ready || (this.stage1ClipFallback && this.clipMatcher.ready);
+  }
+
+  private activateLiveClipFallback(): void {
     this.detector?.close();
     this.detector = null;
     this.loadingPromise = null;
     this.stage1Ready = false;
-    this.stage1Unavailable = true;
+    this.stage1ClipFallback = true;
     this.onStatus({
       stage: "stage1",
-      state: "ready",
-      detail: "Caméra · touchez un objet"
+      state: "loading",
+      detail: "Chargement IA (CPU)…"
     });
-    // Pre-warm pure-WASM CPU MobileCLIP-S0 (zero WebGL needed) for instant Tap-to-Scan
-    void this.warmupStage2().catch(() => {});
+    // Warm up pure-WASM CPU MobileCLIP-S0 (zero WebGL needed) for continuous live detection!
+    void this.clipMatcher
+      .ensureReady()
+      .then(() => {
+        this.onStatus({
+          stage: "stage1",
+          state: "ready",
+          delegate: "CPU",
+          detail: "IA prête (CPU)"
+        });
+      })
+      .catch(() => {
+        this.onStatus({
+          stage: "stage1",
+          state: "ready",
+          detail: "Caméra · touchez un objet"
+        });
+      });
   }
 
   private async ensureDetector(): Promise<ObjectDetector | null> {
-    if (this.stage1Unavailable) return null;
+    if (this.stage1ClipFallback) return null;
     if (this.detector) return this.detector;
     if (this.loadingPromise) return this.loadingPromise;
-
-    if (!probeDomWebGLSupport()) {
-      this.fallbackToTapOnlyMode();
-      return null;
-    }
 
     this.loadingPromise = (async () => {
       this.onStatus({
@@ -143,12 +166,12 @@ export class VisionEngine {
       );
       const visionFileset = await FilesetResolver.forVisionTasks("./mediapipe");
 
-      // Pass an explicit DOM <canvas> instead of letting MediaPipe create an OffscreenCanvas(1,1),
-      // which avoids Firefox & Safari OffscreenCanvas WebGL2 context failures (GLctx undefined).
-      const glCanvas = document.createElement("canvas");
+      // Pass an explicit DOM <canvas> with failIfMajorPerformanceCaveat: false instead of
+      // letting MediaPipe create an OffscreenCanvas(1,1) (avoids Firefox & Safari GLctx crashes).
+      const glCanvas = createPermissiveWebGLCanvas();
       glCanvas.addEventListener("webglcontextlost", (ev) => {
         ev.preventDefault();
-        this.fallbackToTapOnlyMode();
+        this.activateLiveClipFallback();
       });
 
       const created = await MPObjectDetector.createFromOptions(visionFileset, {
@@ -161,6 +184,15 @@ export class VisionEngine {
         scoreThreshold: 0.30,
         maxResults: 10
       });
+
+      // Verify WebGL context actually bound before declaring Stage 1 ready
+      // (Emscripten logs & silently returns an uninitialized GLctx when WebGL is completely blocked).
+      const testCanvas = this.frameCanvas;
+      testCanvas.width = 32;
+      testCanvas.height = 32;
+      this.frameCtx.fillStyle = "#888";
+      this.frameCtx.fillRect(0, 0, 32, 32);
+      created.detectForVideo(testCanvas, this.monotonicTimestampMs());
 
       this.detector = created;
       this.stage1Ready = true;
@@ -178,7 +210,7 @@ export class VisionEngine {
     } catch (err) {
       this.loadingPromise = null;
       if (isWebGLRuntimeError(err)) {
-        this.fallbackToTapOnlyMode();
+        this.activateLiveClipFallback();
         return null;
       }
       const message = err instanceof Error ? err.message : String(err);
@@ -211,6 +243,9 @@ export class VisionEngine {
     const totalStart = performance.now();
     const detector = await this.ensureDetector();
     if (!detector) {
+      if (this.stage1ClipFallback && this.clipMatcher.ready) {
+        return this.detectFrameWithClipFallback(source, stage1Objects, viewportRect, maxAge);
+      }
       return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
     const srcW =
@@ -275,7 +310,7 @@ export class VisionEngine {
       result = detector.detectForVideo(this.frameCanvas, this.monotonicTimestampMs());
     } catch (err) {
       if (isWebGLRuntimeError(err)) {
-        this.fallbackToTapOnlyMode();
+        this.activateLiveClipFallback();
         return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
       }
       throw err;
@@ -339,6 +374,100 @@ export class VisionEngine {
 
     this.lastRawLabels = rawLabels;
     return { detections, rawLabels, filteredByAgeCount, latencyMs: Math.round(performance.now() - totalStart) };
+  }
+
+  /**
+   * Pure-WASM CPU live continuous detection fallback when WebGL is unavailable for MediaPipe.
+   * Scans the centered visible viewport region via MobileCLIP-S0 so automatic live object detection
+   * keeps working across all 37 objects without requiring manual taps.
+   */
+  private async detectFrameWithClipFallback(
+    source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
+    stage1Objects: Stage1ObjectEntry[],
+    viewportRect: { width: number; height: number },
+    maxAge: number
+  ): Promise<{
+    detections: RawDetection[];
+    rawLabels: string[];
+    filteredByAgeCount: number;
+    latencyMs: number;
+  }> {
+    const srcW =
+      source instanceof HTMLVideoElement
+        ? source.videoWidth
+        : source instanceof HTMLImageElement
+        ? source.naturalWidth
+        : source.width;
+    const srcH =
+      source instanceof HTMLVideoElement
+        ? source.videoHeight
+        : source instanceof HTMLImageElement
+        ? source.naturalHeight
+        : source.height;
+    if (srcW <= 0 || srcH <= 0) {
+      return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
+    }
+
+    const isContainPhoto = source instanceof HTMLImageElement;
+    let sourceCrop: NormalizedBox;
+    if (isContainPhoto) {
+      sourceCrop = { x: 0.14, y: 0.14, w: 0.72, h: 0.72 };
+    } else {
+      const cover = computeCoverSourceCrop(srcW, srcH, viewportRect.width, viewportRect.height);
+      const inset = 0.16;
+      sourceCrop = {
+        x: (cover.sx + cover.sw * inset) / srcW,
+        y: (cover.sy + cover.sh * inset) / srcH,
+        w: (cover.sw * (1 - inset * 2)) / srcW,
+        h: (cover.sh * (1 - inset * 2)) / srcH
+      };
+    }
+
+    const allowedIds = stage1Objects.map((o) => o.object);
+    const { decision, latencyMs } = await this.clipMatcher.matchTapAnywhere(
+      source,
+      sourceCrop,
+      maxAge,
+      allowedIds
+    );
+    this.lastLatencyMs = latencyMs;
+
+    const rawLabels: string[] = [];
+    const detections: RawDetection[] = [];
+    let filteredByAgeCount = 0;
+
+    if (decision.kind === "filtered_by_age") {
+      filteredByAgeCount = 1;
+      rawLabels.push(`${decision.entry.object} ${Math.round(decision.score * 100)}%`);
+    } else if (decision.kind === "resolved") {
+      const entry = stage1Objects.find((o) => o.object === decision.entry.object);
+      if (entry) {
+        rawLabels.push(`${entry.object} ${Math.round(decision.score * 100)}%`);
+        detections.push({
+          rawLabel: entry.object,
+          ontologyObject: entry.object,
+          displayName: entry.requires_confirmation ? entry.detection_name ?? entry.display_name : entry.display_name,
+          score: decision.score,
+          box: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 }
+        });
+      }
+    } else if (decision.kind === "disambiguate" && decision.candidates[0] && decision.candidates[0].score >= 0.24) {
+      const top = decision.candidates[0];
+      const entry = stage1Objects.find((o) => o.object === top.entry.object);
+      if (entry) {
+        rawLabels.push(`${entry.object} ${Math.round(top.score * 100)}%`);
+        detections.push({
+          rawLabel: entry.object,
+          ontologyObject: entry.object,
+          displayName: entry.requires_confirmation ? entry.detection_name ?? entry.display_name : entry.display_name,
+          score: top.score,
+          box: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 }
+        });
+      }
+    }
+
+    this.lastRawLabels = rawLabels;
+    return { detections, rawLabels, filteredByAgeCount, latencyMs };
   }
 
   /**

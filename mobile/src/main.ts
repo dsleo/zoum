@@ -1,4 +1,5 @@
 import { frPunct, LessonReader } from './lessonFlow.ts';
+import { renderAtlasGraphMap } from './atlasMap.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
@@ -135,6 +136,7 @@ const state = {
   xrayGyroBound: false,
   xrayPhotoRafId: null as number | null,
   mapDomainFilter: "all" as string,
+  atlasViewMode: "map" as "map" | "list",
   cardReturnTo: "viewfinder" as CardReturnTarget,
   atlasScrollTop: 0,
   feedEpoch: 0
@@ -216,6 +218,7 @@ const el = {
   stage2List: document.getElementById("stage2-list") as HTMLElement,
   btnCloseStage2: document.getElementById("btn-close-stage2") as HTMLButtonElement,
   bottomDock: document.getElementById("bottom-dock") as HTMLElement,
+  btnDockPhoto: document.getElementById("btn-dock-photo") as HTMLButtonElement,
   btnInspectReticle: document.getElementById("btn-inspect-reticle") as HTMLButtonElement,
   btnDockMap: document.getElementById("btn-dock-map") as HTMLButtonElement,
   dockNodeCount: document.getElementById("dock-node-count") as HTMLElement,
@@ -258,6 +261,7 @@ const el = {
   mapSheetTitle: document.getElementById("map-sheet-title") as HTMLElement,
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
   mapDomainFilters: document.getElementById("map-domain-filters") as HTMLElement,
+  atlasViewButtons: document.querySelectorAll<HTMLButtonElement>("#atlas-view-toggle [data-atlas-view]"),
   mapShowAllAges: document.getElementById("map-show-all-ages") as HTMLInputElement,
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
@@ -286,6 +290,9 @@ function syncSourcePopoverActive(): void {
     const action = btn.dataset.sourceAction;
     btn.classList.toggle("is-active", action === state.feedMode);
   });
+  // Only show the bottom-left "Autre photo" CTA when exploring in Photo mode;
+  // live Camera & Demo keep a minimal centered Scan + right Atlas dock.
+  el.btnDockPhoto.hidden = state.feedMode !== "photo";
 }
 
 function toggleSourcePopover(force?: boolean): void {
@@ -663,7 +670,7 @@ async function startLiveCamera(): Promise<void> {
     el.bottomDock.hidden = false;
     await attachCameraStream(el.cameraVideo, stream);
     syncSourcePopoverActive();
-    setHudStatus(vision.stage1Unavailable ? "Caméra · touchez un objet" : "Caméra", "ready");
+    setHudStatus(vision.liveDetectionReady ? "IA prête" : "Caméra", "ready");
     if (prevFeed === "idle") pushNavHistory("viewfinder");
 
     vision.warmupStage1().catch((err) => {
@@ -779,8 +786,9 @@ function scheduleFrameLoop(): void {
   const tick = (nowMs: number) => {
     const shouldDetectWhileInspecting = state.inspecting && state.liveTrackAR;
     const activeDetection = !state.inspecting || shouldDetectWhileInspecting;
-    // Run slightly slower (120 ms) while live-tracking AR to keep thermals cool
-    const intervalMs = Math.max(state.inspecting ? 160 : 120, (vision.lastLatencyMs ?? 0) * 2);
+    // Run slightly slower (120 ms MediaPipe / 550 ms pure-WASM CPU CLIP) to keep thermals cool
+    const baseInterval = vision.stage1ClipFallback ? 550 : state.inspecting ? 160 : 120;
+    const intervalMs = Math.max(baseInterval, (vision.lastLatencyMs ?? 0) * 2);
 
     if (state.feedMode === "sim") {
       if (!state.inspecting || state.liveTrackAR) {
@@ -809,7 +817,7 @@ function scheduleFrameLoop(): void {
       }
     } else if (state.feedMode === "camera" && !document.hidden && el.mapSheet.hidden && el.settingsSheet.hidden) {
       if (
-        vision.stage1Ready &&
+        vision.liveDetectionReady &&
         activeDetection &&
         !state.detectInFlight &&
         el.cameraVideo.readyState >= 2 &&
@@ -826,7 +834,7 @@ function scheduleFrameLoop(): void {
             currentAgeProfile().maxAge
           )
           .then(({ detections, rawLabels, filteredByAgeCount, latencyMs }) => {
-            if (state.feedMode !== "camera" || vision.stage1Unavailable) return;
+            if (state.feedMode !== "camera") return;
             state.tracks = tracker.update(detections, performance.now());
             state.nearestTrack = findNearestToReticle(state.tracks);
 
@@ -1520,7 +1528,8 @@ function openDiscoveryModal(
   candidates: Stage2StateCandidate[],
   anchorBox: NormalizedBox | null,
   lockedObjectId: string | null,
-  currentState?: string | null
+  currentState?: string | null,
+  returnToOverride?: CardReturnTarget
 ): void {
   hideAbstention();
   hideStage2Sheet();
@@ -1560,13 +1569,16 @@ function openDiscoveryModal(
     btn.addEventListener("click", () => {
       const chosen = candidates[Number(btn.dataset.discoveryIdx)];
       el.discoveryModal.hidden = true;
-      const preserveReturn: CardReturnTarget = state.inspecting ? state.cardReturnTo : "viewfinder";
+      const preserveReturn: CardReturnTarget = returnToOverride ?? (state.inspecting ? state.cardReturnTo : "viewfinder");
+      if (preserveReturn === "atlas") {
+        el.mapSheet.hidden = true;
+      }
       openInspector(
         chosen.mechanism_id,
         { object: objectId, state: chosen.state, visual_cue: chosen.visual_cue },
         anchorBox,
         lockedObjectId,
-        !state.inspecting,
+        !state.inspecting && preserveReturn === "viewfinder",
         preserveReturn
       );
     });
@@ -2052,6 +2064,43 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
 
   const ageSuffix = el.mapShowAllAges.checked ? "Tous les âges" : currentAgeProfile().label;
   el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${ageSuffix}`;
+
+  const effectiveView: "map" | "list" = filter.trim().length > 0 ? "list" : state.atlasViewMode;
+  el.atlasViewButtons.forEach((btn) => {
+    const active = btn.dataset.atlasView === effectiveView;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+
+  if (effectiveView === "map") {
+    renderAtlasGraphMap(el.mapSheetBody, results, nodesMap, {
+      domainNames: state.fr?.domains ?? {},
+      objectLabel,
+      learningMode,
+      onSelectObject: (cluster) => {
+        state.atlasScrollTop = el.mapSheetBody.scrollTop;
+        state.lockedTrackId = null;
+        if (cluster.experiences.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
+          const candidates: Stage2StateCandidate[] = cluster.experiences.map((exp) => ({
+            state: exp.state,
+            visual_cue: "",
+            clip_prompt: "",
+            mechanism_id: exp.mechanism_id,
+            mechanism_title: nodesMap.get(exp.mechanism_id)?.title ?? exp.title,
+            min_age: exp.min_age,
+            status: nodesMap.get(exp.mechanism_id)?.audit.status ?? "ai_draft"
+          }));
+          openDiscoveryModal(cluster.objectId, candidates, null, null, null, "atlas");
+          return;
+        }
+        const chosen = cluster.experiences[0];
+        el.mapSheet.hidden = true;
+        openInspector(chosen.mechanism_id, { object: chosen.object, state: chosen.state, visual_cue: "" }, null, null, false, "atlas");
+      }
+    });
+    return;
+  }
+
   el.mapSheetBody.innerHTML = results.length ? results.map(e => {
     const domain = nodesMap.get(e.mechanism_id)?.domain ?? "other";
     const domainName = state.fr?.domains[domain] ?? prettySnake(domain);
@@ -2479,6 +2528,16 @@ async function init(): Promise<void> {
   el.btnCloseMap.addEventListener("click", closeAtlas);
   el.mapSearchInput.addEventListener("input", () => renderMapSheet(el.mapSearchInput.value));
   el.mapShowAllAges.addEventListener("change", () => renderMapSheet(el.mapSearchInput.value));
+  el.atlasViewButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.atlasView === "list" ? "list" : "map";
+      state.atlasViewMode = next;
+      if (next === "map" && el.mapSearchInput.value.trim()) {
+        el.mapSearchInput.value = "";
+      }
+      renderMapSheet(el.mapSearchInput.value);
+    });
+  });
 
   el.btnToggleCorpus.addEventListener("click", () => {
     if (import.meta.env.VITE_CONTENT_MODE === "reviewed") return;
