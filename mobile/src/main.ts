@@ -942,21 +942,22 @@ function resolveXRayHotspots(node: MechanismNode | null, kind: XRaySceneKind): X
   const young = state.tierIndex <= 1;
 
   if (kind === "refrigerator") {
+    // True thermodynamic cycle order: 1. Evaporator (inside) -> 2. Compressor (bottom pump) -> 3. Condenser (rear grille)
     const coords: Array<[number, number]> = [
       [0.48, 0.34],
-      [0.86, 0.42],
-      [0.70, 0.81]
+      [0.70, 0.81],
+      [0.86, 0.42]
     ];
     const defaults = young
       ? [
           "Prend la chaleur des aliments",
-          "Rejette la chaleur dans la pièce",
-          "La pompe pousse la chaleur vers dehors"
+          "La pompe pousse la chaleur vers dehors",
+          "Rejette la chaleur dans la pièce"
         ]
       : [
           "Évaporateur : le liquide devient gaz et prend la chaleur",
-          "Condenseur : le gaz redevient liquide et libère la chaleur",
-          "Compresseur : pompe qui serre le gaz pour le faire chauffer"
+          "Compresseur : pompe qui serre le gaz pour le faire chauffer",
+          "Condenseur : le gaz redevient liquide et libère la chaleur"
         ];
     return coords.map(([nx, ny], i) => ({
       index: i,

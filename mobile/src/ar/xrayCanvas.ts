@@ -468,40 +468,43 @@ export class XRayRenderer {
       ctx.fill();
     }
 
-    // 3. Build closed serpentine refrigerant loop polyline (Normalized inside portal!)
+    // 3. Build closed serpentine refrigerant loop polyline in TRUE thermodynamic order:
+    // 1. Cold evaporator (inside, blue, absorbs food heat) -> 2. Bottom compressor (squeezes & heats gas!) ->
+    // 3. Hot rear condenser (coral, releases heat into room) -> Top expansion valve (cools fluid back to blue!)
     const loopPts: Array<[number, number, "cold" | "hot"]> = [
-      // Cold evaporator serpentine (mid-left vertical)
-      [0.44, 0.56, "cold"],
-      [0.54, 0.56, "cold"],
-      [0.54, 0.47, "cold"],
-      [0.44, 0.47, "cold"],
-      [0.44, 0.38, "cold"],
-      [0.54, 0.38, "cold"],
-      [0.54, 0.29, "cold"],
-      [0.44, 0.29, "cold"],
-      [0.44, 0.20, "cold"],
+      // Start after top expansion valve -> descend through cold evaporator serpentine (mid-left)
+      [0.64, 0.14, "cold"],
+      [0.54, 0.14, "cold"],
       [0.54, 0.20, "cold"],
-      // Top crossover to hot rear condenser
-      [0.54, 0.14, "hot"],
-      [0.82, 0.14, "hot"],
-      // Hot condenser serpentine along right back wall
-      [0.82, 0.22, "hot"],
-      [0.91, 0.22, "hot"],
-      [0.91, 0.31, "hot"],
-      [0.82, 0.31, "hot"],
-      [0.82, 0.40, "hot"],
-      [0.91, 0.40, "hot"],
-      [0.91, 0.49, "hot"],
-      [0.82, 0.49, "hot"],
-      [0.82, 0.58, "hot"],
-      [0.91, 0.58, "hot"],
-      [0.91, 0.67, "hot"],
+      [0.44, 0.20, "cold"],
+      [0.44, 0.29, "cold"],
+      [0.54, 0.29, "cold"],
+      [0.54, 0.38, "cold"],
+      [0.44, 0.38, "cold"],
+      [0.44, 0.47, "cold"],
+      [0.54, 0.47, "cold"],
+      [0.54, 0.56, "cold"],
+      [0.44, 0.56, "cold"],
+      // Cold suction line into bottom compressor (Pin 2)
+      [0.44, 0.81, "cold"],
+      [0.70, 0.81, "hot"],
+      // Hot compressed gas leaves compressor -> ascends rear condenser serpentine (Pin 3)
+      [0.82, 0.81, "hot"],
       [0.82, 0.67, "hot"],
-      // Return line through bottom compressor & expansion valve
-      [0.82, 0.81, "cold"],
-      [0.56, 0.81, "cold"],
-      [0.44, 0.69, "cold"],
-      [0.44, 0.56, "cold"]
+      [0.91, 0.67, "hot"],
+      [0.91, 0.58, "hot"],
+      [0.82, 0.58, "hot"],
+      [0.82, 0.49, "hot"],
+      [0.91, 0.49, "hot"],
+      [0.91, 0.40, "hot"],
+      [0.82, 0.40, "hot"],
+      [0.82, 0.31, "hot"],
+      [0.91, 0.31, "hot"],
+      [0.91, 0.22, "hot"],
+      [0.82, 0.22, "hot"],
+      [0.82, 0.14, "hot"],
+      // Top return line into expansion valve diamond (re-cools back to blue!)
+      [0.64, 0.14, "cold"]
     ];
 
     const screenPts = loopPts.map(([nx, ny, temp]) => ({
@@ -510,9 +513,9 @@ export class XRayRenderer {
       temp
     }));
 
-    // Draw glowing pipes (cold blue segment + hot coral segment)
+    // Draw glowing pipes (cold blue segment = Pin 1 / idx 0; hot coral segment = Pin 3 / idx 2)
     this.strokeColoredPipe(ctx, screenPts, "cold", "#5d99ff", "rgba(93, 153, 255, 0.55)", activeHotspot === 0 ? 7.5 : 5.5);
-    this.strokeColoredPipe(ctx, screenPts, "hot", "#ff7a52", "rgba(255, 122, 82, 0.65)", activeHotspot === 1 ? 7.5 : 5.5);
+    this.strokeColoredPipe(ctx, screenPts, "hot", "#ff7a52", "rgba(255, 122, 82, 0.65)", activeHotspot === 2 ? 7.5 : 5.5);
 
     // 4. Foreground luminous refrigerant orbs flowing continuously around the full loop!
     const orbCount = 16;
@@ -533,9 +536,9 @@ export class XRayRenderer {
       ctx.restore();
     }
 
-    // 5. Expansion valve diamond (where fluid turns icy cold!)
-    const vx = p.x + 0.44 * p.w + mx;
-    const vy = p.y + 0.69 * p.h + my;
+    // 5. Expansion valve diamond on top return line (where condensed liquid expands & turns icy cold!)
+    const vx = p.x + 0.66 * p.w + mx;
+    const vy = p.y + 0.14 * p.h + my;
     ctx.save();
     ctx.translate(vx, vy);
     ctx.rotate(Math.PI / 4);
@@ -560,10 +563,10 @@ export class XRayRenderer {
     ctx.fillStyle = `rgba(87, 184, 135, ${(0.22 + boost * 0.2).toFixed(3)})`;
     ctx.fill();
 
-    // Compressor capsule
+    // Compressor capsule (Pin 2 / idx 1)
     roundedRectPath(ctx, -22, -14, 44, 28, 12);
     ctx.fillStyle = "#4d9e74";
-    ctx.strokeStyle = activeHotspot === 2 ? "#f8c648" : "#c8f2db";
+    ctx.strokeStyle = activeHotspot === 1 ? "#f8c648" : "#c8f2db";
     ctx.lineWidth = 2.4;
     ctx.fill();
     ctx.stroke();

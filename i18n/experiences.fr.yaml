@@ -4274,16 +4274,6 @@ experiences:
         age_11_13: 'Évaporateur : le liquide devient gaz et prend la chaleur'
         high_school: 'Évaporateur : le fluide s’évapore et absorbe la chaleur'
         undergrad: 'Évaporateur : évaporation isobare à basse pression'
-    - id: outside
-      position:
-      - 0.74
-      - 0.4
-      labels:
-        age_5_7: Rejette la chaleur dans la pièce
-        age_8_10: La grille arrière rejette la chaleur dehors
-        age_11_13: 'Condenseur : le gaz redevient liquide et libère la chaleur'
-        high_school: 'Condenseur : le fluide se condense et cède sa chaleur'
-        undergrad: 'Condenseur : condensation et rejet thermique'
     - id: compressor
       position:
       - 0.64
@@ -4294,6 +4284,16 @@ experiences:
         age_11_13: 'Compresseur : pompe qui serre le gaz pour le faire chauffer'
         high_school: 'Compresseur : pompe électrique qui comprime et chauffe le gaz'
         undergrad: 'Compresseur : élève pression et température (travail W)'
+    - id: outside
+      position:
+      - 0.74
+      - 0.4
+      labels:
+        age_5_7: Rejette la chaleur dans la pièce
+        age_8_10: La grille arrière rejette la chaleur dehors
+        age_11_13: 'Condenseur : le gaz redevient liquide et libère la chaleur'
+        high_school: 'Condenseur : le fluide se condense et cède sa chaleur'
+        undergrad: 'Condenseur : condensation et rejet thermique'
   claims:
     object_intro: 'Un frigo ne fabrique pas de froid : un liquide spécial s’évapore dedans pour absorber
       la chaleur des aliments, puis la rejette dans la pièce.'

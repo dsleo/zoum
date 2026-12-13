@@ -92,9 +92,9 @@
     <path d="M210 74 V86 M204 80 H216"/>
   </g>
 
-  <!-- Evaporator cold serpentine (inside right wall, Pin 0 at 264, 140) -->
-  <path d="M276 74 H252 V98 H276 V122 H252 V146 H276 V170 H252 V194 H276 V218" fill="none" stroke="#294f9f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path class="flow-cold" d="M276 218 V194 H252 V170 H276 V146 H252 V122 H276 V98 H252 V74 H276"/>
+  <!-- Evaporator cold serpentine (Pin 1 at 264, 140 — fluid flows DOWN absorbing heat toward bottom compressor) -->
+  <path d="M352 74 H252 V98 H276 V122 H252 V146 H276 V170 H252 V194 H276 V218 V308 H384" fill="none" stroke="#294f9f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="flow-cold" d="M352 74 H252 V98 H276 V122 H252 V146 H276 V170 H252 V194 H276 V218 V308 H384"/>
 
   <!-- Heat capture arrows from food into evaporator -->
   <g class="heat-capture" fill="none" stroke="#d94f30" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
@@ -102,20 +102,16 @@
     <path d="M194 210 Q216 204 238 210"/>
   </g>
 
-  <!-- Hot condenser serpentine (outside right wall, Pin 1 at 444, 160) -->
-  <path d="M276 74 H432 V98 H456 V124 H432 V150 H456 V176 H432 V202 H456 V228 H432 V258" fill="none" stroke="#d94f30" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#cutLift)"/>
-  <path class="flow-hot" d="M276 74 H432 V98 H456 V124 H432 V150 H456 V176 H432 V202 H456 V228 H432 V258"/>
+  <!-- Hot compressed discharge from compressor UP through rear condenser (Pin 3 at 444, 160) to top expansion valve -->
+  <path d="M384 308 H432 V258 V228 H456 V202 H432 V176 H456 V150 H432 V124 H456 V98 H432 V74 H352" fill="none" stroke="#d94f30" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#cutLift)"/>
+  <path class="flow-hot" d="M384 308 H432 V258 V228 H456 V202 H432 V176 H456 V150 H432 V124 H456 V98 H432 V74 H352"/>
 
-  <!-- Return pipe via compressor and expansion valve -->
-  <path d="M432 258 V308 H332 V254 H276 V218" fill="none" stroke="#294f9f" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path class="flow-cold" d="M432 258 V308 H332 V254 H276 V218"/>
-
-  <!-- Expansion valve diamond -->
+  <!-- Expansion valve diamond on top return line (condensed liquid depressurizes & cools back to blue!) -->
   <g filter="url(#cutLift)">
-    <path d="M332 240 L345 254 L332 268 L319 254 Z" fill="#f0be49" stroke="#294f9f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M352 60 L365 74 L352 88 L339 74 Z" fill="#f0be49" stroke="#294f9f" stroke-width="3" stroke-linejoin="round"/>
   </g>
 
-  <!-- Tactile Compressor unit (Pin 2 at 384, 308) -->
+  <!-- Tactile Compressor unit (Pin 2 at 384, 308 — compresses cold gas into hot gas!) -->
   <g filter="url(#cutLift)">
     <rect x="346" y="286" width="76" height="44" rx="18" fill="#3f7d5b" stroke="#292620" stroke-width="3"/>
     <circle cx="384" cy="308" r="11" fill="#e6f0e5" stroke="#285a3e" stroke-width="2.5"/>
