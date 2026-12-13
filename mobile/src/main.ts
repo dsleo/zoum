@@ -203,7 +203,6 @@ const el = {
   btnStartCameraLabel: document.getElementById("btn-start-camera-label") as HTMLElement,
   btnStartSim: document.getElementById("btn-start-sim") as HTMLButtonElement,
   btnStartSimLabel: document.getElementById("btn-start-sim-label") as HTMLElement,
-  dockMapLabel: document.getElementById("dock-map-label") as HTMLElement,
   settingsBackdrop: document.getElementById("settings-backdrop") as HTMLElement,
   settingsSheet: document.getElementById("settings-sheet") as HTMLElement,
   btnCloseSettings: document.getElementById("btn-close-settings") as HTMLButtonElement,
@@ -221,8 +220,7 @@ const el = {
   btnCloseStage2: document.getElementById("btn-close-stage2") as HTMLButtonElement,
   bottomDock: document.getElementById("bottom-dock") as HTMLElement,
   btnInspectReticle: document.getElementById("btn-inspect-reticle") as HTMLButtonElement,
-  btnDockMap: document.getElementById("btn-dock-map") as HTMLButtonElement,
-  unlockToast: document.getElementById("unlock-toast") as HTMLElement,
+  unlockToast: document.getElementById("unlock-toast") as HTMLButtonElement,
   unlockToastText: document.getElementById("unlock-toast-text") as HTMLElement,
   discoveryModal: document.getElementById("discovery-modal") as HTMLElement,
   discoveryModalObject: document.getElementById("discovery-modal-object") as HTMLElement,
@@ -625,7 +623,6 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";
   el.btnStartCameraLabel.textContent = "Explore le monde";
   el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer la démo" : "Scène démo";
-  el.dockMapLabel.textContent = "Découvertes";
   el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Tranche d’âge";
   el.stage2Badge.textContent = isYoungExplorer ? "Objet à choisir" : "Objet à identifier";
   el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
@@ -2579,7 +2576,15 @@ async function init(): Promise<void> {
   el.btnCardPinNext.addEventListener("click", (e) => stepPin(1, e));
   el.btnCardCaptionSpeak.addEventListener("click", (e) => stepPin(0, e));
 
-  el.btnDockMap.addEventListener("click", openAtlas);
+  el.unlockToast.addEventListener("click", () => {
+    if (unlockToastTimer !== null) {
+      window.clearTimeout(unlockToastTimer);
+      unlockToastTimer = null;
+    }
+    el.unlockToast.hidden = true;
+    if (state.inspecting) closeInspector("close");
+    openAtlas();
+  });
   el.btnCloseMap.addEventListener("click", closeAtlas);
   el.mapSearchInput.addEventListener("input", () => renderMapSheet(el.mapSearchInput.value));
   const stepAtlasCarousel = (delta: number) => {

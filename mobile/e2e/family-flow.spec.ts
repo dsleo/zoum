@@ -129,8 +129,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
 
 test('age changes refresh open content in place, reviewed corpus does not retain draft cards, and browser Back pops cleanly', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#btn-start-sim').click();
-  await page.locator('#btn-dock-map').click();
+  await page.locator('#btn-home-atlas').click();
   await page.locator('#map-search-input').fill('micro-ondes');
   await page.locator('[data-experience="microwave_oven__heating_food_while_plate_stays_cool"]').click();
   await page.locator('#btn-sheet-profile').click();
@@ -139,17 +138,17 @@ test('age changes refresh open content in place, reviewed corpus does not retain
   await expect(page.locator('#inspector-sheet')).toBeVisible();
   await expect(page.locator('#sheet-profile-label')).toHaveText('5–7');
 
-  // Browser Back pops Fiche -> Atlas -> Viewfinder cleanly!
+  // Browser Back pops Fiche -> Découvertes -> Home cleanly!
   await page.goBack();
   await expect(page.locator('#inspector-sheet')).toBeHidden();
   await expect(page.locator('#map-sheet')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#map-sheet')).toBeHidden();
 
-  await page.locator('#btn-hud-profile').click();
+  await page.locator('#btn-home-profile').click();
   await page.locator('#btn-toggle-corpus').click();
   await page.locator('#btn-close-settings').click();
-  await page.locator('#btn-dock-map').click();
+  await page.locator('#btn-home-atlas').click();
   await expect(page.locator('[data-experience]')).toHaveCount(0);
 });
 
@@ -243,7 +242,9 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
 
   // Demo scene must NOT unlock objects or trigger the unlock celebration toast
   await expect(page.locator('#unlock-toast')).toBeHidden();
-  await page.locator('#btn-dock-map').click();
+  await expect(page.locator('#btn-dock-map')).toHaveCount(0);
+  await page.locator('#btn-hud-home').click();
+  await page.locator('#btn-home-atlas').click();
   await expect(page.locator('[data-atlas-object="refrigerator"]')).toHaveAttribute('data-unlocked', 'false');
   await expect(page.locator('[data-atlas-object="microwave_oven"]')).toHaveAttribute('data-unlocked', 'false');
 
@@ -264,7 +265,8 @@ test('corrupt photo preserves active stream with visible recovery and failed ill
   await expect(page.locator('#sim-canvas')).toBeVisible();
   await expect(page.locator('#launch-card')).toBeHidden();
 
-  await page.locator('#btn-dock-map').click();
+  await page.locator('#btn-hud-home').click();
+  await page.locator('#btn-home-atlas').click();
   await page.locator('#map-search-input').fill('frigo');
   await page.locator('[data-experience="refrigerator__warm_rear_panel"]').click();
   await page.evaluate(() => { (document.querySelector('#card-svg-img') as HTMLImageElement).src = './missing-scene.svg'; });
@@ -421,9 +423,10 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   await expect(page.locator('#launch-card')).toBeHidden();
   await expect(page.locator('#camera-video')).toBeVisible();
   await expect(page.locator('#bottom-dock')).toBeVisible();
-  // Bottom-left Photo CTA removed completely; right dock button says "Découvertes"
+  // Pure camera bottom dock: only centered scan button (no Photo CTA, no Découvertes pill)
   await expect(page.locator('#btn-dock-photo')).toHaveCount(0);
-  await expect(page.locator('#btn-dock-map')).toContainText('Découvertes');
+  await expect(page.locator('#btn-dock-map')).toHaveCount(0);
+  await expect(page.locator('#btn-inspect-reticle')).toBeVisible();
 
   const videoState = await page.locator('#camera-video').evaluate((video: HTMLVideoElement) => {
     const stream = video.srcObject as MediaStream | null;
