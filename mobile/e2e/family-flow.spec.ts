@@ -241,8 +241,13 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#inspector-sheet')).toBeHidden();
   await expect(page.locator('#bottom-dock')).toBeVisible();
 
-  // Solo kid mode NEVER shows Duo-only "Atelier à deux" even on verified activity experiences
+  // Demo scene must NOT unlock objects or trigger the unlock celebration toast
+  await expect(page.locator('#unlock-toast')).toBeHidden();
   await page.locator('#btn-dock-map').click();
+  await expect(page.locator('[data-atlas-object="refrigerator"]')).toHaveAttribute('data-unlocked', 'false');
+  await expect(page.locator('[data-atlas-object="microwave_oven"]')).toHaveAttribute('data-unlocked', 'false');
+
+  // Solo kid mode NEVER shows Duo-only "Atelier à deux" even on verified activity experiences
   await page.locator('#map-search-input').fill('paille');
   await page.locator('[data-experience="glass_of_water__bent_straw"]').click();
   await expect(page.locator('#inspector-sheet')).toBeVisible();

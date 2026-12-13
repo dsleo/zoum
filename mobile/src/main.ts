@@ -1749,9 +1749,12 @@ function openInspector(
   renderTracks();
 
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
-  const unlock = discoveryProgress.recordDiscovery(objId, requested.id);
-  if (unlock.isNewObject && objId && returnTo !== "atlas") {
-    showUnlockToast(objId);
+  const shouldRecordDiscovery = returnTo === "atlas" || state.feedMode !== "sim";
+  if (shouldRecordDiscovery) {
+    const unlock = discoveryProgress.recordDiscovery(objId, requested.id);
+    if (unlock.isNewObject && objId && returnTo !== "atlas") {
+      showUnlockToast(objId);
+    }
   }
   state.cardObjectId = objId;
   state.cardSiblings = objId ? getStatesForObject(objId, true) : [];
