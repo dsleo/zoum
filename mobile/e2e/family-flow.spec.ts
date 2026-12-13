@@ -103,6 +103,13 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   // Verified STEM-sourced "Atelier à deux" Stage 3 opens in Duo mode and returns cleanly to Atlas
   await page.locator('#map-search-input').fill('paille');
   await page.locator('[data-experience="glass_of_water__bent_straw"]').click();
+  // Tactile 1-slider "Teste en direct" micro-toy updates live caption on slider input
+  await expect(page.locator('#lesson-toy-card')).toBeVisible();
+  const initialToyCaption = await page.locator('#lesson-toy-caption').textContent();
+  await page.locator('#lesson-toy-slider').fill('5');
+  await page.locator('#lesson-toy-slider').dispatchEvent('input');
+  await expect(page.locator('#lesson-toy-caption')).not.toHaveText(initialToyCaption ?? '');
+  await expect(page.locator('#lesson-toy-caption')).toContainText('Sans eau');
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-next')).toHaveText('À vous de jouer →');
   await page.locator('#lesson-next').click();
@@ -238,7 +245,7 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#discovery-modal')).toBeHidden();
   await expect(page.locator('#lesson-heading')).not.toContainText('refroidit-il');
 
-  // Close back to camera and verify Microwave launches straight into Microwave X-Ray Vision
+  // Close back to camera and verify Microwave, Pot of water, and Sky launch straight into bespoke 60 FPS X-Ray Vision
   await page.locator('#btn-close-sheet').click();
   await page.locator('.anchor-dot[data-object="microwave_oven"]').click();
   await expect(page.locator('#ar-layer')).toBeVisible();
@@ -249,6 +256,21 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#ar-layer')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeHidden();
   await expect(page.locator('#bottom-dock')).toBeVisible();
+
+  // New Hero X-Ray engines: Pot of water (convection + steam) & Sky (Rayleigh noon -> sunset)
+  await page.locator('.anchor-dot[data-object="pot_of_water"]').click();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#btn-xray-boost')).toBeVisible();
+  await expect(page.locator('#xray-boost-label')).toHaveText('Chauffer +');
+  await page.locator('#btn-xray-boost').click();
+  await page.locator('#btn-hide-ar').click();
+
+  await page.locator('.anchor-dot[data-object="sky"]').click();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#btn-xray-boost')).toBeVisible();
+  await expect(page.locator('#xray-boost-label')).toHaveText('Coucher +');
+  await page.locator('#btn-xray-boost').click();
+  await page.locator('#btn-hide-ar').click();
 
   // Demo scene must NOT unlock objects or trigger the unlock celebration toast
   await expect(page.locator('#unlock-toast')).toBeHidden();

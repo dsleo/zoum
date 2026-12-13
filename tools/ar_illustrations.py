@@ -484,23 +484,33 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       </g>''',
 
     ("flashlight", "straight_beam_in_dust"): '''
-      <!-- Diverging straight golden cone of light -->
-      <polygon points="204,194 558,64 558,332 204,242" fill="#f0be49" opacity="0.28"/>
+      <!-- Diverging golden cone of light blocked by an upright cut-paper book -->
+      <polygon points="204,178 562,58 562,154 366,186 366,340 204,246" fill="#f0be49" opacity="0.28"/>
+      <!-- Crisp dark geometric shadow cast straight behind the opaque book -->
+      <polygon points="396,182 562,154 562,342 396,342" fill="#292620" opacity="0.56"/>
+      <!-- Straight light rays: upper rays skim past the book, lower rays stop at its front cover -->
       <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowSun)">
-        <path d="M214 204 L536 100"/>
-        <path d="M214 218 L544 198"/>
-        <path d="M214 232 L536 296"/>
+        <path d="M214 188 L544 82"/>
+        <path d="M214 202 L546 142"/>
+        <path d="M214 220 L354 226"/>
+        <path d="M214 236 L354 282"/>
       </g>
-      <!-- Illuminated floating dust motes strictly inside the beam -->
+      <!-- Illuminated floating dust motes strictly inside the lit beam (none in shadow!) -->
       <g class="anim-bob" fill="#fffaf0" stroke="#e09a1e" stroke-width="2">
-        <circle cx="318" cy="186" r="5"/><circle cx="386" cy="222" r="6"/><circle cx="446" cy="158" r="5"/>
-        <circle cx="478" cy="244" r="7"/><circle cx="352" cy="242" r="4"/>
+        <circle cx="272" cy="196" r="5"/><circle cx="318" cy="242" r="6"/><circle cx="332" cy="176" r="4.5"/>
+        <circle cx="436" cy="128" r="5.5"/><circle cx="502" cy="112" r="6"/><circle cx="478" cy="148" r="4"/>
+      </g>
+      <!-- Opaque vertical cut-paper hardcover book standing inside the beam -->
+      <g filter="url(#paperShadow)">
+        <rect x="364" y="184" width="38" height="158" rx="7" fill="#d94f30" stroke="#992f1a" stroke-width="3.5"/>
+        <rect x="386" y="190" width="12" height="146" rx="3" fill="#fffaf0" stroke="#c9b492" stroke-width="1.5"/>
+        <path d="M372 210 H382 M372 224 H382 M372 308 H382" stroke="#f0be49" stroke-width="3" stroke-linecap="round"/>
       </g>
       <!-- Matte cobalt & cream flashlight body -->
       <g filter="url(#paperShadow)">
-        <path d="M62 184 H166 L206 164 V272 L166 252 H62 Q48 252 48 238 V198 Q48 184 62 184 Z" fill="#294f9f" stroke="#1b3773" stroke-width="4" stroke-linejoin="round"/>
-        <rect x="198" y="164" width="14" height="108" rx="6" fill="#f0be49"/>
-        <rect x="104" y="176" width="28" height="12" rx="5" fill="#d94f30"/>
+        <path d="M62 178 H166 L206 158 V266 L166 246 H62 Q48 246 48 232 V192 Q48 178 62 178 Z" fill="#294f9f" stroke="#1b3773" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="198" y="158" width="14" height="108" rx="6" fill="#f0be49"/>
+        <rect x="104" y="170" width="28" height="12" rx="5" fill="#d94f30"/>
       </g>''',
 
     ("suction_cup", "sticking_firmly_to_window"): '''
@@ -654,6 +664,577 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       </g>
       <!-- Upward liquid rise arrow inside/beside straw -->
       <path class="anim-rise" d="M332 184 V78" fill="none" stroke="#d94f30" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arrowWarm)"/>''',
+
+    ("kite", "rising_in_wind"): '''
+      <!-- Incoming blue wind streamlines from left deflected DOWNWARD behind tilted kite -->
+      <g class="anim-flow-fast" fill="none" stroke="#3b6fd8" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M46 130 Q196 124 282 152 Q368 182 536 272"/>
+        <path d="M46 176 Q204 172 296 204 Q388 238 532 316"/>
+        <path d="M46 222 Q196 222 294 252 Q382 280 502 336" stroke="#5a94cf"/>
+      </g>
+      <!-- Taut diagonal kite string pulling down-left to wooden spool anchor -->
+      <line x1="322" y1="158" x2="104" y2="334" stroke="#292620" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="278" y1="100" x2="322" y2="158" stroke="#292620" stroke-width="2.5"/>
+      <line x1="296" y1="192" x2="322" y2="158" stroke="#292620" stroke-width="2.5"/>
+      <g filter="url(#cutLift)">
+        <rect x="82" y="318" width="44" height="32" rx="8" fill="#c98e46" stroke="#292620" stroke-width="3"/>
+        <line x1="92" y1="324" x2="92" y2="344" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+        <line x1="104" y1="324" x2="104" y2="344" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+        <line x1="116" y1="324" x2="116" y2="344" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <!-- Tilted cut-paper diamond kite facing wind at positive angle of attack + coral Lift arrow -->
+      <g class="anim-bob" filter="url(#paperShadow)">
+        <!-- Flowing tail with little cut-paper bows -->
+        <path d="M436 218 Q472 238 498 228 T552 246" fill="none" stroke="#292620" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="476,226 488,236 476,240 488,224" fill="#f0be49" stroke="#9e6f14" stroke-width="1.5"/>
+        <polygon points="518,228 530,240 516,242 530,226" fill="#d94f30" stroke="#992f1a" stroke-width="1.5"/>
+        <!-- Four-panel cut-paper diamond kite -->
+        <polygon points="276,98 394,108 340,146" fill="#d94f30"/>
+        <polygon points="276,98 340,146 296,192" fill="#f0be49"/>
+        <polygon points="394,108 436,218 340,146" fill="#fffaf0"/>
+        <polygon points="296,192 340,146 436,218" fill="#d94f30"/>
+        <polygon points="276,98 394,108 436,218 296,192" fill="none" stroke="#292620" stroke-width="4" stroke-linejoin="round"/>
+        <line x1="276" y1="98" x2="436" y2="218" stroke="#292620" stroke-width="2.5"/>
+        <line x1="394" y1="108" x2="296" y2="192" stroke="#292620" stroke-width="2.5"/>
+        <!-- Bold warm coral upward lift arrow -->
+        <path d="M352 106 V36" fill="none" stroke="#d94f30" stroke-width="10" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+      </g>''',
+
+    ("party_balloon", "inflated_springy_wall"): '''
+      <!-- Curly ribbon string below knot -->
+      <path d="M300 326 Q286 346 306 364 Q318 376 298 390" fill="none" stroke="#294f9f" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Plump coral cut-paper balloon shell -->
+      <g filter="url(#paperShadow)">
+        <path d="M300 36 Q424 36 444 152 Q458 242 356 296 L314 316 L326 328 H274 L286 316 L244 296 Q142 242 156 152 Q176 36 300 36 Z" fill="#d94f30" stroke="#992f1a" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <!-- Translucent cutaway showing pressurized interior cavity -->
+      <path d="M300 62 Q396 62 414 154 Q426 226 340 272 Q300 292 260 272 Q174 226 186 154 Q204 62 300 62 Z" fill="#fffaf0" opacity="0.88" stroke="#992f1a" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <!-- Stretched elastic wall highlight arcs -->
+      <path d="M180 112 Q196 76 238 62" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+      <path d="M138 148 Q132 184 146 218 M462 148 Q468 184 454 218" fill="none" stroke="#d94f30" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+      <!-- Outward radial pressure arrows pushing on the stretched wall -->
+      <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowSun)">
+        <path d="M300 114 V68"/>
+        <path d="M242 154 L194 138"/>
+        <path d="M358 154 L406 138"/>
+        <path d="M244 212 L198 228"/>
+        <path d="M356 212 L402 228"/>
+        <path d="M300 232 V276"/>
+      </g>
+      <!-- Lively bouncing golden air particles inside the cutaway -->
+      <g class="anim-bob" fill="#f0be49" stroke="#9e6f14" stroke-width="2.2" filter="url(#cutLift)">
+        <circle cx="268" cy="124" r="9"/><circle cx="334" cy="118" r="8"/><circle cx="300" cy="168" r="10"/>
+        <circle cx="242" cy="184" r="8.5"/><circle cx="360" cy="186" r="9"/><circle cx="272" cy="236" r="8"/>
+        <circle cx="332" cy="232" r="8.5"/><circle cx="300" cy="206" r="7"/>
+      </g>''',
+
+    ("sink", "draining_water_and_p_trap"): '''
+      <!-- Faucet pouring water into cutaway ceramic sink basin -->
+      <g filter="url(#cutLift)">
+        <path d="M132 104 V64 Q132 42 162 42 H198 Q220 42 220 64 V78" fill="none" stroke="#5a6575" stroke-width="14" stroke-linecap="round"/>
+        <path d="M132 104 V64 Q132 42 162 42 H198 Q220 42 220 64 V78" fill="none" stroke="#d8d1c5" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <path class="anim-flow-fast" d="M220 84 Q226 116 238 144" fill="none" stroke="#3b6fd8" stroke-width="7" stroke-linecap="round"/>
+      <!-- Cutaway sink basin -->
+      <g filter="url(#paperShadow)">
+        <path d="M84 102 H414 V120 H390 L372 154 Q366 168 346 168 H152 Q132 168 126 154 L108 120 H84 Z" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <!-- Water pooling slightly in basin toward drain -->
+      <path d="M132 136 Q238 144 366 136 L358 156 Q354 162 342 162 H156 Q144 162 140 156 Z" fill="url(#waterFill)"/>
+      <!-- Cutaway U-shaped P-trap pipe leading to right sewer outlet -->
+      <g filter="url(#paperShadow)">
+        <path d="M242 168 V276 A60 60 0 0 0 362 276 V236 Q362 214 388 214 H534" fill="none" stroke="#292620" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M242 168 V276 A60 60 0 0 0 362 276 V236 Q362 214 388 214 H534" fill="none" stroke="#f2ede4" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <!-- Visible blue WATER SEAL (garde d'eau) completely filling the U-bend! -->
+      <path d="M242 232 V276 A60 60 0 0 0 362 276 V232" fill="none" stroke="#5a94cf" stroke-width="38" stroke-linecap="butt"/>
+      <path d="M242 232 V276 A60 60 0 0 0 362 276 V232" fill="none" stroke="#96c3f0" stroke-width="20" stroke-linecap="butt" opacity="0.6"/>
+      <line x1="223" y1="232" x2="261" y2="232" stroke="#294f9f" stroke-width="3"/>
+      <line x1="343" y1="232" x2="381" y2="232" stroke="#294f9f" stroke-width="3"/>
+      <!-- Draining flow arrow going down into left arm -->
+      <path class="anim-flow-fast" d="M242 174 V264" fill="none" stroke="#294f9f" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowCold)"/>
+      <!-- Wavy greenish-gray sewer gas wisps entering from right & BLOCKED at the water seal -->
+      <g class="anim-bob" fill="none" stroke="#5f7f68" stroke-width="4.5" stroke-linecap="round">
+        <path d="M524 204 Q492 194 460 206 T398 206"/>
+        <path d="M518 220 Q486 230 454 218 T396 222"/>
+      </g>
+      <!-- Crisp blocked-barrier highlight where gas cannot cross the blue water seal -->
+      <path d="M388 198 Q376 214 388 230" fill="none" stroke="#d94f30" stroke-width="4.5" stroke-linecap="round"/>
+      <g fill="#6d8f76" opacity="0.82" class="anim-bob">
+        <circle cx="436" cy="212" r="5"/><circle cx="484" cy="204" r="4.5"/><circle cx="512" cy="218" r="5"/>
+      </g>''',
+
+    ("wireless_charger", "contactless_battery_charging"): '''
+      <!-- Sleek charging pad below with power cord stub -->
+      <path d="M52 302 H122" fill="none" stroke="#292620" stroke-width="10" stroke-linecap="round"/>
+      <g filter="url(#paperShadow)">
+        <rect x="116" y="252" width="368" height="76" rx="26" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4"/>
+        <rect x="148" y="268" width="304" height="44" rx="14" fill="#efe2cb" stroke="#c9b492" stroke-width="2"/>
+      </g>
+      <!-- Copper primary coil inside charging pad -->
+      <g fill="none" stroke-linecap="round">
+        <ellipse cx="300" cy="290" rx="108" ry="15" stroke="#d94f30" stroke-width="7"/>
+        <ellipse cx="300" cy="290" rx="70" ry="10" stroke="#e09a1e" stroke-width="5.5"/>
+        <ellipse cx="300" cy="290" rx="34" ry="5" stroke="#d94f30" stroke-width="4"/>
+      </g>
+      <!-- Smartphone resting just above pad across visible air gap -->
+      <g filter="url(#paperShadow)">
+        <rect x="150" y="68" width="300" height="154" rx="22" fill="#292620" stroke="#181613" stroke-width="4"/>
+        <rect x="166" y="82" width="268" height="126" rx="14" fill="#eef4fa" stroke="#3b6fd8" stroke-width="2.5"/>
+      </g>
+      <!-- Internal secondary copper coil in lower half of phone -->
+      <g fill="none" stroke-linecap="round">
+        <ellipse cx="300" cy="182" rx="92" ry="13" stroke="#d94f30" stroke-width="6"/>
+        <ellipse cx="300" cy="182" rx="56" ry="8" stroke="#e09a1e" stroke-width="4.5"/>
+      </g>
+      <!-- Glowing green charging battery bar & lightning bolt in upper display -->
+      <g filter="url(#cutLift)">
+        <rect x="218" y="98" width="154" height="52" rx="10" fill="#fffaf0" stroke="#292620" stroke-width="3.5"/>
+        <rect x="372" y="113" width="12" height="22" rx="4" fill="#292620"/>
+        <rect x="226" y="106" width="30" height="36" rx="5" fill="#3f7d5b"/>
+        <rect x="262" y="106" width="30" height="36" rx="5" fill="#3f7d5b"/>
+        <rect x="298" y="106" width="30" height="36" rx="5" fill="#5aa47a" class="anim-warm"/>
+        <polygon points="350,104 334,126 346,126 338,144 362,120 350,120" fill="#f0be49" stroke="#9e6f14" stroke-width="1.5"/>
+      </g>
+      <!-- Closed pulsing golden magnetic field loops linking primary & secondary coils (div B = 0) -->
+      <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowSun)">
+        <path d="M214 184 C162 198 162 272 214 288"/>
+        <path d="M386 184 C438 198 438 272 386 288"/>
+        <path d="M244 192 C210 210 210 264 244 282" opacity="0.82"/>
+        <path d="M356 192 C390 210 390 264 356 282" opacity="0.82"/>
+        <path d="M300 278 V192" stroke="#d94f30" stroke-width="6.5" marker-end="url(#arrowWarm)"/>
+      </g>''',
+
+    ("radio_antenna", "wireless_signal_through_wall"): '''
+      <!-- Interior plaster & wood-stud wall cross-section in center -->
+      <g filter="url(#paperShadow)">
+        <rect x="268" y="42" width="64" height="304" rx="10" fill="#efe2cb" stroke="#8a7355" stroke-width="4"/>
+        <rect x="282" y="46" width="36" height="296" fill="#e2cfb0"/>
+        <!-- Wooden studs inside wall cutaway -->
+        <rect x="286" y="74" width="28" height="46" rx="4" fill="#c98e46" stroke="#8a5a20" stroke-width="2.5"/>
+        <rect x="286" y="256" width="28" height="46" rx="4" fill="#c98e46" stroke="#8a5a20" stroke-width="2.5"/>
+      </g>
+      <!-- Wi-Fi router with upright antenna on left -->
+      <g filter="url(#paperShadow)">
+        <line x1="122" y1="248" x2="122" y2="122" stroke="#292620" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="122" cy="118" r="9" fill="#f0be49" stroke="#292620" stroke-width="3"/>
+        <rect x="56" y="246" width="136" height="72" rx="16" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4"/>
+      </g>
+      <circle cx="92" cy="282" r="6" fill="#3f7d5b"/>
+      <circle cx="116" cy="282" r="6" fill="#3b6fd8"/>
+      <circle cx="140" cy="282" r="6" fill="#f0be49"/>
+      <!-- Receiving smartphone on right -->
+      <g filter="url(#paperShadow)">
+        <rect x="446" y="114" width="96" height="176" rx="18" fill="#292620" stroke="#181613" stroke-width="4"/>
+        <rect x="458" y="130" width="72" height="142" rx="10" fill="#eef4fa" stroke="#3b6fd8" stroke-width="2"/>
+      </g>
+      <!-- Wi-Fi signal icon lighting up on receiving phone screen -->
+      <g fill="none" stroke="#3b6fd8" stroke-width="4.5" stroke-linecap="round" class="anim-warm">
+        <path d="M474 188 Q494 170 514 188"/>
+        <path d="M482 200 Q494 188 506 200"/>
+      </g>
+      <circle cx="494" cy="212" r="5" fill="#3f7d5b"/>
+      <!-- Long golden-blue radio waves passing CLEANLY through the wall from antenna to phone -->
+      <g class="anim-flow" fill="none" stroke-linecap="round">
+        <path d="M138 136 Q182 88 226 136 T314 136 T402 136 L438 148" stroke="#e09a1e" stroke-width="6.5" marker-end="url(#arrowSun)"/>
+        <path d="M138 186 Q182 234 226 186 T314 186 T402 186 L438 186" stroke="#3b6fd8" stroke-width="6" marker-end="url(#arrowCold)"/>
+      </g>
+      <!-- Expanding wavefront arcs centered on antenna crossing straight through the wall -->
+      <g fill="none" stroke="#f0be49" stroke-width="3" opacity="0.6" stroke-dasharray="8 7">
+        <path d="M168 88 A72 72 0 0 1 168 202"/>
+        <path d="M236 66 A144 144 0 0 1 236 248"/>
+        <path d="M358 66 A256 256 0 0 1 358 264" stroke="#3b6fd8"/>
+      </g>''',
+
+    ("cast_iron_pan", "hot_handle_on_stove"): '''
+      <!-- Glowing gas burner flames under skillet on the left -->
+      <g class="anim-warm">
+        <path d="M100 332 Q118 296 136 332 Q158 290 180 332 Q204 288 228 332 Q250 292 272 332 Q286 300 300 332 Z" fill="#d94f30"/>
+        <path d="M126 332 Q152 306 178 332 Q204 302 230 332 Q256 306 278 332 Z" fill="#f0be49"/>
+      </g>
+      <!-- Heavy dark cast-iron skillet body on left -->
+      <g filter="url(#paperShadow)">
+        <path d="M62 178 H344 L318 298 Q312 316 286 316 H120 Q94 316 88 298 Z" fill="#3f3b36" stroke="#292620" stroke-width="4.5" stroke-linejoin="round"/>
+        <ellipse cx="203" cy="178" rx="141" ry="20" fill="#524d47" stroke="#292620" stroke-width="4"/>
+        <ellipse cx="203" cy="180" rx="118" ry="12" fill="#d94f30" opacity="0.72" class="anim-warm"/>
+        <!-- Hot bottom glow along skillet base -->
+        <rect x="106" y="294" width="194" height="16" rx="7" fill="#d94f30" class="anim-warm"/>
+      </g>
+      <!-- Long metal handle painted with continuous thermal gradient (hot left -> cooler right) -->
+      <g filter="url(#cutLift)">
+        <path d="M328 206 L544 168 Q562 165 564 182 Q566 198 548 201 L330 232 Z" fill="url(#heatGrad)" stroke="#292620" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="536" cy="186" r="8" fill="#fbf3e3" stroke="#292620" stroke-width="3"/>
+      </g>
+      <!-- Animated warm heat-conduction pulses flowing rightward along the metal handle -->
+      <path class="anim-flow" d="M338 218 L516 188" fill="none" stroke="#fffaf0" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+      <!-- Rising heat shimmer waves above skillet and hot handle base -->
+      <g class="anim-rise" fill="none" stroke-width="5" stroke-linecap="round">
+        <path d="M148 148 Q136 116 152 86" stroke="#d94f30"/>
+        <path d="M210 142 Q224 110 206 78" stroke="#f0be49"/>
+        <path d="M272 148 Q260 116 276 86" stroke="#d94f30"/>
+        <path d="M378 182 Q370 156 384 134" stroke="#e09a1e"/>
+        <path d="M438 172 Q432 150 444 132" stroke="#f0be49" opacity="0.78"/>
+      </g>''',
+
+    ("tile_floor", "feels_colder_than_rug"): '''
+      <!-- Split comparison divider -->
+      <line x1="300" y1="42" x2="300" y2="348" stroke="#cbb899" stroke-width="3" stroke-dasharray="8 8"/>
+      <!-- LEFT: Icy-blue conductive ceramic tile floor cross-section -->
+      <g filter="url(#paperShadow)">
+        <rect x="44" y="250" width="242" height="92" rx="12" fill="#cde3f2" stroke="#294f9f" stroke-width="4"/>
+        <rect x="54" y="258" width="106" height="36" rx="5" fill="#eef7fc" stroke="#5a94cf" stroke-width="2"/>
+        <rect x="170" y="258" width="106" height="36" rx="5" fill="#96c3f0" stroke="#5a94cf" stroke-width="2"/>
+        <rect x="54" y="302" width="222" height="30" rx="5" fill="#96c3f0" opacity="0.65"/>
+      </g>
+      <!-- RIGHT: Cozy insulated woven coral/cream rug over subfloor -->
+      <g filter="url(#paperShadow)">
+        <rect x="314" y="304" width="242" height="38" rx="10" fill="#c98e46" stroke="#7d5220" stroke-width="3.5"/>
+        <rect x="314" y="250" width="242" height="58" rx="16" fill="#f7d9cf" stroke="#d94f30" stroke-width="4"/>
+        <!-- Woven plush rug yarn loops & insulating air pockets -->
+        <path d="M332 276 Q348 260 364 276 T396 276 T428 276 T460 276 T492 276 T524 276 T544 276" fill="none" stroke="#d94f30" stroke-width="5" stroke-linecap="round"/>
+        <path d="M332 292 Q348 278 364 292 T396 292 T428 292 T460 292 T492 292 T524 292 T544 292" fill="none" stroke="#fffaf0" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <!-- Identical warm bare feet (37C) resting on tile (left) and rug (right) -->
+      <g filter="url(#cutLift)">
+        <!-- Left foot resting on ceramic tile (cooled sole tint!) -->
+        <path d="M114 96 V176 Q114 214 92 232 Q84 248 112 248 H236 Q256 248 256 232 Q256 218 232 214 L182 198 Q170 192 170 172 V96 Z" fill="#f4b99c" stroke="#992f1a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M126 112 V186 Q126 214 148 224 H216" fill="none" stroke="#d94f30" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+        <rect x="96" y="236" width="152" height="10" rx="5" fill="#96c3f0" opacity="0.85"/>
+        <!-- Right foot resting on cozy rug (stays warm all the way to the sole!) -->
+        <path d="M384 96 V176 Q384 214 362 232 Q354 248 382 248 H506 Q526 248 526 232 Q526 218 502 214 L452 198 Q440 192 440 172 V96 Z" fill="#f4b99c" stroke="#992f1a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M396 112 V186 Q396 214 418 224 H486" fill="none" stroke="#d94f30" stroke-width="10" stroke-linecap="round" opacity="0.5"/>
+        <rect x="366" y="236" width="152" height="10" rx="5" fill="#f0be49" opacity="0.82"/>
+      </g>
+      <!-- BIG fast downward heat-escape arrows leaving left foot into conductive ceramic tile! -->
+      <g class="anim-flow-fast" fill="none" stroke="#d94f30" stroke-width="8.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
+        <path d="M126 234 V328"/>
+        <path d="M174 234 V332"/>
+        <path d="M222 234 V328"/>
+      </g>
+      <!-- TINY slow heat-escape arrow barely entering insulating rug on right! -->
+      <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowSun)">
+        <path d="M440 242 V276"/>
+      </g>''',
+
+    ("tv_screen", "darkening_through_polarized_glasses"): '''
+      <!-- Glowing bright LCD TV screen in background -->
+      <g filter="url(#paperShadow)">
+        <path d="M254 294 L236 334 M346 294 L364 334 M192 336 H408" fill="none" stroke="#292620" stroke-width="10" stroke-linecap="round"/>
+        <rect x="64" y="48" width="472" height="248" rx="22" fill="#292620" stroke="#181613" stroke-width="4"/>
+        <rect x="82" y="66" width="436" height="212" rx="12" fill="#fffaf0" stroke="#3b6fd8" stroke-width="2.5"/>
+      </g>
+      <!-- Bright vertical polarized light stripes emitted by LCD screen -->
+      <g class="anim-flow" fill="none" stroke="#f0be49" stroke-width="5.5" stroke-linecap="round">
+        <path d="M116 80 V264"/><path d="M150 80 V264"/><path d="M184 80 V264"/>
+        <path d="M218 80 V264"/><path d="M252 80 V264"/><path d="M286 80 V264"/>
+        <path d="M320 80 V264"/><path d="M354 80 V264"/><path d="M388 80 V264"/>
+        <path d="M422 80 V264"/><path d="M456 80 V264"/><path d="M490 80 V264"/>
+      </g>
+      <!-- Curved rotation indicator arrow comparing 0-deg aligned lens vs 90-deg crossed lens -->
+      <path d="M276 116 Q300 94 324 116" fill="none" stroke="#d94f30" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+      <!-- LEFT polarized lens: ALIGNED vertically (light passes brightly!) -->
+      <g filter="url(#paperShadow)">
+        <rect x="118" y="132" width="144" height="104" rx="26" fill="#fffaf0" fill-opacity="0.72" stroke="#292620" stroke-width="9"/>
+        <path d="M84 156 L118 164" stroke="#292620" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <!-- Vertical transmission slits inside aligned left lens -->
+      <g stroke="#e09a1e" stroke-width="3.5" stroke-linecap="round" opacity="0.88">
+        <path d="M148 148 V220"/><path d="M174 148 V220"/><path d="M200 148 V220"/><path d="M226 148 V220"/>
+      </g>
+      <!-- RIGHT polarized lens: ROTATED 90 deg (horizontal slits block vertical light -> DARK!) -->
+      <g filter="url(#paperShadow)">
+        <rect x="362" y="112" width="104" height="144" rx="26" fill="#1b2230" fill-opacity="0.94" stroke="#292620" stroke-width="9"/>
+        <path d="M466 158 L500 146" stroke="#292620" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <!-- Horizontal transmission slits inside crossed right lens -->
+      <g stroke="#5a94cf" stroke-width="3" stroke-linecap="round" opacity="0.55">
+        <path d="M380 144 H448"/><path d="M380 170 H448"/><path d="M380 196 H448"/><path d="M380 222 H448"/>
+      </g>''',
+
+    ("laptop_screen", "polarized_backlight_display"): '''
+      <!-- Exploded 4-layer cut-paper LCD sandwich: Backlight -> Vertical Polarizer -> Twisted LC -> Horizontal Exit Polarizer -->
+      <!-- Layer 1: Bright cream-gold backlight plate on left -->
+      <g filter="url(#paperShadow)">
+        <polygon points="56,114 114,82 114,296 56,328" fill="#fffaf0" stroke="#e09a1e" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="66,124 104,102 104,284 66,306" fill="#f0be49" opacity="0.5" class="anim-warm"/>
+      </g>
+      <!-- Unpolarized rays leaving backlight -->
+      <path class="anim-flow" d="M114 196 H172" fill="none" stroke="#e09a1e" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- Layer 2: Vertical polarizer grille -->
+      <g filter="url(#paperShadow)">
+        <polygon points="172,114 230,82 230,296 172,328" fill="url(#glassBody)" stroke="#294f9f" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <g stroke="#294f9f" stroke-width="3.5" stroke-linecap="round">
+        <line x1="186" y1="120" x2="186" y2="306"/>
+        <line x1="201" y1="112" x2="201" y2="298"/>
+        <line x1="216" y1="104" x2="216" y2="290"/>
+      </g>
+      <!-- Vertically polarized wave leaving Layer 2 -->
+      <path class="anim-flow" d="M230 196 Q244 154 258 196 T286 196" fill="none" stroke="#d94f30" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- Layer 3: Twisted liquid-crystal pixel cells rotating polarization 90 deg -->
+      <g filter="url(#paperShadow)">
+        <polygon points="286,114 352,82 352,296 286,328" fill="#dcecf8" stroke="#3b6fd8" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <!-- Twisted helical LC rods gradually rotating from vertical -> 45 deg -> horizontal -->
+      <g stroke="#d94f30" stroke-width="5" stroke-linecap="round" class="anim-shimmer">
+        <line x1="302" y1="158" x2="302" y2="192"/>
+        <line x1="312" y1="184" x2="328" y2="206"/>
+        <line x1="322" y1="218" x2="344" y2="218"/>
+        <line x1="302" y1="242" x2="302" y2="274"/>
+        <line x1="312" y1="262" x2="332" y2="278"/>
+        <line x1="320" y1="128" x2="342" y2="128"/>
+      </g>
+      <!-- Horizontally rotated wave emerging from Layer 3 -->
+      <path class="anim-flow" d="M352 196 Q368 184 384 196 T412 196" fill="none" stroke="#3b6fd8" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- Layer 4: Horizontal exit polarizer grille -->
+      <g filter="url(#paperShadow)">
+        <polygon points="412,114 470,82 470,296 412,328" fill="url(#glassBody)" stroke="#294f9f" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <g stroke="#294f9f" stroke-width="3.5" stroke-linecap="round">
+        <line x1="420" y1="146" x2="462" y2="122"/>
+        <line x1="420" y1="184" x2="462" y2="160"/>
+        <line x1="420" y1="222" x2="462" y2="198"/>
+        <line x1="420" y1="260" x2="462" y2="236"/>
+        <line x1="420" y1="296" x2="462" y2="272"/>
+      </g>
+      <!-- Controlled polarized light beam exiting cleanly toward viewer eye -->
+      <path class="anim-flow-fast" d="M472 196 H526" fill="none" stroke="#e09a1e" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
+      <g filter="url(#cutLift)">
+        <path d="M524 196 Q550 172 576 196 Q550 220 524 196 Z" fill="#fffaf0" stroke="#294f9f" stroke-width="3.5"/>
+        <circle cx="550" cy="196" r="8.5" fill="#294f9f"/>
+        <circle cx="552" cy="193" r="2.8" fill="#fffaf0"/>
+      </g>''',
+
+    ("pond_surface", "overlapping_ripples"): '''
+      <!-- Serene angled cut-paper pond oval with sage lily pads -->
+      <g filter="url(#paperShadow)">
+        <ellipse cx="300" cy="222" rx="258" ry="132" fill="url(#waterFill)" stroke="#294f9f" stroke-width="4"/>
+      </g>
+      <g filter="url(#cutLift)">
+        <path d="M98 258 A26 15 0 1 1 116 244 L104 252 Z" fill="#3f7d5b" stroke="#27523a" stroke-width="2.5"/>
+        <path d="M494 178 A24 14 0 1 0 478 166 L488 174 Z" fill="#3f7d5b" stroke="#27523a" stroke-width="2.5"/>
+      </g>
+      <!-- Two separate falling water drops impacting the pond -->
+      <g class="anim-sink" filter="url(#cutLift)">
+        <path d="M226 88 Q214 110 226 118 Q238 110 226 88 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
+        <path d="M374 88 Q362 110 374 118 Q386 110 374 88 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
+      </g>
+      <!-- System A: concentric ripple rings around left impact center (226, 222) -->
+      <g class="anim-flow" fill="none" stroke="#fffaf0" stroke-width="4" opacity="0.92">
+        <ellipse cx="226" cy="222" rx="34" ry="18"/>
+        <ellipse cx="226" cy="222" rx="68" ry="36"/>
+        <ellipse cx="226" cy="222" rx="102" ry="54"/>
+        <ellipse cx="226" cy="222" rx="136" ry="72" stroke="#eef7fc" opacity="0.8"/>
+      </g>
+      <!-- System B: concentric ripple rings around right impact center (374, 222) -->
+      <g class="anim-flow" fill="none" stroke="#294f9f" stroke-width="3.5" opacity="0.86">
+        <ellipse cx="374" cy="222" rx="34" ry="18"/>
+        <ellipse cx="374" cy="222" rx="68" ry="36"/>
+        <ellipse cx="374" cy="222" rx="102" ry="54"/>
+        <ellipse cx="374" cy="222" rx="136" ry="72" opacity="0.72"/>
+      </g>
+      <!-- Bright golden-cream highlighted constructive interference crests where rings cross! -->
+      <g class="anim-bob" filter="url(#cutLift)">
+        <circle cx="300" cy="185" r="8" fill="#f0be49" stroke="#fffaf0" stroke-width="3"/>
+        <circle cx="300" cy="259" r="8" fill="#f0be49" stroke="#fffaf0" stroke-width="3"/>
+        <circle cx="300" cy="162" r="7" fill="#fffaf0" stroke="#e09a1e" stroke-width="2.5"/>
+        <circle cx="300" cy="282" r="7" fill="#fffaf0" stroke="#e09a1e" stroke-width="2.5"/>
+        <circle cx="280" cy="200" r="6" fill="#f0be49" stroke="#fffaf0" stroke-width="2"/>
+        <circle cx="320" cy="244" r="6" fill="#f0be49" stroke="#fffaf0" stroke-width="2"/>
+        <circle cx="320" cy="200" r="6" fill="#f0be49" stroke="#fffaf0" stroke-width="2"/>
+        <circle cx="280" cy="244" r="6" fill="#f0be49" stroke="#fffaf0" stroke-width="2"/>
+      </g>''',
+
+    ("wet_skin", "chilly_in_breeze"): '''
+      <!-- Gentle blue breeze arrows sweeping across from left to right -->
+      <g class="anim-flow-fast" fill="none" stroke="#3b6fd8" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M46 116 Q178 96 312 118 T548 112"/>
+        <path d="M46 164 Q196 148 336 168 T548 158" stroke="#5a94cf"/>
+      </g>
+      <!-- Warm arm/skin cross-section with cool blue chilled top surface -->
+      <g filter="url(#paperShadow)">
+        <path d="M64 252 Q296 226 536 252 L536 336 Q536 350 518 350 H82 Q64 350 64 336 Z" fill="#f4b99c" stroke="#992f1a" stroke-width="4" stroke-linejoin="round"/>
+        <!-- Warm inner skin layer -->
+        <path d="M76 286 Q296 266 524 286 V338 H76 Z" fill="#e89a78" opacity="0.65"/>
+        <!-- Chilled cool-blue surface tint right beneath the evaporating droplets -->
+        <path d="M72 252 Q296 228 528 252 L528 272 Q296 248 72 272 Z" fill="#96c3f0" opacity="0.78"/>
+      </g>
+      <!-- Glistening blue water droplets resting on the skin surface -->
+      <g filter="url(#cutLift)">
+        <path d="M158 214 Q138 242 158 248 Q178 242 158 214 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
+        <path d="M258 206 Q238 234 258 240 Q278 234 258 206 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
+        <path d="M358 210 Q340 236 358 242 Q376 236 358 210 Z" fill="#5a94cf" stroke="#fffaf0" stroke-width="2.5"/>
+        <path d="M448 220 Q434 240 448 246 Q462 240 448 220 Z" fill="#5a94cf" stroke="#fffaf0" stroke-width="2.5"/>
+      </g>
+      <!-- Animated heat-carrying vapor wisps lifting upward from evaporating drops -->
+      <g class="anim-rise" fill="none" stroke-linecap="round" filter="url(#cutLift)">
+        <path d="M164 208 Q154 168 184 134 T214 68" stroke="#d94f30" stroke-width="5.5" marker-end="url(#arrowWarm)"/>
+        <path d="M264 200 Q254 160 284 126 T314 60" stroke="#e09a1e" stroke-width="5.5" marker-end="url(#arrowSun)"/>
+        <path d="M364 204 Q354 166 384 132 T414 66" stroke="#d94f30" stroke-width="5.5" marker-end="url(#arrowWarm)"/>
+        <path d="M452 214 Q444 180 472 148 T498 88" stroke="#e09a1e" stroke-width="4.5" marker-end="url(#arrowSun)"/>
+      </g>''',
+
+    ("bicycle_pump", "warm_cylinder_after_pumping"): '''
+      <!-- Flexible pump hose extending right from base -->
+      <path d="M354 328 H474 Q498 328 498 304 V276" fill="none" stroke="#292620" stroke-width="10" stroke-linecap="round"/>
+      <rect x="490" y="256" width="16" height="24" rx="4" fill="#e09a1e" stroke="#292620" stroke-width="2.5"/>
+      <!-- Warm coral heat waves radiating out from compressed bottom chamber -->
+      <g class="anim-warm" fill="none" stroke="#d94f30" stroke-width="5" stroke-linecap="round">
+        <path d="M216 254 Q202 278 216 302"/>
+        <path d="M192 260 Q178 278 192 296" stroke="#f0be49"/>
+        <path d="M384 254 Q398 278 384 302"/>
+        <path d="M408 260 Q422 278 408 296" stroke="#f0be49"/>
+      </g>
+      <!-- Cutaway vertical bicycle pump barrel & footplate -->
+      <g filter="url(#paperShadow)">
+        <rect x="192" y="324" width="216" height="24" rx="10" fill="#292620"/>
+        <rect x="236" y="136" width="128" height="190" rx="14" fill="url(#metalBody)" stroke="#292620" stroke-width="4"/>
+        <!-- Inner cylinder cutaway -->
+        <rect x="252" y="146" width="96" height="172" rx="8" fill="#eef4fa" stroke="#5a6575" stroke-width="2"/>
+      </g>
+      <!-- Glowing warm coral-orange compressed bottom chamber -->
+      <rect x="254" y="232" width="92" height="84" rx="6" fill="#d94f30" opacity="0.82" class="anim-warm"/>
+      <rect x="254" y="232" width="92" height="84" rx="6" fill="url(#heatPocket)"/>
+      <!-- Crowded bouncing golden air particles compressed in the bottom chamber -->
+      <g class="anim-bob" fill="#f0be49" stroke="#992f1a" stroke-width="2" filter="url(#cutLift)">
+        <circle cx="272" cy="252" r="7.5"/><circle cx="300" cy="248" r="8"/><circle cx="328" cy="254" r="7.5"/>
+        <circle cx="284" cy="276" r="8"/><circle cx="316" cy="276" r="7.5"/><circle cx="268" cy="296" r="7"/>
+        <circle cx="298" cy="298" r="8"/><circle cx="328" cy="296" r="7.5"/>
+      </g>
+      <!-- T-handle, steel rod, and rubber piston plunger pushed downward -->
+      <g filter="url(#cutLift)">
+        <line x1="300" y1="74" x2="300" y2="218" stroke="#5a6575" stroke-width="11" stroke-linecap="round"/>
+        <rect x="254" y="214" width="92" height="20" rx="6" fill="#292620"/>
+        <rect x="206" y="52" width="188" height="26" rx="12" fill="#d94f30" stroke="#292620" stroke-width="4"/>
+      </g>
+      <!-- Bold downward compression arrow on T-handle -->
+      <g class="anim-sink" fill="none" stroke="#294f9f" stroke-width="8.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M188 94 V196"/>
+        <path d="M412 94 V196"/>
+      </g>''',
+
+    ("oil_puddle", "rainbow_sheen_on_wet_asphalt"): '''
+      <!-- Cross-section: dark asphalt + blue water puddle + ultra-thin golden oil film -->
+      <g filter="url(#paperShadow)">
+        <!-- Dark wet asphalt base -->
+        <rect x="46" y="268" width="508" height="82" rx="14" fill="#3a3630" stroke="#292620" stroke-width="4"/>
+        <!-- Blue water puddle layer -->
+        <rect x="74" y="220" width="452" height="52" rx="8" fill="url(#waterFill)" stroke="#294f9f" stroke-width="3.5"/>
+        <!-- Ultra-thin golden oil film floating on water -->
+        <rect x="92" y="186" width="416" height="34" rx="6" fill="#f0be49" fill-opacity="0.62" stroke="#d19821" stroke-width="3"/>
+      </g>
+      <!-- Subtle asphalt pebbles -->
+      <g fill="#615b52" opacity="0.7">
+        <circle cx="102" cy="304" r="4"/><circle cx="186" cy="322" r="5"/><circle cx="278" cy="296" r="4"/>
+        <circle cx="372" cy="318" r="5"/><circle cx="462" cy="300" r="4.5"/><circle cx="510" cy="328" r="4"/>
+      </g>
+      <!-- Shimmering iridescent sheen band across the oil film surface -->
+      <rect x="98" y="188" width="404" height="10" rx="4" fill="url(#spectrumGrad)" opacity="0.72" class="anim-shimmer"/>
+      <!-- Incoming light ray from top-left hitting air-oil interface -->
+      <path class="anim-flow" d="M88 64 L236 186" fill="none" stroke="#f0be49" stroke-width="7.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
+      <!-- Ray 1: reflects immediately off TOP air-oil boundary -->
+      <path class="anim-flow" d="M236 186 L396 58" fill="none" stroke="#e09a1e" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
+      <!-- Ray 2: refracts into oil film, reflects off BOTTOM oil-water boundary, exits parallel! -->
+      <path d="M236 186 L266 220 L296 186" fill="none" stroke="#d94f30" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="anim-flow" d="M296 186 L456 58" fill="none" stroke="#d94f30" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+      <!-- Iridescent rainbow interference fan between & along the two emerging reflected rays -->
+      <g class="anim-shimmer" fill="none" stroke-linecap="round" opacity="0.86">
+        <path d="M268 176 L418 72" stroke="#d94f30" stroke-width="7"/>
+        <path d="M278 178 L442 84" stroke="#f0be49" stroke-width="7"/>
+        <path d="M288 180 L466 96" stroke="#3f7d5b" stroke-width="7"/>
+        <path d="M298 182 L490 108" stroke="#3b6fd8" stroke-width="7"/>
+      </g>''',
+
+    ("heat_pump", "outdoor_unit_blowing_cold_air"): '''
+      <!-- Warm cozy indoor aura on right side of house wall -->
+      <rect x="316" y="54" width="244" height="290" rx="16" fill="#fff1cf" opacity="0.62"/>
+      <!-- Insulated split house wall in center -->
+      <g filter="url(#paperShadow)">
+        <rect x="284" y="42" width="32" height="306" rx="8" fill="#efe2cb" stroke="#8a7355" stroke-width="4"/>
+        <path d="M284 42 L436 22 L564 62" fill="none" stroke="#8a7355" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <!-- LEFT: Outdoor unit blowing icy-blue cold air out after capturing outdoor heat -->
+      <g filter="url(#paperShadow)">
+        <rect x="122" y="130" width="136" height="172" rx="18" fill="url(#metalBody)" stroke="#294f9f" stroke-width="4"/>
+      </g>
+      <g filter="url(#cutLift)">
+        <circle cx="190" cy="216" r="46" fill="#dcecf8" stroke="#294f9f" stroke-width="3.5"/>
+        <path d="M190 176 V256 M150 216 H230 M162 188 L218 244 M218 188 L162 244" stroke="#3b6fd8" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="190" cy="216" r="10" fill="#292620"/>
+      </g>
+      <!-- Cold blue air blast leaving outdoor unit to the left -->
+      <g class="anim-flow-fast" fill="none" stroke="#294f9f" stroke-width="6" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M116 176 L46 158"/>
+        <path d="M116 216 H40"/>
+        <path d="M116 256 L46 274"/>
+      </g>
+      <g stroke="#3b6fd8" stroke-width="2.5" stroke-linecap="round">
+        <path d="M74 128 V142 M67 135 H81"/><path d="M78 290 V304 M71 297 H85"/>
+      </g>
+      <!-- Closed heat-pump loop with compressor boosting heat into the house -->
+      <path class="anim-flow" d="M236 158 H366" fill="none" stroke="#d94f30" stroke-width="7" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+      <path class="anim-flow" d="M366 266 H236" fill="none" stroke="#3b6fd8" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arrowCold)"/>
+      <!-- Compressor pump node -->
+      <g filter="url(#cutLift)">
+        <circle cx="300" cy="158" r="22" fill="#f0be49" stroke="#292620" stroke-width="3.5"/>
+        <polygon points="292,148 312,158 292,168" fill="#d94f30"/>
+      </g>
+      <!-- RIGHT: Indoor unit radiating cozy coral-gold warmth into the house -->
+      <g filter="url(#paperShadow)">
+        <rect x="360" y="118" width="144" height="106" rx="18" fill="url(#cardBody)" stroke="#d94f30" stroke-width="4"/>
+        <line x1="382" y1="196" x2="482" y2="196" stroke="#d94f30" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g class="anim-flow" fill="none" stroke-linecap="round">
+        <path d="M398 228 Q390 272 414 316" stroke="#d94f30" stroke-width="6.5" marker-end="url(#arrowWarm)"/>
+        <path d="M440 228 Q456 272 478 316" stroke="#e09a1e" stroke-width="6.5" marker-end="url(#arrowSun)"/>
+        <path d="M480 224 Q514 256 544 288" stroke="#d94f30" stroke-width="6" marker-end="url(#arrowWarm)"/>
+      </g>''',
+
+    ("air_conditioner", "dripping_condensate_pipe"): '''
+      <!-- Insulated split house wall dividing Indoors (left) and Outdoors (right) -->
+      <g filter="url(#paperShadow)">
+        <rect x="292" y="42" width="32" height="306" rx="8" fill="#efe2cb" stroke="#8a7355" stroke-width="4"/>
+      </g>
+      <!-- Heat-transfer loop: warm red heat rejected rightward -> outdoor unit; cool blue returns left -->
+      <path class="anim-flow" d="M242 120 H364" fill="none" stroke="#d94f30" stroke-width="7" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
+      <path class="anim-flow" d="M364 156 H242" fill="none" stroke="#3b6fd8" stroke-width="6" stroke-linecap="round" marker-end="url(#arrowCold)"/>
+      <!-- LEFT: Indoor AC unit with cold evaporator coil & condensate drip pan -->
+      <g filter="url(#paperShadow)">
+        <rect x="74" y="76" width="186" height="122" rx="18" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4"/>
+        <rect x="96" y="96" width="142" height="62" rx="10" fill="#dcecf8" stroke="#3b6fd8" stroke-width="2.5"/>
+      </g>
+      <!-- Cold blue evaporator coil inside indoor AC -->
+      <path d="M112 112 H222 M112 128 H222 M112 144 H222" fill="none" stroke="#294f9f" stroke-width="6" stroke-linecap="round"/>
+      <!-- Drip pan + dedicated condensate drain pipe running down wall -->
+      <path d="M108 166 H232 Q242 166 242 178 V292 Q242 308 260 308 H274" fill="none" stroke="#3b6fd8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M108 166 H232 Q242 166 242 178 V292 Q242 308 260 308 H274" fill="none" stroke="#eef7fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Blue water droplets condensing on cold coil & dripping out condensate pipe! -->
+      <g class="anim-sink" filter="url(#cutLift)">
+        <path d="M148 148 Q140 160 148 164 Q156 160 148 148 Z" fill="#3b6fd8"/>
+        <path d="M196 148 Q188 160 196 164 Q204 160 196 148 Z" fill="#3b6fd8"/>
+        <path d="M276 314 Q264 334 276 342 Q288 334 276 314 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
+      </g>
+      <!-- Cool blue air blowing out of indoor AC into the room -->
+      <g class="anim-flow-fast" fill="none" stroke="#3b6fd8" stroke-width="6" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M124 202 Q96 240 58 272"/>
+        <path d="M166 202 Q144 252 122 296"/>
+        <path d="M204 202 Q196 248 188 288" stroke="#5a94cf"/>
+      </g>
+      <!-- RIGHT: Outdoor condenser unit rejecting warm red heat outside -->
+      <g filter="url(#paperShadow)">
+        <rect x="354" y="108" width="144" height="176" rx="18" fill="url(#metalBody)" stroke="#292620" stroke-width="4"/>
+      </g>
+      <g filter="url(#cutLift)">
+        <circle cx="426" cy="196" r="46" fill="#f7d9cf" stroke="#d94f30" stroke-width="3.5"/>
+        <path d="M426 156 V236 M386 196 H466 M398 168 L454 224 M454 168 L398 224" stroke="#d94f30" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="426" cy="196" r="10" fill="#292620"/>
+      </g>
+      <!-- Warm coral-gold heat exhaust waves blowing out right -->
+      <g class="anim-flow-fast" fill="none" stroke-linecap="round">
+        <path d="M504 158 L564 142" stroke="#d94f30" stroke-width="6" marker-end="url(#arrowWarm)"/>
+        <path d="M504 196 H570" stroke="#e09a1e" stroke-width="6.5" marker-end="url(#arrowSun)"/>
+        <path d="M504 234 L564 250" stroke="#d94f30" stroke-width="6" marker-end="url(#arrowWarm)"/>
+      </g>''',
 }
 
 

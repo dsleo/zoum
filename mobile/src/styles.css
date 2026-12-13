@@ -2880,6 +2880,71 @@ body {
   border-color: var(--accent-cobalt);
 }
 
+/* Tactile 1-slider Interactive "Teste en direct" Micro-Toy Card */
+.lesson-toy-card {
+  margin: 0.9rem 0 1rem;
+  padding: 0.9rem 0.95rem 0.95rem;
+  border-radius: 20px;
+  border: 1.5px solid #e2d4bc;
+  background: #fffdf8;
+  box-shadow: 0 3px 0 rgba(41, 38, 32, 0.06);
+}
+
+.lesson-card-eyebrow.is-toy {
+  color: var(--accent-cobalt);
+  background: #eef3ff;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lesson-toy-stage {
+  margin: 0.65rem 0 0.7rem;
+  border-radius: 14px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.lesson-toy-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-toy-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+
+.lesson-toy-slider {
+  width: 100%;
+  height: 36px;
+  accent-color: var(--accent-cobalt);
+  cursor: pointer;
+}
+
+.lesson-toy-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-mid);
+  margin-top: -4px;
+}
+
+.lesson-toy-caption {
+  margin: 0.65rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px dashed #e6d9c2;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-dark);
+}
+
 /* Quiet bottom link to reopen the Multi-Discovery Picker */
 .lesson-other-questions {
   margin-top: 1.4rem;

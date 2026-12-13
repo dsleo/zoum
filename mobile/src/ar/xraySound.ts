@@ -1,3 +1,5 @@
+import type { XRaySceneKind } from "./xrayCanvas.ts";
+
 /**
  * Warm, tactile Tinybop-style Web Audio micro-FX synthesizer (0 KB audio assets, 100% offline).
  * Safe on iOS Safari: lazily creates/resumes AudioContext inside user gesture handlers.
@@ -72,26 +74,36 @@ export class XRaySoundFX {
     osc.stop(now + 0.21);
   }
 
-  /** Playful tactile response when a kid boosts fridge compressor or microwave waves. */
-  public playBoost(kind: "refrigerator" | "microwave" | "generic"): void {
+  /** Playful tactile response when a kid boosts any interactive 60 FPS X-Ray scene. */
+  public playBoost(kind: XRaySceneKind): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    if (kind === "refrigerator") {
-      // Warm friendly compressor purr + gentle lift
+    if (kind === "refrigerator" || kind === "magnet_induction") {
+      // Warm friendly compressor / magnetic hum + gentle lift
       osc.type = "triangle";
       osc.frequency.setValueAtTime(118, now);
       osc.frequency.exponentialRampToValueAtTime(196, now + 0.18);
       osc.frequency.exponentialRampToValueAtTime(148, now + 0.34);
-    } else if (kind === "microwave") {
-      // Bouncy wave shimmer
+    } else if (kind === "microwave" || kind === "toaster" || kind === "spoon_conduction") {
+      // Bouncy thermal wave shimmer
       osc.type = "sine";
       osc.frequency.setValueAtTime(440, now);
       osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
       osc.frequency.exponentialRampToValueAtTime(523, now + 0.28);
+    } else if (kind === "pot_kettle" || kind === "radiator") {
+      // Rising bubbly convection glide
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(540, now + 0.24);
+    } else if (kind === "water_refraction" || kind === "sky_rayleigh") {
+      // Crystalline optical bell sweep
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.exponentialRampToValueAtTime(784, now + 0.18);
     } else {
       osc.type = "sine";
       osc.frequency.setValueAtTime(392, now);

@@ -1,5 +1,6 @@
 import { wikipediaLinksForMechanism } from './deepenLinks.ts';
 import { isYoungAutonomousKid, type Experience } from './experiences.ts';
+import { interactiveToyForExperience } from './interactiveToys.ts';
 import type { ExplanationTier, MechanismNode } from './types.ts';
 import { escapeHtml, formatFrenchPunctuation } from './vision/pipeline.ts';
 import 'katex/dist/katex.min.css';
@@ -164,6 +165,26 @@ export class LessonReader {
     </div>`;
   }
 
+  private toyMarkup(): string {
+    if (!this.experience) return '';
+    const toy = interactiveToyForExperience(this.experience.id);
+    if (!toy) return '';
+    const young = this.tier <= 1;
+    const initVal = toy.initialValue;
+    return `<section class="lesson-toy-card" id="lesson-toy-card" data-toy-id="${esc(toy.id)}" aria-label="${esc(toy.label)}">
+      <div class="lesson-card-top">
+        <span class="lesson-card-eyebrow is-toy">${esc(toy.eyebrow)}</span>
+      </div>
+      <div class="lesson-toy-stage" id="lesson-toy-stage">${toy.renderSvg(initVal)}</div>
+      <label class="lesson-toy-control" for="lesson-toy-slider">
+        <span class="lesson-toy-label">${esc(toy.label)}</span>
+        <input type="range" id="lesson-toy-slider" class="lesson-toy-slider" min="0" max="100" value="${initVal}" aria-label="${esc(toy.label)}" />
+        <span class="lesson-toy-scale"><span>${esc(toy.minLabel)}</span><span>${esc(toy.maxLabel)}</span></span>
+      </label>
+      <p class="lesson-toy-caption" id="lesson-toy-caption" aria-live="polite">${escFr(toy.describeValue(initVal, young))}</p>
+    </section>`;
+  }
+
   private render(): void {
     const e = this.experience!;
     const flow = e.flow;
@@ -192,6 +213,7 @@ export class LessonReader {
         </section>
 
         <div id="lesson-visual"></div>
+        ${this.toyMarkup()}
 
         <section class="lesson-detail-block">
           <div class="lesson-card-top">
@@ -223,6 +245,8 @@ export class LessonReader {
           <p class="lesson-lead">${escFr(child.script)}</p>
         </section>
 
+        ${this.toyMarkup()}
+
         ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${this.otherQuestionsFooter()}`;
     } else if (this.stage === 'sharing') {
@@ -243,6 +267,7 @@ export class LessonReader {
         </section>
 
         <div id="lesson-visual"></div>
+        ${this.toyMarkup()}
 
         ${flow.extension && !a ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${!duo ? this.extras() : ''}
@@ -279,6 +304,18 @@ export class LessonReader {
     this.root.innerHTML = body;
     const visual = this.root.querySelector('#lesson-visual');
     if (visual) visual.append(this.diagram);
+    const toy = interactiveToyForExperience(e.id);
+    const toySlider = this.root.querySelector<HTMLInputElement>('#lesson-toy-slider');
+    const toyStage = this.root.querySelector<HTMLElement>('#lesson-toy-stage');
+    const toyCaption = this.root.querySelector<HTMLElement>('#lesson-toy-caption');
+    if (toy && toySlider && toyStage && toyCaption) {
+      const young = this.tier <= 1;
+      toySlider.addEventListener('input', () => {
+        const val = Number(toySlider.value);
+        toyStage.innerHTML = toy.renderSvg(val);
+        toyCaption.textContent = frPunct(toy.describeValue(val, young));
+      });
+    }
 
     const hideBack = this.stage === 'adult' || (!duo && this.stage === 'sharing');
     const backLabel = this.stage === 'sharing'
