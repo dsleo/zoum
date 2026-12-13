@@ -36,7 +36,7 @@
         <div class="ar-layer" id="ar-layer" role="region" aria-label="Vision Rayons X interactive" hidden>
           <canvas id="xray-canvas" class="xray-canvas" aria-label="Vue Rayons X en direct sur l’objet"></canvas>
 
-          <!-- Minimal top Atelier X-Ray bar -->
+          <!-- Minimal top Atelier X-Ray bar (single clean exit) -->
           <div class="xray-top-bar" id="xray-top-bar">
             <div class="xray-object-chip">
               <span class="xray-spark" aria-hidden="true"></span>
@@ -44,10 +44,6 @@
               <span class="xray-badge">Rayons X</span>
             </div>
             <div class="xray-top-actions">
-              <button type="button" class="xray-icon-btn" id="btn-xray-mute" aria-label="Couper les effets sonores" aria-pressed="false" title="Effets sonores">
-                <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-                <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
-              </button>
               <button type="button" class="xray-icon-btn" id="btn-hide-ar" aria-label="Fermer les Rayons X" title="Fermer">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                   <path d="M18 6 6 18M6 6l12 12"/>
@@ -64,7 +60,6 @@
               <button type="button" class="caption-body-btn" id="btn-caption-speak" title="Écouter ce repère">
                 <span class="caption-num" id="caption-num">1</span>
                 <span class="caption-text" id="caption-text">Prend la chaleur dedans</span>
-                <svg class="caption-speak-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
               </button>
               <button type="button" class="caption-nav-btn" id="btn-pin-next" aria-label="Point suivant">&rsaquo;</button>
             </div>
@@ -81,7 +76,7 @@
               </button>
             </div>
 
-            <!-- Primary Kid-First Action Row -->
+            <!-- Primary Action Row (Fiche shown only on direct kid entry) -->
             <div class="xray-action-row">
               <button type="button" class="xray-listen-btn" id="btn-xray-listen" aria-label="Écouter l’explication">
                 <svg class="icon-speak" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
@@ -96,88 +91,113 @@
           </div>
         </div>
 
-        <!-- TOP SAFE-AREA FLOATING HUD -->
-        <header class="top-hud">
-          <div class="status-pill" id="status-pill" role="status" aria-live="polite">
-            <span class="status-dot" id="status-dot"></span>
-            <span class="status-text" id="status-text">Prêt…</span>
+        <!-- TOP SAFE-AREA VIEWFINDER HUD (Clean: Home ← | Source Switcher ▾ | Profile ▾) -->
+        <header class="top-hud" id="top-hud">
+          <div class="hud-left">
+            <button type="button" class="hud-icon-btn" id="btn-hud-home" aria-label="Retour à l’accueil" title="Accueil">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <button type="button" class="status-pill source-switcher-btn" id="btn-source-switcher" aria-haspopup="true" aria-expanded="false" aria-label="Changer la source de vue">
+              <span class="status-dot" id="status-dot"></span>
+              <span class="status-text" id="status-text">Prêt…</span>
+              <span class="chip-caret" aria-hidden="true">▾</span>
+            </button>
           </div>
 
           <div class="hud-actions">
             <button
               type="button"
               class="hud-age-btn"
-              id="btn-hud-age"
-              aria-label="Changer l'âge de l'explorateur"
-              title="Filtre d'âge"
+              id="btn-hud-profile"
+              aria-haspopup="dialog"
+              aria-label="Profil et réglages"
             >
-              11–13
+              <span id="hud-profile-label">Duo · 11–13</span>
+              <span class="chip-caret" aria-hidden="true">▾</span>
             </button>
-
-            <button type="button" class="hud-icon-btn" data-photo-picker aria-label="Prendre ou choisir une photo" title="Analyser une photo">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                <circle cx="12" cy="13" r="4"/>
-              </svg>
-            </button>
-            <input
-              id="photo-input"
-              type="file"
-              accept="image/*"
-              capture="environment"
-              hidden
-            />
-
           </div>
+
+          <input
+            id="photo-input"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
         </header>
 
-        <!-- ULTRA-LIGHT ATELIER POP-UP HOME / LAUNCH OVERLAY -->
-        <section class="launch-card" id="launch-card" aria-label="Démarrer la caméra">
-          <div class="launch-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 56" width="64" height="56" fill="none">
-              <rect x="6" y="10" width="52" height="40" rx="13" fill="#fffdf8" stroke="#294f9f" stroke-width="3"/>
-              <path d="M22 10 L26 4 H38 L42 10 Z" fill="#f0be49" stroke="#294f9f" stroke-width="2.5" stroke-linejoin="round"/>
-              <circle cx="32" cy="30" r="11" fill="#cde3f2" stroke="#294f9f" stroke-width="3"/>
-              <circle cx="32" cy="30" r="5" fill="#d94f30"/>
-              <circle cx="48" cy="18" r="2.5" fill="#f0be49"/>
-            </svg>
+        <!-- COMPACT LIVE SOURCE SWITCHER POPOVER (Viewfinder) -->
+        <div class="source-popover" id="source-popover" role="menu" aria-label="Source de la caméra" hidden>
+          <button type="button" class="source-option" data-source-action="camera" role="menuitem">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Caméra en direct</span>
+          </button>
+          <button type="button" class="source-option" data-source-action="photo" role="menuitem">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>Choisir une photo</span>
+          </button>
+          <button type="button" class="source-option" data-source-action="sim" role="menuitem">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span>Scène démo</span>
+          </button>
+          <button type="button" class="source-option is-divider" data-source-action="home" role="menuitem">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span>Retour à l’accueil</span>
+          </button>
+        </div>
+
+        <!-- ULTRA-LIGHT ATELIER POP-UP HOMEPAGE (5 calm controls total) -->
+        <section class="launch-card" id="launch-card" aria-label="Accueil Atlas des Mécanismes">
+          <div class="launch-top-bar">
+            <button type="button" class="home-chip is-profile" id="btn-home-profile" aria-haspopup="dialog" aria-label="Changer le profil ou l’âge">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>
+              <span id="home-profile-label">Duo · 11–13</span>
+              <span class="chip-caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="home-chip is-atlas" id="btn-home-atlas" aria-label="Ouvrir l’atlas des objets">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/></svg>
+              <span>Atlas · <span id="home-atlas-count">37</span></span>
+            </button>
           </div>
-          <h1 class="launch-title" id="launch-title">Les sciences à deux</h1>
-          <p class="launch-copy" id="launch-copy">
-            Pointez un objet autour de vous pour révéler ce qui s’y cache.
-          </p>
 
-          <!-- Unified borderless Atelier cardstock selector tray -->
-          <div class="launch-setup-tray">
-            <div class="mode-picker" role="group" aria-label="Mode d’exploration">
-              <button type="button" class="mode-choice is-selected" data-mode="duo" aria-pressed="true"><strong>Duo</strong><span>Enfant + adulte</span></button>
-              <button type="button" class="mode-choice" data-mode="kid" aria-pressed="false"><strong>Enfant</strong><span>En solo</span></button>
+          <div class="launch-hero">
+            <!-- Atelier Pop-Up cut-paper X-Ray lens vignette -->
+            <div class="launch-vignette" aria-hidden="true">
+              <svg viewBox="0 0 148 112" width="148" height="112" fill="none">
+                <ellipse cx="74" cy="100" rx="48" ry="7" fill="#eadfcd"/>
+                <!-- Paper phone / lens frame -->
+                <rect x="26" y="14" width="96" height="76" rx="22" fill="#fffdf8" stroke="#294f9f" stroke-width="3.2"/>
+                <path d="M56 14 L62 6 H86 L92 14 Z" fill="#f0be49" stroke="#294f9f" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- X-Ray cutaway inside lens -->
+                <circle cx="74" cy="52" r="26" fill="#22355c" stroke="#294f9f" stroke-width="3"/>
+                <circle cx="74" cy="52" r="21" stroke="#f0be49" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+                <!-- Cut-paper thermal wave + spark inside -->
+                <path d="M57 56 Q65 44 74 52 T91 48" stroke="#f0be49" stroke-width="3" stroke-linecap="round"/>
+                <path d="M59 64 Q67 54 74 60 T89 58" stroke="#e86f52" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="67" cy="43" r="4" fill="#82bce2"/>
+                <circle cx="83" cy="43" r="3" fill="#fffdf8"/>
+                <!-- Corner viewfinder accent -->
+                <circle cx="106" cy="30" r="3.5" fill="#d94f30"/>
+              </svg>
             </div>
 
-            <div class="age-picker-card" id="launch-age-card" role="group" aria-label="Tranche d'âge de l'explorateur">
-              <div class="age-pills" id="launch-age-pills">
-                <button type="button" class="age-pill" data-age-idx="0">5–7</button>
-                <button type="button" class="age-pill" data-age-idx="1">8–10</button>
-                <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
-                <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
-                <button type="button" class="age-pill" data-age-idx="4">Fac</button>
-              </div>
-              <p class="age-picker-meta">
-                <span class="age-picker-count" id="age-picker-count">37 objets</span>
-                <span aria-hidden="true"> · </span>
-                <span class="age-picker-tagline" id="age-picker-tagline">Des modèles et des liens entre les phénomènes</span>
-              </p>
-            </div>
+            <h1 class="launch-title" id="launch-title">Les sciences autour de vous</h1>
+            <p class="launch-copy" id="launch-copy">
+              Pointez un objet du quotidien pour découvrir ensemble comment il fonctionne.
+            </p>
           </div>
 
           <div class="launch-actions">
             <button type="button" class="btn-primary" id="btn-start-camera">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg>
               <span id="btn-start-camera-label">Lancer la caméra</span>
             </button>
+
             <div class="launch-secondary-row">
               <button type="button" class="btn-secondary-quiet" data-photo-picker>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -185,61 +205,29 @@
                 </svg>
                 <span>Photo</span>
               </button>
-              <button type="button" class="btn-ghost-quiet" id="btn-start-sim">
+              <button type="button" class="btn-secondary-quiet is-demo" id="btn-start-sim">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="6 3 20 12 6 21 6 3"/>
                 </svg>
-                <span id="btn-start-sim-label">Démo</span>
+                <span id="btn-start-sim-label">Scène démo</span>
               </button>
             </div>
           </div>
 
           <footer class="launch-footer">
-            <button type="button" id="btn-prepare-offline" class="btn-offline">Préparer hors ligne</button>
-            <p id="offline-status" class="launch-footnote" role="status"></p>
             <button type="button" id="btn-retry-bundle" class="btn-secondary-quiet" hidden>Réessayer le chargement</button>
-            <p class="launch-footnote" id="launch-disclosure">
-              Analyse sur cet appareil · aperçu en cours de relecture
-            </p>
+            <button type="button" class="launch-footnote-btn" id="btn-home-offline-trigger">
+              <span id="home-offline-note">100 % sur votre appareil · Préparer le mode hors ligne</span>
+            </button>
           </footer>
         </section>
-
-        <!-- QUICK AGE PICKER POPOVER (from Top HUD) -->
-        <section class="age-popover" id="age-popover" aria-label="Changer l'âge de l'explorateur" hidden>
-          <div class="stage2-top">
-            <span class="stage2-badge" id="age-picker-label">Filtre d'âge</span>
-            <button type="button" class="pill-close" id="btn-close-age-popover" aria-label="Fermer">&times;</button>
-          </div>
-          <p class="age-popover-copy" id="age-popover-copy">
-            Filtre les points caméra et règle la profondeur d'explication par défaut.
-          </p>
-          <div class="age-pills" id="hud-age-pills">
-            <button type="button" class="age-pill" data-age-idx="0">5–7</button>
-            <button type="button" class="age-pill" data-age-idx="1">8–10</button>
-            <button type="button" class="age-pill" data-age-idx="2">11–13</button>
-            <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
-            <button type="button" class="age-pill" data-age-idx="4">Fac</button>
-          </div>
-          <div class="age-popover-footer">
-            <span id="age-popover-summary">19 mécanismes affichés</span>
-            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Démo : tout le catalogue</button>
-          </div>
-        </section>
-
-        <!-- MINIMAL CENTER-RETICLE PILL -->
-        <button
-          type="button"
-          class="reticle-pill"
-          id="reticle-pill"
-          hidden
-        ></button>
 
         <!-- CALIBRATED ABSTENTION PILL -->
         <div class="abstention-pill" id="abstention-pill" role="status" hidden>
           <span class="abstention-tag">Non répertorié</span>
           <div class="abstention-copy">
-            <strong>Pas encore dans la carte scientifique.</strong>
-            <span id="abstention-detail">Touchez un point lumineux ou prenez une photo d'un objet suivi.</span>
+            <strong>Pas encore dans l’atlas.</strong>
+            <span id="abstention-detail">Touchez un point lumineux ou choisissez une photo d’un objet suivi.</span>
           </div>
           <button type="button" class="pill-close" id="btn-close-abstention" aria-label="Fermer">&times;</button>
         </div>
@@ -253,18 +241,23 @@
         >
           <div class="stage2-top">
             <span class="stage2-badge" id="stage2-badge">Objet à identifier</span>
-            <button type="button" class="pill-close" id="btn-close-stage2" aria-label="Fermer">&times;</button>
+            <button type="button" class="sheet-icon-btn" id="btn-close-stage2" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
           </div>
           <h2 class="stage2-heading" id="stage2-heading">Choisissez ce que vous voyez</h2>
           <div class="stage2-list" id="stage2-list"></div>
         </section>
 
-        <!-- BOTTOM CAMERA CONTROL DOCK -->
+        <!-- BOTTOM CAMERA CONTROL DOCK (Photo | Scan | Atlas) -->
         <footer class="bottom-dock" id="bottom-dock" hidden>
-          <button type="button" class="dock-btn" id="btn-switch-source">
-            Accueil
+          <button type="button" class="dock-btn" id="btn-dock-photo" data-photo-picker aria-label="Choisir une photo">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+            </svg>
+            <span>Photo</span>
           </button>
-          <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Inspecter l'objet au centre">
+          <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Scanner l’objet au centre">
             <span>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
@@ -273,10 +266,56 @@
             </span>
           </button>
           <button type="button" class="dock-btn" id="btn-dock-map">
-            <span id="dock-map-label">Carte</span> (<span id="dock-node-count">19</span>)
+            <span><span id="dock-map-label">Atlas</span> (<span id="dock-node-count">37</span>)</span>
           </button>
         </footer>
       </main>
+
+      <!-- UNIFIED PROFILE & SETTINGS BOTTOM SHEET (Mode + Age + SFX + Offline + Corpus) -->
+      <div class="sheet-backdrop" id="settings-backdrop" hidden></div>
+      <section class="settings-sheet" id="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-sheet-title" hidden>
+        <div class="settings-head">
+          <h2 id="settings-sheet-title">Profil d’exploration</h2>
+          <button type="button" class="sheet-icon-btn" id="btn-close-settings" aria-label="Fermer" title="Fermer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <div class="settings-group">
+            <p class="settings-label">Qui explore ?</p>
+            <div class="mode-picker" role="group" aria-label="Mode d’exploration">
+              <button type="button" class="mode-choice is-selected" data-mode="duo" aria-pressed="true"><strong>Duo</strong><span>Enfant + adulte</span></button>
+              <button type="button" class="mode-choice" data-mode="kid" aria-pressed="false"><strong>Enfant</strong><span>En solo</span></button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <p class="settings-label" id="age-picker-label">Tranche d’âge</p>
+            <div class="age-pills" id="settings-age-pills" role="group" aria-label="Tranche d'âge de l'explorateur">
+              <button type="button" class="age-pill" data-age-idx="0">5–7</button>
+              <button type="button" class="age-pill" data-age-idx="1">8–10</button>
+              <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
+              <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
+              <button type="button" class="age-pill" data-age-idx="4">Fac</button>
+            </div>
+            <p class="settings-summary" id="settings-age-summary">37 objets · Des modèles et des liens entre les phénomènes</p>
+          </div>
+
+          <div class="settings-group settings-row-card">
+            <div class="settings-row-copy">
+              <strong>Mode hors ligne</strong>
+              <p id="offline-status" role="status">Enregistre les fiches et l’IA sur cet appareil.</p>
+            </div>
+            <button type="button" id="btn-prepare-offline" class="settings-action-btn">Préparer</button>
+          </div>
+
+          <div class="settings-group settings-row-inline">
+            <button type="button" class="ar-chip-btn" id="btn-sfx-toggle" aria-pressed="true">Effets Rayons X : Activés</button>
+            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Démo : tout le catalogue</button>
+          </div>
+        </div>
+      </section>
 
       <!-- Clean Multi-Discovery Selection Modal (shown when an object has 2–3 questions) -->
       <div class="discovery-modal-backdrop" id="discovery-modal" role="dialog" aria-modal="true" aria-labelledby="discovery-modal-title" hidden>
@@ -294,21 +333,32 @@
         </div>
       </div>
 
-      <!-- Adult preparation → shared explanation → optional practical follow-up -->
+      <!-- True Modal Backdrop + Lesson Sheet (Adult brief → child sharing → Duo Atelier à deux) -->
+      <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
       <aside
         class="inspector-sheet"
         id="inspector-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="Carte scientifique interactive"
+        aria-label="Fiche scientifique interactive"
         data-snap="closed"
         hidden
       >
         <div class="sheet-chrome" id="sheet-chrome">
           <div class="sheet-handle" id="sheet-handle" aria-hidden="true"></div>
           <div class="sheet-chrome-actions">
-            <span class="sheet-object-pill" id="sheet-object-pill">Réfrigérateur</span>
+            <div class="sheet-left-actions">
+              <button type="button" class="sheet-back-btn" id="btn-sheet-back" hidden>
+                <span aria-hidden="true">←</span>
+                <span id="sheet-back-label">Atlas</span>
+              </button>
+              <span class="sheet-object-pill" id="sheet-object-pill">Réfrigérateur</span>
+            </div>
             <div class="sheet-right-actions">
+              <button type="button" class="sheet-profile-btn" id="btn-sheet-profile" aria-haspopup="dialog" aria-label="Changer l’âge ou le mode">
+                <span id="sheet-profile-label">11–13</span>
+                <span class="chip-caret" aria-hidden="true">▾</span>
+              </button>
               <button type="button" class="sheet-icon-btn" id="btn-close-sheet" aria-label="Fermer" title="Fermer">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                   <path d="M18 6 6 18M6 6l12 12"/>
@@ -339,7 +389,7 @@
               <img id="card-svg-img" class="card-svg-img" alt="Schéma interactif du mécanisme" />
               <div class="ar-pins-layer" id="card-pins-layer"></div>
             </div>
-            <p id="diagram-error" class="diagram-error" role="status" hidden>Le dessin n’est pas disponible. L’explication reste accessible ; réessayez en ouvrant la carte.</p>
+            <p id="diagram-error" class="diagram-error" role="status" hidden>Le dessin n’est pas disponible. L’explication reste accessible ; réessayez en ouvrant l’atlas.</p>
 
             <div class="card-caption-bar" id="card-caption-bar">
               <button type="button" class="caption-nav-btn is-light" id="btn-card-pin-prev" aria-label="Point précédent">&lsaquo;</button>
@@ -354,14 +404,24 @@
         </div>
       </aside>
 
-      <!-- FULL-SCREEN MOBILE MECHANISM MAP & SEARCH SHEET -->
-      <section class="map-sheet" id="map-sheet" role="dialog" aria-modal="true" aria-label="Carte des mécanismes" hidden>
+      <!-- FULL-SCREEN MOBILE ATLAS & SEARCH SHEET -->
+      <section class="map-sheet" id="map-sheet" role="dialog" aria-modal="true" aria-label="Atlas des objets" hidden>
         <header class="map-sheet-header">
-          <div>
-            <h2 id="map-sheet-title">Carte des mécanismes</h2>
-            <p id="map-sheet-subtitle" aria-live="polite">19 mécanismes · 43 états du quotidien</p>
+          <div class="map-header-copy">
+            <h2 id="map-sheet-title">Atlas des objets</h2>
+            <p id="map-sheet-subtitle" aria-live="polite">37 objets · 45 découvertes</p>
           </div>
-          <button type="button" class="sheet-action-btn" id="btn-close-map">Terminé</button>
+          <div class="map-header-actions">
+            <button type="button" class="sheet-profile-btn" id="btn-map-profile" aria-haspopup="dialog" aria-label="Changer l’âge ou le mode">
+              <span id="map-profile-label">11–13</span>
+              <span class="chip-caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="sheet-icon-btn" id="btn-close-map" aria-label="Fermer l’atlas" title="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
         </header>
         <div class="map-search-wrap">
           <label for="map-search-input" class="search-label">Chercher un objet ou une découverte</label>

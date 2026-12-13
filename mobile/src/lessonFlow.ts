@@ -161,11 +161,12 @@ export class LessonReader {
     this.storage.append(this.diagram);
 
     const youngKid = isYoungAutonomousKid(this.mode, this.tier);
+    const totalDuoSteps = a ? 3 : 2;
     let body = '';
 
     if (this.stage === 'adult') {
       body = `
-        <p class="lesson-role">Pour vous</p>
+        <p class="lesson-role">Étape 1 sur ${totalDuoSteps} · Pour vous</p>
         <h2 id="lesson-heading" tabindex="-1">${escFr(e.title)}</h2>
 
         <section class="lesson-key-card">
@@ -211,7 +212,9 @@ export class LessonReader {
         ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${this.otherQuestionsFooter()}`;
     } else if (this.stage === 'sharing') {
-      const stageLabel = this.mode === 'kid' ? 'À toi de jouer' : this.tier < 3 ? 'Avec l’enfant' : 'Explorer ensemble';
+      const stageLabel = this.mode === 'kid'
+        ? 'À toi de jouer'
+        : `Étape 2 sur ${totalDuoSteps} · ${this.tier < 3 ? 'Avec l’enfant' : 'Explorer ensemble'}`;
       const heading = this.mode === 'kid' ? escFr(e.title) : this.tier < 3 ? 'À raconter avec vos mots' : 'Une idée à discuter';
       body = `
         <p class="lesson-role">${stageLabel}</p>
@@ -233,7 +236,7 @@ export class LessonReader {
     } else if (a) {
       body = `
         <div class="lesson-card-top lesson-practical-head">
-          <p class="lesson-role">Atelier à deux · ${esc(a.duration)}</p>
+          <p class="lesson-role">Étape 3 sur 3 · Atelier à deux · ${esc(a.duration)}</p>
           ${listenBtn('practical', 'Écouter les étapes de l’activité')}
         </div>
         <h2 id="lesson-heading" tabindex="-1">${escFr(a.title)}</h2>
@@ -267,16 +270,16 @@ export class LessonReader {
     const backLabel = this.stage === 'sharing'
       ? 'Pour vous'
       : this.tier < 3 ? 'Avec l’enfant' : 'Explorer';
+    const isFinal = this.stage === 'practical' || (this.stage === 'sharing' && !a);
     const nextLabel = this.stage === 'adult'
       ? (this.tier < 3 ? 'Avec l’enfant →' : 'Explorer ensemble →')
       : this.stage === 'sharing' && a
         ? 'À vous de jouer →'
-        : 'Terminer la découverte';
+        : youngKid ? 'J’ai compris ✓' : 'Fermer';
 
     this.footer.innerHTML = `
       <button type="button" class="lesson-back" id="lesson-back" ${hideBack ? 'hidden' : ''}>← ${backLabel}</button>
-      <button type="button" class="lesson-next" id="lesson-next">${nextLabel}</button>
-      ${this.stage === 'sharing' && a ? '<button type="button" class="lesson-skip" id="lesson-finish">Terminer</button>' : ''}`;
+      <button type="button" class="lesson-next${isFinal ? ' is-finish' : ''}" id="lesson-next">${nextLabel}</button>`;
 
     this.footer.querySelector('#lesson-next')!.addEventListener('click', () =>
       this.stage === 'adult' ? this.go('sharing') : this.stage === 'sharing' && a ? this.go('practical') : this.hooks.close()
@@ -284,7 +287,6 @@ export class LessonReader {
     this.footer.querySelector('#lesson-back')!.addEventListener('click', () =>
       this.go(this.stage === 'practical' ? 'sharing' : 'adult')
     );
-    this.footer.querySelector('#lesson-finish')?.addEventListener('click', this.hooks.close);
 
     this.root.querySelectorAll<HTMLButtonElement>('[data-speak-section]').forEach((btn) => {
       btn.addEventListener('click', () => {

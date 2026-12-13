@@ -49,7 +49,6 @@ import { findNearestToReticle, IoUTracker } from "./vision/tracker.ts";
 import { VisionEngine } from "./vision/visionEngine.ts";
 
 const AGE_STORAGE_KEY = "mechanism_atlas_age_idx";
-const ONBOARDED_STORAGE_KEY = "mechanism_atlas_onboarded";
 const MODE_STORAGE_KEY = 'mechanism_atlas_mode';
 type LearningMode = 'duo' | 'kid';
 function loadSavedLearningMode(): LearningMode {
@@ -62,23 +61,7 @@ function loadSavedLearningMode(): LearningMode {
 
 let learningMode: LearningMode = loadSavedLearningMode();
 type FeedMode = "idle" | "camera" | "photo" | "sim";
-
-function isReturningExplorer(): boolean {
-  try {
-    return localStorage.getItem(ONBOARDED_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markOnboarded(): void {
-  try {
-    localStorage.setItem(ONBOARDED_STORAGE_KEY, "1");
-  } catch {
-    // Ignore private mode storage errors
-  }
-  el.launchAgeCard.hidden = true;
-}
+type CardReturnTarget = "viewfinder" | "atlas" | "xray";
 
 function loadSavedAgeIndex(): number {
   try {
@@ -151,6 +134,8 @@ const state = {
   xrayGyroBound: false,
   xrayPhotoRafId: null as number | null,
   mapDomainFilter: "all" as string,
+  cardReturnTo: "viewfinder" as CardReturnTarget,
+  atlasScrollTop: 0,
   feedEpoch: 0
 };
 
@@ -176,7 +161,6 @@ const el = {
   arLayer: document.getElementById("ar-layer") as HTMLElement,
   xrayCanvas: document.getElementById("xray-canvas") as HTMLCanvasElement,
   xrayObjectLabel: document.getElementById("xray-object-label") as HTMLElement,
-  btnXrayMute: document.getElementById("btn-xray-mute") as HTMLButtonElement,
   btnHideAr: document.getElementById("btn-hide-ar") as HTMLButtonElement,
   arFocusCaption: document.getElementById("ar-focus-caption") as HTMLElement,
   btnPinPrev: document.getElementById("btn-pin-prev") as HTMLButtonElement,
@@ -191,30 +175,37 @@ const el = {
   btnXrayFiche: document.getElementById("btn-xray-fiche") as HTMLButtonElement,
   statusDot: document.getElementById("status-dot") as HTMLElement,
   statusText: document.getElementById("status-text") as HTMLElement,
-  btnHudAge: document.getElementById("btn-hud-age") as HTMLButtonElement,
+  btnHudHome: document.getElementById("btn-hud-home") as HTMLButtonElement,
+  btnSourceSwitcher: document.getElementById("btn-source-switcher") as HTMLButtonElement,
+  sourcePopover: document.getElementById("source-popover") as HTMLElement,
+  btnHudProfile: document.getElementById("btn-hud-profile") as HTMLButtonElement,
+  hudProfileLabel: document.getElementById("hud-profile-label") as HTMLElement,
   photoInput: document.getElementById("photo-input") as HTMLInputElement,
   launchCard: document.getElementById("launch-card") as HTMLElement,
+  btnHomeProfile: document.getElementById("btn-home-profile") as HTMLButtonElement,
+  homeProfileLabel: document.getElementById("home-profile-label") as HTMLElement,
+  btnHomeAtlas: document.getElementById("btn-home-atlas") as HTMLButtonElement,
+  homeAtlasCount: document.getElementById("home-atlas-count") as HTMLElement,
+  btnHomeOfflineTrigger: document.getElementById("btn-home-offline-trigger") as HTMLButtonElement,
+  homeOfflineNote: document.getElementById("home-offline-note") as HTMLElement,
   modeButtons: document.querySelectorAll<HTMLButtonElement>('.mode-choice'),
   launchTitle: document.getElementById("launch-title") as HTMLElement,
   launchCopy: document.getElementById("launch-copy") as HTMLElement,
-  launchDisclosure: document.getElementById("launch-disclosure") as HTMLElement,
-  launchAgeCard: document.getElementById("launch-age-card") as HTMLElement,
   agePickerLabel: document.getElementById("age-picker-label") as HTMLElement,
-  agePopoverCopy: document.getElementById("age-popover-copy") as HTMLElement,
   btnStartCamera: document.getElementById("btn-start-camera") as HTMLButtonElement,
   btnStartCameraLabel: document.getElementById("btn-start-camera-label") as HTMLElement,
   btnStartSim: document.getElementById("btn-start-sim") as HTMLButtonElement,
   btnStartSimLabel: document.getElementById("btn-start-sim-label") as HTMLElement,
   dockMapLabel: document.getElementById("dock-map-label") as HTMLElement,
-  launchAgePills: document.querySelectorAll<HTMLButtonElement>("#launch-age-pills .age-pill"),
-  hudAgePills: document.querySelectorAll<HTMLButtonElement>("#hud-age-pills .age-pill"),
-  agePickerCount: document.getElementById("age-picker-count") as HTMLElement,
-  agePickerTagline: document.getElementById("age-picker-tagline") as HTMLElement,
-  agePopover: document.getElementById("age-popover") as HTMLElement,
-  agePopoverSummary: document.getElementById("age-popover-summary") as HTMLElement,
-  btnCloseAgePopover: document.getElementById("btn-close-age-popover") as HTMLButtonElement,
+  settingsBackdrop: document.getElementById("settings-backdrop") as HTMLElement,
+  settingsSheet: document.getElementById("settings-sheet") as HTMLElement,
+  btnCloseSettings: document.getElementById("btn-close-settings") as HTMLButtonElement,
+  settingsAgePills: document.querySelectorAll<HTMLButtonElement>("#settings-age-pills .age-pill"),
+  settingsAgeSummary: document.getElementById("settings-age-summary") as HTMLElement,
+  btnSfxToggle: document.getElementById("btn-sfx-toggle") as HTMLButtonElement,
   btnToggleCorpus: document.getElementById("btn-toggle-corpus") as HTMLButtonElement,
-  reticlePill: document.getElementById("reticle-pill") as HTMLButtonElement,
+  btnPrepareOffline: document.getElementById("btn-prepare-offline") as HTMLButtonElement,
+  offlineStatus: document.getElementById("offline-status") as HTMLElement,
   abstentionPill: document.getElementById("abstention-pill") as HTMLElement,
   abstentionDetail: document.getElementById("abstention-detail") as HTMLElement,
   btnCloseAbstention: document.getElementById("btn-close-abstention") as HTMLButtonElement,
@@ -224,7 +215,6 @@ const el = {
   stage2List: document.getElementById("stage2-list") as HTMLElement,
   btnCloseStage2: document.getElementById("btn-close-stage2") as HTMLButtonElement,
   bottomDock: document.getElementById("bottom-dock") as HTMLElement,
-  btnSwitchSource: document.getElementById("btn-switch-source") as HTMLButtonElement,
   btnInspectReticle: document.getElementById("btn-inspect-reticle") as HTMLButtonElement,
   btnDockMap: document.getElementById("btn-dock-map") as HTMLButtonElement,
   dockNodeCount: document.getElementById("dock-node-count") as HTMLElement,
@@ -233,11 +223,16 @@ const el = {
   discoveryModalTitle: document.getElementById("discovery-modal-title") as HTMLElement,
   discoveryModalList: document.getElementById("discovery-modal-list") as HTMLElement,
   btnCloseDiscoveryModal: document.getElementById("btn-close-discovery-modal") as HTMLButtonElement,
+  sheetBackdrop: document.getElementById("sheet-backdrop") as HTMLElement,
   inspectorSheet: document.getElementById("inspector-sheet") as HTMLElement,
   sheetChrome: document.getElementById("sheet-chrome") as HTMLElement,
   sheetHandle: document.getElementById("sheet-handle") as HTMLElement,
   sheetScroll: document.getElementById("sheet-scroll") as HTMLElement,
+  btnSheetBack: document.getElementById("btn-sheet-back") as HTMLButtonElement,
+  sheetBackLabel: document.getElementById("sheet-back-label") as HTMLElement,
   sheetObjectPill: document.getElementById("sheet-object-pill") as HTMLElement,
+  btnSheetProfile: document.getElementById("btn-sheet-profile") as HTMLButtonElement,
+  sheetProfileLabel: document.getElementById("sheet-profile-label") as HTMLElement,
   btnCloseSheet: document.getElementById("btn-close-sheet") as HTMLButtonElement,
   btnFooterAr: document.getElementById("btn-footer-ar") as HTMLButtonElement,
   btnFooterArLabel: document.getElementById("btn-footer-ar-label") as HTMLElement,
@@ -256,6 +251,8 @@ const el = {
   audioStatus: document.getElementById("audio-status") as HTMLElement,
   mapSheet: document.getElementById("map-sheet") as HTMLElement,
   mapSheetSubtitle: document.getElementById("map-sheet-subtitle") as HTMLElement,
+  btnMapProfile: document.getElementById("btn-map-profile") as HTMLButtonElement,
+  mapProfileLabel: document.getElementById("map-profile-label") as HTMLElement,
   btnCloseMap: document.getElementById("btn-close-map") as HTMLButtonElement,
   mapSheetTitle: document.getElementById("map-sheet-title") as HTMLElement,
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
@@ -265,6 +262,91 @@ const el = {
 };
 
 const xrayRenderer = new XRayRenderer(el.xrayCanvas);
+
+function syncBackgroundInert(): void {
+  const modalOpen =
+    !el.inspectorSheet.hidden ||
+    !el.mapSheet.hidden ||
+    !el.settingsSheet.hidden ||
+    !el.discoveryModal.hidden;
+  el.viewfinder.inert = modalOpen;
+}
+
+function pushNavHistory(tag: string): void {
+  try {
+    window.history.pushState({ atlasNav: tag }, "");
+  } catch {
+    // Ignore restricted history contexts
+  }
+}
+
+function syncSourcePopoverActive(): void {
+  el.sourcePopover.querySelectorAll<HTMLButtonElement>("[data-source-action]").forEach((btn) => {
+    const action = btn.dataset.sourceAction;
+    btn.classList.toggle("is-active", action === state.feedMode);
+  });
+}
+
+function toggleSourcePopover(force?: boolean): void {
+  const nextOpen = force !== undefined ? force : el.sourcePopover.hidden;
+  el.sourcePopover.hidden = !nextOpen;
+  el.btnSourceSwitcher.setAttribute("aria-expanded", String(nextOpen));
+  if (nextOpen) syncSourcePopoverActive();
+}
+
+function openSettings(focusOffline = false): void {
+  toggleSourcePopover(false);
+  el.settingsBackdrop.hidden = false;
+  el.settingsSheet.hidden = false;
+  syncBackgroundInert();
+  pushNavHistory("settings");
+  if (focusOffline) {
+    requestAnimationFrame(() => el.btnPrepareOffline.focus({ preventScroll: true }));
+  }
+}
+
+function closeSettings(): void {
+  el.settingsBackdrop.hidden = true;
+  el.settingsSheet.hidden = true;
+  syncBackgroundInert();
+}
+
+function openAtlas(): void {
+  toggleSourcePopover(false);
+  closeSettings();
+  renderMapSheet(el.mapSearchInput.value);
+  el.mapSheet.hidden = false;
+  el.mapSheetBody.scrollTop = state.atlasScrollTop;
+  syncBackgroundInert();
+  pushNavHistory("atlas");
+}
+
+function closeAtlas(): void {
+  state.atlasScrollTop = el.mapSheetBody.scrollTop;
+  el.mapSheet.hidden = true;
+  if (state.feedMode === "idle") {
+    el.launchCard.hidden = false;
+    el.bottomDock.hidden = true;
+  } else if (!state.inspecting) {
+    el.bottomDock.hidden = false;
+  }
+  syncBackgroundInert();
+}
+
+function goHome(): void {
+  if (state.inspecting) closeInspector("close");
+  toggleSourcePopover(false);
+  closeSettings();
+  el.mapSheet.hidden = true;
+  hideAbstention();
+  hideStage2Sheet();
+  stopFeed();
+  state.feedMode = "idle";
+  el.bottomDock.hidden = true;
+  el.launchCard.hidden = false;
+  setHudStatus(`Prêt · ${ageFilteredNodes(false).length} mécanismes`, "ready");
+  syncBackgroundInert();
+}
 
 function syncSheetScrollFade(): void {
   const s = el.sheetScroll;
@@ -466,56 +548,57 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   // Sync default explanation depth tier to chosen Explorer Age
   setTierIndex(profile.tierIndex);
 
-  el.btnHudAge.textContent = profile.shortLabel;
   const isYoungExplorer = state.ageProfileIndex === 0;
-  el.modeButtons.forEach(b => { const selected = b.dataset.mode === learningMode; b.classList.toggle('is-selected', selected); b.setAttribute('aria-pressed', String(selected)); });
-  el.launchTitle.textContent = learningMode === "duo" ? "Les sciences à deux" : isYoungExplorer ? "Secrets des objets" : "Atlas des Mécanismes";
+  const modeShort = learningMode === "duo" ? "Duo" : "Enfant";
+  const profileChipText = `${modeShort} · ${profile.shortLabel}`;
+  el.homeProfileLabel.textContent = profileChipText;
+  el.hudProfileLabel.textContent = profileChipText;
+  el.sheetProfileLabel.textContent = profile.shortLabel;
+  el.mapProfileLabel.textContent = profile.shortLabel;
+
+  el.modeButtons.forEach(b => {
+    const selected = b.dataset.mode === learningMode;
+    b.classList.toggle('is-selected', selected);
+    b.setAttribute('aria-pressed', String(selected));
+  });
+  el.launchTitle.textContent = learningMode === "duo"
+    ? "Les sciences autour de vous"
+    : isYoungExplorer || state.ageProfileIndex === 1
+      ? "Secrets des objets"
+      : "Atlas des Mécanismes";
   el.launchCopy.textContent = learningMode === 'duo'
-    ? "Pointez un objet autour de vous pour le découvrir ensemble."
-    : "Pointe un objet pour voir ce qui se cache dedans.";
-  el.launchDisclosure.textContent = "Analyse sur cet appareil · aperçu en cours de relecture";
+    ? "Pointez un objet du quotidien pour découvrir ensemble comment il fonctionne."
+    : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";
   el.btnStartCameraLabel.textContent = isYoungExplorer ? "Explorer avec la caméra" : "Lancer la caméra";
-  el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer" : "Démo";
-  el.dockMapLabel.textContent = isYoungExplorer ? "Objets" : "Carte";
-  el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Filtre d'âge";
-  el.agePopoverCopy.textContent = isYoungExplorer
-    ? "Choisis un âge pour adapter les découvertes."
-    : "Adapte les mots et les invitations à l’âge de la personne qui explore.";
+  el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer" : "Scène démo";
+  el.dockMapLabel.textContent = isYoungExplorer ? "Objets" : "Atlas";
+  el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Tranche d’âge";
   el.stage2Badge.textContent = isYoungExplorer ? "Objet à choisir" : "Objet à identifier";
   el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
-  el.mapSheetTitle.textContent = isYoungExplorer ? "La carte des découvertes" : "Carte des mécanismes";
-  el.btnCloseMap.textContent = isYoungExplorer ? "Retour" : "Terminé";
+  el.mapSheetTitle.textContent = isYoungExplorer ? "Les objets à découvrir" : "Atlas des objets";
   el.mapSearchInput.placeholder = isYoungExplorer
     ? "Chercher un objet : air, eau, lumière…"
     : "Chercher frigo, ciel, micro-ondes, paille…";
   el.mapSheet.querySelector(".map-age-toggle span")!.textContent = isYoungExplorer
     ? "Autres âges aussi"
     : "Afficher tous les âges";
-  el.launchAgePills.forEach((b) => {
-    b.setAttribute("aria-pressed", String(Number(b.dataset.ageIdx) === state.ageProfileIndex));
-    b.classList.toggle("is-active", Number(b.dataset.ageIdx) === state.ageProfileIndex);
-  });
-  el.hudAgePills.forEach((b) => {
-    b.setAttribute("aria-pressed", String(Number(b.dataset.ageIdx) === state.ageProfileIndex));
-    b.classList.toggle("is-active", Number(b.dataset.ageIdx) === state.ageProfileIndex);
-  });
+
   const ageChoices = ["5–7", "8–10", "11–13", "13–18", "18+"];
-  for (const pill of [...el.launchAgePills, ...el.hudAgePills]) {
-    pill.textContent = isYoungExplorer
-      ? ageChoices[Number(pill.dataset.ageIdx)] ?? pill.textContent
-      : ["5–7", "8–10", "11–13", "Lycée", "Fac"][Number(pill.dataset.ageIdx)] ?? pill.textContent;
-  }
+  el.settingsAgePills.forEach((b) => {
+    const idxVal = Number(b.dataset.ageIdx);
+    const active = idxVal === state.ageProfileIndex;
+    b.setAttribute("aria-pressed", String(active));
+    b.classList.toggle("is-active", active);
+    b.textContent = isYoungExplorer
+      ? ageChoices[idxVal] ?? b.textContent
+      : ["5–7", "8–10", "11–13", "Lycée", "Fac"][idxVal] ?? b.textContent;
+  });
 
   const count = new Set(eligibleExperiences().map(e => e.object)).size;
-  el.agePickerCount.textContent = isYoungExplorer
-    ? `${count} découvertes`
-    : `${count} objets à explorer`;
-  el.agePickerTagline.textContent = isYoungExplorer
-    ? "Chaleur, air, lumière et aimants à découvrir"
-    : profile.tagline;
-  el.agePopoverSummary.textContent = isYoungExplorer
-    ? `${count} découvertes pour toi`
-    : `${profile.label} : ${count} objets à explorer`;
+  el.settingsAgeSummary.textContent = isYoungExplorer
+    ? `${count} découvertes · Chaleur, air, lumière et aimants`
+    : `${count} objets · ${profile.tagline}`;
+  el.homeAtlasCount.textContent = String(count);
   el.dockNodeCount.textContent = String(count);
 
   // Global age changes refresh detection; in-lesson age changes retain the selected target.
@@ -558,21 +641,25 @@ function stopFeed(): void {
 }
 
 async function startLiveCamera(): Promise<void> {
-  stopFeed();
+  const prevFeed = state.feedMode;
+  toggleSourcePopover(false);
+  closeSettings();
   hideAbstention();
   hideStage2Sheet();
-  el.agePopover.hidden = true;
   setHudStatus("Démarrage caméra…", "loading");
 
   try {
-    const epoch = state.feedEpoch;
+    const epoch = state.feedEpoch + 1;
     const stream = await openRearCamera(el.cameraVideo);
-    if (epoch !== state.feedEpoch) { stream.getTracks().forEach(track => track.stop()); return; }
+    stopFeed();
+    if (epoch > state.feedEpoch + 1) { stream.getTracks().forEach(track => track.stop()); return; }
     state.cameraStream = stream;
     state.feedMode = "camera";
     el.cameraVideo.hidden = false;
     el.launchCard.hidden = true;
     el.bottomDock.hidden = false;
+    syncSourcePopoverActive();
+    if (prevFeed === "idle") pushNavHistory("viewfinder");
 
     vision.warmupStage1().catch((err) => {
       setHudStatus(`IA hors ligne (${String(err).slice(0, 22)})`, "idle");
@@ -582,49 +669,69 @@ async function startLiveCamera(): Promise<void> {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Accès caméra refusé";
     setHudStatus("Caméra indisponible", "idle");
-    showAbstention(`${msg}. Utilisez « Prendre / choisir une photo » ou « Aperçu avec scène simulée ».`);
+    showAbstention(`${msg}. Utilisez « Photo » ou « Scène démo » pour explorer.`);
   }
 }
 
 function startSimulatedStream(): void {
+  const prevFeed = state.feedMode;
   stopFeed();
+  toggleSourcePopover(false);
+  closeSettings();
   hideAbstention();
   hideStage2Sheet();
-  el.agePopover.hidden = true;
   state.feedMode = "sim";
   el.simCanvas.hidden = false;
   el.launchCard.hidden = true;
   el.bottomDock.hidden = false;
-  setHudStatus(`Scène · ${currentAgeProfile().shortLabel}`, "ready");
+  syncSourcePopoverActive();
+  setHudStatus("Scène démo", "ready");
+  if (prevFeed === "idle") pushNavHistory("viewfinder");
   scheduleFrameLoop();
 }
 
 async function analyzeUploadedPhoto(file: File): Promise<void> {
-  if (state.inspecting) closeInspector();
-  stopFeed();
+  toggleSourcePopover(false);
+  closeSettings();
   hideAbstention();
-  hideStage2Sheet();
-  el.agePopover.hidden = true;
 
-  state.feedMode = 'idle';
-  const epoch = state.feedEpoch;
-  el.launchCard.hidden = false;
-  if (!file.type.startsWith('image/') || file.size > 30 * 1024 * 1024) throw new Error('Choisissez une image de moins de 30 Mo.');
+  // Validate and decode offscreen BEFORE touching any active camera/sim stream
+  if (!file.type.startsWith('image/') || file.size > 30 * 1024 * 1024) {
+    throw new Error('Choisissez une image de moins de 30 Mo.');
+  }
   const url = URL.createObjectURL(file);
   try {
+    const probe = new Image();
+    await new Promise<void>((resolve, reject) => {
+      probe.onload = () => resolve();
+      probe.onerror = () => reject(new Error("Impossible de décoder l'image"));
+      probe.src = url;
+    });
+    if (state.inspecting) closeInspector("close");
+    const prevFeed = state.feedMode;
+    stopFeed();
+    hideStage2Sheet();
+    const epoch = state.feedEpoch;
+
     await new Promise<void>((resolve, reject) => {
       el.capturedPhoto.onload = () => resolve();
-      el.capturedPhoto.onerror = () => reject(new Error("Impossible de décoder l'image"));
+      el.capturedPhoto.onerror = () => reject(new Error("Impossible d'afficher l'image"));
       el.capturedPhoto.src = url;
     });
-  } finally { URL.revokeObjectURL(url); el.capturedPhoto.onload = null; el.capturedPhoto.onerror = null; }
+    if (epoch !== state.feedEpoch) return;
+    state.feedMode = "photo";
+    el.capturedPhoto.hidden = false;
+    el.launchCard.hidden = true;
+    el.bottomDock.hidden = false;
+    syncSourcePopoverActive();
+    if (prevFeed === "idle") pushNavHistory("viewfinder");
+  } finally {
+    URL.revokeObjectURL(url);
+    el.capturedPhoto.onload = null;
+    el.capturedPhoto.onerror = null;
+  }
 
-  if (epoch !== state.feedEpoch) return;
-  state.feedMode = "photo";
-  el.capturedPhoto.hidden = false;
-  el.launchCard.hidden = true;
-  el.bottomDock.hidden = false;
-  setHudStatus("Analyse de la photo…", "loading");
+  setHudStatus("Photo · analyse…", "loading");
 
   try {
     const viewRect = el.viewfinder.getBoundingClientRect();
@@ -695,7 +802,7 @@ function scheduleFrameLoop(): void {
           );
         }
       }
-    } else if (state.feedMode === "camera" && !document.hidden && el.mapSheet.hidden && el.agePopover.hidden) {
+    } else if (state.feedMode === "camera" && !document.hidden && el.mapSheet.hidden && el.settingsSheet.hidden) {
       if (
         vision.stage1Ready &&
         activeDetection &&
@@ -1020,8 +1127,11 @@ function syncARLayer(node: MechanismNode | null): void {
     const isHero = kind === "refrigerator" || kind === "microwave";
     el.btnXrayBoost.hidden = !isHero;
     el.xrayBoostLabel.textContent = kind === "refrigerator" ? "Refroidir +" : "Chauffer +";
+    el.btnXrayFiche.hidden = state.xrayEntryOrigin === "sheet";
     el.arLayer.hidden = false;
+    el.sheetBackdrop.hidden = true;
     el.inspectorSheet.hidden = true;
+    syncBackgroundInert();
     syncXRayCaption(node);
     renderXRayFrame(performance.now());
     ensureXRayPhotoLoop();
@@ -1030,7 +1140,9 @@ function syncARLayer(node: MechanismNode | null): void {
     el.arFocusCaption.hidden = true;
     stopXRayPhotoLoop();
     if (state.inspecting && el.inspectorSheet.hidden) {
+      el.sheetBackdrop.hidden = false;
       el.inspectorSheet.hidden = false;
+      syncBackgroundInert();
     }
   }
 
@@ -1075,7 +1187,6 @@ function syncLiveLockedOverlay(): void {
 function renderTracks(): void {
   if (state.inspecting) {
     el.anchorLayer.innerHTML = "";
-    el.reticlePill.hidden = true;
     return;
   }
 
@@ -1177,20 +1288,6 @@ function renderTracks(): void {
       tagEl.style.transform = Math.abs(best.dx) > 1 ? `translateX(${Math.round(best.dx)}px)` : "";
     }
   });
-
-  if (state.nearestTrack) {
-    const states = getStatesForObject(state.nearestTrack.ontologyObject, true);
-    const label = state.stage1Objects.find(e => e.object === state.nearestTrack?.ontologyObject)?.requires_confirmation ? state.nearestTrack.displayName : objectLabel(state.nearestTrack.ontologyObject);
-    const showCount = states.length > 1 && shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex);
-    el.reticlePill.textContent = state.ageProfileIndex === 0 || !shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)
-      ? `${label} · touche`
-      : showCount
-        ? `${label} · ${states.length} découvertes`
-        : `${label} · toucher`;
-    el.reticlePill.hidden = false;
-  } else {
-    el.reticlePill.hidden = true;
-  }
 }
 
 async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<void> {
@@ -1206,7 +1303,8 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
   }
   state.lockedTrackId = track.trackId >= 0 ? track.trackId : null;
   hideAbstention();
-  el.agePopover.hidden = true;
+  toggleSourcePopover(false);
+  closeSettings();
   const candidates = getStatesForObject(track.ontologyObject, true);
   const label = objectLabel(track.ontologyObject);
 
@@ -1289,7 +1387,8 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
   if (tapScanInFlight) return;
   hideAbstention();
   hideStage2Sheet();
-  el.agePopover.hidden = true;
+  toggleSourcePopover(false);
+  closeSettings();
 
   // In simulated feed mode, empty taps demonstrate calibrated abstention directly
   if (state.feedMode !== "camera" && state.feedMode !== "photo") {
@@ -1408,6 +1507,7 @@ function closeDiscoveryModal(): void {
   if (state.feedMode !== "idle" && el.inspectorSheet.hidden && el.stage2Sheet.hidden) {
     el.bottomDock.hidden = false;
   }
+  syncBackgroundInert();
 }
 
 function openDiscoveryModal(
@@ -1419,7 +1519,8 @@ function openDiscoveryModal(
 ): void {
   hideAbstention();
   hideStage2Sheet();
-  el.agePopover.hidden = true;
+  toggleSourcePopover(false);
+  closeSettings();
   el.bottomDock.hidden = true;
 
   const isYoung = learningMode === "kid" || state.ageProfileIndex === 0;
@@ -1454,16 +1555,21 @@ function openDiscoveryModal(
     btn.addEventListener("click", () => {
       const chosen = candidates[Number(btn.dataset.discoveryIdx)];
       el.discoveryModal.hidden = true;
+      const preserveReturn: CardReturnTarget = state.inspecting ? state.cardReturnTo : "viewfinder";
       openInspector(
         chosen.mechanism_id,
         { object: objectId, state: chosen.state, visual_cue: chosen.visual_cue },
         anchorBox,
-        lockedObjectId
+        lockedObjectId,
+        !state.inspecting,
+        preserveReturn
       );
     });
   });
 
   el.discoveryModal.hidden = false;
+  syncBackgroundInert();
+  pushNavHistory("discovery");
 }
 
 function openCurrentObjectDiscoveryPicker(): void {
@@ -1486,7 +1592,8 @@ function openNextSiblingDiscovery(): void {
     { object: state.cardObjectId, state: next.state, visual_cue: next.visual_cue },
     state.lockedBox,
     state.lockedObjectId,
-    false
+    false,
+    state.cardReturnTo
   );
 }
 
@@ -1509,7 +1616,8 @@ function openInspector(
   trigger: { object: string; state: string; visual_cue: string } | null,
   anchorBox: NormalizedBox | null = null,
   lockedObjectId: string | null = null,
-  allowDirectXRay = true
+  allowDirectXRay = true,
+  returnTo: CardReturnTarget = "viewfinder"
 ): void {
   const nodesMap = corpusNodesMap();
   const sourceNode = nodesMap.get(mechanismId);
@@ -1527,6 +1635,7 @@ function openInspector(
   state.selectedMechanismId = mechanismId;
   state.selectedTrigger = trigger;
   state.inspecting = true;
+  state.cardReturnTo = returnTo;
   state.activePinIndex = 0;
   stopNarrationUI();
   stopPinLoop();
@@ -1550,12 +1659,16 @@ function openInspector(
   // Young autonomous kids (5–7 & 8–10 in Enfant mode) tapping a live object launch STRAIGHT into Full-Screen X-Ray!
   const directXRay =
     allowDirectXRay &&
+    returnTo === "viewfinder" &&
     isYoungAutonomousKid(learningMode, state.tierIndex) &&
     anchorBox !== null &&
     (state.feedMode === "camera" || state.feedMode === "sim");
 
   state.arActive = directXRay;
   state.xrayEntryOrigin = directXRay ? "direct" : "sheet";
+  if (directXRay) {
+    state.cardReturnTo = "xray";
+  }
   state.xrayPeel = 0.9;
   state.xrayBoost = 0;
   state.xrayFadeAlpha = 1;
@@ -1565,16 +1678,16 @@ function openInspector(
   if (!state.liveTrackAR && !directXRay && state.feedMode === "camera" && !el.cameraVideo.paused) {
     el.cameraVideo.pause();
     setHudStatus("Image figée", "paused");
-  } else if (state.liveTrackAR || directXRay) {
+  } else if (directXRay) {
     setHudStatus("Rayons X", "ready");
   }
 
   hideAbstention();
   hideStage2Sheet();
+  toggleSourcePopover(false);
+  closeSettings();
   el.discoveryModal.hidden = true;
-  el.agePopover.hidden = true;
   el.bottomDock.hidden = true;
-  el.reticlePill.hidden = true;
   renderTracks();
 
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
@@ -1585,13 +1698,19 @@ function openInspector(
     state.cardSiblings.findIndex(e => e.mechanism_id === mechanismId && e.state === trigger?.state)
   );
   el.sheetObjectPill.textContent = objId ? objectLabel(objId) : node.title;
+  el.btnSheetBack.hidden = state.cardReturnTo === "viewfinder";
+  el.sheetBackLabel.textContent = state.cardReturnTo === "atlas" ? "Atlas" : "Rayons X";
+  el.inspectorSheet.dataset.from = returnTo === "atlas" ? "atlas" : state.feedMode;
 
   lessonReader.open(requested, node, state.tierIndex, state.cardSiblings.length);
 
+  el.sheetBackdrop.hidden = directXRay;
   el.inspectorSheet.hidden = directXRay;
   el.inspectorSheet.dataset.snap = "peek";
   el.inspectorSheet.dataset.arActive = String(directXRay);
   el.sheetScroll.scrollTop = 0;
+  syncBackgroundInert();
+  pushNavHistory(directXRay ? "xray" : "card");
 
   if (directXRay) {
     xraySound.playActivate();
@@ -1602,12 +1721,14 @@ function openInspector(
   requestAnimationFrame(syncSheetScrollFade);
 }
 
-function closeInspector(): void {
+function closeInspector(mode: "back" | "close" = "close"): void {
+  const returnTarget = state.cardReturnTo;
   stopNarrationUI();
   stopPinLoop();
   stopXRayPhotoLoop();
   patchTracker.reset();
   el.discoveryModal.hidden = true;
+  el.sheetBackdrop.hidden = true;
   el.inspectorSheet.hidden = true;
   el.inspectorSheet.dataset.snap = "closed";
   el.inspectorSheet.dataset.arActive = "false";
@@ -1616,6 +1737,7 @@ function closeInspector(): void {
   state.selectedMechanismId = null;
   state.inspecting = false;
   state.arActive = false;
+  state.cardReturnTo = "viewfinder";
   state.xrayBoost = 0;
   state.xrayPointerActive = false;
   state.targetInFrame = false;
@@ -1623,17 +1745,30 @@ function closeInspector(): void {
   state.lockedObjectId = null;
   state.lockedBox = null;
 
-  if (state.feedMode === "camera") {
-    el.cameraVideo.play().catch(() => {});
-    setHudStatus("Scan IA en cours…", "ready");
-  } else if (state.feedMode === "sim") {
-    setHudStatus(`Scène · ${currentAgeProfile().shortLabel}`, "ready");
+  if (returnTarget === "atlas") {
+    el.mapSheet.hidden = false;
+    el.mapSheetBody.scrollTop = state.atlasScrollTop;
+    syncBackgroundInert();
+    renderTracks();
+    return;
   }
 
-  if (state.feedMode !== "idle") {
+  if (state.feedMode === "camera") {
+    el.cameraVideo.play().catch(() => {});
+    setHudStatus("Caméra", "ready");
+  } else if (state.feedMode === "sim") {
+    setHudStatus("Scène démo", "ready");
+  }
+
+  if (state.feedMode === "idle") {
+    el.launchCard.hidden = false;
+    el.bottomDock.hidden = true;
+  } else {
     el.bottomDock.hidden = false;
   }
+  syncBackgroundInert();
   renderTracks();
+  void mode;
 }
 
 function resetSectionAudioButton(btn: HTMLButtonElement): void {
@@ -1936,10 +2071,10 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
 
   el.mapSheetBody.querySelectorAll<HTMLButtonElement>('[data-experience]').forEach(button => button.onclick = () => {
     const e = results.find(item => item.id === button.dataset.experience)!;
+    state.atlasScrollTop = el.mapSheetBody.scrollTop;
     el.mapSheet.hidden = true;
-    el.launchCard.hidden = true;
     state.lockedTrackId = null;
-    openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' });
+    openInspector(e.mechanism_id, { object: e.object, state: e.state, visual_cue: '' }, null, null, false, "atlas");
   });
 }
 
@@ -1973,7 +2108,14 @@ async function init(): Promise<void> {
   void loadBundle();
   document.getElementById('btn-retry-bundle')!.onclick = () => { void loadBundle(); };
   document.querySelectorAll<HTMLButtonElement>('[data-photo-picker]').forEach(button => button.onclick = () => el.photoInput.click());
-  document.getElementById('btn-prepare-offline')!.onclick = () => { void prepareOffline(document.getElementById('offline-status')!, document.getElementById('btn-prepare-offline') as HTMLButtonElement); };
+  el.btnPrepareOffline.onclick = () => {
+    void prepareOffline(el.offlineStatus, el.btnPrepareOffline).then(() => {
+      if (el.offlineStatus.textContent?.includes("prêts hors ligne")) {
+        el.homeOfflineNote.textContent = "100 % sur votre appareil · Prêt hors ligne ✓";
+      }
+    });
+  };
+  el.btnHomeOfflineTrigger.addEventListener("click", () => openSettings(true));
   el.cardSvgImg.onload = () => {
     if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
   };
@@ -1983,7 +2125,9 @@ async function init(): Promise<void> {
     el.arLayer.hidden = true; state.arActive = false;
     el.diagramError.hidden = false;
     el.inspectorSheet.dataset.arActive = 'false';
+    el.sheetBackdrop.hidden = false;
     el.inspectorSheet.hidden = false;
+    syncBackgroundInert();
     setSheetSnap('expanded');
   };
   el.sheetScroll.addEventListener("scroll", syncSheetScrollFade, { passive: true });
@@ -2000,8 +2144,10 @@ async function init(): Promise<void> {
     state.arActive = false;
     el.arLayer.hidden = true;
     el.viewfinder.dataset.xrayActive = "false";
+    el.sheetBackdrop.hidden = false;
     el.inspectorSheet.hidden = false;
     el.inspectorSheet.dataset.arActive = "false";
+    syncBackgroundInert();
     setSheetSnap("peek");
     const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
     syncARLayer(node);
@@ -2010,20 +2156,22 @@ async function init(): Promise<void> {
 
   const closeXRayOverlay = () => {
     if (state.xrayEntryOrigin === "direct") {
-      closeInspector();
+      closeInspector("close");
     } else {
       openLessonCardFromXRay();
     }
   };
 
   manageOverlayFocus([
-    { element: el.inspectorSheet, close: closeInspector },
+    { element: el.mapSheet, close: closeAtlas },
+    { element: el.inspectorSheet, close: () => closeInspector("close") },
     { element: el.arLayer, close: closeXRayOverlay },
-    { element: el.agePopover, close: () => { el.agePopover.hidden = true; } },
+    { element: el.sourcePopover, close: () => toggleSourcePopover(false) },
     { element: el.stage2Sheet, close: hideStage2Sheet },
     { element: el.discoveryModal, close: closeDiscoveryModal },
-    { element: el.mapSheet, close: () => { el.mapSheet.hidden = true; } }
+    { element: el.settingsSheet, close: closeSettings }
   ]);
+
   el.modeButtons.forEach(button => button.addEventListener('click', () => {
     learningMode = button.dataset.mode === 'kid' ? 'kid' : 'duo';
     try {
@@ -2032,15 +2180,19 @@ async function init(): Promise<void> {
       // Ignore private mode storage errors
     }
     lessonReader.setMode(learningMode);
-    applyAgeProfile(state.ageProfileIndex);
+    applyAgeProfile(state.ageProfileIndex, state.inspecting);
   }));
   lessonReader.setMode(learningMode);
 
-  // Age-first pickers (launch screen + HUD popover)
-  el.launchAgePills.forEach((btn) => {
-    btn.addEventListener("click", () => applyAgeProfile(Number(btn.dataset.ageIdx)));
-  });
-  el.hudAgePills.forEach((btn) => {
+  // Unified Profile & Settings Sheet triggers (Home, Viewfinder HUD, Lesson Sheet, Atlas)
+  el.btnHomeProfile.addEventListener("click", () => openSettings(false));
+  el.btnHudProfile.addEventListener("click", () => openSettings(false));
+  el.btnSheetProfile.addEventListener("click", () => openSettings(false));
+  el.btnMapProfile.addEventListener("click", () => openSettings(false));
+  el.btnCloseSettings.addEventListener("click", closeSettings);
+  el.settingsBackdrop.addEventListener("click", closeSettings);
+
+  el.settingsAgePills.forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextIdx = Number(btn.dataset.ageIdx);
       const nextProfile = AGE_PROFILES[Math.max(0, Math.min(AGE_PROFILES.length - 1, nextIdx))];
@@ -2050,49 +2202,49 @@ async function init(): Promise<void> {
         openExp && openNode && isExperienceEligible(openExp, openNode, nextProfile.maxAge, state.corpus === "canon")
       );
       applyAgeProfile(nextIdx, keepOpen);
-      el.agePopover.hidden = true;
     });
   });
-  el.btnHudAge.addEventListener("click", () => {
-    el.agePopover.hidden = !el.agePopover.hidden;
-  });
-  el.btnCloseAgePopover.addEventListener("click", () => {
-    el.agePopover.hidden = true;
+
+  el.btnSfxToggle.addEventListener("click", () => {
+    xraySound.muted = !xraySound.muted;
+    el.btnSfxToggle.setAttribute("aria-pressed", String(!xraySound.muted));
+    el.btnSfxToggle.textContent = xraySound.muted ? "Effets Rayons X : Coupés" : "Effets Rayons X : Activés";
   });
 
-  if (isReturningExplorer()) {
-    el.launchAgeCard.hidden = true;
-  }
+  el.btnHomeAtlas.addEventListener("click", openAtlas);
 
   el.btnStartCamera.addEventListener("click", () => {
-    markOnboarded();
     void startLiveCamera();
   });
   el.btnStartSim.addEventListener("click", () => {
-    markOnboarded();
     startSimulatedStream();
   });
 
   el.photoInput.addEventListener("change", () => {
     const file = el.photoInput.files?.[0];
     if (file) {
-      markOnboarded();
-      void analyzeUploadedPhoto(file).catch(() => { showAbstention("Cette photo ne peut pas être ouverte. Choisissez une image JPEG ou PNG, puis réessayez."); });
+      void analyzeUploadedPhoto(file).catch(() => {
+        showAbstention("Cette photo ne peut pas être ouverte. Choisissez une image JPEG ou PNG, puis réessayez.");
+      });
       el.photoInput.value = "";
     }
   });
 
-  el.btnSwitchSource.addEventListener("click", () => {
-    stopFeed();
-    state.feedMode = "idle";
-    el.bottomDock.hidden = true;
-    el.launchCard.hidden = false;
-    setHudStatus(`Prêt · ${ageFilteredNodes(false).length} mécanismes`, "ready");
-  });
-
-  el.reticlePill.addEventListener("click", (e) => {
+  // Viewfinder Top HUD: Home ← & Live Source Switcher ▾
+  el.btnHudHome.addEventListener("click", goHome);
+  el.btnSourceSwitcher.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (state.nearestTrack) void handleTrackTap(state.nearestTrack);
+    toggleSourcePopover();
+  });
+  el.sourcePopover.querySelectorAll<HTMLButtonElement>("[data-source-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.sourceAction;
+      toggleSourcePopover(false);
+      if (action === "camera") void startLiveCamera();
+      else if (action === "photo") el.photoInput.click();
+      else if (action === "sim") startSimulatedStream();
+      else if (action === "home") goHome();
+    });
   });
 
   el.btnInspectReticle.addEventListener("click", () => {
@@ -2102,23 +2254,26 @@ async function init(): Promise<void> {
       // Tap-anywhere center shutter scan across all 37 ontology objects!
       void handleTapAnywhere(0.5, 0.44);
     } else {
-      showAbstention("Visez près d'un point lumineux ou augmentez votre filtre d'âge.");
+      showAbstention("Visez près d'un point lumineux ou changez votre tranche d’âge.");
     }
   });
 
   // Tapping anywhere on live camera / photo runs MobileCLIP-S0 Tap-Anywhere crop matcher!
   el.viewfinder.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
+    if (!el.sourcePopover.hidden && !target.closest(".source-popover") && !target.closest("#btn-source-switcher")) {
+      toggleSourcePopover(false);
+      return;
+    }
     if (
       state.feedMode === "idle" ||
       state.inspecting ||
       target.closest(".anchor-dot") ||
       target.closest(".top-hud") ||
       target.closest(".bottom-dock") ||
-      target.closest(".reticle-pill") ||
+      target.closest(".source-popover") ||
       target.closest(".stage2-sheet") ||
       target.closest(".abstention-pill") ||
-      target.closest(".age-popover") ||
       target.closest(".launch-card")
     ) {
       return;
@@ -2135,10 +2290,18 @@ async function init(): Promise<void> {
   el.discoveryModal.addEventListener("click", (e) => {
     if (e.target === el.discoveryModal) closeDiscoveryModal();
   });
-  el.btnCloseSheet.addEventListener("click", () => closeInspector());
+  el.sheetBackdrop.addEventListener("click", () => closeInspector("close"));
+  el.btnCloseSheet.addEventListener("click", () => closeInspector("close"));
+  el.btnSheetBack.addEventListener("click", () => {
+    if (state.cardReturnTo === "xray" && state.lockedBox && state.targetInFrame) {
+      enterXRayFromSheet("direct");
+    } else {
+      closeInspector("back");
+    }
+  });
 
   // Full-screen Atelier Superhero X-Ray Vision controls
-  const enterXRayFromSheet = () => {
+  const enterXRayFromSheet = (origin: "direct" | "sheet" = "sheet") => {
     if (!state.selectedMechanismId) return;
     const node = corpusNodesMap().get(state.selectedMechanismId);
     if (!node) return;
@@ -2149,7 +2312,7 @@ async function init(): Promise<void> {
       return;
     }
     state.arActive = true;
-    state.xrayEntryOrigin = "sheet";
+    state.xrayEntryOrigin = origin;
     state.xrayPeel = 0.9;
     state.xrayBoost = 0;
     state.xrayFadeAlpha = 1;
@@ -2159,6 +2322,7 @@ async function init(): Promise<void> {
     xraySound.playActivate();
     bindGyroscopeOnce();
     syncARLayer(node);
+    pushNavHistory("xray");
   };
 
   const triggerXRayBoost = () => {
@@ -2171,20 +2335,21 @@ async function init(): Promise<void> {
     window.setTimeout(() => el.btnXrayBoost.classList.remove("is-boosted"), 650);
   };
 
-  el.btnFooterAr.addEventListener("click", () => enterXRayFromSheet());
+  el.btnFooterAr.addEventListener("click", () => enterXRayFromSheet("sheet"));
   el.btnHideAr.addEventListener("click", () => closeXRayOverlay());
   el.btnXrayFiche.addEventListener("click", () => openLessonCardFromXRay());
   el.btnXrayBoost.addEventListener("click", () => triggerXRayBoost());
 
-  el.btnXrayMute.addEventListener("click", () => {
-    xraySound.muted = !xraySound.muted;
-    el.btnXrayMute.setAttribute("aria-pressed", String(xraySound.muted));
-    el.btnXrayMute.setAttribute(
-      "aria-label",
-      xraySound.muted ? "Activer les effets sonores" : "Couper les effets sonores"
-    );
-    el.btnXrayMute.querySelector(".icon-sound-on")?.toggleAttribute("hidden", xraySound.muted);
-    el.btnXrayMute.querySelector(".icon-sound-off")?.toggleAttribute("hidden", !xraySound.muted);
+  // Browser Back / OS swipe-back pops the top surface cleanly without leaving the app
+  window.addEventListener("popstate", () => {
+    if (!el.settingsSheet.hidden) { closeSettings(); return; }
+    if (!el.sourcePopover.hidden) { toggleSourcePopover(false); return; }
+    if (!el.discoveryModal.hidden) { closeDiscoveryModal(); return; }
+    if (!el.stage2Sheet.hidden) { hideStage2Sheet(); return; }
+    if (!el.arLayer.hidden) { closeXRayOverlay(); return; }
+    if (!el.inspectorSheet.hidden) { closeInspector("close"); return; }
+    if (!el.mapSheet.hidden) { closeAtlas(); return; }
+    if (state.feedMode !== "idle") { goHome(); }
   });
 
   el.xrayPeelSlider.addEventListener("input", () => {
@@ -2305,15 +2470,8 @@ async function init(): Promise<void> {
   el.btnCardPinNext.addEventListener("click", (e) => stepPin(1, e));
   el.btnCardCaptionSpeak.addEventListener("click", (e) => stepPin(0, e));
 
-  const openMap = () => {
-    el.agePopover.hidden = true;
-    renderMapSheet(el.mapSearchInput.value);
-    el.mapSheet.hidden = false;
-  };
-  el.btnDockMap.addEventListener("click", openMap);
-  el.btnCloseMap.addEventListener("click", () => {
-    el.mapSheet.hidden = true;
-  });
+  el.btnDockMap.addEventListener("click", openAtlas);
+  el.btnCloseMap.addEventListener("click", closeAtlas);
   el.mapSearchInput.addEventListener("input", () => renderMapSheet(el.mapSearchInput.value));
   el.mapShowAllAges.addEventListener("change", () => renderMapSheet(el.mapSearchInput.value));
 
