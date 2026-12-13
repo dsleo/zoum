@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWonderHuntPrompt, cleanTextForSpeech } from "./speech.ts";
+import { buildWonderHuntPrompt, cleanTextForSpeech, SpeechNarrator } from "./speech.ts";
 
 describe("Speech Sanitizer & Wonder Hunt (FR)", () => {
   it("converts inline LaTeX and temperature notation into natural spoken French", () => {
@@ -11,6 +11,22 @@ describe("Speech Sanitizer & Wonder Hunt (FR)", () => {
     expect(out).toContain("est proportionnel à longueur d'onde");
     expect(out).not.toContain("$");
     expect(out).not.toContain("\\");
+  });
+
+  it("resolves pre-rendered neural MP3 clips from the audio manifest", () => {
+    const narrator = new SpeechNarrator();
+    narrator.registerAudioManifest({
+      voice: "fr-FR-VivienneMultilingualNeural",
+      clips: {
+        "Le frigo déplace la chaleur vers l’arrière.": "abc123def456.mp3"
+      }
+    });
+    expect(narrator.hasNeuralAudioPack).toBe(true);
+    expect(narrator.canSpeak("Le frigo déplace la chaleur vers l’arrière.")).toBe(true);
+    expect(narrator.resolveAudioUrl("  Le frigo   déplace la chaleur vers l’arrière. ")).toBe(
+      "./audio/abc123def456.mp3"
+    );
+    expect(narrator.resolveAudioUrl("Texte inconnu")).toBeNull();
   });
 
   it("builds age-appropriate French Wonder Hunt prompts for shared objects", () => {

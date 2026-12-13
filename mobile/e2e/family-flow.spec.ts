@@ -168,6 +168,11 @@ test('kid mode (Lycée) picks from discovery modal, starts without adult back-le
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
   await expect(page.locator('#lesson-back')).toBeHidden();
   await expect(page.locator('.lesson-deepen')).toBeVisible();
+  await page.locator('.lesson-deepen > summary').click();
+  const wikiLinks = page.locator('.lesson-deepen .deepen-wiki-link');
+  await expect(wikiLinks.first()).toBeVisible();
+  await expect(wikiLinks.first()).toHaveAttribute('href', /^https:\/\/fr\.wikipedia\.org\/wiki\//);
+  await expect(wikiLinks.first()).toHaveAttribute('target', '_blank');
 
   // Toggle Full-Screen Atelier X-Ray Vision on & off from Fiche: single [×] exit (no redundant Fiche → button!)
   await page.locator('#btn-footer-ar').click();
@@ -291,7 +296,7 @@ test('production offline preparation includes untouched lessons and local scan a
     throw error;
   });
   const resources = await page.evaluate(async () => Promise.all([
-    './models/mobileclip_s0_vision_fp16.onnx', './edge-bundle/stage1_embeddings.bin', './ort/ort.wasm.min.mjs', './overlays/scenes/microwave.svg'
+    './models/mobileclip_s0_vision_fp16.onnx', './edge-bundle/stage1_embeddings.bin', './ort/ort.wasm.min.mjs', './overlays/scenes/microwave.svg', './audio/manifest.json'
   ].map(async path => ({ path, ok: (await fetch(path)).ok }))));
   expect(resources.every(r => r.ok)).toBe(true);
 });

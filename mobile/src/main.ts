@@ -1861,7 +1861,7 @@ function speakSection(sectionId: string, text: string, button: HTMLButtonElement
   stopNarrationUI();
   if (alreadyPlayingSame || !text.trim()) return;
 
-  if (!narrator.localVoiceAvailable) {
+  if (!narrator.canSpeak(text)) {
     el.audioStatus.hidden = false;
     el.audioStatus.textContent = "Ajoutez une voix française dans les réglages de votre appareil.";
     return;
@@ -2613,6 +2613,7 @@ async function init(): Promise<void> {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
+  void narrator.loadAudioManifest();
 }
 
 window.addEventListener("pagehide", () => { stopPinLoop(); narrator.stop(); stopFeed(); vision.dispose(); });

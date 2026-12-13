@@ -14,6 +14,7 @@
     "sync:ort": "mkdir -p public/ort && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs public/ort/",
     "assets:prepare": "uv run --group ml ../tools/prepare_mobile.py",
     "assets:verify": "node scripts/assets.mjs verify",
+    "audio:generate": "../.venv/bin/python ../tools/generate_audio.py",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -15,6 +15,7 @@ mobile/public/overlays/
 mobile/public/mediapipe/
 mobile/public/models/
 mobile/public/ort/
+mobile/public/audio/
 
 # OS / Editor
 .DS_Store

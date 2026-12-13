@@ -2819,15 +2819,65 @@ body {
 
 .lesson-reader .lesson-math {
   overflow-x: auto;
-  padding: 0.1rem 0 0.85rem;
-  font-size: 0.98rem;
-  line-height: 1.65;
+  padding: 0.1rem 0 0.75rem;
+  font-size: 0.96rem;
+  line-height: 1.66;
+}
+
+/* Prevent copy-pasting KaTeX equations from duplicating HTML + hidden MathML */
+.lesson-reader .katex-mathml {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .lesson-reader .lesson-math .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.4rem 0;
+}
+
+.lesson-deepen-links {
+  margin-top: 0.35rem;
+  padding: 0.75rem 0 0.9rem;
+  border-top: 1px dashed #e2d4bc;
+}
+
+.lesson-deepen-links-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+
+.lesson-deepen-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deepen-wiki-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #d5e0f5;
+  background: #f5f8ff;
+  color: var(--accent-cobalt);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.deepen-wiki-link:hover,
+.deepen-wiki-link:focus-visible {
+  background: #e9f0ff;
+  border-color: var(--accent-cobalt);
 }
 
 /* Quiet bottom link to reopen the Multi-Discovery Picker */

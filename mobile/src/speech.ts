@@ -63,18 +63,39 @@ export interface TourCallbacks {
   onError?: (reason: string) => void;
 }
 
+export interface AudioManifest {
+  voice: string;
+  rate?: string;
+  count?: number;
+  clips: Record<string, string>;
+}
+
 /**
- * Mobile-safe Web Speech Synthesis controller supporting single-phrase read-aloud
- * and step-by-step Guided AR Pin Tours (uses installed local French voices without an app speech model).
+ * Mobile-safe French narrator preferring pre-rendered neural MP3 clips (`./audio/manifest.json`)
+ * played synchronously via HTML5 Audio (zero latency, consistent warm voice on iOS/Android/Mac,
+ * 100% offline-cacheable), with automatic fallback to local Web Speech Synthesis.
  */
 export class SpeechNarrator {
   private activeToken = 0;
   private fallbackTimer: number | null = null;
   public activeUtterance: SpeechSynthesisUtterance | null = null;
   private cachedFrenchVoice: SpeechSynthesisVoice | null = null;
+  private clipMap = new Map<string, string>();
+  private audioBaseUrl = "./audio/";
+  private audioEl: HTMLAudioElement | null = null;
   public isSpeaking = false;
 
   constructor() {
+    if (this.audioEl) {
+      this.audioEl.onended = null;
+      this.audioEl.onerror = null;
+      try {
+        this.audioEl.pause();
+        this.audioEl.currentTime = 0;
+      } catch {
+        // Ignore audio pause/seek edge cases
+      }
+    }
     if (this.supported) {
       this.refreshFrenchVoice();
       try {
@@ -109,6 +130,46 @@ export class SpeechNarrator {
     return this.cachedFrenchVoice !== null;
   }
 
+  public get hasNeuralAudioPack(): boolean {
+    return this.clipMap.size > 0;
+  }
+
+  /** Load pre-rendered neural MP3 manifest once at boot so clicks can start audio synchronously. */
+  public async loadAudioManifest(manifestUrl = "./audio/manifest.json"): Promise<void> {
+    if (typeof fetch === "undefined") return;
+    try {
+      const res = await fetch(manifestUrl, { cache: "no-cache" });
+      if (!res.ok) return;
+      const data = (await res.json()) as Partial<AudioManifest>;
+      if (!data || !data.clips || typeof data.clips !== "object") return;
+      const base = manifestUrl.slice(0, manifestUrl.lastIndexOf("/") + 1) || "./audio/";
+      this.registerAudioManifest(data as AudioManifest, base);
+    } catch {
+      // Optional pack: gracefully fall back to Web Speech API
+    }
+  }
+
+  public registerAudioManifest(manifest: AudioManifest, baseUrl = "./audio/"): void {
+    this.audioBaseUrl = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+    this.clipMap.clear();
+    for (const [text, file] of Object.entries(manifest.clips)) {
+      if (text && file) {
+        this.clipMap.set(cleanTextForSpeech(text), `${this.audioBaseUrl}${file}`);
+      }
+    }
+  }
+
+  public resolveAudioUrl(text: string): string | null {
+    const cleaned = cleanTextForSpeech(text);
+    if (!cleaned) return null;
+    return this.clipMap.get(cleaned) ?? null;
+  }
+
+  public canSpeak(text?: string): boolean {
+    if (text && this.resolveAudioUrl(text)) return true;
+    return this.clipMap.size > 0 || this.localVoiceAvailable;
+  }
+
   private buildUtterance(text: string, rate: number): SpeechSynthesisUtterance {
     if (!this.cachedFrenchVoice) this.refreshFrenchVoice();
     const utter = new SpeechSynthesisUtterance(text);
@@ -129,6 +190,16 @@ export class SpeechNarrator {
     if (this.fallbackTimer !== null) {
       window.clearTimeout(this.fallbackTimer);
       this.fallbackTimer = null;
+    }
+    if (this.audioEl) {
+      this.audioEl.onended = null;
+      this.audioEl.onerror = null;
+      try {
+        this.audioEl.pause();
+        this.audioEl.currentTime = 0;
+      } catch {
+        // Ignore audio pause/seek edge cases
+      }
     }
     if (this.supported) {
       try {
@@ -151,50 +222,93 @@ export class SpeechNarrator {
     this.stop();
     const token = this.activeToken;
     const cleaned = cleanTextForSpeech(text);
-    if (!this.localVoiceAvailable || !cleaned) {
+    if (!cleaned) {
       options.onEnd?.();
       return;
     }
 
-    if (!this.supported) {
-      this.isSpeaking = true;
-      this.fallbackTimer = window.setTimeout(() => {
-        if (this.activeToken !== token) return;
-        this.isSpeaking = false;
-        options.onEnd?.();
-      }, 1200);
-      return;
-    }
-
-    const launch = () => {
+    const speakWithWebSpeech = () => {
       if (this.activeToken !== token) return;
-      const utter = this.buildUtterance(cleaned, options.rate ?? 0.96);
-      this.activeUtterance = utter;
-      utter.onend = () => {
-        if (this.activeToken !== token) return;
+      if (!this.localVoiceAvailable) {
         this.isSpeaking = false;
-        this.activeUtterance = null;
         options.onEnd?.();
-      };
-      utter.onerror = () => {
+        return;
+      }
+
+      if (!this.supported) {
+        this.isSpeaking = true;
+        this.fallbackTimer = window.setTimeout(() => {
+          if (this.activeToken !== token) return;
+          this.isSpeaking = false;
+          options.onEnd?.();
+        }, 1200);
+        return;
+      }
+
+      const launch = () => {
         if (this.activeToken !== token) return;
-        this.isSpeaking = false;
-        this.activeUtterance = null;
-        options.onEnd?.();
+        const utter = this.buildUtterance(cleaned, options.rate ?? 0.96);
+        this.activeUtterance = utter;
+        utter.onend = () => {
+          if (this.activeToken !== token) return;
+          this.isSpeaking = false;
+          this.activeUtterance = null;
+          options.onEnd?.();
+        };
+        utter.onerror = () => {
+          if (this.activeToken !== token) return;
+          this.isSpeaking = false;
+          this.activeUtterance = null;
+          options.onEnd?.();
+        };
+        this.isSpeaking = true;
+        window.speechSynthesis.speak(utter);
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
       };
-      this.isSpeaking = true;
-      window.speechSynthesis.speak(utter);
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
+
+      // If we had to cancel an active utterance, yield one tiny tick so WebKit clears its queue cleanly
+      if (wasBusy) {
+        this.fallbackTimer = window.setTimeout(launch, 40);
+      } else {
+        launch();
       }
     };
 
-    // If we had to cancel an active utterance, yield one tiny tick so WebKit clears its queue cleanly
-    if (wasBusy) {
-      this.fallbackTimer = window.setTimeout(launch, 40);
-    } else {
-      launch();
+    // Option A: Prefer pre-rendered neural French MP3 clip (synchronous start for iOS Safari user gesture)
+    const audioUrl = this.resolveAudioUrl(cleaned);
+    if (audioUrl && typeof Audio !== "undefined") {
+      if (!this.audioEl) {
+        this.audioEl = new Audio();
+        this.audioEl.preload = "auto";
+      }
+      const audio = this.audioEl;
+      audio.src = audioUrl;
+      // Clips are synthesized at warm -4% cadence; nudge only slightly gentler for 5–7 readers
+      const requestedRate = options.rate ?? 0.98;
+      audio.playbackRate = requestedRate <= 0.9 ? 0.94 : 1.0;
+      audio.onended = () => {
+        if (this.activeToken !== token) return;
+        this.isSpeaking = false;
+        options.onEnd?.();
+      };
+      audio.onerror = () => {
+        if (this.activeToken !== token) return;
+        speakWithWebSpeech();
+      };
+      this.isSpeaking = true;
+      const playResult = audio.play();
+      if (playResult && typeof playResult.catch === "function") {
+        playResult.catch(() => {
+          if (this.activeToken !== token) return;
+          speakWithWebSpeech();
+        });
+      }
+      return;
     }
+
+    speakWithWebSpeech();
   }
 
   /**

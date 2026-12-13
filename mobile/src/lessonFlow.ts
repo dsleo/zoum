@@ -1,3 +1,4 @@
+import { wikipediaLinksForMechanism } from './deepenLinks.ts';
 import { isYoungAutonomousKid, type Experience } from './experiences.ts';
 import type { ExplanationTier, MechanismNode } from './types.ts';
 import { escapeHtml, formatFrenchPunctuation } from './vision/pipeline.ts';
@@ -119,14 +120,29 @@ export class LessonReader {
     const n = this.node!;
     const myth = n.common_myths[0];
     const deepen = this.tier >= 3 ? e.tiers[TIERS[this.tier][0]].explanation : '';
+    const wikiLinks = deepen ? wikipediaLinksForMechanism(e.mechanism_id) : [];
     if (!myth && !deepen) return '';
+
+    const wikiMarkup = wikiLinks.length
+      ? `<div class="lesson-deepen-links" aria-label="Articles Wikipédia associés">
+          <span class="lesson-deepen-links-label">Pour aller plus loin sur Wikipédia</span>
+          <div class="lesson-deepen-pills">
+            ${wikiLinks
+              .map(
+                (link) =>
+                  `<a class="deepen-wiki-link" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(link.label)}</span><span aria-hidden="true">↗</span></a>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
 
     return `<div class="lesson-extras">
       ${myth ? `<section class="lesson-myth" aria-label="Idée reçue">
         <div class="lesson-card-eyebrow is-myth">${MYTH_ICON}<span>Idée reçue</span></div>
         <p>${this.hooks.format(myth)}</p>
       </section>` : ''}
-      ${deepen ? `<details class="lesson-deepen"><summary>Approfondir (${esc(TIERS[this.tier][1])})</summary><div class="lesson-math">${this.hooks.format(deepen)}</div></details>` : ''}
+      ${deepen ? `<details class="lesson-deepen"><summary>Approfondir (${esc(TIERS[this.tier][1])})</summary><div class="lesson-math">${this.hooks.format(deepen)}</div>${wikiMarkup}</details>` : ''}
     </div>`;
   }
 
