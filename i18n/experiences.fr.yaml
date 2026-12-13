@@ -118,9 +118,10 @@ experiences:
         dévie vers le bas, créant une poussée vers le haut.
     age_11_13:
       explanation: La différence de pression entre les deux faces de l’aile et la déviation de l’air vers
-        le bas créent la force de portance. Les différences de pression sur l'aile et la quantité de mouvement
-        donnée à l'air décrivent la même interaction. Les particules passant de part et d'autre de l'aile
-        n'ont aucune obligation de se rejoindre.
+        le bas créent la force de portance. En fendant l’air, le profil courbé et légèrement incliné de
+        l’aile accélère l’écoulement au-dessus (pression plus basse) et le ralentit dessous (pression
+        plus haute), tout en déviant l’air vers le bas. Cette poussée vers le haut crée la portance qui
+        équilibre le poids de l’avion.
     high_school:
       explanation: 'Pour qu’un avion vole en palier, la portance $L$ créée par ses ailes doit compenser
         exactement son poids $mg$. Cette force aérodynamique augmente avec la masse volumique de l’air
@@ -150,15 +151,15 @@ experiences:
   claims:
     object_intro: En avançant, l’aile pousse l’air vers le bas. En retour, l’air pousse l’aile vers le
       haut et porte l’avion.
-    adult_insight: Les différences de pression sur l'aile et la quantité de mouvement donnée à l'air décrivent
-      la même interaction. Les particules passant de part et d'autre de l'aile n'ont aucune obligation
-      de se rejoindre.
+    adult_insight: En fendant l’air, le profil courbé et légèrement incliné de l’aile accélère l’écoulement
+      au-dessus (pression plus basse) et le ralentit dessous (pression plus haute), tout en déviant l’air
+      vers le bas. Cette poussée vers le haut crée la portance qui équilibre le poids de l’avion.
   flow:
     key_idea: En avançant, l’aile pousse l’air vers le bas. En retour, l’air pousse l’aile vers le haut
       et porte l’avion.
-    adult_detail: Les différences de pression sur l'aile et la quantité de mouvement donnée à l'air décrivent
-      la même interaction. Les particules passant de part et d'autre de l'aile n'ont aucune obligation
-      de se rejoindre.
+    adult_detail: En fendant l’air, le profil courbé et légèrement incliné de l’aile accélère l’écoulement
+      au-dessus (pression plus basse) et le ralentit dessous (pression plus haute), tout en déviant l’air
+      vers le bas. Cette poussée vers le haut crée la portance qui équilibre le poids de l’avion.
     sharing:
       age_5_7:
         script: En avançant, l’aile pousse l’air vers le bas. En retour, l’air pousse l’aile vers le haut
@@ -1298,9 +1299,10 @@ experiences:
         qui change très vite crée des courants électriques directement dans le fond métallique de la casserole.
     age_11_13:
       explanation: Le champ magnétique oscillant induit des courants de Foucault dans le fond en acier
-        de la casserole, qui chauffe par effet Joule. L'induction peut transférer de l'énergie sans contact
-        électrique direct. La casserole adaptée chauffe par des pertes électriques et magnétiques ; cela
-        ne garantit pas que la vitre reste froide.
+        de la casserole, qui chauffe par effet Joule. Sous la vitre, une bobine parcourue par un courant
+        haute fréquence crée un champ magnétique qui change très vite. Il fait naître des courants électriques
+        tourbillonnaires (courants de Foucault) directement dans le fond en acier de la casserole, qui
+        chauffe par effet Joule puis réchauffe la vitre par contact.
     high_school:
       explanation: 'Une plaque à induction ou un chargeur sans fil transfèrent de l’énergie sans contact
         grâce à la loi de Faraday : toute variation du flux magnétique $\Phi_B$ à travers une boucle de
@@ -1344,15 +1346,17 @@ experiences:
   claims:
     object_intro: Un champ magnétique qui change très vite chauffe directement le fond d’une casserole
       adaptée, qui réchauffe ensuite la vitre.
-    adult_insight: L'induction peut transférer de l'énergie sans contact électrique direct. La casserole
-      adaptée chauffe par des pertes électriques et magnétiques ; cela ne garantit pas que la vitre reste
-      froide.
+    adult_insight: Sous la vitre, une bobine parcourue par un courant haute fréquence crée un champ magnétique
+      qui change très vite. Il fait naître des courants électriques tourbillonnaires (courants de Foucault)
+      directement dans le fond en acier de la casserole, qui chauffe par effet Joule puis réchauffe la
+      vitre par contact.
   flow:
     key_idea: Un champ magnétique qui change très vite chauffe directement le fond d’une casserole adaptée,
       qui réchauffe ensuite la vitre.
-    adult_detail: L'induction peut transférer de l'énergie sans contact électrique direct. La casserole
-      adaptée chauffe par des pertes électriques et magnétiques ; cela ne garantit pas que la vitre reste
-      froide.
+    adult_detail: Sous la vitre, une bobine parcourue par un courant haute fréquence crée un champ magnétique
+      qui change très vite. Il fait naître des courants électriques tourbillonnaires (courants de Foucault)
+      directement dans le fond en acier de la casserole, qui chauffe par effet Joule puis réchauffe la
+      vitre par contact.
     sharing:
       age_5_7:
         script: Sous la vitre, un aimant invisible change très vite et réchauffe directement le fond de
@@ -1494,9 +1498,10 @@ experiences:
         un signal.'
     age_11_13:
       explanation: Des champs électrique et magnétique variables transportent de l'énergie ; leurs interactions
-        dépendent du matériau et de la fréquence. La lumière visible est une onde électromagnétique visible
-        pour nos yeux. Radio et micro-ondes appartiennent à la même famille, mais leurs fréquences et
-        leurs interactions avec la matière diffèrent.
+        dépendent du matériau et de la fréquence. L’antenne émettrice fait osciller un courant électrique
+        qui rayonne une onde invisible (de même nature que la lumière, mais bien plus longue). En faisant
+        varier légèrement son rythme ou son amplitude, on y code son ou données ; l’antenne réceptrice
+        capte l’onde et reconvertit ces variations en signal électrique.
     high_school:
       explanation: La lumière visible, la radio FM et le Wi-Fi sont toutes des ondes électromagnétiques
         de même nature, qui ne diffèrent que par leur fréquence. Toute charge électrique accélérée rayonne
@@ -1540,13 +1545,17 @@ experiences:
   claims:
     object_intro: Une antenne peut émettre ou recevoir des ondes électromagnétiques. Leurs variations
       peuvent transporter un message.
-    adult_insight: La lumière visible est une onde électromagnétique visible pour nos yeux. Radio et micro-ondes
-      appartiennent à la même famille, mais leurs fréquences et leurs interactions avec la matière diffèrent.
+    adult_insight: L’antenne émettrice fait osciller un courant électrique qui rayonne une onde invisible
+      (de même nature que la lumière, mais bien plus longue). En faisant varier légèrement son rythme
+      ou son amplitude, on y code son ou données ; l’antenne réceptrice capte l’onde et reconvertit ces
+      variations en signal électrique.
   flow:
     key_idea: Une antenne peut émettre ou recevoir des ondes électromagnétiques. Leurs variations peuvent
       transporter un message.
-    adult_detail: La lumière visible est une onde électromagnétique visible pour nos yeux. Radio et micro-ondes
-      appartiennent à la même famille, mais leurs fréquences et leurs interactions avec la matière diffèrent.
+    adult_detail: L’antenne émettrice fait osciller un courant électrique qui rayonne une onde invisible
+      (de même nature que la lumière, mais bien plus longue). En faisant varier légèrement son rythme
+      ou son amplitude, on y code son ou données ; l’antenne réceptrice capte l’onde et reconvertit ces
+      variations en signal électrique.
     sharing:
       age_5_7:
         script: L’antenne envoie des vagues invisibles à travers l’air et les murs. En changeant leur
@@ -1905,9 +1914,10 @@ experiences:
         mais le carrelage évacue beaucoup plus vite la chaleur de ton pied.
     age_11_13:
       explanation: 'Le carrelage a une conductivité et une capacité thermique plus fortes que le tapis
-        : il absorbe plus vite la chaleur de ta peau. La sensation thermique dépend du flux de chaleur
-        échangé avec la peau, pas seulement de la température. Conductivité, capacité thermique et contact
-        comptent.'
+        : il absorbe plus vite la chaleur de ta peau. Dans une même pièce, carrelage et tapis sont à la
+        même température (environ 20 °C), bien plus frais que notre peau. Mais le carrelage conduit et
+        stocke la chaleur beaucoup plus vite que la laine : il évacue rapidement la chaleur de votre pied,
+        ce que vos capteurs traduisent en sensation de froid.'
     high_school:
       explanation: 'Pourquoi un carrelage à $20\,^\circ\text{C}$ paraît-il plus froid qu’un tapis à $20\,^\circ\text{C}$
         ? Nos capteurs cutanés mesurent surtout le flux thermique qui quitte la peau, gouverné par la
@@ -1938,13 +1948,17 @@ experiences:
   claims:
     object_intro: À la même température, un carrelage retire la chaleur de la peau plus vite qu’un tapis.
       C’est ce transfert rapide qui donne la sensation de froid.
-    adult_insight: La sensation thermique dépend du flux de chaleur échangé avec la peau, pas seulement
-      de la température. Conductivité, capacité thermique et contact comptent.
+    adult_insight: 'Dans une même pièce, carrelage et tapis sont à la même température (environ 20 °C),
+      bien plus frais que notre peau. Mais le carrelage conduit et stocke la chaleur beaucoup plus vite
+      que la laine : il évacue rapidement la chaleur de votre pied, ce que vos capteurs traduisent en
+      sensation de froid.'
   flow:
     key_idea: À la même température, un carrelage retire la chaleur de la peau plus vite qu’un tapis.
       C’est ce transfert rapide qui donne la sensation de froid.
-    adult_detail: La sensation thermique dépend du flux de chaleur échangé avec la peau, pas seulement
-      de la température. Conductivité, capacité thermique et contact comptent.
+    adult_detail: 'Dans une même pièce, carrelage et tapis sont à la même température (environ 20 °C),
+      bien plus frais que notre peau. Mais le carrelage conduit et stocke la chaleur beaucoup plus vite
+      que la laine : il évacue rapidement la chaleur de votre pied, ce que vos capteurs traduisent en
+      sensation de froid.'
     sharing:
       age_5_7:
         script: Même à la même température, le carrelage prend la chaleur de ton pied beaucoup plus vite
@@ -2011,9 +2025,10 @@ experiences:
         résistants jusqu’au rouge ; ils envoient alors de la chaleur au pain à travers l’air.
     age_11_13:
       explanation: L’effet Joule chauffe les fils de nichrome jusqu’à rougir ; ils dorent surtout le pain
-        à distance par rayonnement infrarouge. Un courant électrique peut échauffer une résistance. Un
-        élément chaud émet un rayonnement thermique ; selon l'appareil, convection et conduction contribuent
-        aussi au transfert d'énergie.
+        à distance par rayonnement infrarouge. En traversant les fils résistants en nichrome, les électrons
+        du courant percutent les atomes du métal et chauffent les fils au rouge (600 à 800 °C) par effet
+        Joule. Portés à haute température, ces fils émettent un intense rayonnement infrarouge qui dore
+        le pain à distance, sans le toucher.
     high_school:
       explanation: 'Lorsqu’un courant électrique $I$ traverse un fil résistant de résistance $R$ (sous
         une tension $U$), les chocs des électrons avec les atomes dissipent une puissance thermique par
@@ -2051,13 +2066,15 @@ experiences:
   claims:
     object_intro: Dans un grille-pain en fonctionnement, les fils chauffants transforment l'énergie électrique
       en chaleur. Ils peuvent transmettre de l'énergie au pain par rayonnement.
-    adult_insight: Un courant électrique peut échauffer une résistance. Un élément chaud émet un rayonnement
-      thermique ; selon l'appareil, convection et conduction contribuent aussi au transfert d'énergie.
+    adult_insight: En traversant les fils résistants en nichrome, les électrons du courant percutent les
+      atomes du métal et chauffent les fils au rouge (600 à 800 °C) par effet Joule. Portés à haute température,
+      ces fils émettent un intense rayonnement infrarouge qui dore le pain à distance, sans le toucher.
   flow:
     key_idea: Dans un grille-pain en fonctionnement, les fils chauffants transforment l'énergie électrique
       en chaleur. Ils peuvent transmettre de l'énergie au pain par rayonnement.
-    adult_detail: Un courant électrique peut échauffer une résistance. Un élément chaud émet un rayonnement
-      thermique ; selon l'appareil, convection et conduction contribuent aussi au transfert d'énergie.
+    adult_detail: En traversant les fils résistants en nichrome, les électrons du courant percutent les
+      atomes du métal et chauffent les fils au rouge (600 à 800 °C) par effet Joule. Portés à haute température,
+      ces fils émettent un intense rayonnement infrarouge qui dore le pain à distance, sans le toucher.
     sharing:
       age_5_7:
         script: L’électricité chauffe des fils métalliques jusqu’à ce qu’ils deviennent rouges. Leur chaleur
@@ -2706,8 +2723,10 @@ experiences:
         ou attire un autre aimant sans le toucher. Les pôles de deux aimants peuvent s'attirer ou se repousser.
     age_11_13:
       explanation: Le champ magnétique décrit comment l'action d'un aimant dépend de la position et de
-        l'orientation. Tous les métaux ne sont pas fortement attirés par un aimant. Un champ représente
-        l'action magnétique dans l'espace ; ses lignes dessinées sont un modèle, pas des fils réels.
+        l'orientation. Un aimant crée un champ magnétique invisible autour de lui. Dans le fer et l’acier,
+        ce champ aligne les minuscules aimants atomiques (domaines magnétiques) du métal, qui s’aimante
+        temporairement et est attiré. L’aluminium ou le cuivre ne possèdent pas ces domaines et ne collent
+        donc pas.
     high_school:
       explanation: 'Comment un aimant agit-il à distance sans toucher le métal ? Un champ magnétique $\mathbf{B}$
         agit sur les charges en mouvement (force de Lorentz $\mathbf{F} = q\mathbf{v}\times\mathbf{B}$),
@@ -2744,13 +2763,17 @@ experiences:
   claims:
     object_intro: Un aimant crée autour de lui un champ magnétique. Il peut attirer certains matériaux
       et attirer ou repousser un autre aimant.
-    adult_insight: Tous les métaux ne sont pas fortement attirés par un aimant. Un champ représente l'action
-      magnétique dans l'espace ; ses lignes dessinées sont un modèle, pas des fils réels.
+    adult_insight: Un aimant crée un champ magnétique invisible autour de lui. Dans le fer et l’acier,
+      ce champ aligne les minuscules aimants atomiques (domaines magnétiques) du métal, qui s’aimante
+      temporairement et est attiré. L’aluminium ou le cuivre ne possèdent pas ces domaines et ne collent
+      donc pas.
   flow:
     key_idea: Un aimant crée autour de lui un champ magnétique. Il peut attirer certains matériaux et
       attirer ou repousser un autre aimant.
-    adult_detail: Tous les métaux ne sont pas fortement attirés par un aimant. Un champ représente l'action
-      magnétique dans l'espace ; ses lignes dessinées sont un modèle, pas des fils réels.
+    adult_detail: Un aimant crée un champ magnétique invisible autour de lui. Dans le fer et l’acier,
+      ce champ aligne les minuscules aimants atomiques (domaines magnétiques) du métal, qui s’aimante
+      temporairement et est attiré. L’aluminium ou le cuivre ne possèdent pas ces domaines et ne collent
+      donc pas.
     sharing:
       age_5_7:
         script: Un aimant a une zone invisible autour de lui qui attire le fer et l’acier, et pousse ou
@@ -3356,9 +3379,10 @@ experiences:
         détend et du liquide propulseur s’évapore dedans : tous deux prennent de la chaleur à la bombe.'
     age_11_13:
       explanation: 'La détente du gaz et la vaporisation du propulseur liquide absorbent de l’énergie
-        thermique, ce qui refroidit fortement la paroi métallique. Le contenu peut se détendre et une
-        partie du liquide propulseur peut s’évaporer. Les échanges d’énergie dépendent du produit : la
-        loi d’un gaz parfait ne suffit pas à expliquer tous les aérosols.'
+        thermique, ce qui refroidit fortement la paroi métallique. Quand vous appuyez sur la buse, la
+        pression baisse dans la bombe : le gaz comprimé se détend et une partie du gaz propulseur liquéfié
+        s’évapore immédiatement pour rétablir la pression. Comme cette évaporation absorbe beaucoup de
+        chaleur, la paroi métallique refroidit vite.'
     high_school:
       explanation: Pourquoi une bombe aérosol devient-elle glacée quand on pulvérise ? Deux effets s’additionnent.
         D’abord, d’après le premier principe ($\Delta U = W + Q$), le gaz comprimé qui se détend rapidement
@@ -3389,15 +3413,15 @@ experiences:
   claims:
     object_intro: Quand un aérosol libère son contenu, la détente du gaz et parfois l'évaporation du liquide
       peuvent refroidir le récipient.
-    adult_insight: 'Le contenu peut se détendre et une partie du liquide propulseur peut s’évaporer. Les
-      échanges d’énergie dépendent du produit : la loi d’un gaz parfait ne suffit pas à expliquer tous
-      les aérosols.'
+    adult_insight: 'Quand vous appuyez sur la buse, la pression baisse dans la bombe : le gaz comprimé
+      se détend et une partie du gaz propulseur liquéfié s’évapore immédiatement pour rétablir la pression.
+      Comme cette évaporation absorbe beaucoup de chaleur, la paroi métallique refroidit vite.'
   flow:
     key_idea: Quand un aérosol libère son contenu, la détente du gaz et parfois l'évaporation du liquide
       peuvent refroidir le récipient.
-    adult_detail: 'Le contenu peut se détendre et une partie du liquide propulseur peut s’évaporer. Les
-      échanges d’énergie dépendent du produit : la loi d’un gaz parfait ne suffit pas à expliquer tous
-      les aérosols.'
+    adult_detail: 'Quand vous appuyez sur la buse, la pression baisse dans la bombe : le gaz comprimé
+      se détend et une partie du gaz propulseur liquéfié s’évapore immédiatement pour rétablir la pression.
+      Comme cette évaporation absorbe beaucoup de chaleur, la paroi métallique refroidit vite.'
     sharing:
       age_5_7:
         script: Quand le gaz très serré sort d’un coup de la bombe et que le liquide s’évapore dedans,
@@ -3551,9 +3575,10 @@ experiences:
         l’orange.'
     age_11_13:
       explanation: 'À l’horizon, le trajet dans l’atmosphère est beaucoup plus long : la diffusion de
-        Rayleigh appauvrit le faisceau direct en bleu et laisse dominer le rouge. La diffusion moléculaire
-        favorise les courtes longueurs d''onde. Le spectre solaire, la sensibilité de l''œil, les aérosols
-        et les nuages contribuent aussi à la couleur perçue.'
+        Rayleigh appauvrit le faisceau direct en bleu et laisse dominer le rouge. Les molécules d’air
+        diffusent beaucoup plus la lumière bleue que la rouge. Quand le Soleil est bas sur l’horizon,
+        ses rayons traversent une couche d’atmosphère bien plus épaisse : presque tout le bleu est diffusé
+        sur le trajet avant d’arriver jusqu’à nos yeux, laissant dominer l’orange et le rouge.'
     high_school:
       explanation: 'Pourquoi le ciel est-il bleu en plein jour et rouge au coucher du Soleil ? Les molécules
         de l’atmosphère (diazote, dioxygène), bien plus petites que la longueur d’onde $\lambda$ de la
@@ -3584,13 +3609,17 @@ experiences:
   claims:
     object_intro: 'Quand le Soleil est bas, sa lumière traverse une couche d’air beaucoup plus épaisse
       : le bleu est diffusé en chemin, laissant dominer l’orange et le rouge.'
-    adult_insight: La diffusion moléculaire favorise les courtes longueurs d'onde. Le spectre solaire,
-      la sensibilité de l'œil, les aérosols et les nuages contribuent aussi à la couleur perçue.
+    adult_insight: 'Les molécules d’air diffusent beaucoup plus la lumière bleue que la rouge. Quand le
+      Soleil est bas sur l’horizon, ses rayons traversent une couche d’atmosphère bien plus épaisse :
+      presque tout le bleu est diffusé sur le trajet avant d’arriver jusqu’à nos yeux, laissant dominer
+      l’orange et le rouge.'
   flow:
     key_idea: 'Quand le Soleil est bas, sa lumière traverse une couche d’air beaucoup plus épaisse : le
       bleu est diffusé en chemin, laissant dominer l’orange et le rouge.'
-    adult_detail: La diffusion moléculaire favorise les courtes longueurs d'onde. Le spectre solaire,
-      la sensibilité de l'œil, les aérosols et les nuages contribuent aussi à la couleur perçue.
+    adult_detail: 'Les molécules d’air diffusent beaucoup plus la lumière bleue que la rouge. Quand le
+      Soleil est bas sur l’horizon, ses rayons traversent une couche d’atmosphère bien plus épaisse :
+      presque tout le bleu est diffusé sur le trajet avant d’arriver jusqu’à nos yeux, laissant dominer
+      l’orange et le rouge.'
     sharing:
       age_5_7:
         script: Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
@@ -3978,9 +4007,11 @@ experiences:
         mélangent et font briller de jolies couleurs qui tournent. Deux reflets d'une même lumière peuvent
         renforcer certaines couleurs et en atténuer d'autres.
     age_11_13:
-      explanation: La différence de trajet dans une fine couche et les déphasages à la réflexion changent
-        la combinaison des reflets. La couleur dépend de l'épaisseur, des indices et de l'angle. Une couleur
-        seule n'est donc pas une mesure unique de l'épaisseur de la pellicule.
+      explanation: 'La différence de trajet dans une fine couche et les déphasages à la réflexion changent
+        la combinaison des reflets. La lumière blanche rebondit sur les deux faces de la très fine paroi
+        de savon. Le rayon réfléchi au dos parcourt un trajet légèrement plus long : les deux ondes s’additionnent
+        pour renforcer certaines couleurs et en effacer d’autres, selon l’épaisseur locale de la bulle
+        et l’angle du regard.'
     high_school:
       explanation: 'Les reflets irisés d’une bulle de savon naissent de l’interférence entre deux rayons
         : celui réfléchi sur la face externe du film et celui réfléchi sur sa face interne. Pour un film
@@ -4022,13 +4053,16 @@ experiences:
   claims:
     object_intro: La lumière se réfléchit sur les deux faces de la fine pellicule de savon. Ces reflets
       se combinent et peuvent renforcer certaines couleurs.
-    adult_insight: La couleur dépend de l'épaisseur, des indices et de l'angle. Une couleur seule n'est
-      donc pas une mesure unique de l'épaisseur de la pellicule.
+    adult_insight: 'La lumière blanche rebondit sur les deux faces de la très fine paroi de savon. Le
+      rayon réfléchi au dos parcourt un trajet légèrement plus long : les deux ondes s’additionnent pour
+      renforcer certaines couleurs et en effacer d’autres, selon l’épaisseur locale de la bulle et l’angle
+      du regard.'
   flow:
     key_idea: La lumière se réfléchit sur les deux faces de la fine pellicule de savon. Ces reflets se
       combinent et peuvent renforcer certaines couleurs.
-    adult_detail: La couleur dépend de l'épaisseur, des indices et de l'angle. Une couleur seule n'est
-      donc pas une mesure unique de l'épaisseur de la pellicule.
+    adult_detail: 'La lumière blanche rebondit sur les deux faces de la très fine paroi de savon. Le rayon
+      réfléchi au dos parcourt un trajet légèrement plus long : les deux ondes s’additionnent pour renforcer
+      certaines couleurs et en effacer d’autres, selon l’épaisseur locale de la bulle et l’angle du regard.'
     sharing:
       age_5_7:
         script: La lumière rebondit sur le devant et le dos de la peau de savon. Ces deux reflets se mélangent
@@ -4075,9 +4109,11 @@ experiences:
         et ces deux reflets font apparaître des couleurs d’arc-en-ciel. Deux reflets d'une même lumière
         peuvent renforcer certaines couleurs et en atténuer d'autres.
     age_11_13:
-      explanation: La différence de trajet dans une fine couche et les déphasages à la réflexion changent
-        la combinaison des reflets. La couleur dépend de l'épaisseur, des indices et de l'angle. Une couleur
-        seule n'est donc pas une mesure unique de l'épaisseur de la pellicule.
+      explanation: 'La différence de trajet dans une fine couche et les déphasages à la réflexion changent
+        la combinaison des reflets. La lumière se réfléchit à la fois sur le dessus de la fine pellicule
+        d’huile et à la frontière huile-eau. Le second rayon parcourt un peu plus de distance : les deux
+        ondes se combinent et renforcent ou annulent chaque couleur selon l’épaisseur d’huile, dessinant
+        des bandes irisées.'
     high_school:
       explanation: 'Les reflets irisés d’une flaque viennent des interférences entre la lumière réfléchie
         sur la face supérieure de la fine couche d’huile ($n_{\text{huile}} \approx 1,47$) et celle réfléchie
@@ -4108,13 +4144,15 @@ experiences:
   claims:
     object_intro: Une fine couche d'huile sur l'eau peut produire des reflets colorés. La lumière réfléchie
       par ses deux faces se combine.
-    adult_insight: La couleur dépend de l'épaisseur, des indices et de l'angle. Une couleur seule n'est
-      donc pas une mesure unique de l'épaisseur de la pellicule.
+    adult_insight: 'La lumière se réfléchit à la fois sur le dessus de la fine pellicule d’huile et à
+      la frontière huile-eau. Le second rayon parcourt un peu plus de distance : les deux ondes se combinent
+      et renforcent ou annulent chaque couleur selon l’épaisseur d’huile, dessinant des bandes irisées.'
   flow:
     key_idea: Une fine couche d'huile sur l'eau peut produire des reflets colorés. La lumière réfléchie
       par ses deux faces se combine.
-    adult_detail: La couleur dépend de l'épaisseur, des indices et de l'angle. Une couleur seule n'est
-      donc pas une mesure unique de l'épaisseur de la pellicule.
+    adult_detail: 'La lumière se réfléchit à la fois sur le dessus de la fine pellicule d’huile et à la
+      frontière huile-eau. Le second rayon parcourt un peu plus de distance : les deux ondes se combinent
+      et renforcent ou annulent chaque couleur selon l’épaisseur d’huile, dessinant des bandes irisées.'
     sharing:
       age_5_7:
         script: Une toute fine peau d’huile flotte sur l’eau. La lumière rebondit dessus et dessous, et
@@ -4154,17 +4192,20 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: 'Un frigo ne fabrique pas du froid : grâce à l’électricité, il prend la chaleur dedans
-        et la rejette dans la pièce.'
+      explanation: 'Un frigo ne fabrique pas du froid : dans des tuyaux cachés, un liquide spécial prend
+        la chaleur des aliments et va la rejeter dans la cuisine.'
     age_8_10:
-      explanation: 'Un frigo ne fabrique pas du froid : grâce à l’électricité, il prend la chaleur dedans
-        et la rejette dans la pièce. Un fluide circule dans une boucle : il prend de la chaleur d''un
-        côté, puis la libère de l''autre.'
+      explanation: 'Un frigo ne fabrique pas du froid : dans des tuyaux cachés, un liquide spécial prend
+        la chaleur des aliments et va la rejeter dans la cuisine. Dans les tuyaux du frigo, un liquide
+        devient gaz dedans en prenant la chaleur des aliments, puis une pompe le comprime pour rejeter
+        cette chaleur dans la pièce.'
     age_11_13:
-      explanation: Le fluide s'évapore en absorbant de la chaleur, puis est comprimé et se condense en
-        cédant de la chaleur. Le réfrigérateur ne fait pas disparaître l'énergie. En fonctionnement, la
-        chaleur rejetée dans la pièce comprend la chaleur retirée à l'intérieur et l'énergie électrique
-        utilisée. Les échangeurs peuvent être dans les parois, pas seulement derrière.
+      explanation: 'À l’intérieur, un fluide s’évapore à basse pression et absorbe la chaleur des aliments
+        ; le compresseur le comprime ensuite pour qu’il se condense et cède cette chaleur à la cuisine.
+        Un fluide circule en boucle fermée. À l’intérieur, il se détend et s’évapore à très basse température,
+        absorbant la chaleur des aliments (comme l’eau qui rafraîchit la peau en séchant). Ensuite, le
+        compresseur électrique le comprime : il chauffe et redevient liquide à l’arrière en rejetant cette
+        chaleur dans la cuisine.'
     high_school:
       explanation: 'Spontanément, la chaleur va toujours du chaud vers le froid : d’après le second principe
         de la thermodynamique, pomper de la chaleur $Q_C$ depuis l’intérieur froid d’un frigo vers la
@@ -4243,45 +4284,51 @@ experiences:
         high_school: Travail fourni au cycle
         undergrad: 'Compression : pression et enthalpie augmentent'
   claims:
-    object_intro: Le frigo transporte de la chaleur vers la pièce. L’électricité rend ce transfert possible.
-    adult_insight: Le réfrigérateur ne fait pas disparaître l'énergie. En fonctionnement, la chaleur rejetée
-      dans la pièce comprend la chaleur retirée à l'intérieur et l'énergie électrique utilisée. Les échangeurs
-      peuvent être dans les parois, pas seulement derrière.
+    object_intro: 'Un frigo ne fabrique pas de froid : un liquide spécial s’évapore dedans pour absorber
+      la chaleur des aliments, puis la rejette dans la pièce.'
+    adult_insight: 'Un fluide circule en boucle fermée. À l’intérieur, il se détend et s’évapore à très
+      basse température, absorbant la chaleur des aliments (comme l’eau qui rafraîchit la peau en séchant).
+      Ensuite, le compresseur électrique le comprime : il chauffe et redevient liquide à l’arrière en
+      rejetant cette chaleur dans la cuisine.'
     heat_removal: A refrigerator removes heat from its cabinet.
     compressor_work: The compressor supplies work to drive the cycle.
   flow:
-    key_idea: Le frigo transporte de la chaleur vers la pièce. L’électricité rend ce transfert possible.
-    adult_detail: Le réfrigérateur ne fait pas disparaître l'énergie. En fonctionnement, la chaleur rejetée
-      dans la pièce comprend la chaleur retirée à l'intérieur et l'énergie électrique utilisée. Les échangeurs
-      peuvent être dans les parois, pas seulement derrière.
+    key_idea: 'Un frigo ne fabrique pas de froid : un liquide spécial s’évapore dedans pour absorber la
+      chaleur des aliments, puis la rejette dans la pièce.'
+    adult_detail: 'Un fluide circule en boucle fermée. À l’intérieur, il se détend et s’évapore à très
+      basse température, absorbant la chaleur des aliments (comme l’eau qui rafraîchit la peau en séchant).
+      Ensuite, le compresseur électrique le comprime : il chauffe et redevient liquide à l’arrière en
+      rejetant cette chaleur dans la cuisine.'
     sharing:
       age_5_7:
-        script: 'Un frigo ne fabrique pas du froid : grâce à l’électricité, il prend la chaleur dedans
-          et la rejette dans la pièce.'
+        script: 'Un frigo ne fabrique pas du froid : dans des tuyaux cachés, un liquide spécial prend
+          la chaleur des aliments et va la rejeter dans la cuisine.'
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       age_8_10:
-        script: 'Un fluide circule dans une boucle : il prend de la chaleur d''un côté, puis la libère
-          de l''autre.'
+        script: Dans les tuyaux du frigo, un liquide devient gaz dedans en prenant la chaleur des aliments,
+          puis une pompe le comprime pour rejeter cette chaleur dans la pièce.
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       age_11_13:
-        script: Le fluide s'évapore en absorbant de la chaleur, puis est comprimé et se condense en cédant
-          de la chaleur.
+        script: À l’intérieur, un fluide s’évapore à basse pression et absorbe la chaleur des aliments
+          ; le compresseur le comprime ensuite pour qu’il se condense et cède cette chaleur à la cuisine.
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       high_school:
-        script: Par conservation de l’énergie, la chaleur rejetée dans la pièce égale la chaleur prise
-          à l’intérieur plus l’énergie électrique du compresseur.
+        script: En boucle fermée, le fluide s’évapore dedans en absorbant sa chaleur latente, puis le
+          compresseur le comprime pour qu’il se condense dehors en rejetant cette chaleur et son énergie
+          électrique.
         invitation: La chaleur disparaît-elle, ou change-t-elle de place ?
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       undergrad:
-        script: Le détendeur est souvent modélisé par une détente isenthalpique. Le coefficient de performance
-          dépend des températures et des irréversibilités du cycle.
+        script: Le cycle frigorifique enchaîne détente, évaporation qui capte la chaleur interne, compression
+          qui élève la température de saturation, puis condensation qui rejette chaleur et travail dans
+          la pièce.
         invitation: La chaleur disparaît-elle, ou change-t-elle de place ?
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
@@ -4301,10 +4348,11 @@ experiences:
         Un fluide spécial circule en boucle : il prend de la chaleur dans l’air dehors, même frais, pour
         la libérer dans la maison.'
     age_11_13:
-      explanation: Le fluide s'évapore en absorbant de la chaleur, puis est comprimé et se condense en
-        cédant de la chaleur. Même de l’air extérieur froid contient de l’énergie transférable. Le compresseur
-        reçoit un travail électrique pour transporter de la chaleur vers la maison ; la chaleur livrée
-        inclut aussi cette énergie électrique.
+      explanation: 'Le fluide s''évapore en absorbant de la chaleur, puis est comprimé et se condense
+        en cédant de la chaleur. Un fluide circule en boucle fermée. Dehors, il est si froid qu’il s’évapore
+        en captant de la chaleur dans l’air extérieur (même à 0 °C !). Le compresseur électrique le comprime
+        alors fortement : il devient brûlant et se condense dans la maison en libérant la chaleur captée
+        plus l’énergie électrique.'
     high_school:
       explanation: 'Comment une pompe à chaleur peut-elle fournir $3$ à $4$ fois plus de chaleur que l’électricité
         consommée ? Au lieu de fabriquer toute la chaleur par effet Joule, elle utilise un travail électrique
@@ -4340,17 +4388,21 @@ experiences:
     status: ai_draft
     callouts: []
   claims:
-    object_intro: La pompe à chaleur déplace de la chaleur de l’extérieur vers la maison grâce à l’électricité.
-    adult_insight: Même de l’air extérieur froid contient de l’énergie transférable. Le compresseur reçoit
-      un travail électrique pour transporter de la chaleur vers la maison ; la chaleur livrée inclut aussi
-      cette énergie électrique.
+    object_intro: 'Une pompe à chaleur fonctionne comme un frigo inversé : un fluide capte la chaleur
+      de l’air dehors, même froid, pour chauffer la maison.'
+    adult_insight: 'Un fluide circule en boucle fermée. Dehors, il est si froid qu’il s’évapore en captant
+      de la chaleur dans l’air extérieur (même à 0 °C !). Le compresseur électrique le comprime alors
+      fortement : il devient brûlant et se condense dans la maison en libérant la chaleur captée plus
+      l’énergie électrique.'
     heat_removal: A refrigerator removes heat from its cabinet.
     compressor_work: The compressor supplies work to drive the cycle.
   flow:
-    key_idea: La pompe à chaleur déplace de la chaleur de l’extérieur vers la maison grâce à l’électricité.
-    adult_detail: Même de l’air extérieur froid contient de l’énergie transférable. Le compresseur reçoit
-      un travail électrique pour transporter de la chaleur vers la maison ; la chaleur livrée inclut aussi
-      cette énergie électrique.
+    key_idea: 'Une pompe à chaleur fonctionne comme un frigo inversé : un fluide capte la chaleur de l’air
+      dehors, même froid, pour chauffer la maison.'
+    adult_detail: 'Un fluide circule en boucle fermée. Dehors, il est si froid qu’il s’évapore en captant
+      de la chaleur dans l’air extérieur (même à 0 °C !). Le compresseur électrique le comprime alors
+      fortement : il devient brûlant et se condense dans la maison en libérant la chaleur captée plus
+      l’énergie électrique.'
     sharing:
       age_5_7:
         script: La pompe à chaleur déplace de la chaleur de l’extérieur vers la maison grâce à l’électricité.
@@ -4400,9 +4452,10 @@ experiences:
         dehors.
     age_11_13:
       explanation: Le fluide s’évapore dedans pour refroidir la pièce et se condense dehors ; l’échangeur
-        intérieur froid condense aussi la vapeur d’eau de l’air. L’échangeur intérieur reçoit de la chaleur
-        de la pièce. S’il est assez froid, de la vapeur d’eau de l’air s’y condense aussi. L’eau évacuée
-        et le transfert de chaleur sont deux effets distincts.
+        intérieur froid condense aussi la vapeur d’eau de l’air. Un fluide s’évapore dans l’unité intérieure
+        pour absorber la chaleur de la pièce, puis un compresseur le renvoie dehors où il se condense
+        et rejette cette chaleur. En passant sur les tubes intérieurs très froids, la vapeur d’eau de
+        l’air se condense en gouttelettes évacuées par le tuyau.
     high_school:
       explanation: 'Un climatiseur pompe la chaleur $Q_C$ hors de la pièce pour la rejeter dans l’air
         extérieur chaud grâce au travail électrique $W$ du compresseur : l’unité extérieure rejette donc
@@ -4437,19 +4490,21 @@ experiences:
     status: ai_draft
     callouts: []
   claims:
-    object_intro: Le climatiseur transporte la chaleur dehors. L’air refroidi peut aussi perdre de l’eau
-      par condensation.
-    adult_insight: L’échangeur intérieur reçoit de la chaleur de la pièce. S’il est assez froid, de la
-      vapeur d’eau de l’air s’y condense aussi. L’eau évacuée et le transfert de chaleur sont deux effets
-      distincts.
+    object_intro: Le climatiseur pompe la chaleur de la pièce vers dehors grâce à un fluide en boucle
+      ; l’humidité de l’air forme aussi des gouttes sur ses tubes froids.
+    adult_insight: Un fluide s’évapore dans l’unité intérieure pour absorber la chaleur de la pièce, puis
+      un compresseur le renvoie dehors où il se condense et rejette cette chaleur. En passant sur les
+      tubes intérieurs très froids, la vapeur d’eau de l’air se condense en gouttelettes évacuées par
+      le tuyau.
     heat_removal: A refrigerator removes heat from its cabinet.
     compressor_work: The compressor supplies work to drive the cycle.
   flow:
-    key_idea: Le climatiseur transporte la chaleur dehors. L’air refroidi peut aussi perdre de l’eau par
-      condensation.
-    adult_detail: L’échangeur intérieur reçoit de la chaleur de la pièce. S’il est assez froid, de la
-      vapeur d’eau de l’air s’y condense aussi. L’eau évacuée et le transfert de chaleur sont deux effets
-      distincts.
+    key_idea: Le climatiseur pompe la chaleur de la pièce vers dehors grâce à un fluide en boucle ; l’humidité
+      de l’air forme aussi des gouttes sur ses tubes froids.
+    adult_detail: Un fluide s’évapore dans l’unité intérieure pour absorber la chaleur de la pièce, puis
+      un compresseur le renvoie dehors où il se condense et rejette cette chaleur. En passant sur les
+      tubes intérieurs très froids, la vapeur d’eau de l’air se condense en gouttelettes évacuées par
+      le tuyau.
     sharing:
       age_5_7:
         script: Le climatiseur prend la chaleur de la pièce et la rejette dehors. Sur ses tuyaux froids,

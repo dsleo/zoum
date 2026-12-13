@@ -89,7 +89,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('#settings-age-pills [data-age-idx="1"]').click();
   await page.locator('#btn-close-settings').click();
   await expect(page.locator('#sheet-profile-label')).toHaveText('8–10');
-  await expect(page.locator('.lesson-lead')).toContainText('fluide');
+  await expect(page.locator('.lesson-lead')).toContainText('liquide devient gaz');
   // Refrigerator has no invented hands-on activity: Stage 2 closes back to Atlas with search intact!
   await expect(page.locator('#lesson-next')).toHaveText('Fermer');
   await page.locator('#lesson-next').click();
