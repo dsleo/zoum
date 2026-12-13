@@ -135,8 +135,6 @@ const state = {
   xrayPointerActive: false,
   xrayGyroBound: false,
   xrayPhotoRafId: null as number | null,
-  mapDomainFilter: "all" as string,
-  atlasViewMode: "map" as "map" | "list",
   atlasCarouselDomain: "heat_and_matter" as string,
   cardReturnTo: "viewfinder" as CardReturnTarget,
   atlasScrollTop: 0,
@@ -263,8 +261,10 @@ const el = {
   btnCloseMap: document.getElementById("btn-close-map") as HTMLButtonElement,
   mapSheetTitle: document.getElementById("map-sheet-title") as HTMLElement,
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
-  mapDomainFilters: document.getElementById("map-domain-filters") as HTMLElement,
-  atlasViewButtons: document.querySelectorAll<HTMLButtonElement>("#atlas-view-toggle [data-atlas-view]"),
+  atlasPager: document.getElementById("atlas-pager") as HTMLElement,
+  atlasPagerDots: document.getElementById("atlas-pager-dots") as HTMLElement,
+  btnAtlasPrev: document.getElementById("btn-atlas-prev") as HTMLButtonElement,
+  btnAtlasNext: document.getElementById("btn-atlas-next") as HTMLButtonElement,
   mapSheetBody: document.getElementById("map-sheet-body") as HTMLElement
 };
 
@@ -1998,77 +1998,30 @@ function setTierIndex(idx: number): void {
 
 /* ---------- Mobile Mechanism Map Sheet ---------- */
 
-const DOMAIN_SHORT_LABELS: Record<string, string> = {
-  heat_and_matter: "Chaleur",
-  light_and_optics: "Lumière",
-  fluids_and_pressure: "Fluides",
-  electricity_and_magnetism: "Électricité"
-};
-
 const ACTIVITY_KIND_LABELS: Record<string, string> = {
   observation: "Atelier à deux",
   experiment: "Atelier à deux",
   model: "Atelier à deux"
 };
 
-function syncCarouselDomainPills(activeDomain: string): void {
-  el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
-    const active = btn.dataset.domainFilter === activeDomain;
+function syncCarouselPagerDots(activeDomain: string): void {
+  el.atlasPagerDots.querySelectorAll<HTMLButtonElement>(".atlas-pager-dot").forEach((btn) => {
+    const active = btn.dataset.domain === activeDomain;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
 }
 
-function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
+function renderMapSheet(filter = ""): void {
   const nodesMap = corpusNodesMap();
   const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
   const searched = searchExperiences(eligibleExperiences(false), filter, state.fr?.objects ?? {}, aliases, nodesMap);
+  const isSearching = filter.trim().length > 0;
 
-  const effectiveView: "map" | "list" = filter.trim().length > 0 ? "list" : state.atlasViewMode;
-  el.mapSheetBody.dataset.view = effectiveView;
-  el.atlasViewButtons.forEach((btn) => {
-    const active = btn.dataset.atlasView === effectiveView;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
+  el.mapSheetBody.dataset.view = isSearching ? "list" : "map";
+  el.mapSheetSubtitle.textContent = `${new Set(searched.map(e => e.object)).size} objets · ${searched.length} découvertes · ${currentAgeProfile().label}`;
 
-  const domainCounts = new Map<string, number>();
-  const domainObjectCounts = new Map<string, Set<string>>();
-  for (const e of searched) {
-    const dom = nodesMap.get(e.mechanism_id)?.domain ?? "other";
-    domainCounts.set(dom, (domainCounts.get(dom) ?? 0) + 1);
-    const set = domainObjectCounts.get(dom) ?? new Set<string>();
-    set.add(e.object);
-    domainObjectCounts.set(dom, set);
-  }
-  if (state.mapDomainFilter !== "all" && !domainCounts.has(state.mapDomainFilter)) {
-    state.mapDomainFilter = "all";
-  }
-
-  const baseOrder = ["heat_and_matter", "light_and_optics", "fluids_and_pressure", "electricity_and_magnetism"];
-  const extraDomains = [...domainCounts.keys()].filter((d) => !baseOrder.includes(d));
-  const domainOrder = [...baseOrder, ...extraDomains].filter((d) => (domainCounts.get(d) ?? 0) > 0);
-
-  if (effectiveView === "map") {
-    if (!domainOrder.includes(state.atlasCarouselDomain) && domainOrder.length > 0) {
-      state.atlasCarouselDomain = domainOrder[0];
-    }
-    const carouselChips = domainOrder.map((d) => ({
-      key: d,
-      label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? prettySnake(d),
-      count: domainObjectCounts.get(d)?.size ?? 0
-    }));
-
-    el.mapDomainFilters.hidden = carouselChips.length === 0;
-    el.mapDomainFilters.innerHTML = carouselChips
-      .map((chip) => {
-        const active = state.atlasCarouselDomain === chip.key;
-        return `<button type="button" class="map-domain-chip${active ? " is-active" : ""}" data-domain-filter="${escapeHtml(chip.key)}" aria-pressed="${active ? "true" : "false"}"><span class="domain-dot" data-domain="${escapeHtml(chip.key)}" aria-hidden="true"></span><span>${escapeHtml(chip.label)}</span><span class="chip-count">${chip.count}</span></button>`;
-      })
-      .join("");
-
-    el.mapSheetSubtitle.textContent = `${new Set(searched.map(e => e.object)).size} objets · ${searched.length} découvertes · ${currentAgeProfile().label}`;
-
+  if (!isSearching) {
     atlasCarouselHandle = renderAtlasGraphMap(el.mapSheetBody, searched, nodesMap, {
       domainNames: state.fr?.domains ?? {},
       objectLabel,
@@ -2076,7 +2029,7 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
       activeDomain: state.atlasCarouselDomain,
       onActiveDomainChange: (domain) => {
         state.atlasCarouselDomain = domain;
-        syncCarouselDomainPills(domain);
+        syncCarouselPagerDots(domain);
       },
       onSelectObject: (cluster) => {
         state.atlasScrollTop = el.mapSheetBody.scrollTop;
@@ -2100,57 +2053,35 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
       }
     });
 
-    el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
+    const domains = atlasCarouselHandle.domains;
+    if (domains.length > 0 && !domains.includes(state.atlasCarouselDomain)) {
+      state.atlasCarouselDomain = domains[0];
+    }
+    el.atlasPager.hidden = domains.length <= 1;
+    el.atlasPagerDots.innerHTML = domains
+      .map((d) => {
+        const label = state.fr?.domains[d] ?? prettySnake(d);
+        const active = d === state.atlasCarouselDomain;
+        return `<button type="button" class="atlas-pager-dot${active ? " is-active" : ""}" data-domain="${escapeHtml(d)}" aria-label="${escapeHtml(label)}" aria-pressed="${active ? "true" : "false"}"></button>`;
+      })
+      .join("");
+
+    el.atlasPagerDots.querySelectorAll<HTMLButtonElement>(".atlas-pager-dot").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const chosen = btn.dataset.domainFilter;
-        if (!chosen) return;
-        state.atlasCarouselDomain = chosen;
-        syncCarouselDomainPills(chosen);
-        atlasCarouselHandle?.scrollToDomain(chosen, true);
+        const target = btn.dataset.domain;
+        if (!target) return;
+        state.atlasCarouselDomain = target;
+        syncCarouselPagerDots(target);
+        atlasCarouselHandle?.scrollToDomain(target, true);
       });
     });
     return;
   }
 
   atlasCarouselHandle = null;
-  const filterChips = [
-    { key: "all", label: "Tous", count: searched.length },
-    ...domainOrder.map((d) => ({
-      key: d,
-      label: DOMAIN_SHORT_LABELS[d] ?? state.fr?.domains[d] ?? prettySnake(d),
-      count: domainCounts.get(d) ?? 0
-    }))
-  ];
+  el.atlasPager.hidden = true;
 
-  el.mapDomainFilters.hidden = searched.length === 0;
-  el.mapDomainFilters.innerHTML = searched.length === 0
-    ? ""
-    : filterChips.map((chip) => {
-        const active = state.mapDomainFilter === chip.key;
-        return `<button type="button" class="map-domain-chip${active ? " is-active" : ""}" data-domain-filter="${escapeHtml(chip.key)}" aria-pressed="${active ? "true" : "false"}">${chip.key !== "all" ? `<span class="domain-dot" data-domain="${escapeHtml(chip.key)}" aria-hidden="true"></span>` : ""}<span>${escapeHtml(chip.label)}</span><span class="chip-count">${chip.count}</span></button>`;
-      }).join("");
-
-  el.mapDomainFilters.querySelectorAll<HTMLButtonElement>("[data-domain-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const chosen = btn.dataset.domainFilter ?? "all";
-      state.mapDomainFilter = chosen;
-      renderMapSheet(el.mapSearchInput.value, chosen);
-    });
-  });
-
-  if (restoreDomainFocus) {
-    el.mapDomainFilters
-      .querySelector<HTMLButtonElement>(`[data-domain-filter="${CSS.escape(restoreDomainFocus)}"]`)
-      ?.focus({ preventScroll: true });
-  }
-
-  const results = state.mapDomainFilter === "all"
-    ? searched
-    : searched.filter((e) => (nodesMap.get(e.mechanism_id)?.domain ?? "other") === state.mapDomainFilter);
-
-  el.mapSheetSubtitle.textContent = `${new Set(results.map(e => e.object)).size} objets · ${results.length} découvertes · ${currentAgeProfile().label}`;
-
-  el.mapSheetBody.innerHTML = results.length ? results.map(e => {
+  el.mapSheetBody.innerHTML = searched.length ? searched.map(e => {
     const domain = nodesMap.get(e.mechanism_id)?.domain ?? "other";
     const domainName = state.fr?.domains[domain] ?? prettySnake(domain);
     const activityKind = learningMode === "duo" && e.flow.follow_up ? ACTIVITY_KIND_LABELS[e.flow.follow_up.kind] : null;
@@ -2173,7 +2104,7 @@ function renderMapSheet(filter = "", restoreDomainFocus?: string): void {
   }).join('') : '<p class="map-empty-state">Aucune découverte trouvée. Essaie un nom comme «\u00A0frigo\u00A0», «\u00A0cuillère\u00A0» ou «\u00A0micro-ondes\u00A0».</p>';
 
   el.mapSheetBody.querySelectorAll<HTMLButtonElement>('[data-experience]').forEach(button => button.onclick = () => {
-    const e = results.find(item => item.id === button.dataset.experience)!;
+    const e = searched.find(item => item.id === button.dataset.experience)!;
     state.atlasScrollTop = el.mapSheetBody.scrollTop;
     el.mapSheet.hidden = true;
     state.lockedTrackId = null;
@@ -2576,16 +2507,17 @@ async function init(): Promise<void> {
   el.btnDockMap.addEventListener("click", openAtlas);
   el.btnCloseMap.addEventListener("click", closeAtlas);
   el.mapSearchInput.addEventListener("input", () => renderMapSheet(el.mapSearchInput.value));
-  el.atlasViewButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = btn.dataset.atlasView === "list" ? "list" : "map";
-      state.atlasViewMode = next;
-      if (next === "map" && el.mapSearchInput.value.trim()) {
-        el.mapSearchInput.value = "";
-      }
-      renderMapSheet(el.mapSearchInput.value);
-    });
-  });
+  const stepAtlasCarousel = (delta: number) => {
+    const domains = atlasCarouselHandle?.domains ?? [];
+    if (domains.length <= 1) return;
+    const cur = Math.max(0, domains.indexOf(state.atlasCarouselDomain));
+    const next = domains[(cur + delta + domains.length) % domains.length];
+    state.atlasCarouselDomain = next;
+    syncCarouselPagerDots(next);
+    atlasCarouselHandle?.scrollToDomain(next, true);
+  };
+  el.btnAtlasPrev.addEventListener("click", () => stepAtlasCarousel(-1));
+  el.btnAtlasNext.addEventListener("click", () => stepAtlasCarousel(1));
 
   el.btnToggleCorpus.addEventListener("click", () => {
     if (import.meta.env.VITE_CONTENT_MODE === "reviewed") return;

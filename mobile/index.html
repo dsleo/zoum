@@ -428,12 +428,16 @@
           </div>
         </header>
 
-        <!-- MAP CAROUSEL / LIST STAGE AT THE TOP -->
+        <!-- MAP CAROUSEL AT THE TOP (switches to instant results only while searching) -->
         <div class="map-sheet-body" id="map-sheet-body"></div>
 
-        <!-- DOMAIN PILLS & COMPACT SEARCH / VIEW SWITCH BELOW THE MAP -->
+        <!-- DEDICATED CAROUSEL NAV & COMPACT SEARCH BELOW THE MAP -->
         <div class="atlas-bottom-controls" id="atlas-bottom-controls">
-          <div class="map-domain-filters" id="map-domain-filters" role="group" aria-label="Choisir une carte de domaine"></div>
+          <div class="atlas-pager" id="atlas-pager" role="group" aria-label="Navigation entre les cartes">
+            <button type="button" class="atlas-nav-btn" id="btn-atlas-prev" aria-label="Carte précédente">&lsaquo;</button>
+            <div class="atlas-pager-dots" id="atlas-pager-dots"></div>
+            <button type="button" class="atlas-nav-btn" id="btn-atlas-next" aria-label="Carte suivante">&rsaquo;</button>
+          </div>
           <div class="atlas-search-bar">
             <input
               type="search"
@@ -442,16 +446,6 @@
               placeholder="Frigo, ciel, micro-ondes, paille…"
               autocomplete="off"
             />
-            <div class="atlas-view-toggle" id="atlas-view-toggle" role="group" aria-label="Affichage de l’atlas">
-              <button type="button" class="atlas-view-btn is-active" data-atlas-view="map" aria-pressed="true">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.2 8.2 10.6 15M16 7.8 13.4 15M8.5 6.8 15.5 6.2"/></svg>
-                <span>Carte</span>
-              </button>
-              <button type="button" class="atlas-view-btn" data-atlas-view="list" aria-pressed="false">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-                <span>Liste</span>
-              </button>
-            </div>
           </div>
         </div>
       </section>

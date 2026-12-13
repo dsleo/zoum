@@ -3373,37 +3373,65 @@ body {
 /* ==========================================================================
    HORIZONTAL CAROUSEL OF ATELIER POP-UP DOMAIN MAPS
    ========================================================================== */
-.atlas-view-toggle {
-  flex-shrink: 0;
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 14px;
-  background: var(--bg-sheet-card);
-  border: 1.5px solid #e2d4bc;
-  gap: 2px;
+.atlas-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.atlas-view-btn {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--ink-mid);
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 700;
+.atlas-pager[hidden] {
+  display: none;
+}
+
+.atlas-pager-dots {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  justify-content: center;
+  gap: 4px;
 }
 
-.atlas-view-btn.is-active {
-  background: var(--surface-card);
-  color: var(--accent-cobalt);
-  box-shadow: 0 2px 0 rgba(41, 38, 32, 0.1);
+.atlas-pager-dot {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.atlas-pager-dot::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d5c7ae;
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.atlas-pager-dot.is-active::before {
+  width: 28px;
+  background: var(--accent-cobalt);
+}
+
+.atlas-pager-dot.is-active[data-domain="heat_and_matter"]::before {
+  background: var(--accent-copper);
+}
+
+.atlas-pager-dot.is-active[data-domain="light_and_optics"]::before {
+  background: var(--accent-sunflower);
+}
+
+.atlas-pager-dot.is-active[data-domain="fluids_and_pressure"]::before {
+  background: var(--accent-teal);
+}
+
+.atlas-pager-dot.is-active[data-domain="electricity_and_magnetism"]::before {
+  background: var(--accent-cobalt);
 }
 
 .atlas-carousel {
@@ -3471,41 +3499,22 @@ body {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 0 4px 6px;
-}
-
-.atlas-island-title-block {
-  min-width: 0;
-  flex: 1;
+  padding: 0 6px 8px;
 }
 
 .atlas-island-title-wrap {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 
 .atlas-island-head h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.04rem;
   font-weight: 800;
   color: var(--ink-dark);
-}
-
-.atlas-island-sub {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
-  color: var(--ink-mid);
-}
-
-.atlas-carousel-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
 }
 
 .atlas-nav-btn {
@@ -3513,14 +3522,15 @@ body {
   height: 44px;
   border-radius: 14px;
   border: 1.5px solid #e2d4bc;
-  background: rgba(255, 253, 248, 0.92);
+  background: var(--surface-card);
   color: var(--accent-cobalt);
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1;
   display: grid;
   place-items: center;
   cursor: pointer;
+  box-shadow: 0 2px 0 rgba(41, 38, 32, 0.08);
 }
 
 .atlas-nav-btn:active {
@@ -3551,23 +3561,8 @@ body {
 .atlas-edge {
   fill: none;
   stroke-linecap: round;
-}
-
-.atlas-edge.is-shared {
-  stroke-width: 2.3;
-  stroke-opacity: 0.48;
-}
-
-.atlas-edge.is-prereq {
-  stroke-width: 1.8;
-  stroke-dasharray: 5 5;
-  stroke-opacity: 0.42;
-}
-
-.atlas-edge.is-soft {
-  stroke-width: 1.4;
-  stroke-dasharray: 2 5;
-  stroke-opacity: 0.3;
+  stroke-width: 2.2;
+  stroke-opacity: 0.36;
 }
 
 .atlas-node {

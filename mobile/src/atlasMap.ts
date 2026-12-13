@@ -31,30 +31,11 @@ const DOMAIN_ORDER = [
   "electricity_and_magnetism"
 ] as const;
 
-const DOMAIN_STYLES: Record<
-  string,
-  { accent: string; thread: string; subtitle: string }
-> = {
-  heat_and_matter: {
-    accent: "#ad4029",
-    thread: "#d94f30",
-    subtitle: "Chaud, froid, vapeur & matière"
-  },
-  light_and_optics: {
-    accent: "#8a610c",
-    thread: "#d69e24",
-    subtitle: "Couleurs, reflets & rayons"
-  },
-  fluids_and_pressure: {
-    accent: "#2d6447",
-    thread: "#3f7d5b",
-    subtitle: "Air, eau, pression & vol"
-  },
-  electricity_and_magnetism: {
-    accent: "#294f9f",
-    thread: "#3b66c2",
-    subtitle: "Ondes, aimants & courants"
-  }
+const DOMAIN_THREADS: Record<string, string> = {
+  heat_and_matter: "#d94f30",
+  light_and_optics: "#d69e24",
+  fluids_and_pressure: "#3f7d5b",
+  electricity_and_magnetism: "#3b66c2"
 };
 
 function shortMapLabel(full: string): string {
@@ -80,9 +61,9 @@ function shortMapLabel(full: string): string {
 }
 
 /**
- * Renders a horizontal swipeable carousel of Atelier Pop-Up domain constellation maps.
- * Swiping or tapping prev/next arrows keeps the domain pills below synchronized, and
- * tapping any domain pill smoothly glides directly to that island map.
+ * Renders a horizontal swipeable carousel of Atelier Pop-Up domain maps.
+ * Edges use a single clean solid style connecting objects that share a physical
+ * mechanism or direct prerequisite link in the knowledge graph.
  */
 export function renderAtlasGraphMap(
   container: HTMLElement,
@@ -162,11 +143,7 @@ export function renderAtlasGraphMap(
       return scoreB - scoreA || a.label.localeCompare(b.label, "fr");
     });
 
-    const style = DOMAIN_STYLES[domain] ?? {
-      accent: "#294f9f",
-      thread: "#4b6cb7",
-      subtitle: "Découvertes du quotidien"
-    };
+    const threadColor = DOMAIN_THREADS[domain] ?? "#4b6cb7";
     const domainTitle = options.domainNames[domain] ?? domain;
 
     const cols = clusters.length <= 2 ? clusters.length : 3;
@@ -192,6 +169,8 @@ export function renderAtlasGraphMap(
     const rowsCount = Math.ceil(clusters.length / cols);
     const stageH = Math.max(220, topPad + (rowsCount - 1) * rowPitch + 72);
 
+    // Draw clean, uniform solid curved edges ONLY for real mechanism/prerequisite links
+    // (capped to nearest 2 connections per node so islands stay airy and legible)
     const candidateEdges: Array<{ i: number; j: number; dist: number; sharedMech: boolean }> = [];
     for (let i = 0; i < positioned.length; i++) {
       for (let j = i + 1; j < positioned.length; j++) {
@@ -220,41 +199,16 @@ export function renderAtlasGraphMap(
 
     const degree = new Array<number>(positioned.length).fill(0);
     const edgePaths: string[] = [];
-    const connected = new Set<number>();
     for (const edge of candidateEdges) {
       if (degree[edge.i] >= 2 || degree[edge.j] >= 2) continue;
       degree[edge.i] += 1;
       degree[edge.j] += 1;
-      connected.add(edge.i);
-      connected.add(edge.j);
       const a = positioned[edge.i];
       const b = positioned[edge.j];
       const mx = (a.cx + b.cx) / 2;
-      const my = (a.cy + b.cy) / 2 - (edge.sharedMech ? 14 : -12);
-      const cls = edge.sharedMech ? "atlas-edge is-shared" : "atlas-edge is-prereq";
+      const my = (a.cy + b.cy) / 2 - 12;
       edgePaths.push(
-        `<path class="${cls}" d="M ${a.cx} ${a.cy} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx} ${b.cy}" stroke="${style.thread}" />`
-      );
-    }
-
-    for (let i = 0; i < positioned.length; i++) {
-      if (connected.has(i) || positioned.length < 2) continue;
-      let bestJ = i === 0 ? 1 : i - 1;
-      let bestDist = Infinity;
-      for (let j = 0; j < positioned.length; j++) {
-        if (i === j) continue;
-        const d = Math.hypot(positioned[i].cx - positioned[j].cx, positioned[i].cy - positioned[j].cy);
-        if (d < bestDist) {
-          bestDist = d;
-          bestJ = j;
-        }
-      }
-      const a = positioned[i];
-      const b = positioned[bestJ];
-      const mx = (a.cx + b.cx) / 2;
-      const my = (a.cy + b.cy) / 2 + 10;
-      edgePaths.push(
-        `<path class="atlas-edge is-soft" d="M ${a.cx} ${a.cy} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx} ${b.cy}" stroke="${style.thread}" />`
+        `<path class="atlas-edge" d="M ${a.cx} ${a.cy} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx} ${b.cy}" stroke="${threadColor}" />`
       );
     }
 
@@ -279,29 +233,17 @@ export function renderAtlasGraphMap(
       })
       .join("");
 
-    const prevDomain = orderedDomains[(slideIndex - 1 + orderedDomains.length) % orderedDomains.length];
-    const nextDomain = orderedDomains[(slideIndex + 1) % orderedDomains.length];
-    const showArrows = orderedDomains.length > 1;
-
     htmlParts.push(`
       <section class="atlas-island atlas-island-slide" data-domain="${escapeHtml(domain)}" data-slide-index="${slideIndex}" aria-label="${escapeHtml(domainTitle)}">
         <header class="atlas-island-head">
-          <div class="atlas-island-title-block">
-            <div class="atlas-island-title-wrap">
-              <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
-              <h3>${escapeHtml(domainTitle)}</h3>
-            </div>
-            <p class="atlas-island-sub">${escapeHtml(style.subtitle)} · ${clusters.length} objet${clusters.length > 1 ? "s" : ""}</p>
+          <div class="atlas-island-title-wrap">
+            <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
+            <h3>${escapeHtml(domainTitle)}</h3>
           </div>
-          ${showArrows ? `<div class="atlas-carousel-nav">
-            <button type="button" class="atlas-nav-btn" data-carousel-target="${escapeHtml(prevDomain)}" aria-label="Carte précédente">&lsaquo;</button>
-            <button type="button" class="atlas-nav-btn" data-carousel-target="${escapeHtml(nextDomain)}" aria-label="Carte suivante">&rsaquo;</button>
-          </div>` : ""}
         </header>
         <div class="atlas-stage-scroll">
           <div class="atlas-stage" style="height:${stageH}px">
             <svg class="atlas-edges-svg" viewBox="0 0 ${STAGE_W} ${stageH}" preserveAspectRatio="none" aria-hidden="true">
-              <circle cx="${STAGE_W * 0.5}" cy="${stageH * 0.5}" r="${Math.min(STAGE_W, stageH) * 0.42}" fill="none" stroke="${style.thread}" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="3 6" />
               ${edgePaths.join("")}
             </svg>
             ${nodesHtml}
@@ -325,17 +267,6 @@ export function renderAtlasGraphMap(
     carousel.scrollTo({ left: targetLeft, behavior: smooth && !reduced ? "smooth" : "auto" });
   };
 
-  // Wire prev/next arrows inside each island card
-  carousel.querySelectorAll<HTMLButtonElement>("[data-carousel-target]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetDomain = btn.dataset.carouselTarget;
-      if (!targetDomain) return;
-      scrollToDomain(targetDomain, true);
-      options.onActiveDomainChange?.(targetDomain);
-    });
-  });
-
-  // Wire object node clicks
   carousel.querySelectorAll<HTMLButtonElement>("[data-atlas-object]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const objId = btn.dataset.atlasObject;
@@ -344,7 +275,6 @@ export function renderAtlasGraphMap(
     });
   });
 
-  // Sync active domain pill when the user swipes horizontally
   let scrollDebounce: number | null = null;
   let lastReportedDomain = options.activeDomain && orderedDomains.includes(options.activeDomain)
     ? options.activeDomain
@@ -377,7 +307,6 @@ export function renderAtlasGraphMap(
     { passive: true }
   );
 
-  // Restore active carousel slide immediately on render
   if (lastReportedDomain && lastReportedDomain !== orderedDomains[0]) {
     requestAnimationFrame(() => scrollToDomain(lastReportedDomain, false));
   }

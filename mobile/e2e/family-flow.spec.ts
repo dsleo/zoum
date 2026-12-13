@@ -7,29 +7,24 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('#settings-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
-  // Default Atlas view is the horizontal Carousel of 4 domain maps ON TOP, pills BELOW, zero clutter
+  // Pure Carousel Atlas: 4 domain maps on top, external pager below, zero list toggle / domain pills / card subtitles
   await expect(page.locator('#atlas-carousel .atlas-island-slide')).toHaveCount(4);
   await expect(page.locator('[data-atlas-object]')).toHaveCount(37);
+  await expect(page.locator('.atlas-island-sub')).toHaveCount(0);
+  await expect(page.locator('#atlas-view-toggle')).toHaveCount(0);
+  await expect(page.locator('#map-domain-filters')).toHaveCount(0);
   await expect(page.locator('#map-show-all-ages')).toHaveCount(0);
   await expect(page.locator('.search-label')).toHaveCount(0);
   const atlasOrder = await page.evaluate(() => ({
     mapTop: document.getElementById('map-sheet-body')!.getBoundingClientRect().top,
-    pillsTop: document.getElementById('map-domain-filters')!.getBoundingClientRect().top,
+    pagerTop: document.getElementById('atlas-pager')!.getBoundingClientRect().top,
   }));
-  expect(atlasOrder.mapTop).toBeLessThan(atlasOrder.pillsTop);
-  // Tapping a domain pill below the carousel switches active pill cleanly
-  await page.locator('#map-domain-filters [data-domain-filter="light_and_optics"]').click();
-  await expect(page.locator('#map-domain-filters [data-domain-filter="light_and_optics"]')).toHaveAttribute('aria-pressed', 'true');
-  // Switch to List view to check full 45-experience catalog + domain filter focus preservation
-  await page.locator('[data-atlas-view="list"]').click();
-  await expect(page.locator('[data-experience]')).toHaveCount(45);
-
-  // Domain filter chips narrow the list and preserve keyboard focus
-  await page.locator('[data-domain-filter="light_and_optics"]').click();
-  await expect(page.locator('[data-domain-filter="light_and_optics"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-domain-filter="light_and_optics"]')).toBeFocused();
-  await expect(page.locator('[data-experience]')).toHaveCount(12);
-  await page.locator('[data-domain-filter="all"]').click();
+  expect(atlasOrder.mapTop).toBeLessThan(atlasOrder.pagerTop);
+  // External carousel arrows navigate between domain maps cleanly
+  await page.locator('#btn-atlas-next').click();
+  await expect(page.locator('.atlas-pager-dot[data-domain="light_and_optics"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#btn-atlas-prev').click();
+  await expect(page.locator('.atlas-pager-dot[data-domain="heat_and_matter"]')).toHaveAttribute('aria-pressed', 'true');
 
   await page.locator('#map-search-input').fill('frigo');
   await expect(page.locator('[data-experience]')).toHaveCount(3);
@@ -270,8 +265,7 @@ test('production offline preparation includes untouched lessons and local scan a
   await context.setOffline(true);
   await page.reload();
   await page.locator('#btn-home-atlas').click();
-  await page.locator('[data-atlas-view="list"]').click();
-  await expect(page.locator('[data-experience]')).toHaveCount(45).catch(async error => {
+  await expect(page.locator('[data-atlas-object]')).toHaveCount(37).catch(async error => {
     await test.info().attach('offline-diagnostics', { body: JSON.stringify(diagnostics, null, 2), contentType: 'application/json' });
     throw error;
   });
@@ -301,12 +295,13 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
   await page.locator('#settings-age-pills [data-age-idx="3"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
-  await page.locator('[data-atlas-view="list"]').click();
-  const ids = await page.locator('[data-experience]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.experience!));
-  expect(ids).toHaveLength(45);
+  const objIds = await page.locator('[data-atlas-object]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.atlasObject!));
+  expect(objIds).toHaveLength(37);
+  let visited = 0;
   let practicalCount = 0;
-  for (const id of ids) {
-    await page.locator(`[data-experience="${id}"]`).click();
+
+  const verifyOpenFiche = async () => {
+    visited += 1;
     await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'adult');
     await expect(page.locator('.lesson-detail')).not.toBeEmpty();
     await expect(page.locator('.lesson-math .katex-error')).toHaveCount(0);
@@ -329,10 +324,27 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
       await expect(page.locator('.lesson-precaution')).not.toBeEmpty();
       await expect(page.locator('.lesson-steps li').first()).not.toBeEmpty();
     }
-    // Closing Fiche automatically returns straight to Atlas!
     await page.locator('#lesson-next').click();
     await expect(page.locator('#map-sheet')).toBeVisible();
+  };
+
+  for (const objId of objIds) {
+    await page.locator(`[data-atlas-object="${objId}"]`).click();
+    if (await page.locator('#discovery-modal').isVisible()) {
+      const optCount = await page.locator('#discovery-modal .discovery-option').count();
+      for (let i = 0; i < optCount; i++) {
+        if (i > 0) {
+          await page.locator(`[data-atlas-object="${objId}"]`).click();
+          await expect(page.locator('#discovery-modal')).toBeVisible();
+        }
+        await page.locator('#discovery-modal .discovery-option').nth(i).click();
+        await verifyOpenFiche();
+      }
+    } else {
+      await verifyOpenFiche();
+    }
   }
+  expect(visited).toBe(45);
   expect(practicalCount).toBe(7);
   expect(errors).toEqual([]);
 });
