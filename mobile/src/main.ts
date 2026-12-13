@@ -972,16 +972,16 @@ function resolveXRayHotspots(node: MechanismNode | null, kind: XRaySceneKind): X
       ? [
           "Envoie des micro-ondes invisibles",
           "Les molécules d’eau s’agitent très vite",
-          "La nourriture chauffe, l’assiette reste fraîche"
+          "L’eau chauffe vite, l’assiette peut aussi chauffer !"
         ]
       : [
           "Le magnétron émet des ondes à 2,45 GHz",
           "Les dipôles d’eau oscillent et dissipent de l’énergie",
-          "L’eau absorbe mieux l’énergie que la céramique"
+          "L’eau absorbe mieux l’énergie, puis chauffe le récipient"
         ];
     return [
       { index: 0, nx: 0.86, ny: 0.46, label: labels[0] },
-      { index: 1, nx: 0.34, ny: 0.44, label: labels[1] },
+      { index: 1, nx: 0.50, ny: 0.52, label: labels[1] },
       { index: 2, nx: 0.50, ny: 0.78, label: labels[2] }
     ];
   }

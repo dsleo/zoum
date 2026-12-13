@@ -108,11 +108,11 @@ mechanisms:
         rebondissent sans arrêt, en poussant vers l'extérieur dans les ballons et les pneus.
       age_11_13: 'L''air est composé surtout de molécules d''azote et d''oxygène qui filent à des centaines
         de mètres par seconde : leurs chocs contre les parois créent une pression mesurable.'
-      high_school: La théorie cinétique des gaz relie la pression que l’on ressent aux chocs incessants
-        des molécules d’air. Au niveau de la mer, l’air a une masse volumique $\rho \approx 1,2\,\text{kg/m}^3$
-        et ses molécules s’agitent à une vitesse quadratique moyenne $v_{\text{rms}}$ d’environ $500\,\text{m/s}$.
-        Leur transfert de quantité de mouvement sur les parois produit la pression $P = \frac{1}{3}\rho
-        v_{\text{rms}}^2$.
+      high_school: La pression d’un gaz naît des chocs incessants de ses molécules sur les parois ($P
+        = F/S$). Dans le modèle du gaz parfait, pression $P$, volume $V$, quantité de matière $n$ et température
+        absolue $T$ sont reliés par $PV = nRT$ (avec $R = 8,314\,\text{J}\cdot\text{mol}^{-1}\cdot\text{K}^{-1}$).
+        À température et quantité de matière constantes, la loi de Boyle-Mariotte ($PV = \text{constante}$)
+        montre que comprimer un volume d’air fait aussitôt augmenter sa pression.
       undergrad: 'En physique statistique, l’air aux conditions usuelles se modélise comme un gaz parfait
         diatomique décrit par l’équation d’état $PV = N k_B T$, où $P$ est la pression, $V$ le volume,
         $N$ le nombre de molécules, $k_B$ la constante de Boltzmann et $T$ la température absolue. Les
@@ -186,10 +186,12 @@ mechanisms:
         un obstacle qui la bloque, la réfléchit ou la dévie.
       age_11_13: Dans un milieu homogène d'indice optique constant, la lumière se propage selon des rayons
         rectilignes, ce qui explique les ombres nettes et les faisceaux visibles dans la poussière.
-      high_school: 'Pour prédire le trajet d’un rayon lumineux dans un milieu homogène, l’optique s’appuie
-        sur le principe de Fermat : entre deux points, la lumière emprunte le chemin qui minimise son
-        temps de parcours. Comme l’indice de réfraction $n$ y est constant (donc la vitesse $v = c/n$
-        aussi), ce trajet est la ligne droite, d’où les ombres nettes.'
+      high_school: 'Dans un milieu transparent et homogène comme l’air uniforme, l’indice de réfraction
+        $n = c/v$ est constant et la lumière se propage en ligne droite : c’est le principe de propagation
+        rectiligne, représenté par le modèle du rayon lumineux. Un objet opaque arrête les rayons et crée
+        derrière lui une zone d’ombre (entourée d’une pénombre si la source est étendue). Sur le côté,
+        le faisceau n’est visible que parce que les grains de poussière diffusent une fraction de la lumière
+        vers nos yeux.'
       undergrad: 'L’optique géométrique est la limite de l’optique ondulatoire lorsque la longueur d’onde
         $\lambda$ est très petite devant la taille $L$ des obstacles ($\lambda \ll L$). En introduisant
         la fonction eikonale $S(\mathbf{r})$ (dont les surfaces de niveau sont les surfaces d’onde), l’équation
@@ -221,10 +223,10 @@ mechanisms:
       age_11_13: La lumière visible rassemble des ondes de 400 nm (violet) à 700 nm (rouge). Quand deux
         ondes se superposent ou rencontrent de fins sillons, leurs crêtes peuvent s'additionner ou s'annuler.
       high_school: La lumière se propage comme une onde caractérisée par sa longueur d’onde $\lambda$
-        (qui fixe la couleur) et sa fréquence $f$, reliées à la vitesse de la lumière $c$ par $c = \lambda
-        f$. Lorsque deux ondes cohérentes se superposent avec une différence de marche $\Delta L$, elles
-        se renforcent (interférences constructives) si $\Delta L = m\lambda$, et s’annulent (interférences
-        destructives) si $\Delta L = (m + \tfrac{1}{2})\lambda$, pour tout entier $m$.
+        (de $400\,\text{nm}$ pour le violet à $700\,\text{nm}$ pour le rouge) et sa fréquence $f$, reliées
+        par $c = \lambda f$. Lorsque deux ondes cohérentes se superposent avec une différence de marche
+        $\delta$, elles interfèrent de façon constructive si $\delta = k\lambda$ et destructive si $\delta
+        = (k + \tfrac{1}{2})\lambda$, pour tout entier $k$.
       undergrad: Dans le formalisme électromagnétique, une onde lumineuse monochromatique plane s’écrit
         $\mathbf{E}(\mathbf{r}, t) = \mathbf{E}_0 e^{i(\mathbf{k}\cdot\mathbf{r} - \omega t)}$, où $\mathbf{E}_0$
         est l’amplitude du champ électrique, $\mathbf{k}$ le vecteur d’onde ($|\mathbf{k}| = 2\pi/\lambda$)
@@ -259,12 +261,11 @@ mechanisms:
         pôles opposés s''attirent, les mêmes pôles se repoussent, et l''acier s''aimante à proximité.'
       age_11_13: Les champs magnétiques naissent des charges électriques en mouvement et de l'alignement
         des spins d'électrons dans les domaines ferromagnétiques.
-      high_school: 'Comment un aimant agit-il à distance sans toucher le métal ? Un champ magnétique $\mathbf{B}$
-        agit sur les charges en mouvement (force de Lorentz $\mathbf{F} = q\mathbf{v}\times\mathbf{B}$),
-        mais aussi sur le moment magnétique intrinsèque des électrons. Dans les matériaux ferromagnétiques
-        comme le fer ou l’acier, ces moments s’alignent par régions (domaines de Weiss) sous l’effet du
-        champ extérieur : le métal s’aimante et est fortement attiré vers les zones où le champ est plus
-        intense.'
+      high_school: 'Un aimant crée autour de lui un champ magnétique $\vec{B}$ (mesuré en teslas, $\text{T}$),
+        orienté de son pôle Nord vers son pôle Sud à l’extérieur et d’autant plus intense qu’on est proche
+        de l’aimant. Contrairement à l’aluminium ou au cuivre, les matériaux ferromagnétiques comme le
+        fer ou l’acier s’aimantent temporairement dans ce champ : leurs minuscules aimants microscopiques
+        s’alignent et le métal est fortement attiré vers la zone où le champ est le plus intense.'
       undergrad: 'Deux équations de Maxwell gouvernent la magnétostatique : $\nabla\cdot\mathbf{B} = 0$,
         qui exprime l’absence de monopôle magnétique (les lignes de champ forment toujours des boucles
         fermées), et $\nabla\times\mathbf{H} = \mathbf{J}_f$, qui relie le champ d’excitation $\mathbf{H}$
@@ -298,11 +299,11 @@ mechanisms:
         lumière.'
       age_11_13: Toutes les ondes électromagnétiques filent à la vitesse de la lumière ($3 \times 10^8\,\text{m/s}$).
         Les micro-ondes et le Wi-Fi ont trop peu d'énergie par photon pour ioniser l'ADN.
-      high_school: La lumière visible, les ondes Wi-Fi et les micro-ondes sont toutes des ondes électromagnétiques
-        de même nature, qui ne diffèrent que par leur fréquence. Toute charge électrique accélérée rayonne
-        des champs électrique $\mathbf{E}$ et magnétique $\mathbf{B}$ couplés, liés par $c = \lambda f$
-        et transportant des photons d’énergie $E = hf$ ($h$ étant la constante de Planck). À la fréquence
-        d’un four à micro-ondes ($f = 2,45\,\text{GHz}$), la longueur d’onde vaut $\lambda \approx 12,2\,\text{cm}$.
+      high_school: La lumière visible, la radio FM et le Wi-Fi sont toutes des ondes électromagnétiques
+        de même nature, qui ne diffèrent que par leur fréquence. Elles se propagent dans le vide à $c
+        \approx 3,0 \times 10^8\,\text{m/s}$, vérifient $c = \lambda f$ et transportent des photons d’énergie
+        $E = h f$ (où $h$ est la constante de Planck). En radio FM ($100\,\text{MHz}$), la longueur d’onde
+        atteint $\lambda \approx 3\,\text{m}$, et en Wi-Fi ($2,4\,\text{GHz}$) environ $12,5\,\text{cm}$.
       undergrad: Dans un milieu homogène sans charges ni courants libres, le couplage des équations de
         Maxwell-Faraday et Maxwell-Ampère conduit directement à l’équation d’onde $\nabla^2 \mathbf{E}
         = \mu\varepsilon\,\partial^2 \mathbf{E}/\partial t^2$, qui fixe la vitesse de propagation $v =
@@ -337,12 +338,12 @@ mechanisms:
         et les électrons mobiles, transportant la chaleur pas à pas vers ta main.
       age_11_13: La conduction transfère l'énergie thermique de proche en proche sans déplacement global
         de matière. Les métaux conduisent bien mieux que le bois grâce à leurs électrons libres.
-      high_school: 'La conduction décrit le transfert de chaleur de proche en proche dans la matière,
-        sans déplacement global du matériau. En régime stationnaire à travers une paroi d’épaisseur $L$
-        et de surface $A$, le flux thermique suit la loi de Fourier : $P = k A \frac{\Delta T}{L}$, où
-        $\Delta T$ est l’écart de température et $k$ la conductivité thermique. Un matériau à forte conductivité
-        $k$ et forte capacité thermique (métal, carrelage) évacue vite la chaleur de la main et paraît
-        froid, tandis que le bois, la laine ou l’air (faible $k$) isolent.'
+      high_school: La conduction transfère l’énergie thermique de proche en proche dans la matière, sans
+        déplacement global du solide. Pour une paroi d’épaisseur $e$, de surface $S$ et de conductivité
+        thermique $\lambda$, le flux thermique vaut $\Phi = \frac{\Delta T}{R_{\text{th}}}$, avec la résistance
+        thermique $R_{\text{th}} = \frac{e}{\lambda S}$. Un métal ou un carrelage (fort $\lambda$, faible
+        $R_{\text{th}}$) conduit rapidement la chaleur, tandis que le bois, la laine ou l’air immobile
+        (faible $\lambda$, fort $R_{\text{th}}$) jouent le rôle d’isolants.
       undergrad: 'Localement, la loi de Fourier relie la densité de flux thermique $\mathbf{q}$ au gradient
         de température par $\mathbf{q} = -k\nabla T$. Combinée à la conservation de l’énergie, elle donne
         l’équation de diffusion de la chaleur $\partial T/\partial t = \alpha \nabla^2 T$, où $\alpha
@@ -361,13 +362,13 @@ mechanisms:
         age_5_7: Bout chaud qui gigote vite
         age_8_10: Les particules chaudes bousculent leurs voisines
         age_11_13: Source d'énergie cinétique élevée
-        high_school: Bord chaud ($T_H$)
+        high_school: Bord chaud ($T_{\text{chaud}}$)
         undergrad: Bord chaud ; $\mathbf{q} = -k\nabla T$
       conduction_path:
         age_5_7: La chaleur saute le long du métal
         age_8_10: Le métal transporte vite la chaleur
         age_11_13: Les électrons libres portent l'énergie
-        high_school: Flux $P = kA\Delta T / L$
+        high_school: Flux thermique $\Phi = \Delta T / R_{\text{th}}$
         undergrad: Diffusion thermique ($\alpha = k/\rho c_p$)
   convection_and_buoyancy:
     title: Convection thermique & poussée d'Archimède
@@ -394,12 +395,12 @@ mechanisms:
       age_11_13: 'La convection naturelle transporte la chaleur par mouvement d''ensemble : le fluide
         chauffé se dilate ($\rho$ diminue), subit une poussée d''Archimède vers le haut, refroidit en
         surface et redescend.'
-      high_school: 'Lorsqu’un fluide (air ou eau) est chauffé par le bas, il se dilate et devient moins
-        dense que le fluide plus frais qui l’entoure : sa variation de masse volumique vaut $\Delta \rho
-        \approx -\rho\beta\Delta T$, où $\beta$ est le coefficient de dilatation thermique et $\Delta
-        T$ l’écart de température. Le bilan entre poussée d’Archimède et poids lui imprime alors (hors
-        frottements) une accélération ascendante $a_b \approx g\beta\Delta T$, amorçant des boucles de
-        circulation appelées cellules de convection.'
+      high_school: 'Chauffé par le bas, un fluide (air ou eau) se dilate : sa masse volumique $\rho_{\text{chaud}}$
+        devient plus faible que celle du fluide plus frais qui l’entoure ($\rho_{\text{froid}}$). Pour
+        un même volume $V$, la poussée d’Archimède exercée par le fluide frais ($\Pi = \rho_{\text{froid}}
+        V g$) dépasse alors le poids du fluide chaud ($P = \rho_{\text{chaud}} V g$). Cette résultante
+        vers le haut fait monter le fluide chaud tandis que le fluide froid redescend : c’est la convection
+        naturelle.'
       undergrad: En mécanique des fluides, l’approximation de Boussinesq traite la masse volumique $\rho_0$
         comme constante partout sauf dans le terme de flottabilité $-\rho_0 \beta (T - T_0)\mathbf{g}$
         des équations de Navier-Stokes. Le passage de la conduction pure à la convection organisée dépend
@@ -510,12 +511,13 @@ mechanisms:
         à l'arrière pour redevenir liquide et rejeter cette chaleur dans la cuisine.
       age_11_13: Un fluide frigorigène est comprimé pour devenir chaud et céder sa chaleur dehors, puis
         un détendeur fait chuter sa pression pour qu'il s'évapore dedans en absorbant la chaleur.
-      high_school: 'Spontanément, la chaleur va toujours du chaud vers le froid : d’après le second principe
-        de la thermodynamique, pomper de la chaleur $Q_C$ depuis l’intérieur froid d’un frigo vers la
-        pièce chaude exige un travail électrique $W$. Par conservation de l’énergie, la grille arrière
-        rejette donc davantage de chaleur qu’elle n’en a prélevé : $Q_H = Q_C + W$. L’efficacité de la
-        machine est mesurée par son coefficient de performance $\text{COP} = Q_C / W$, qui reste toujours
-        inférieur à la limite idéale de Carnot.'
+      high_school: 'Spontanément, un transfert thermique se fait toujours du corps chaud vers le corps
+        froid. Pour transférer une énergie thermique $Q_{\text{froid}}$ depuis l’intérieur froid d’un
+        réfrigérateur vers la cuisine plus chaude, le compresseur doit fournir un travail électrique $W$
+        au fluide qui circule en boucle fermée (évaporation absorbant $Q = m L_v$ dedans, condensation
+        la libérant dehors). D’après le premier principe de la thermodynamique sur un cycle complet ($\Delta
+        U = 0$), l’énergie rejetée dans la pièce vaut $Q_{\text{chaud}} = Q_{\text{froid}} + W$ : un frigo
+        rejette donc toujours plus de chaleur qu’il n’en prélève.'
       undergrad: 'Un réfrigérateur ou une pompe à chaleur fonctionne selon un cycle de Rankine inversé,
         souvent tracé dans le diagramme pression-enthalpie $(P, h)$. Le fluide frigorigène subit quatre
         transformations : compression quasi isentropique (apport de travail $W$), condensation isobare
@@ -534,7 +536,7 @@ mechanisms:
         age_5_7: Éponge la chaleur dedans
         age_8_10: Le liquide s'évapore et refroidit l'air
         age_11_13: Évaporateur (absorbe la chaleur latente)
-        high_school: Évaporateur basse P absorbe $Q_C$
+        high_school: 'Évaporateur : absorbe $Q_{\text{froid}}$ (évaporation)'
         undergrad: Évaporation isobare ($q_C = h_1 - h_4$)
       compressor:
         age_5_7: Comprime le transporteur de chaleur
@@ -546,7 +548,7 @@ mechanisms:
         age_5_7: Jette la chaleur dehors
         age_8_10: Le gaz chaud redevient liquide
         age_11_13: Condenseur (libère la chaleur latente)
-        high_school: Condenseur haute P rejette $Q_H = Q_C + W$
+        high_school: 'Condenseur : rejette $Q_{\text{chaud}} = Q_{\text{froid}} + W$'
         undergrad: Condensation isobare ($q_H = h_2 - h_3$)
       expansion_valve:
         age_5_7: Relâche la pression et refroidit
@@ -579,11 +581,10 @@ mechanisms:
         le verre ($n \approx 1,5$). L'indice dépendant de la longueur d'onde (dispersion), prismes et
         gouttes séparent les couleurs.
       high_school: 'Lorsque la lumière passe d’un milieu transparent à un autre (comme de l’air vers l’eau),
-        sa vitesse change et le rayon dévie selon la loi de Snell-Descartes : $n_1 \sin\theta_1 = n_2
-        \sin\theta_2$, où $n_1$ et $n_2$ sont les indices de réfraction des deux milieux et $\theta_1,
-        \theta_2$ les angles par rapport à la normale. Comme l’indice $n(\lambda)$ est légèrement plus
-        grand pour le bleu que pour le rouge (phénomène de dispersion), chaque couleur est déviée différemment,
-        ce qui sépare les couleurs d’un arc-en-ciel.'
+        sa vitesse change et le rayon dévie selon la loi de Snell-Descartes : $n_1 \sin i_1 = n_2 \sin
+        i_2$, où $n_1$ et $n_2$ sont les indices de réfraction des deux milieux et $i_1, i_2$ les angles
+        par rapport à la normale. Comme l’indice $n(\lambda)$ est légèrement plus grand pour le bleu que
+        pour le rouge (phénomène de dispersion), chaque couleur est déviée différemment.'
       undergrad: 'Pourquoi la lumière ralentit-elle dans l’eau ou le verre, et pourquoi l’indice dépend-il
         de la couleur ? À l’échelle microscopique, le champ électrique de l’onde fait osciller les électrons
         liés du matériau, qui réémettent une onde retardée. Loin des bandes d’absorption, la variation
@@ -604,7 +605,7 @@ mechanisms:
         age_5_7: La lumière blanche touche le verre
         age_8_10: Le rayon entre de biais
         age_11_13: Rayon incident de lumière blanche
-        high_school: Rayon incident ($n_1 \approx 1,00, \theta_1$)
+        high_school: Rayon incident ($n_1 \approx 1,00,\ i_1$)
         undergrad: Onde plane polychromatique ($k_0$)
       dispersed_spectrum:
         age_5_7: Le bleu tourne plus que le rouge !
@@ -689,12 +690,12 @@ mechanisms:
       age_11_13: 'Les rayons réfléchis sur la face avant et la face arrière d''un film nanométrique parcourent
         des chemins légèrement différents : en phase ils s''additionnent (couleur vive), en opposition
         ils s''annulent.'
-      high_school: 'Les reflets irisés d’une bulle de savon naissent de l’interférence entre deux rayons
-        : celui réfléchi sur la face externe du film et celui réfléchi sur sa face interne. Pour un film
-        d’indice $n \approx 1,33$ et d’épaisseur $t$, la réflexion externe subit un déphasage de $\pi$
-        (demi-longueur d’onde), mais pas l’interne : en incidence normale, une couleur de longueur d’onde
-        $\lambda$ est renforcée lorsque $2nt = (m + \tfrac{1}{2})\lambda$. Juste avant d’éclater ($t \ll
-        \lambda$), toutes les couleurs s’annulent et la bulle devient sombre.'
+      high_school: 'Les reflets irisés d’une bulle de savon naissent de l’interférence entre la lumière
+        réfléchie sur la face externe du film et celle réfléchie sur sa face interne. Pour un film d’indice
+        $n \approx 1,33$ et d’épaisseur $e$, la réflexion externe introduit un décalage supplémentaire
+        d’une demi-longueur d’onde ($\lambda/2$), mais pas l’interne : en incidence normale, une couleur
+        de longueur d’onde $\lambda$ est renforcée lorsque $2 n e = (k + \tfrac{1}{2})\lambda$ ($k$ entier).
+        Juste avant d’éclater ($e \ll \lambda$), toutes les couleurs s’annulent et la bulle devient sombre.'
       undergrad: Pour une lame mince d’indice $n$ et d’épaisseur $t$ éclairée sous un angle réfracté $\theta_t$,
         la différence de marche géométrique entre réflexions successives vaut $\Delta = 2 n t \cos\theta_t$.
         En y ajoutant les déphasages aux interfaces donnés par les coefficients de Fresnel et en sommant
@@ -716,7 +717,7 @@ mechanisms:
         age_5_7: Une deuxième vague rebondit derrière
         age_8_10: L'onde retardée rejoint la première
         age_11_13: Trajet supplémentaire $2nt$
-        high_school: Constructif si $2nt = (m+\tfrac{1}{2})\lambda$
+        high_school: 'Constructif : $2 n e = (k + \tfrac{1}{2})\lambda$'
         undergrad: Différence de marche $\Delta = 2nt\cos\theta_t$
   dielectric_heating:
     title: Chauffage diélectrique (four à micro-ondes)
@@ -750,13 +751,13 @@ mechanisms:
       age_11_13: Un magnétron envoie des ondes de 2,45 GHz dans une cavité métallique. Les molécules polaires
         d'eau cherchent à s'aligner sur le champ électrique alternatif, prennent du retard et dissipent
         cette énergie en chaleur (sans résonance moléculaire).
-      high_school: Dans un four à micro-ondes, le champ électrique oscille à $f = 2,45\,\text{GHz}$ (2,45
-        milliards de fois par seconde) et exerce un couple $\boldsymbol{\tau} = \mathbf{p}\times\mathbf{E}$
-        sur les molécules d’eau polaires (moment dipolaire $\mathbf{p}$). Freinées par leurs liaisons
-        hydrogène, les molécules pivotent avec un léger retard qui transforme l’énergie électromagnétique
-        en chaleur (perte diélectrique). Contrairement au mythe, $2,45\,\text{GHz}$ n’est pas une fréquence
-        de résonance de l’eau, mais une bande radio libre ISM choisie pour pénétrer de $1$ à $3\,\text{cm}$
-        dans les aliments.
+      high_school: Un four à micro-ondes émet une onde électromagnétique de fréquence $f = 2,45\,\text{GHz}$,
+        soit une longueur d’onde $\lambda = c/f \approx 12,2\,\text{cm}$. La molécule d’eau $\text{H}_2\text{O}$
+        étant coudée et polaire (pôle $\delta^-$ côté oxygène, $\delta^+$ côté hydrogènes), le champ électrique
+        alternatif qui s’inverse 2,45 milliards de fois par seconde la fait pivoter sans cesse. Freinées
+        par leurs liaisons hydrogène, les molécules s’agitent et convertissent l’énergie électromagnétique
+        en énergie thermique. Contrairement au mythe, $2,45\,\text{GHz}$ n’est pas une fréquence de résonance
+        de l’eau, mais une bande radio libre choisie pour pénétrer de $1$ à $3\,\text{cm}$ dans les aliments.
       undergrad: Dans un milieu diélectrique à pertes, la permittivité relative complexe s’écrit $\varepsilon_r
         = \varepsilon_r' - i\varepsilon_r''$, où la partie imaginaire $\varepsilon_r''(f)$ mesure la dissipation
         d’énergie. La puissance volumique convertie en chaleur vaut $P_v = \pi f \varepsilon_0 \varepsilon_r''(f)
@@ -781,7 +782,7 @@ mechanisms:
         age_5_7: L'eau tourne et chauffe
         age_8_10: Les molécules d'eau pivotent et s'entrechoquent
         age_11_13: Torsion des dipôles (pas de résonance !)
-        high_school: Couple $\boldsymbol{\tau} = \mathbf{p}\times\mathbf{E}$ chauffe l'eau
+        high_school: Molécules polaires d’eau agitées par le champ électrique
         undergrad: $P_v = \pi f \varepsilon_0 \varepsilon_r'' |\mathbf{E}_0|^2$
       faraday_mesh:
         age_5_7: Grille métal garde les ondes dedans
@@ -816,10 +817,11 @@ mechanisms:
         (courants de Foucault) dans un fond métallique conducteur ; la résistance du métal transforme
         ces courants en chaleur.
       high_school: 'Une plaque à induction ou un chargeur sans fil transfèrent de l’énergie sans contact
-        grâce à la loi de Faraday : toute variation du flux magnétique $\Phi_B$ à travers une boucle de
-        $N$ spires induit une tension (force électromotrice) $\mathcal{E} = -N\,d\Phi_B/dt$. Sur une plaque
-        (20 à 50 kHz), ce champ alternatif fait naître des courants tourbillonnaires (courants de Foucault)
-        directement dans le fond métallique de la casserole, qui chauffe par effet Joule ($P = I^2 R$).'
+        grâce à l’induction électromagnétique. Un courant alternatif haute fréquence dans la bobine émettrice
+        crée un champ magnétique qui varie très rapidement. Ce champ variable fait naître sans contact
+        une tension et des courants induits dans un conducteur proche : dans une casserole en acier, ces
+        courants (courants de Foucault) chauffent directement le fond par effet Joule ($P = R I^2$) ;
+        dans un chargeur sans fil, ils rechargent la batterie du téléphone.'
       undergrad: Sous forme locale, l’équation de Maxwell-Faraday $\nabla \times \mathbf{E} = -\partial
         \mathbf{B}/\partial t$ montre qu’un champ magnétique oscillant à la pulsation $\omega$ crée un
         champ électrique rotationnel dans le conducteur. Les courants induits se concentrent près de la
@@ -843,7 +845,7 @@ mechanisms:
         age_5_7: Tourbillons électriques chauffent la poêle
         age_8_10: Courants induits chauffent le fond acier
         age_11_13: Courants de Foucault dissipent $I^2 R$
-        high_school: Faraday $\mathcal{E} = -d\Phi_B/dt \rightarrow P = I^2 R$
+        high_school: Courants induits → effet Joule ($P = R I^2$)
         undergrad: Courants de peau ($\delta = \sqrt{2/\omega\mu\sigma}$)
   atmospheric_pressure:
     title: Pression atmosphérique & différences de pression
@@ -869,10 +871,10 @@ mechanisms:
         pression.
       high_school: 'L’air au-dessus de nous pèse de tout son poids : au niveau de la mer, la pression
         atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$ (l’équivalent du poids d’environ $10\,\text{tonnes}$
-        sur chaque mètre carré). Elle suffit à équilibrer une colonne d’eau haute de $h = P_0 / (\rho
-        g) \approx 10,3\,\text{m}$ (limite absolue d’une paille !). De même, une ventouse d’aire $A$ vidée
-        partiellement à une pression interne $P_{\text{in}}$ est plaquée par l’air extérieur avec une
-        force nette $F = (P_0 - P_{\text{in}})A$.'
+        sur chaque mètre carré). D’après la loi fondamentale de la statique des fluides ($\Delta P = \rho
+        g h$), elle équilibre une colonne d’eau maximale de $h = P_0 / (\rho g) \approx 10,3\,\text{m}$.
+        De même, une ventouse de surface $S$ vidée partiellement à une pression interne $P_{\text{int}}$
+        est plaquée par l’air extérieur avec une force nette $F = (P_0 - P_{\text{int}}) S$.'
       undergrad: 'Dans une colonne d’air au repos, le bilan des forces de pression et de gravité conduit
         à l’équation de l’équilibre hydrostatique : $dP/dz = -\rho(z)g$, où $z$ est l’altitude, $\rho(z)$
         la masse volumique locale et $g$ la pesanteur. Pour un gaz parfait isotherme de masse moléculaire
@@ -926,11 +928,11 @@ mechanisms:
       age_11_13: Quand le courant traverse un fil de Nichrome très résistant, les électrons percutent
         les atomes du métal (effet Joule), chauffant le fil jusqu'à émettre du rouge visible et de l'infrarouge.
       high_school: 'Lorsqu’un courant électrique $I$ traverse un fil résistant de résistance $R$ (sous
-        une tension $U$), les chocs des électrons avec les atomes dissipent une puissance thermique par
-        effet Joule : $P = I^2 R = U^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament
-        du grille-pain rayonne une puissance électromagnétique qui croît très vite avec la température
-        selon la loi de Stefan-Boltzmann ($P_{\text{rad}} = \epsilon \sigma A T^4$, où $\epsilon$ est
-        l’émissivité, $\sigma$ la constante de Stefan et $A$ la surface), dorant le pain à distance.'
+        une tension $U$), les chocs des électrons dissipent une puissance thermique par effet Joule :
+        $P = U I = R I^2 = U^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament rayonne
+        une puissance électromagnétique qui croît très vite avec la température selon la loi de Stefan-Boltzmann
+        ($P_{\text{rad}} = \varepsilon \sigma S T^4$) ; d’après la loi de Wien ($\lambda_{\max} T = \text{constante}$),
+        l’essentiel de cette énergie est émis dans l’infrarouge avec une lueur rouge visible.'
       undergrad: 'À l’échelle locale dans un conducteur de conductivité $\sigma$, la puissance dissipée
         par unité de volume par collisions électrons-phonons vaut $\mathbf{J}\cdot\mathbf{E} = \sigma
         |\mathbf{E}|^2$ (où $\mathbf{J}$ est la densité de courant et $\mathbf{E}$ le champ électrique).
@@ -954,7 +956,7 @@ mechanisms:
         age_5_7: La lueur chaude traverse l'air vers le pain
         age_8_10: Des rayons de chaleur invisibles dorent le pain
         age_11_13: Rayonnement thermique infrarouge et rouge
-        high_school: Flux rayonné $P \propto \epsilon \sigma A T^4$
+        high_school: Rayonnement $P_{\text{rad}} = \varepsilon \sigma S T^4$
         undergrad: Émission de Planck proche IR ($\lambda_{\max} \approx 3\,\mu\text{m}$)
   lcd_polarization:
     title: Polarisation de la lumière & écrans LCD
@@ -1000,7 +1002,7 @@ mechanisms:
         age_5_7: La 1re fente aligne les vagues
         age_8_10: Le filtre ne garde qu'une direction d'onde
         age_11_13: Polariseur linéaire d'entrée
-        high_school: Polarisation linéaire selon $\hat{e}_1$
+        high_school: Polarisation rectiligne selon une direction fixe
         undergrad: Polariseur arrière ($\mathbf{E} \parallel \hat{x}$)
       liquid_crystal:
         age_5_7: Un petit signal électrique fait pivoter la lumière
@@ -1037,11 +1039,12 @@ mechanisms:
       age_11_13: 'La portance s''explique par deux vues liées du même écoulement : action-réaction de
         Newton (l''aile dévie l''air vers le bas) et différence de pression (air plus rapide et pression
         plus faible sur l''extrados).'
-      high_school: 'Pour qu’un avion vole en palier, la portance $L$ créée par ses ailes doit compenser
-        exactement son poids $mg$. Cette force aérodynamique augmente avec la masse volumique de l’air
-        $\rho$, le carré de la vitesse $v^2$, la surface alaire $A$ et le coefficient de portance $C_L$
-        (lié à la forme du profil et à l’angle d’attaque) : $L = \frac{1}{2}\rho v^2 A C_L$. En inclinant
-        l’aile, elle dévie l’air vers le bas et subit par réaction une poussée vers le haut.'
+      high_school: 'Pour qu’un avion vole en palier à vitesse constante, la première loi de Newton impose
+        que la portance compense son poids : $F_{\text{portance}} = P = m g$. Cette force aérodynamique
+        augmente avec la masse volumique de l’air $\rho$, le carré de la vitesse $v^2$, la surface alaire
+        $S$ et le coefficient de portance $C_z$ : $F_{\text{portance}} = \frac{1}{2}\rho v^2 S C_z$. En
+        inclinant l’aile, elle dévie l’air vers le bas et subit en retour une poussée vers le haut (troisième
+        loi de Newton).'
       undergrad: 'En aérodynamique 2D (écoulement potentiel autour d’un profil), la condition de Kutta
         impose que l’écoulement quitte le bord de fuite sans vitesse infinie, ce qui fixe une circulation
         nette $\Gamma$ autour de l’aile. Le théorème de Kutta-Joukowski relie directement cette circulation
@@ -1063,7 +1066,7 @@ mechanisms:
         age_5_7: L'aile pousse l'air en bas → l'air la soulève !
         age_8_10: L'air dévié vers le bas crée la portance
         age_11_13: Déviation de l'air vers le bas (quantité de mouvement)
-        high_school: Portance $L = \frac{1}{2}\rho v^2 A C_L$
+        high_school: Portance $F_{\text{portance}} = \frac{1}{2}\rho v^2 S C_z$
         undergrad: Kutta-Joukowski $L' = \rho v_\infty \Gamma$
 object_aliases:
   refrigerator:

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
   <title id="title">Coupe pédagogique d’un four à micro-ondes</title>
-  <desc id="desc">Un émetteur à droite envoie des micro-ondes dorées à travers la cavité. Les molécules d'eau du plat s'agitent et chauffent la nourriture tandis que l'assiette en céramique reste fraîche.</desc>
+  <desc id="desc">Un émetteur à droite envoie des micro-ondes dorées à travers la cavité. Les molécules d'eau du plat s'agitent et chauffent rapidement la nourriture, qui peut ensuite réchauffer le récipient par contact.</desc>
   <defs>
     <filter id="paperShadow" x="-10%" y="-10%" width="120%" height="125%">
       <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#292620" flood-opacity="0.16"/>

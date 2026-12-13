@@ -102,8 +102,9 @@
     <path d="M484 196 Q474 212 482 219" fill="none" stroke="#eef7fc" stroke-width="2.5" stroke-linecap="round"/>
   </g>
 
-  <!-- Animated golden sunlight ray → raindrop → dispersed color rays back to child's eye -->
-  <path class="ray-in" d="M132 88 L492 114" fill="none" stroke="#e09a1e" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
-  <path class="ray-out" d="M495 122 L274 164" fill="none" stroke="#d94f30" stroke-width="3.6" stroke-linecap="round" marker-end="url(#arrowRed)"/>
-  <path class="ray-out" d="M496 129 L276 171" fill="none" stroke="#294f9f" stroke-width="3.2" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+  <!-- Two parallel golden sunlight rays: upper droplet sends RED (42°), lower droplet sends BLUE (40°) to child's eye -->
+  <path class="ray-in" d="M132 82 L494 114" fill="none" stroke="#e09a1e" stroke-width="4.2" stroke-linecap="round" marker-end="url(#arrowSun)"/>
+  <path class="ray-out" d="M494 122 L274 162" fill="none" stroke="#d94f30" stroke-width="3.6" stroke-linecap="round" marker-end="url(#arrowRed)"/>
+  <path class="ray-in" d="M126 174 L468 206" fill="none" stroke="#e09a1e" stroke-width="3.8" stroke-linecap="round" marker-end="url(#arrowSun)" opacity="0.88"/>
+  <path class="ray-out" d="M468 204 L274 172" fill="none" stroke="#294f9f" stroke-width="3.2" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
 </svg>

@@ -39,10 +39,10 @@ EXTRA_XRAY_STRINGS = (
     "Compresseur : pompe qui serre le gaz pour le faire chauffer",
     "Envoie des micro-ondes invisibles",
     "Les molécules d’eau s’agitent très vite",
-    "La nourriture chauffe, l’assiette reste fraîche",
+    "L’eau chauffe vite, l’assiette peut aussi chauffer !",
     "Le magnétron émet des ondes à 2,45 GHz",
     "Les dipôles d’eau oscillent et dissipent de l’énergie",
-    "L’eau absorbe mieux l’énergie que la céramique",
+    "L’eau absorbe mieux l’énergie, puis chauffe le récipient",
 )
 
 MATH_REPLACEMENTS = (

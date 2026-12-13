@@ -11,21 +11,18 @@ experiences:
       explanation: Le vent pousse sous le cerf-volant et le soulève. La ficelle le retient pour qu’il
         ne s’envole pas loin.
     age_8_10:
-      explanation: Le vent pousse sous le cerf-volant et le soulève. La ficelle le retient pour qu’il
-        ne s’envole pas loin. Le vent tape contre la toile penchée et la pousse vers le haut. La ficelle
-        tire dessus pour garder le cerf-volant bien face au vent.
+      explanation: Le vent tape contre la toile penchée et la pousse vers le haut. La ficelle tire dessus
+        pour garder le cerf-volant bien face au vent.
     age_11_13:
       explanation: Le vent dévié vers le bas par la toile inclinée crée une force vers le haut (la portance).
-        La tension de la ficelle équilibre le cerf-volant. Le vent frappe la toile inclinée et est dévié
-        vers le bas, créant une portance vers le haut et une traînée vers l’arrière. La tension de la
-        ficelle retient le cerf-volant et fixe son angle face au vent pour l’équilibrer.
+        La tension de la ficelle équilibre le cerf-volant.
     high_school:
-      explanation: 'Pour qu’un cerf-volant reste stable en l’air, la somme vectorielle de la portance
-        $\mathbf{L}$, de la traînée $\mathbf{D}$, de la tension de la ficelle $\mathbf{T}$ et du poids
-        $m\mathbf{g}$ doit s’annuler : $\mathbf{L} + \mathbf{D} + \mathbf{T} + m\mathbf{g} = \mathbf{0}$.
+      explanation: 'Pour qu’un cerf-volant reste stable dans le ciel, la première loi de Newton impose
+        que la somme vectorielle des quatre forces (portance, traînée, tension de la ficelle et poids)
+        soit nulle : $\vec{F}_{\text{portance}} + \vec{F}_{\text{traînée}} + \vec{T} + \vec{P} = \vec{0}$.
         La portance croît avec la masse volumique de l’air $\rho$, le carré de la vitesse du vent $v^2$,
-        la surface de la toile $A$ et le coefficient de portance $C_L$ (qui dépend de l’angle d’attaque
-        fixé par la bride) : $L = \frac{1}{2}\rho v^2 A C_L$.'
+        la surface de la toile $S$ et le coefficient de portance $C_z$ (lié à l’inclinaison fixée par
+        la bride) : $F_{\text{portance}} = \frac{1}{2}\rho v^2 S C_z$.'
     undergrad:
       explanation: En aérodynamique, la toile inclinée d’un cerf-volant dévie le flux d’air vers le bas
         et développe une circulation liée $\Gamma$ ; le théorème de Kutta-Joukowski relie cette circulation
@@ -113,21 +110,18 @@ experiences:
       explanation: Quand l’avion fonce, ses ailes poussent l’air vers le bas. L’air pousse alors les ailes
         vers le haut !
     age_8_10:
-      explanation: Quand l’avion fonce, ses ailes poussent l’air vers le bas. L’air pousse alors les ailes
-        vers le haut ! En avançant très vite, la forme de l’aile pousse l’air vers le bas. En retour,
-        l’air pousse l’aile vers le haut et porte l’avion.
+      explanation: En avançant très vite, la forme de l’aile pousse l’air vers le bas. En retour, l’air
+        pousse l’aile vers le haut et porte l’avion.
     age_11_13:
       explanation: L’aile courbée et inclinée fait baisser la pression au-dessus et dévie l’air vers le
-        bas. Cette poussée vers le haut s’appelle la portance. En fendant l’air, le profil courbé et légèrement
-        incliné de l’aile accélère l’écoulement au-dessus (pression plus basse) et le ralentit dessous
-        (pression plus haute), tout en déviant l’air vers le bas. Cette poussée vers le haut crée la portance
-        qui équilibre le poids de l’avion.
+        bas. Cette poussée vers le haut s’appelle la portance.
     high_school:
-      explanation: 'Pour qu’un avion vole en palier, la portance $L$ créée par ses ailes doit compenser
-        exactement son poids $mg$. Cette force aérodynamique augmente avec la masse volumique de l’air
-        $\rho$, le carré de la vitesse $v^2$, la surface alaire $A$ et le coefficient de portance $C_L$
-        (lié à la forme du profil et à l’angle d’attaque) : $L = \frac{1}{2}\rho v^2 A C_L$. En inclinant
-        l’aile, elle dévie l’air vers le bas et subit par réaction une poussée vers le haut.'
+      explanation: 'Pour qu’un avion vole en palier à vitesse constante, la première loi de Newton impose
+        que la portance compense son poids : $F_{\text{portance}} = P = m g$. Cette force aérodynamique
+        augmente avec la masse volumique de l’air $\rho$, le carré de la vitesse $v^2$, la surface alaire
+        $S$ et le coefficient de portance $C_z$ : $F_{\text{portance}} = \frac{1}{2}\rho v^2 S C_z$. En
+        inclinant l’aile, elle dévie l’air vers le bas et subit en retour une poussée vers le haut (troisième
+        loi de Newton).'
     undergrad:
       explanation: 'En aérodynamique 2D (écoulement potentiel autour d’un profil), la condition de Kutta
         impose que l’écoulement quitte le bord de fuite sans vitesse infinie, ce qui fixe une circulation
@@ -204,20 +198,17 @@ experiences:
       explanation: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
         bien rond.
     age_8_10:
-      explanation: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
-        bien rond. L’air dans le ballon est fait de minuscules grains invisibles qui bougent vite. Ils
+      explanation: L’air dans le ballon est fait de minuscules grains invisibles qui bougent vite. Ils
         tapent sans arrêt contre le caoutchouc et le tendent.
     age_11_13:
       explanation: Les milliards de molécules d’air enfermées rebondissent sans arrêt contre la paroi.
-        Leurs chocs créent une pression qui maintient le ballon gonflé. L'air possède une masse et occupe
-        un volume. La pression résulte des interactions des molécules avec les parois ; le dessin de particules
-        reste un modèle grossi.
+        Leurs chocs créent une pression qui maintient le ballon gonflé.
     high_school:
-      explanation: La théorie cinétique des gaz relie la pression que l’on ressent aux chocs incessants
-        des molécules d’air. Au niveau de la mer, l’air a une masse volumique $\rho \approx 1,2\,\text{kg/m}^3$
-        et ses molécules s’agitent à une vitesse quadratique moyenne $v_{\text{rms}}$ d’environ $500\,\text{m/s}$.
-        Leur transfert de quantité de mouvement sur les parois produit la pression $P = \frac{1}{3}\rho
-        v_{\text{rms}}^2$.
+      explanation: La pression de l’air naît des chocs incessants de ses molécules sur la paroi ($P =
+        F/S$). Dans le modèle du gaz parfait, pression $P$, volume $V$, quantité de matière $n$ et température
+        absolue $T$ sont reliés par $PV = nRT$ (avec $R = 8,314\,\text{J}\cdot\text{mol}^{-1}\cdot\text{K}^{-1}$).
+        En gonflant le ballon, on augmente la quantité d’air $n$, ce qui élève la pression intérieure
+        au-dessus de la pression atmosphérique ($P_{\text{int}} > P_0$) et tend la paroi élastique.
     undergrad:
       explanation: 'En physique statistique, l’air aux conditions usuelles se modélise comme un gaz parfait
         diatomique décrit par l’équation d’état $PV = N k_B T$, où $P$ est la pression, $V$ le volume,
@@ -302,20 +293,17 @@ experiences:
       explanation: Même sans eau, une bouteille fermée est pleine d’air. Quand tu appuies dessus, cet
         air pousse pour garder sa place.
     age_8_10:
-      explanation: Même sans eau, une bouteille fermée est pleine d’air. Quand tu appuies dessus, cet
-        air pousse pour garder sa place. Une bouteille vide est en fait remplie d’air invisible. Si le
-        bouchon est fermé, l’air ne peut pas sortir et t’empêche de l’écraser.
+      explanation: Une bouteille vide est en fait remplie d’air invisible. Si le bouchon est fermé, l’air
+        ne peut pas sortir et t’empêche de l’écraser.
     age_11_13:
       explanation: Quand tu presses une bouteille fermée, les molécules d’air ont moins de place. Elles
-        frappent plus souvent les parois et la pression augmente. L'air possède une masse et occupe un
-        volume. La pression résulte des interactions des molécules avec les parois ; le dessin de particules
-        reste un modèle grossi.
+        frappent plus souvent les parois et la pression augmente.
     high_school:
-      explanation: La théorie cinétique des gaz relie la pression que l’on ressent aux chocs incessants
-        des molécules d’air. Au niveau de la mer, l’air a une masse volumique $\rho \approx 1,2\,\text{kg/m}^3$
-        et ses molécules s’agitent à une vitesse quadratique moyenne $v_{\text{rms}}$ d’environ $500\,\text{m/s}$.
-        Leur transfert de quantité de mouvement sur les parois produit la pression $P = \frac{1}{3}\rho
-        v_{\text{rms}}^2$.
+      explanation: L’air enfermé dans la bouteille obéit au modèle du gaz parfait ($PV = nRT$). Quand
+        on presse une bouteille fermée sans chauffer l’air ($n$ et $T$ constants), la loi de Boyle-Mariotte
+        ($PV = \text{constante}$) montre que diminuer le volume $V$ fait immédiatement augmenter la pression
+        interne $P$. Les molécules exercent alors sur les parois une force $F = P S$ vers l’extérieur
+        qui s’oppose à l’écrasement.
     undergrad:
       explanation: 'En physique statistique, l’air aux conditions usuelles se modélise comme un gaz parfait
         diatomique décrit par l’équation d’état $PV = N k_B T$, où $P$ est la pression, $V$ le volume,
@@ -390,14 +378,11 @@ experiences:
       explanation: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
         vers ta bouche.
     age_8_10:
-      explanation: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
-        vers ta bouche. En aspirant, tu retires de l’air dans la paille. L’air de la pièce appuie alors
-        plus fort sur le verre et fait monter la boisson.
+      explanation: En aspirant, tu retires de l’air dans la paille. L’air de la pièce appuie alors plus
+        fort sur le verre et fait monter la boisson.
     age_11_13:
       explanation: Aspirer fait baisser la pression dans la paille. La pression de l’air extérieur sur
-        la boisson devient plus forte et la pousse vers le haut. Aspirer diminue la pression au-dessus
-        du liquide dans la paille. La pression sur la surface de la boisson est alors plus élevée et produit
-        la poussée qui la fait monter.
+        la boisson devient plus forte et la pousse vers le haut.
     high_school:
       explanation: 'L’air au-dessus de nous pèse de tout son poids : au niveau de la mer, la pression
         atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$ (l’équivalent du poids d’environ $10\,\text{tonnes}$
@@ -492,21 +477,18 @@ experiences:
       explanation: Quand tu appuies sur la ventouse, l’air sort dessous. L’air de la pièce la colle alors
         très fort contre la vitre.
     age_8_10:
-      explanation: Quand tu appuies sur la ventouse, l’air sort dessous. L’air de la pièce la colle alors
-        très fort contre la vitre. En écrasant la ventouse, tu chasses l’air qui était dessous. L’air
-        dehors appuie beaucoup plus fort et la plaque contre la vitre.
+      explanation: En écrasant la ventouse, tu chasses l’air qui était dessous. L’air dehors appuie beaucoup
+        plus fort et la plaque contre la vitre.
     age_11_13:
       explanation: Il reste très peu d’air sous la ventouse écrasée. La pression de l’air extérieur, bien
-        plus élevée, la plaque solidement tant qu’aucun air ne rentre. La déformation chasse une partie
-        de l’air sous la ventouse. Si le bord reste étanche, la pression extérieure plus élevée la plaque
-        contre le support. Une entrée d’air peut réduire cet effet.
+        plus élevée, la plaque solidement tant qu’aucun air ne rentre.
     high_school:
       explanation: 'Au niveau de la mer, la pression atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$,
         soit l’équivalent du poids d’environ $10\,\text{tonnes}$ sur chaque mètre carré. Quand on écrase
-        une ventouse d’aire $A$ sur une vitre lisse, on chasse une grande partie de l’air dessous : la
-        pression interne $P_{\text{in}}$ chute, et l’air extérieur la plaque avec une force nette $F =
-        (P_0 - P_{\text{in}})A$. Dès qu’un bord se soulève, l’air rentre, $P_{\text{in}}$ remonte à $P_0$
-        et $F$ s’annule.'
+        une ventouse de surface $S$ sur une vitre lisse, on chasse une grande partie de l’air dessous
+        : la pression interne $P_{\text{int}}$ chute, et l’air extérieur la plaque avec une force nette
+        $F = (P_0 - P_{\text{int}}) S$. Dès qu’un bord se soulève, l’air rentre, $P_{\text{int}}$ remonte
+        à $P_0$ et $F$ s’annule.'
     undergrad:
       explanation: 'L’adhérence d’une ventouse résulte du bilan des contraintes normales sur sa coupelle
         : $F_N = \iint (P_0 - P_{\text{in}})\,dA$, couplé à la déformation élastique de l’élastomère qui
@@ -604,14 +586,11 @@ experiences:
       explanation: En bas de la montagne, l’air appuie plus fort qu’en haut. Il écrase alors la bouteille
         fermée là-haut.
     age_8_10:
-      explanation: En bas de la montagne, l’air appuie plus fort qu’en haut. Il écrase alors la bouteille
-        fermée là-haut. En haut d’une montagne, l’air appuie moins fort qu’en bas. Quand on redescend,
-        l’air dehors appuie plus fort et écrase la bouteille fermée.
+      explanation: En haut d’une montagne, l’air appuie moins fort qu’en bas. Quand on redescend, l’air
+        dehors appuie plus fort et écrase la bouteille fermée.
     age_11_13:
       explanation: La pression de l’air est plus faible en altitude qu’en vallée. En redescendant, la
-        pression extérieure augmente et comprime la bouteille fermée en haut. Une bouteille fermée en
-        altitude peut se déformer pendant la descente si la pression extérieure augmente. La quantité
-        d’air enfermée n’a pas disparu ; température et souplesse de la paroi interviennent aussi.
+        pression extérieure augmente et comprime la bouteille fermée en haut.
     high_school:
       explanation: Plus on monte en altitude, moins il y a d’air au-dessus de nous, donc plus la pression
         atmosphérique diminue. Si l’on referme une bouteille souple en montagne ou en avion à une pression
@@ -697,14 +676,11 @@ experiences:
       explanation: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon
         qui bloque les mauvaises odeurs.
     age_8_10:
-      explanation: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon
-        qui bloque les mauvaises odeurs. Le virage du tuyau garde toujours un petit fond d’eau. Cette
-        eau bloque les mauvaises odeurs des égouts tout en laissant passer l’eau sale.
+      explanation: Le virage du tuyau garde toujours un petit fond d’eau. Cette eau bloque les mauvaises
+        odeurs des égouts tout en laissant passer l’eau sale.
     age_11_13:
       explanation: Le coude du siphon retient une petite réserve d’eau. Elle forme un joint étanche qui
-        empêche les gaz des canalisations de remonter dans la pièce. Le coude du siphon retient une garde
-        d’eau après l’écoulement. Elle coupe le passage direct des gaz des canalisations ; ce mécanisme
-        n’est pas celui d’une ventouse.
+        empêche les gaz des canalisations de remonter dans la pièce.
     high_school:
       explanation: Sous un évier, le tuyau courbé (siphon en U) conserve toujours une petite garde d’eau
         de hauteur $h$ (typiquement $5\,\text{cm}$). Cette colonne d’eau oppose une barrière hydrostatique
@@ -784,20 +760,18 @@ experiences:
       explanation: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
         et ça tourne en rond.
     age_8_10:
-      explanation: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
-        et ça tourne en rond. En chauffant au fond, l’eau devient un peu plus légère et monte. L’eau plus
-        fraîche du dessus redescend alors prendre sa place.
+      explanation: En chauffant au fond, l’eau devient un peu plus légère et monte. L’eau plus fraîche
+        du dessus redescend alors prendre sa place.
     age_11_13:
       explanation: Chauffée par le fond, l’eau se dilate, devient moins dense et monte. L’eau plus fraîche
-        redescend, créant une boucle de mouvement appelée convection. Chauffée par le fond, l’eau se dilate
-        légèrement et sa masse volumique diminue. Poussée vers le haut par l’eau plus froide et plus dense
-        qui redescend, elle forme des boucles de convection naturelle.
+        redescend, créant une boucle de mouvement appelée convection.
     high_school:
-      explanation: 'Lorsqu’un fluide (air ou eau) est chauffé par le bas, il se dilate et devient moins
-        dense que le fluide plus frais qui l’entoure : sa variation de masse volumique vaut $\Delta \rho
-        \approx -\rho\beta\Delta T$, où $\beta$ est le coefficient de dilatation thermique et $\Delta
-        T$ l’écart de température. La poussée d’Archimède lui imprime alors une accélération ascendante
-        $a_b = g\beta\Delta T$, amorçant des boucles de circulation appelées cellules de convection.'
+      explanation: 'Chauffée au fond de la casserole, une portion d’eau de volume $V$ se dilate : sa masse
+        volumique $\rho_{\text{chaud}}$ devient légèrement inférieure à celle de l’eau plus fraîche qui
+        l’entoure ($\rho_{\text{froid}}$). La poussée d’Archimède exercée par l’eau environnante ($\Pi
+        = \rho_{\text{froid}} V g$) dépasse alors son poids ($P = \rho_{\text{chaud}} V g$). Cette résultante
+        verticale vers le haut met l’eau en mouvement : l’eau chaude monte, se refroidit en surface et
+        redescend, formant une boucle de convection naturelle.'
     undergrad:
       explanation: En mécanique des fluides, l’approximation de Boussinesq traite la masse volumique $\rho_0$
         comme constante partout sauf dans le terme de flottabilité $-\rho_0 \beta (T - T_0)\mathbf{g}$
@@ -887,20 +861,18 @@ experiences:
       explanation: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte au plafond et fait
         tourner l’air de la pièce.
     age_8_10:
-      explanation: Le radiateur réchauffe l’air tout près de lui. Cet air chaud monte au plafond et fait
-        tourner l’air de la pièce. L’air réchauffé par le radiateur devient plus léger et monte vers le
-        plafond. L’air plus frais redescend vers le radiateur pour se réchauffer à son tour.
+      explanation: L’air réchauffé par le radiateur devient plus léger et monte vers le plafond. L’air
+        plus frais redescend vers le radiateur pour se réchauffer à son tour.
     age_11_13:
       explanation: 'Le radiateur réchauffe l’air à son contact : devenu moins dense, cet air chaud monte
-        pendant que l’air frais redescend. C’est la convection naturelle. Un radiateur transfère son énergie
-        par rayonnement infrarouge dans toutes les directions et par convection : l’air réchauffé à son
-        contact se dilate, devient moins dense et monte, mettant l’air de la pièce en mouvement.'
+        pendant que l’air frais redescend. C’est la convection naturelle.'
     high_school:
-      explanation: 'Lorsqu’un fluide (air ou eau) est chauffé par le bas, il se dilate et devient moins
-        dense que le fluide plus frais qui l’entoure : sa variation de masse volumique vaut $\Delta \rho
-        \approx -\rho\beta\Delta T$, où $\beta$ est le coefficient de dilatation thermique et $\Delta
-        T$ l’écart de température. La poussée d’Archimède lui imprime alors une accélération ascendante
-        $a_b = g\beta\Delta T$, amorçant des boucles de circulation appelées cellules de convection.'
+      explanation: 'À pression atmosphérique constante, l’air réchauffé au contact du radiateur se dilate
+        : d’après le modèle du gaz parfait ($PV = nRT$), sa masse volumique $\rho_{\text{chaud}}$ diminue
+        quand sa température $T$ augmente. Pour un même volume $V$, la poussée d’Archimède de l’air plus
+        frais environnant ($\Pi = \rho_{\text{froid}} V g$) dépasse le poids de cet air chaud ($P = \rho_{\text{chaud}}
+        V g$). L’air chaud monte vers le plafond tandis que l’air plus frais redescend vers le radiateur
+        : c’est la convection naturelle, qui complète le rayonnement infrarouge.'
     undergrad:
       explanation: En mécanique des fluides, l’approximation de Boussinesq traite la masse volumique $\rho_0$
         comme constante partout sauf dans le terme de flottabilité $-\rho_0 \beta (T - T_0)\mathbf{g}$
@@ -978,21 +950,18 @@ experiences:
       explanation: Le feu réchauffe l’air dans le gros ballon. Cet air chaud est plus léger que l’air
         dehors, alors la montgolfière monte !
     age_8_10:
-      explanation: Le feu réchauffe l’air dans le gros ballon. Cet air chaud est plus léger que l’air
-        dehors, alors la montgolfière monte ! En chauffant l’air dans le ballon, il gonfle et devient
-        plus léger que l’air frais autour. L’air frais pousse alors la montgolfière vers le haut.
+      explanation: En chauffant l’air dans le ballon, il gonfle et devient plus léger que l’air frais
+        autour. L’air frais pousse alors la montgolfière vers le haut.
     age_11_13:
-      explanation: 'L’air chauffé dans l’enveloppe se dilate et devient moins dense que l’air extérieur.
-        La poussée de l’air ambiant soulève alors tout le ballon. Chauffé à pression quasi constante,
-        l’air dans l’enveloppe se dilate et une partie s’échappe par le bas : sa masse volumique baisse.
-        La montgolfière monte dès que la poussée d’Archimède dépasse son poids total.'
+      explanation: L’air chauffé dans l’enveloppe se dilate et devient moins dense que l’air extérieur.
+        La poussée de l’air ambiant soulève alors tout le ballon.
     high_school:
       explanation: 'Pourquoi chauffer l’air fait-il décoller une montgolfière ? À pression atmosphérique
-        constante, l’air chauffé dans l’enveloppe ouverte se dilate : sa masse volumique diminue comme
-        l’inverse de la température absolue ($\rho \propto 1/T$). La poussée d’Archimède $F_A = \rho_{\text{ext}}
-        V g$ devient alors supérieure au poids total (air interne $\rho_{\text{int}} V g$ plus enveloppe
-        et nacelle $m_{\text{ballon}} g$) : le ballon s’élève dès que $(\rho_{\text{ext}} - \rho_{\text{int}})
-        V g > m_{\text{ballon}} g$.'
+        constante, d’après la loi des gaz parfaits ($PV = nRT$), l’air chauffé dans l’enveloppe ouverte
+        se dilate et sa masse volumique diminue ($\rho \propto 1/T$). La poussée d’Archimède $\Pi = \rho_{\text{ext}}
+        V g$ dépasse alors le poids total (air interne $\rho_{\text{int}} V g$ plus enveloppe et nacelle
+        $m_{\text{ballon}} g$) : le ballon s’élève dès que $(\rho_{\text{ext}} - \rho_{\text{int}}) V
+        g > m_{\text{ballon}} g$.'
     undergrad:
       explanation: En modélisant l’air comme un gaz parfait à pression $P_0$ et masse molaire $M$, la
         force ascensionnelle nette d’une montgolfière de volume $V$ vaut $F_{\text{net}} = \frac{P_0 M
@@ -1069,21 +1038,18 @@ experiences:
       explanation: L’air froid est un peu plus lourd, alors il descend en bas du frigo. Souvent, un petit
         ventilateur aide à le mélanger.
     age_8_10:
-      explanation: L’air froid est un peu plus lourd, alors il descend en bas du frigo. Souvent, un petit
-        ventilateur aide à le mélanger. L’air refroidi devient plus lourd et descend vers le bas du frigo.
-        Dans beaucoup de frigos, un ventilateur souffle pour garder le même froid partout.
+      explanation: L’air refroidi devient plus lourd et descend vers le bas du frigo. Dans beaucoup de
+        frigos, un ventilateur souffle pour garder le même froid partout.
     age_11_13:
-      explanation: 'Sans ventilateur, l’air refroidi, plus dense, descend vers le bas du frigo. Dans un
-        modèle ventilé, le brassage de l’air répartit le froid partout. Dans un fluide, une différence
-        de masse volumique peut provoquer une circulation naturelle. Un réfrigérateur ventilé ajoute une
-        circulation forcée : la température de chaque zone ne se déduit pas de ce seul dessin.'
+      explanation: Sans ventilateur, l’air refroidi, plus dense, descend vers le bas du frigo. Dans un
+        modèle ventilé, le brassage de l’air répartit le froid partout.
     high_school:
-      explanation: Dans un réfrigérateur à froid statique, l’air refroidi près de l’évaporateur se contracte
-        et sa masse volumique augmente ($\Delta\rho \approx -\rho\beta\Delta T > 0$ puisque $\Delta T
-        < 0$). Plus dense que l’air tiède environnant, il subit un bilan poids–poussée d’Archimède dirigé
-        vers le bas ($a \approx g\beta|\Delta T|$) et s’accumule vers les clayettes inférieures. Dans
-        un réfrigérateur ventilé, un ventilateur impose en plus une convection forcée qui homogénéise
-        la température.
+      explanation: 'Dans un réfrigérateur à froid statique, l’air refroidi près de l’évaporateur se contracte
+        : d’après le modèle du gaz parfait ($PV = nRT$), sa masse volumique $\rho_{\text{froid}}$ augmente
+        quand $T$ diminue. Son poids ($P = \rho_{\text{froid}} V g$) devient supérieur à la poussée d’Archimède
+        de l’air plus tiède qui l’entoure ($\Pi = \rho_{\text{tiède}} V g$), si bien qu’il descend vers
+        les clayettes inférieures. Dans un modèle ventilé, un ventilateur ajoute une convection forcée
+        qui homogénéise la température.'
     undergrad:
       explanation: En mécanique des fluides, l’approximation de Boussinesq traite la masse volumique $\rho_0$
         comme constante partout sauf dans le terme de flottabilité $-\rho_0 \beta (T - T_0)\mathbf{g}$
@@ -1161,23 +1127,19 @@ experiences:
       explanation: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
         les aliments deviennent chauds !
     age_8_10:
-      explanation: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
-        les aliments deviennent chauds ! Le four envoie des ondes invisibles qui font trembler très vite
-        l’eau dans les aliments. Ce mouvement crée de la chaleur, qui réchauffe ensuite l’assiette.
+      explanation: Le four envoie des ondes invisibles qui font trembler très vite l’eau dans les aliments.
+        Ce mouvement crée de la chaleur, qui réchauffe ensuite l’assiette.
     age_11_13:
       explanation: Les micro-ondes font pivoter très vite les molécules d’eau des aliments. Cette agitation
-        se transforme en chaleur, puis se transmet au reste du plat. À 2,45 GHz (une bande radio libre,
-        pas une résonance de l’eau), le champ électrique fait pivoter avec retard les molécules d’eau
-        et agite les ions. Cette dissipation chauffe les premiers centimètres, puis la conduction réchauffe
-        le cœur et le récipient.
+        se transforme en chaleur, puis se transmet au reste du plat.
     high_school:
-      explanation: Dans un four à micro-ondes, le champ électrique oscille à $f = 2,45\,\text{GHz}$ (2,45
-        milliards de fois par seconde) et exerce un couple $\boldsymbol{\tau} = \mathbf{p}\times\mathbf{E}$
-        sur les molécules d’eau polaires (moment dipolaire $\mathbf{p}$). Freinées par leurs liaisons
-        hydrogène, les molécules pivotent avec un léger retard qui transforme l’énergie électromagnétique
-        en chaleur (perte diélectrique). Contrairement au mythe, $2,45\,\text{GHz}$ n’est pas une fréquence
-        de résonance de l’eau, mais une bande radio libre ISM choisie pour pénétrer de $1$ à $3\,\text{cm}$
-        dans les aliments.
+      explanation: Un four à micro-ondes émet une onde électromagnétique de fréquence $f = 2,45\,\text{GHz}$,
+        soit une longueur d’onde $\lambda = c/f \approx 12,2\,\text{cm}$. La molécule d’eau $\text{H}_2\text{O}$
+        étant coudée et polaire (pôle $\delta^-$ côté oxygène, $\delta^+$ côté hydrogènes), le champ électrique
+        alternatif qui s’inverse 2,45 milliards de fois par seconde la fait pivoter sans cesse. Freinées
+        par leurs liaisons hydrogène, les molécules s’agitent et convertissent l’énergie électromagnétique
+        en énergie thermique. Contrairement au mythe, $2,45\,\text{GHz}$ n’est pas une fréquence de résonance
+        de l’eau, mais une bande radio libre choisie pour pénétrer de $1$ à $3\,\text{cm}$ dans les aliments.
     undergrad:
       explanation: Dans un milieu diélectrique à pertes, la permittivité relative complexe s’écrit $\varepsilon_r
         = \varepsilon_r' - i\varepsilon_r''$, où la partie imaginaire $\varepsilon_r''(f)$ mesure la dissipation
@@ -1297,22 +1259,18 @@ experiences:
       explanation: Sous la vitre, un aimant invisible change très vite et chauffe direct la casserole.
         Attention, la casserole chaude chauffe ensuite la vitre !
     age_8_10:
-      explanation: Sous la vitre, un aimant invisible change très vite et chauffe direct la casserole.
-        Attention, la casserole chaude chauffe ensuite la vitre ! Sous la vitre, un aimant électrique
-        invisible change très vite. Il fabrique du courant directement dans le fond en métal de la casserole,
-        qui chauffe vite.
+      explanation: Sous la vitre, un aimant électrique invisible change très vite. Il fabrique du courant
+        directement dans le fond en métal de la casserole, qui chauffe vite.
     age_11_13:
       explanation: Un champ magnétique qui oscille très vite crée des courants électriques directement
-        dans le fond en acier de la casserole. Ce courant chauffe le métal. Sous la vitre, une bobine
-        parcourue par un courant haute fréquence crée un champ magnétique qui change très vite. Il fait
-        naître des courants électriques tourbillonnaires (courants de Foucault) directement dans le fond
-        en acier de la casserole, qui chauffe par effet Joule puis réchauffe la vitre par contact.
+        dans le fond en acier de la casserole. Ce courant chauffe le métal.
     high_school:
-      explanation: 'Une plaque à induction ou un chargeur sans fil transfèrent de l’énergie sans contact
-        grâce à la loi de Faraday : toute variation du flux magnétique $\Phi_B$ à travers une boucle de
-        $N$ spires induit une tension (force électromotrice) $\mathcal{E} = -N\,d\Phi_B/dt$. Sur une plaque
-        (20 à 50 kHz), ce champ alternatif fait naître des courants tourbillonnaires (courants de Foucault)
-        directement dans le fond métallique de la casserole, qui chauffe par effet Joule ($P = I^2 R$).'
+      explanation: Sous la vitre, une bobine parcourue par un courant alternatif haute fréquence ($20$
+        à $50\,\text{kHz}$) crée un champ magnétique qui varie très rapidement. Par induction électromagnétique,
+        ce champ variable fait naître sans contact des courants électriques induits (courants de Foucault)
+        directement dans le fond métallique de la casserole. La résistance électrique $R$ du métal dissipe
+        alors cette énergie en chaleur par effet Joule ($P = R I^2$), ce qui chauffe la casserole bien
+        plus vite que la vitre.
     undergrad:
       explanation: Sous forme locale, l’équation de Maxwell-Faraday $\nabla \times \mathbf{E} = -\partial
         \mathbf{B}/\partial t$ montre qu’un champ magnétique oscillant à la pulsation $\omega$ crée un
@@ -1384,8 +1342,8 @@ experiences:
         support: Si la vitre semble sans danger, précisez qu’une casserole chaude peut la réchauffer.
           La différence de mécanisme ne garantit pas une surface froide.
       high_school:
-        script: La loi de Faraday relie la tension induite à la variation du flux magnétique ; les pertes
-          et le couplage déterminent l'énergie utile.
+        script: Par induction électromagnétique, le champ magnétique qui varie vite fait naître des courants
+          électriques dans le fond de la casserole, qui chauffe par effet Joule.
         invitation: Quelle différence y a-t-il entre chauffer directement et recevoir de la chaleur ?
         support: Si la vitre semble sans danger, précisez qu’une casserole chaude peut la réchauffer.
           La différence de mécanisme ne garantit pas une surface froide.
@@ -1408,20 +1366,17 @@ experiences:
       explanation: Le chargeur crée une force d’aimant invisible qui change très vite. Elle traverse la
         coque sans fil et remplit la batterie.
     age_8_10:
-      explanation: Le chargeur crée une force d’aimant invisible qui change très vite. Elle traverse la
-        coque sans fil et remplit la batterie. Dans le chargeur, un fil enroulé crée une force d’aimant
-        qui change vite. Elle réveille un courant électrique dans le téléphone pour le recharger.
+      explanation: Dans le chargeur, un fil enroulé crée une force d’aimant qui change vite. Elle réveille
+        un courant électrique dans le téléphone pour le recharger.
     age_11_13:
       explanation: La bobine du chargeur crée un champ magnétique qui varie sans arrêt. Ce champ fait
-        naître un courant dans la bobine du téléphone pour charger la batterie. Les bobines échangent
-        de l’énergie par un champ magnétique variable. Leur proximité et leur alignement comptent ; la
-        recharge comporte des pertes, ce qui peut échauffer les appareils.
+        naître un courant dans la bobine du téléphone pour charger la batterie.
     high_school:
-      explanation: 'Un chargeur sans fil fonctionne comme un transformateur en deux parties grâce à la
-        loi de Faraday : un courant alternatif (typiquement autour de $100\text{–}200\,\text{kHz}$) dans
-        la bobine du socle crée un flux magnétique variable $\Phi_B(t)$. En traversant les $N$ spires
-        de la bobine réceptrice du téléphone, cette variation induit une tension $\mathcal{E} = -N\,d\Phi_B/dt$,
-        ensuite redressée et régulée pour recharger la batterie sans contact électrique direct.'
+      explanation: Un chargeur sans fil transfère de l’énergie sans contact grâce à l’induction électromagnétique.
+        Un courant alternatif haute fréquence ($100$ à $200\,\text{kHz}$) dans la bobine du socle produit
+        un champ magnétique variable. Ce champ traverse le boîtier plastique et induit une tension puis
+        un courant électrique alternatif dans la bobine réceptrice du téléphone, qui est ensuite redressé
+        pour recharger la batterie (comme dans un transformateur en deux parties).
     undergrad:
       explanation: Le couplage entre la bobine primaire (inductance $L_1$) et la bobine secondaire ($L_2$)
         est gouverné par leur inductance mutuelle $M = k\sqrt{L_1 L_2}$, où le coefficient de couplage
@@ -1472,8 +1427,8 @@ experiences:
         support: Si l’électricité semble sauter comme une étincelle, montrez le champ magnétique changeant
           entre les bobines. Il n’y a pas de contact électrique direct.
       high_school:
-        script: Par la loi de Faraday, le flux magnétique variable créé par la bobine du chargeur induit
-          une tension dans la bobine du téléphone, redressée pour la batterie.
+        script: Par induction électromagnétique, le champ magnétique variable créé par la bobine du chargeur
+          induit une tension et un courant dans la bobine du téléphone.
         invitation: Comment l'énergie peut-elle traverser ce petit espace ?
         support: Si l’électricité semble sauter comme une étincelle, montrez le champ magnétique changeant
           entre les bobines. Il n’y a pas de contact électrique direct.
@@ -1496,22 +1451,19 @@ experiences:
       explanation: L’antenne envoie des vagues invisibles à travers l’air et les murs. Elles transportent
         la musique ou les messages jusqu’à toi.
     age_8_10:
-      explanation: L’antenne envoie des vagues invisibles à travers l’air et les murs. Elles transportent
-        la musique ou les messages jusqu’à toi. Les ondes radio et Wi-Fi sont des vagues invisibles qui
-        traversent les murs. En changeant leur rythme, elles transportent de la musique ou des messages.
+      explanation: Les ondes radio et Wi-Fi sont des vagues invisibles qui traversent les murs. En changeant
+        leur rythme, elles transportent de la musique ou des messages.
     age_11_13:
       explanation: Une antenne émet des ondes électromagnétiques invisibles qui traversent l’air et les
-        cloisons. Leurs petites variations codent un message capté par une autre antenne. L’antenne émettrice
-        fait osciller un courant électrique qui rayonne une onde invisible (de même nature que la lumière,
-        mais bien plus longue). En faisant varier légèrement son rythme ou son amplitude, on y code son
-        ou données ; l’antenne réceptrice capte l’onde et reconvertit ces variations en signal électrique.
+        cloisons. Leurs petites variations codent un message capté par une autre antenne.
     high_school:
       explanation: La lumière visible, la radio FM et le Wi-Fi sont toutes des ondes électromagnétiques
-        de même nature, qui ne diffèrent que par leur fréquence. Toute charge électrique accélérée rayonne
-        des champs électrique $\mathbf{E}$ et magnétique $\mathbf{B}$ couplés, liés par $c = \lambda f$
-        et transportant des photons d’énergie $E = hf$. En radio FM ($100\,\text{MHz}$), la longueur d’onde
-        atteint $\lambda \approx 3\,\text{m}$, et en Wi-Fi ($2,4\,\text{GHz}$) environ $12,5\,\text{cm}$,
-        ce qui leur permet de traverser les cloisons courantes.
+        de même nature, qui ne diffèrent que par leur fréquence. Elles se propagent dans le vide à $c
+        \approx 3,0 \times 10^8\,\text{m/s}$, vérifient $c = \lambda f$ et transportent des photons d’énergie
+        $E = h f$. En radio FM ($100\,\text{MHz}$, $\lambda \approx 3\,\text{m}$) comme en Wi-Fi ($2,4\,\text{GHz}$,
+        $\lambda \approx 12,5\,\text{cm}$), les matériaux isolants courants comme le plâtre ou le bois
+        absorbent très peu ces ondes (contrairement au métal), ce qui permet au signal de traverser les
+        cloisons.
     undergrad:
       explanation: Dans un milieu homogène sans charges ni courants libres, le couplage des équations
         de Maxwell-Faraday et Maxwell-Ampère conduit directement à l’équation d’onde $\nabla^2 \mathbf{E}
@@ -1603,15 +1555,11 @@ experiences:
       explanation: Les petits trous de la porte bloquent les vagues du four dedans. Mais la lumière passe
         à travers pour que tu voies ton plat !
     age_8_10:
-      explanation: 'Les petits trous de la porte bloquent les vagues du four dedans. Mais la lumière passe
-        à travers pour que tu voies ton plat ! Les micro-ondes sont beaucoup plus grandes que les trous
-        de la grille : elles restent coincées dedans. La lumière, elle, est minuscule et passe facilement.'
+      explanation: 'Les micro-ondes sont beaucoup plus grandes que les trous de la grille : elles restent
+        coincées dedans. La lumière, elle, est minuscule et passe facilement.'
     age_11_13:
-      explanation: 'Les trous d’un millimètre sont bien trop petits pour les micro-ondes (longues de 12
-        centimètres), mais géants pour la lumière visible qui les traverse librement. La lumière visible
-        et les micro-ondes sont toutes deux des ondes électromagnétiques, mais leurs longueurs d’onde
-        diffèrent d’un facteur 200 000 : les trous d’environ 1 mm bloquent les micro-ondes (~12 cm) tout
-        en laissant passer la lumière visible (~0,5 µm).'
+      explanation: Les trous d’un millimètre sont bien trop petits pour les micro-ondes (longues de 12
+        centimètres), mais géants pour la lumière visible qui les traverse librement.
     high_school:
       explanation: Comment voir son plat à travers la porte tout en bloquant les micro-ondes ? À $f =
         2,45\,\text{GHz}$, la relation $c = \lambda f$ donne une longueur d’onde $\lambda \approx 12,2\,\text{cm}$,
@@ -1694,21 +1642,19 @@ experiences:
       explanation: La chaleur de la soupe grimpe vite le long du métal jusqu’au manche. Dans une cuillère
         en bois, elle avance beaucoup moins vite.
     age_8_10:
-      explanation: La chaleur de la soupe grimpe vite le long du métal jusqu’au manche. Dans une cuillère
-        en bois, elle avance beaucoup moins vite. Le métal laisse passer la chaleur très vite du bol jusqu’au
-        bout du manche. Le bois la bloque presque, alors il reste frais.
+      explanation: Le métal laisse passer la chaleur très vite du bol jusqu’au bout du manche. Le bois
+        la bloque presque, alors il reste frais.
     age_11_13:
       explanation: Par conduction, la chaleur voyage de proche en proche le long du métal. Les métaux
-        conduisent très bien la chaleur, contrairement au bois ou au plastique. Dans une cuillère en métal,
-        l’agitation thermique et surtout les électrons libres transfèrent vite l’énergie du bol chaud
-        vers le manche. Un manche en bois ou plastique, peu conducteur, reste frais bien plus longtemps.
+        conduisent très bien la chaleur, contrairement au bois ou au plastique.
     high_school:
-      explanation: 'La conduction décrit le transfert de chaleur de proche en proche dans la matière,
-        sans déplacement global du matériau. En régime stationnaire à travers une paroi d’épaisseur $L$
-        et de surface $A$, le flux thermique suit la loi de Fourier : $P = k A \frac{\Delta T}{L}$, où
-        $\Delta T$ est l’écart de température et $k$ la conductivité thermique du matériau. Un métal à
-        fort $k$ (cuivre, acier) évacue vite la chaleur de la main et paraît froid, tandis que le bois
-        ou l’air (faible $k$) isolent.'
+      explanation: 'La conduction transfère l’énergie thermique de proche en proche dans la matière, sans
+        déplacement global du solide. Le long d’une tige de longueur $e$, de section $S$ et de conductivité
+        thermique $\lambda$, le flux thermique vaut $\Phi = \frac{\Delta T}{R_{\text{th}}}$, avec la résistance
+        thermique $R_{\text{th}} = \frac{e}{\lambda S}$. Un métal comme l’acier a une forte conductivité
+        $\lambda$ (donc une faible résistance thermique $R_{\text{th}}$) : le flux thermique de la soupe
+        brûlante vers le manche est élevé, alors qu’un manche en bois (faible $\lambda$, fort $R_{\text{th}}$)
+        isole la main.'
     undergrad:
       explanation: 'Localement, la loi de Fourier relie la densité de flux thermique $\mathbf{q}$ au gradient
         de température par $\mathbf{q} = -k\nabla T$. Combinée à la conservation de l’énergie, elle donne
@@ -1774,8 +1720,8 @@ experiences:
         support: Si la chaleur paraît rester dans la soupe, suivez le métal continu jusqu’au manche. N’utilisez
           pas de cuillère chaude pour le montrer.
       high_school:
-        script: Le flux thermique dépend de la conductivité et du gradient de température, pas seulement
-          de l'écart de température total.
+        script: Le flux thermique qui remonte le manche dépend de la conductivité du métal, de l’écart
+          de température et de la longueur traversée (résistance thermique).
         invitation: Comment dessiner le trajet de la chaleur dans la cuillère ?
         support: Si la chaleur paraît rester dans la soupe, suivez le métal continu jusqu’au manche. N’utilisez
           pas de cuillère chaude pour le montrer.
@@ -1822,21 +1768,18 @@ experiences:
       explanation: La chaleur du feu voyage dans tout le métal de la poêle. Elle finit par arriver jusqu’au
         manche !
     age_8_10:
-      explanation: La chaleur du feu voyage dans tout le métal de la poêle. Elle finit par arriver jusqu’au
-        manche ! La poêle en fonte laisse circuler la chaleur du fond brûlant jusqu’à la poignée. C’est
+      explanation: La poêle en fonte laisse circuler la chaleur du fond brûlant jusqu’à la poignée. C’est
         pour ça qu’un manche en métal peut brûler.
     age_11_13:
       explanation: 'La fonte conduit bien la chaleur par conduction : l’énergie thermique se propage du
-        fond chauffé jusqu’au manche s’il n’est pas protégé par un isolant. Le métal conduit l’énergie
-        dans la poêle. La distance à la source ne suffit donc pas à garantir un manche froid ; sa matière,
-        sa forme et la durée de chauffe interviennent.'
+        fond chauffé jusqu’au manche s’il n’est pas protégé par un isolant.'
     high_school:
-      explanation: 'La conduction décrit le transfert de chaleur de proche en proche dans la matière,
-        sans déplacement global du métal. En régime stationnaire le long d’un manche de section $A$ et
-        de longueur $L$, le flux thermique suit la loi de Fourier : $P = k A \frac{\Delta T}{L}$, où $\Delta
-        T$ est l’écart de température et $k$ la conductivité thermique. Comme la fonte conduit bien la
-        chaleur (fort $k$), la poignée finit par devenir brûlante si elle n’est pas isolée par du bois
-        ou du silicone.'
+      explanation: La conduction transfère l’énergie thermique de proche en proche dans le métal, sans
+        déplacement global de la matière. Le long d’une poignée de longueur $e$, de section $S$ et de
+        conductivité thermique $\lambda$, le flux thermique suit $\Phi = \frac{\Delta T}{R_{\text{th}}}$,
+        avec la résistance thermique $R_{\text{th}} = \frac{e}{\lambda S}$. Comme la fonte conduit bien
+        la chaleur (fort $\lambda$, faible $R_{\text{th}}$), la poignée devient brûlante si elle n’est
+        pas protégée par un matériau isolant comme le bois ou le silicone.
     undergrad:
       explanation: 'Localement, la loi de Fourier relie la densité de flux thermique $\mathbf{q}$ au gradient
         de température par $\mathbf{q} = -k\nabla T$. Combinée à la conservation de l’énergie, elle donne
@@ -1888,8 +1831,8 @@ experiences:
         support: 'Si seul le fond semble pouvoir chauffer, suivez le métal jusqu’au manche. Le dessin
           suffit : aucun contact avec la poêle.'
       high_school:
-        script: Le flux thermique dépend de la conductivité et du gradient de température, pas seulement
-          de l'écart de température total.
+        script: Le flux thermique vers la poignée dépend de la conductivité de la fonte, de l’écart de
+          température et de la résistance thermique du manche.
         invitation: Pourquoi un manche éloigné de la source peut-il devenir chaud ?
         support: 'Si seul le fond semble pouvoir chauffer, suivez le métal jusqu’au manche. Le dessin
           suffit : aucun contact avec la poêle.'
@@ -1912,21 +1855,18 @@ experiences:
       explanation: Le carrelage n’est pas vraiment plus froid que le tapis. Il vole juste la chaleur de
         ton pied beaucoup plus vite !
     age_8_10:
-      explanation: Le carrelage n’est pas vraiment plus froid que le tapis. Il vole juste la chaleur de
-        ton pied beaucoup plus vite ! Le carrelage et le tapis ont exactement la même température. Mais
-        le carrelage prend la chaleur de ton pied bien plus vite, alors il semble froid.
+      explanation: Le carrelage et le tapis ont exactement la même température. Mais le carrelage prend
+        la chaleur de ton pied bien plus vite, alors il semble froid.
     age_11_13:
-      explanation: 'Carrelage et tapis sont à la même température, mais le carrelage conduit mieux la
-        chaleur. Il évacue plus vite la chaleur de ta peau, donnant l’impression de froid. Dans une même
-        pièce, carrelage et tapis sont à la même température (environ 20 °C), bien plus frais que notre
-        peau. Mais le carrelage conduit et stocke la chaleur beaucoup plus vite que la laine : il évacue
-        rapidement la chaleur de votre pied, ce que vos capteurs traduisent en sensation de froid.'
+      explanation: Carrelage et tapis sont à la même température, mais le carrelage conduit mieux la chaleur.
+        Il évacue plus vite la chaleur de ta peau, donnant l’impression de froid.
     high_school:
       explanation: 'Pourquoi un carrelage à $20\,^\circ\text{C}$ paraît-il plus froid qu’un tapis à $20\,^\circ\text{C}$
-        ? Nos capteurs cutanés mesurent surtout le flux thermique qui quitte la peau, gouverné par la
-        loi de Fourier ($P = k A \frac{\Delta T}{L}$) et par la capacité thermique du sol. Le carrelage
-        possède une conductivité $k$ et une densité bien plus élevées que la laine ou l’air piégé dans
-        un tapis : il refroidit donc la surface de la peau beaucoup plus vite.'
+        ? Nos capteurs cutanés sont sensibles au flux thermique $\Phi = \frac{\Delta T}{R_{\text{th}}}$
+        (avec $R_{\text{th}} = \frac{e}{\lambda S}$) qui quitte notre peau plus chaude ($\approx 32\,^\circ\text{C}$).
+        Le carrelage possède une conductivité thermique $\lambda$ (et une masse volumique) bien plus élevée
+        que la laine et l’air piégé dans un tapis : sa résistance thermique est faible, il évacue rapidement
+        l’énergie de la peau et donne une sensation de froid.'
     undergrad:
       explanation: 'Lors du contact bref entre la peau et un sol épais, la température d’interface instantanée
         est gouvernée par l’effusivité thermique $e = \sqrt{k \rho c_p}$ (où $k$ est la conductivité,
@@ -2023,22 +1963,18 @@ experiences:
       explanation: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
         traverse l’air et grille le pain sans le toucher.
     age_8_10:
-      explanation: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
-        traverse l’air et grille le pain sans le toucher. Le courant chauffe très fort des fils métalliques
-        jusqu’au rouge. Ils envoient alors une chaleur invisible à travers l’air qui dore le pain.
+      explanation: Le courant chauffe très fort des fils métalliques jusqu’au rouge. Ils envoient alors
+        une chaleur invisible à travers l’air qui dore le pain.
     age_11_13:
       explanation: Le courant électrique chauffe des fils résistants jusqu’au rouge (effet Joule). Ils
-        dorent ensuite le pain à distance en émettant des rayons infrarouges. En traversant les fils résistants
-        en nichrome, les électrons du courant percutent les atomes du métal et chauffent les fils au rouge
-        (600 à 800 °C) par effet Joule. Portés à haute température, ces fils émettent un intense rayonnement
-        infrarouge qui dore le pain à distance, sans le toucher.
+        dorent ensuite le pain à distance en émettant des rayons infrarouges.
     high_school:
       explanation: 'Lorsqu’un courant électrique $I$ traverse un fil résistant de résistance $R$ (sous
-        une tension $U$), les chocs des électrons avec les atomes dissipent une puissance thermique par
-        effet Joule : $P = I^2 R = U^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament
-        du grille-pain rayonne une puissance électromagnétique qui croît très vite avec la température
-        selon la loi de Stefan-Boltzmann ($P_{\text{rad}} = \epsilon \sigma A T^4$, où $\epsilon$ est
-        l’émissivité, $\sigma$ la constante de Stefan et $A$ la surface), dorant le pain à distance.'
+        une tension $U$), les chocs des électrons dissipent une puissance thermique par effet Joule :
+        $P = U I = R I^2 = U^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament rayonne
+        une puissance électromagnétique qui croît très vite avec la température selon la loi de Stefan-Boltzmann
+        ($P_{\text{rad}} = \varepsilon \sigma S T^4$) ; d’après la loi de Wien ($\lambda_{\max} T = \text{constante}$),
+        l’essentiel de cette énergie est émis dans l’infrarouge avec une lueur rouge visible.'
     undergrad:
       explanation: 'À l’échelle locale dans un conducteur de conductivité $\sigma$, la puissance dissipée
         par unité de volume par collisions électrons-phonons vaut $\mathbf{J}\cdot\mathbf{E} = \sigma
@@ -2122,21 +2058,19 @@ experiences:
       explanation: Dedans, l’électricité chauffe un fil métallique. Un petit ventilateur souffle dessus
         pour t’envoyer de l’air tout chaud !
     age_8_10:
-      explanation: Dedans, l’électricité chauffe un fil métallique. Un petit ventilateur souffle dessus
-        pour t’envoyer de l’air tout chaud ! Le courant chauffe un fil métallique caché dans le sèche-cheveux.
-        Un ventilateur pousse alors l’air dessus pour souffler un vent chaud dehors.
+      explanation: Le courant chauffe un fil métallique caché dans le sèche-cheveux. Un ventilateur pousse
+        alors l’air dessus pour souffler un vent chaud dehors.
     age_11_13:
       explanation: Une résistance électrique chauffe grâce au courant (effet Joule), puis un ventilateur
-        pousse l’air dessus pour transporter cette chaleur vers tes cheveux. Un fil résistant transforme
-        l’énergie électrique en chaleur par effet Joule. Un ventilateur pousse alors l’air sur cette résistance
-        pour évacuer la chaleur par convection forcée et projeter un souffle chaud.
+        pousse l’air dessus pour transporter cette chaleur vers tes cheveux.
     high_school:
       explanation: 'Dans un sèche-cheveux, le courant électrique $I$ chauffe une résistance $R$ par effet
-        Joule : $P = U I = I^2 R$. Contrairement au grille-pain qui rayonne surtout à distance, un ventilateur
-        pulse un débit massique d’air $\dot{m}$ sur le fil pour transférer cette puissance par convection
-        forcée : en régime permanent, $P \approx \dot{m}\, c_p\, \Delta T$ (où $c_p$ est la capacité thermique
-        massique de l’air et $\Delta T$ son échauffement). Si l’entrée d’air se bouche, $\dot{m}$ chute
-        et le fil surchauffe jusqu’au déclenchement du coupe-circuit thermique.'
+        Joule avec une puissance $P = U I = R I^2$. Contrairement au grille-pain qui chauffe surtout par
+        rayonnement, un ventilateur souffle de l’air sur le fil (convection forcée). Pendant une durée
+        $\Delta t$, la masse d’air $m$ traversant la buse reçoit l’énergie $Q = P \Delta t \approx m c
+        \Delta T$ (où $c$ est la capacité thermique massique de l’air) : si l’entrée d’air se bouche,
+        la masse d’air $m$ renouvelée chute brutalement et la température grimpe jusqu’au déclenchement
+        de la sécurité thermique.'
     undergrad:
       explanation: À l’échelle locale dans le fil résistif, la dissipation ohmique vaut $\mathbf{J}\cdot\mathbf{E}
         = \sigma|\mathbf{E}|^2$. Le refroidissement du fil est dominé par la convection forcée ($P_{\text{conv}}
@@ -2212,16 +2146,11 @@ experiences:
       explanation: La lumière de cet écran sort toute droite dans un seul sens. Si tu penches des lunettes
         spéciales, elles la bloquent et l’écran devient noir !
     age_8_10:
-      explanation: La lumière de cet écran sort toute droite dans un seul sens. Si tu penches des lunettes
-        spéciales, elles la bloquent et l’écran devient noir ! La lumière d’un écran LCD vibre dans une
-        seule direction. Des lunettes polarisées tournées sur le côté fonctionnent comme des barreaux
-        qui la bloquent.
+      explanation: La lumière d’un écran LCD vibre dans une seule direction. Des lunettes polarisées tournées
+        sur le côté fonctionnent comme des barreaux qui la bloquent.
     age_11_13:
       explanation: Un écran LCD émet une lumière polarisée dans un seul axe. Si des lunettes polarisées
-        sont tournées à angle droit, leur filtre bloque cette lumière. Beaucoup d’écrans LCD émettent
-        une lumière polarisée linéairement. En tournant des lunettes polarisées à 90 degrés, leur filtre
-        bloque cette vibration et l’écran s’assombrit. Certains écrans récents utilisent d’autres technologies
-        ou une polarisation circulaire.
+        sont tournées à angle droit, leur filtre bloque cette lumière.
     high_school:
       explanation: 'La lumière est une onde transversale dont le champ électrique peut osciller selon
         une direction privilégiée : c’est la polarisation. Quand une lumière déjà polarisée d’intensité
@@ -2310,21 +2239,18 @@ experiences:
       explanation: Dans cet écran, des millions de tout petits volets s’ouvrent ou se ferment avec l’électricité.
         Ils dosent la lumière pour dessiner l’image.
     age_8_10:
-      explanation: Dans cet écran, des millions de tout petits volets s’ouvrent ou se ferment avec l’électricité.
-        Ils dosent la lumière pour dessiner l’image. Chaque minuscule point de l’écran agit comme un petit
-        volet électrique entre deux filtres. Il laisse passer plus ou moins de lumière pour créer l’image.
+      explanation: Chaque minuscule point de l’écran agit comme un petit volet électrique entre deux filtres.
+        Il laisse passer plus ou moins de lumière pour créer l’image.
     age_11_13:
       explanation: Dans un écran LCD, de minuscules cristaux liquides commandés par électricité font pivoter
-        la lumière entre deux filtres pour régler la brillance de chaque pixel. Dans un écran LCD, le
-        rétroéclairage traverse deux filtres polarisants croisés. Entre eux, des cristaux liquides commandés
-        électriquement font pivoter la polarisation pour régler la luminosité de chaque pixel. (Les écrans
-        OLED fonctionnent différemment.)
+        la lumière entre deux filtres pour régler la brillance de chaque pixel.
     high_school:
-      explanation: 'La lumière est une onde transversale dont le champ électrique peut osciller selon
-        une direction privilégiée : c’est la polarisation. Quand une lumière déjà polarisée d’intensité
-        $I_0$ rencontre un second filtre polarisant incliné d’un angle $\theta$, l’intensité transmise
-        suit la loi de Malus : $I = I_0 \cos^2\theta$. À $\theta = 90^\circ$ (filtres croisés), $\cos
-        90^\circ = 0$ : plus aucune lumière ne passe et l’écran paraît complètement noir.'
+      explanation: 'La lumière est une onde transversale dont la vibration peut être sélectionnée selon
+        une direction privilégiée : c’est la polarisation. Dans un écran LCD, la lumière du rétroéclairage
+        traverse un premier filtre polarisant, une fine couche de cristaux liquides, puis un second polariseur
+        croisé à $90^\circ$. Une tension électrique commandée pixel par pixel fait pivoter l’orientation
+        de la polarisation d’un angle $\theta$ ; la loi de Malus ($I = I_0 \cos^2\theta$) fixe alors l’intensité
+        lumineuse transmise, du noir complet ($\theta = 90^\circ$) au blanc lumineux ($\theta = 0^\circ$).'
     undergrad:
       explanation: 'Dans un écran LCD, chaque pixel contient des cristaux liquides nématiques torsadés
         placés entre deux polariseurs croisés. Ces molécules allongées présentent une biréfringence commandée
@@ -2401,20 +2327,19 @@ experiences:
       explanation: Un CD a des lignes minuscules qui renvoient chaque couleur ailleurs. C’est pour ça
         qu’il brille comme un arc-en-ciel !
     age_8_10:
-      explanation: 'Un CD a des lignes minuscules qui renvoient chaque couleur ailleurs. C’est pour ça
-        qu’il brille comme un arc-en-ciel ! Un CD n’est pas peint : il est gravé de milliers de tout petits
-        sillons. Quand la lumière rebondit dessus, chaque couleur part dans une direction différente.'
+      explanation: 'Un CD n’est pas peint : il est gravé de milliers de tout petits sillons. Quand la
+        lumière rebondit dessus, chaque couleur part dans une direction différente.'
     age_11_13:
       explanation: 'Les micro-sillons très réguliers du CD séparent la lumière blanche par diffraction
-        : chaque couleur est renvoyée sous un angle précis, créant des reflets arc-en-ciel. Les pistes
-        rapprochées du CD forment une structure régulière. Les ondes réfléchies s’ajoutent différemment
-        selon la couleur et la direction ; les reflets changent quand le disque ou le regard bouge.'
+        : chaque couleur est renvoyée sous un angle précis, créant des reflets arc-en-ciel.'
     high_school:
-      explanation: La lumière se propage comme une onde caractérisée par sa longueur d’onde $\lambda$
-        (qui fixe la couleur) et sa fréquence $f$, reliées à la vitesse de la lumière $c$ par $c = \lambda
-        f$. Lorsque deux ondes cohérentes se superposent avec une différence de marche $\Delta L$, elles
-        se renforcent (interférences constructives) si $\Delta L = m\lambda$, et s’annulent (interférences
-        destructives) si $\Delta L = (m + \tfrac{1}{2})\lambda$, pour tout entier $m$.
+      explanation: 'La lumière visible est une onde électromagnétique caractérisée par sa longueur d’onde
+        $\lambda$ (de $400\,\text{nm}$ pour le violet à $700\,\text{nm}$ pour le rouge), liée à sa fréquence
+        par $c = \lambda f$. Les micro-sillons régulièrement espacés d’un CD (environ $1,6\,\mu\text{m}$)
+        réfléchissent et diffractent la lumière blanche : les ondes issues de sillons voisins interfèrent
+        de manière constructive lorsque leur différence de marche vérifie $\delta = k\lambda$ ($k$ entier).
+        Comme $\delta$ dépend de l’angle d’observation, chaque couleur est renvoyée dans une direction
+        différente, créant les reflets arc-en-ciel.'
     undergrad:
       explanation: Dans le formalisme électromagnétique, une onde lumineuse monochromatique plane s’écrit
         $\mathbf{E}(\mathbf{r}, t) = \mathbf{E}_0 e^{i(\mathbf{k}\cdot\mathbf{r} - \omega t)}$, où $\mathbf{E}_0$
@@ -2524,21 +2449,18 @@ experiences:
       explanation: Quand deux petites vagues se croisent, elles s’additionnent sur le coup. Puis chacune
         continue sa route comme si de rien n’était !
     age_8_10:
-      explanation: Quand deux petites vagues se croisent, elles s’additionnent sur le coup. Puis chacune
-        continue sa route comme si de rien n’était ! Quand deux vagues se croisent, deux bosses ensemble
-        font une plus grosse bosse. Une bosse et un creux s’aplatissent, puis chaque vague repart.
+      explanation: Quand deux vagues se croisent, deux bosses ensemble font une plus grosse bosse. Une
+        bosse et un creux s’aplatissent, puis chaque vague repart.
     age_11_13:
       explanation: 'Deux ondes qui se croisent sur l’eau s’additionnent : elles se renforcent ou s’annulent
-        sur le moment (interférences), puis poursuivent leur chemin intactes. Pour de petites déformations,
-        les déplacements de la surface s’additionnent au croisement. Une atténuation locale n’efface pas
-        définitivement les deux rides : chacune poursuit sa propagation.'
+        sur le moment (interférences), puis poursuivent leur chemin intactes.'
     high_school:
       explanation: 'À la surface d’un étang, les petites rides sont des ondes mécaniques progressives
         de longueur d’onde $\lambda$, de fréquence $f$ et de célérité $v = \lambda f$. Lorsque deux trains
-        de rides cohérents se croisent avec une différence de marche $\Delta L$, leurs déplacements verticaux
-        s’additionnent (principe de superposition) : ils se renforcent (interférence constructive) si
-        $\Delta L = m\lambda$ et s’annulent momentanément (interférence destructive) si $\Delta L = (m
-        + \tfrac{1}{2})\lambda$, sans jamais se détruire mutuellement.'
+        de rides cohérents se croisent avec une différence de marche $\delta$, leurs déplacements verticaux
+        s’additionnent (principe de superposition) : ils interfèrent de façon constructive si $\delta
+        = k\lambda$ et destructive si $\delta = (k + \tfrac{1}{2})\lambda$ ($k$ entier), sans jamais se
+        détruire mutuellement.'
     undergrad:
       explanation: Pour de petites déformations de surface en eau de profondeur $h$, les rides d’un étang
         sont des ondes gravito-capillaires obéissant à la relation de dispersion $\omega^2 = \left(gk
@@ -2612,19 +2534,18 @@ experiences:
       explanation: La lumière avance toujours tout droit. Quand un objet se met devant, elle ne peut pas
         le contourner et cela fait une ombre.
     age_8_10:
-      explanation: La lumière avance toujours tout droit. Quand un objet se met devant, elle ne peut pas
-        le contourner et cela fait une ombre. La lumière voyage en ligne droite. Un objet qui ne laisse
-        pas passer la lumière la bloque et dessine une ombre derrière lui.
+      explanation: La lumière voyage en ligne droite. Un objet qui ne laisse pas passer la lumière la
+        bloque et dessine une ombre derrière lui.
     age_11_13:
       explanation: 'Dans l’air homogène, la lumière se propage en ligne droite : un obstacle crée une
-        ombre, et les grains de poussière diffusent un peu de lumière vers l’œil. Dans un milieu homogène,
-        le modèle des rayons explique beaucoup d''ombres. Un faisceau devient visible de côté quand une
-        partie de la lumière est diffusée vers l''œil.'
+        ombre, et les grains de poussière diffusent un peu de lumière vers l’œil.'
     high_school:
-      explanation: 'Pour prédire le trajet d’un rayon lumineux dans un milieu homogène, l’optique s’appuie
-        sur le principe de Fermat : entre deux points, la lumière emprunte le chemin qui minimise son
-        temps de parcours. Comme l’indice de réfraction $n$ y est constant (donc la vitesse $v = c/n$
-        aussi), ce trajet est la ligne droite, d’où les ombres nettes.'
+      explanation: 'Dans un milieu transparent et homogène comme l’air uniforme, l’indice de réfraction
+        $n = c/v$ est constant et la lumière se propage en ligne droite : c’est le principe de propagation
+        rectiligne, représenté par le modèle du rayon lumineux. Un objet opaque arrête les rayons et crée
+        derrière lui une zone d’ombre (entourée d’une pénombre si la source est étendue). Sur le côté,
+        le faisceau n’est visible que parce que les grains de poussière diffusent une fraction de la lumière
+        vers nos yeux.'
     undergrad:
       explanation: 'L’optique géométrique est la limite de l’optique ondulatoire lorsque la longueur d’onde
         $\lambda$ est très petite devant la taille $L$ des obstacles ($\lambda \ll L$). En introduisant
@@ -2723,22 +2644,17 @@ experiences:
       explanation: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
         même les toucher avant !
     age_8_10:
-      explanation: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
-        même les toucher avant ! Un aimant crée une zone invisible qui attire le fer et l’acier, mais
-        pas le bois ni l’aluminium. Deux aimants peuvent aussi s’attirer ou se repousser.
+      explanation: Un aimant crée une zone invisible qui attire le fer et l’acier, mais pas le bois ni
+        l’aluminium. Deux aimants peuvent aussi s’attirer ou se repousser.
     age_11_13:
       explanation: Un aimant crée un champ magnétique autour de lui. Il oriente les minuscules aimants
-        internes du fer et de l’acier, qui s’aimantent à leur tour et sont attirés. Un aimant crée un
-        champ magnétique invisible autour de lui. Dans le fer et l’acier, ce champ aligne les minuscules
-        aimants atomiques (domaines magnétiques) du métal, qui s’aimante temporairement et est attiré.
-        L’aluminium ou le cuivre ne possèdent pas ces domaines et ne collent donc pas.
+        internes du fer et de l’acier, qui s’aimantent à leur tour et sont attirés.
     high_school:
-      explanation: 'Comment un aimant agit-il à distance sans toucher le métal ? Un champ magnétique $\mathbf{B}$
-        agit sur les charges en mouvement (force de Lorentz $\mathbf{F} = q\mathbf{v}\times\mathbf{B}$),
-        mais aussi sur le moment magnétique intrinsèque des électrons. Dans les matériaux ferromagnétiques
-        comme le fer ou l’acier, ces moments s’alignent par régions (domaines de Weiss) sous l’effet du
-        champ extérieur : le métal s’aimante et est fortement attiré vers les zones où le champ est plus
-        intense.'
+      explanation: 'Un aimant crée autour de lui un champ magnétique $\vec{B}$ (mesuré en teslas, $\text{T}$),
+        orienté de son pôle Nord vers son pôle Sud à l’extérieur et d’autant plus intense qu’on est proche
+        de l’aimant. Contrairement à l’aluminium ou au cuivre, les matériaux ferromagnétiques comme le
+        fer ou l’acier s’aimantent temporairement dans ce champ : leurs minuscules aimants microscopiques
+        s’alignent et le métal est fortement attiré vers la zone où le champ est le plus intense.'
     undergrad:
       explanation: 'Deux équations de Maxwell gouvernent la magnétostatique : $\nabla\cdot\mathbf{B} =
         0$, qui exprime l’absence de monopôle magnétique (les lignes de champ forment toujours des boucles
@@ -2799,8 +2715,8 @@ experiences:
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
       high_school:
-        script: Un dipôle magnétique dans un champ peut subir un couple ; une force peut apparaître si
-          le champ n'est pas uniforme.
+        script: Le champ magnétique d’un aimant aimante temporairement les matériaux ferromagnétiques
+          comme l’acier et les attire vers les zones où le champ est le plus intense.
         invitation: Pourquoi tous les objets métalliques ne réagissent-ils pas de la même façon ?
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
@@ -2823,20 +2739,16 @@ experiences:
       explanation: Dans le bord mou de la porte du frigo, il y a un aimant caché. Il se colle au cadre
         en métal pour bien fermer la porte.
     age_8_10:
-      explanation: Dans le bord mou de la porte du frigo, il y a un aimant caché. Il se colle au cadre
-        en métal pour bien fermer la porte. Un aimant souple est caché tout autour du joint de la porte.
-        Il s’accroche au cadre en acier pour garder la porte bien fermée.
+      explanation: Un aimant souple est caché tout autour du joint de la porte. Il s’accroche au cadre
+        en acier pour garder la porte bien fermée.
     age_11_13:
       explanation: Une bande aimantée cachée dans le joint attire le cadre en acier du réfrigérateur.
-        Cette fermeture étanche empêche l’air chaud de la pièce d’entrer. Un aimant souple peut être intégré
-        au joint. L’attraction vers le cadre en acier aide à fermer le passage de l’air ; elle ne produit
-        pas le refroidissement, assuré par le circuit frigorifique.
+        Cette fermeture étanche empêche l’air chaud de la pièce d’entrer.
     high_school:
-      explanation: 'Dans le joint souple d’une porte de réfrigérateur, une bande magnétique crée un champ
-        $\mathbf{B}$ intense tout près du bord. En approchant du cadre en acier (matériau ferromagnétique),
-        ce champ aligne les domaines magnétiques (domaines de Weiss) du métal : le cadre s’aimante temporairement
-        et subit une force d’attraction vers les zones où le champ est le plus fort, assurant une fermeture
-        étanche.'
+      explanation: 'Dans le joint souple d’une porte de réfrigérateur, une bande aimantée crée un champ
+        magnétique $\vec{B}$ intense tout près du bord. En approchant du cadre en acier (matériau ferromagnétique),
+        ce champ aimante temporairement le métal en alignant ses minuscules aimants microscopiques : le
+        cadre est alors fortement attiré vers la bande aimantée, assurant une fermeture étanche.'
     undergrad:
       explanation: 'Deux équations de Maxwell gouvernent la magnétostatique : $\nabla\cdot\mathbf{B} =
         0$, qui exprime l’absence de monopôle magnétique (les lignes de champ forment toujours des boucles
@@ -2910,14 +2822,11 @@ experiences:
       explanation: Il y a de l’eau invisible dans l’air autour de nous. Sur un verre tout froid, elle
         se transforme en petites gouttes dehors !
     age_8_10:
-      explanation: Il y a de l’eau invisible dans l’air autour de nous. Sur un verre tout froid, elle
-        se transforme en petites gouttes dehors ! L’air contient toujours de la vapeur d’eau invisible.
-        En touchant le verre glacé, elle refroidit et redevient des gouttes d’eau sur l’extérieur du verre.
+      explanation: L’air contient toujours de la vapeur d’eau invisible. En touchant le verre glacé, elle
+        refroidit et redevient des gouttes d’eau sur l’extérieur du verre.
     age_11_13:
       explanation: L’air humide contient de la vapeur d’eau invisible. Au contact de la paroi très froide,
-        cette vapeur se condense en gouttelettes liquides sur l’extérieur du verre. La vapeur d’eau est
-        déjà présente dans l’air, même quand on ne la voit pas. Si la surface passe sous le point de rosée
-        local, une partie de cette vapeur devient liquide à l’extérieur du récipient.
+        cette vapeur se condense en gouttelettes liquides sur l’extérieur du verre.
     high_school:
       explanation: 'L’air ambiant contient toujours de la vapeur d’eau invisible. Lorsque la paroi d’un
         verre glacé descend sous le point de rosée, une masse $m$ de cette vapeur se condense en gouttelettes
@@ -3010,14 +2919,11 @@ experiences:
       explanation: Quand l’eau bout, elle se transforme en gaz invisible qui fait de grosses bulles. Elle
         ne devient pas plus chaude même si on monte le feu.
     age_8_10:
-      explanation: Quand l’eau bout, elle se transforme en gaz invisible qui fait de grosses bulles. Elle
-        ne devient pas plus chaude même si on monte le feu. Quand l’eau bout, elle reste bloquée à 100
-        degrés. Toute la chaleur en plus sert à transformer l’eau liquide en bulles de vapeur.
+      explanation: Quand l’eau bout, elle reste bloquée à 100 degrés. Toute la chaleur en plus sert à
+        transformer l’eau liquide en bulles de vapeur.
     age_11_13:
       explanation: 'À pression normale, l’eau bout à 100 degrés : toute la chaleur ajoutée sert à changer
-        l’eau liquide en vapeur, sans faire grimper la température. Pendant l’ébullition à pression presque
-        constante, de l’énergie supplémentaire peut surtout transformer le liquide en gaz. Les bulles
-        d’ébullition contiennent de la vapeur d’eau ; le nuage visible au-dessus est constitué de gouttelettes.'
+        l’eau liquide en vapeur, sans faire grimper la température.'
     high_school:
       explanation: 'Vaporiser une masse $m$ d’eau liquide demande une énergie considérable, même sans
         élever sa température : c’est la chaleur latente $Q = m L_v$, avec $L_v \approx 2,26\,\text{MJ/kg}$.
@@ -3099,22 +3005,17 @@ experiences:
       explanation: Quand l’eau sèche sur ta peau, elle part dans l’air en emportant ta chaleur. C’est
         pour ça que tu as froid en sortant du bain !
     age_8_10:
-      explanation: Quand l’eau sèche sur ta peau, elle part dans l’air en emportant ta chaleur. C’est
-        pour ça que tu as froid en sortant du bain ! Pour sécher et devenir invisible dans l’air, l’eau
-        sur ta peau prend de la chaleur à ton corps. Le vent fait sécher plus vite et refroidit encore
-        plus.
+      explanation: Pour sécher et devenir invisible dans l’air, l’eau sur ta peau prend de la chaleur
+        à ton corps. Le vent fait sécher plus vite et refroidit encore plus.
     age_11_13:
       explanation: Pour s’évaporer, l’eau prélève de la chaleur directement sur ta peau. Le vent chasse
-        l’air humide autour de toi, ce qui accélère l’évaporation et le froid ressenti. L’évaporation
-        reçoit de l’énergie de l’eau, de la peau et de l’environnement. Un courant d’air peut renouveler
-        l’air humide près de la surface et accélérer le séchage ; le résultat dépend aussi de l’humidité
-        ambiante.
+        l’air humide autour de toi, ce qui accélère l’évaporation et le froid ressenti.
     high_school:
-      explanation: 'Faire fondre de la glace ou évaporer de l’eau demande beaucoup d’énergie, même sans
-        changer la température : cette énergie sert à briser les liaisons entre molécules. Pour une masse
-        $m$, elle vaut $Q = mL$, où $L$ est la chaleur latente (ou enthalpie massique de changement d’état).
-        Celle de vaporisation de l’eau est immense ($L_v \approx 2,26\,\text{MJ/kg}$), ce qui explique
-        pourquoi l’eau qui s’évapore sur la peau rafraîchit si fortement.'
+      explanation: 'Pour passer de l’état liquide à l’état gazeux sur la peau, une masse $m$ d’eau doit
+        absorber son énergie massique de vaporisation (chaleur latente) $Q = m L_v$, afin de rompre les
+        liaisons hydrogène entre molécules. Pour l’eau à température ambiante, $L_v \approx 2,4\,\text{MJ/kg}$
+        est considérable : cette énergie est prélevée directement sur la peau, qui se refroidit. Une brise
+        accélère le phénomène en chassant la couche d’air humide près de la peau, ce qui entretient l’évaporation.'
     undergrad:
       explanation: Même bien en dessous de $100\,^\circ\text{C}$, l’eau liquide s’évapore tant que l’air
         ambiant n’est pas saturé ($P_{\text{vapeur}} < P_{\text{sat}}(T)$), la pression saturante suivant
@@ -3189,15 +3090,11 @@ experiences:
       explanation: La vraie vapeur qui sort du bec est invisible ! Le petit nuage blanc au-dessus, ce
         sont de minuscules gouttes d’eau qui se reforment dans l’air.
     age_8_10:
-      explanation: La vraie vapeur qui sort du bec est invisible ! Le petit nuage blanc au-dessus, ce
-        sont de minuscules gouttes d’eau qui se reforment dans l’air. Juste au bec, la vraie vapeur d’eau
-        est un gaz invisible. Un peu plus loin, elle refroidit dans l’air et forme un nuage blanc de petites
-        gouttes.
+      explanation: Juste au bec, la vraie vapeur d’eau est un gaz invisible. Un peu plus loin, elle refroidit
+        dans l’air et forme un nuage blanc de petites gouttes.
     age_11_13:
-      explanation: 'À la sortie du bec, la vapeur d’eau gazeuse est invisible. En rencontrant l’air plus
-        frais, elle se condense en minuscules gouttelettes visibles qui forment le nuage blanc. La vapeur
-        d’eau gazeuse est invisible. En se mélangeant à de l’air plus frais, elle peut se condenser en
-        minuscules gouttes : c’est ce brouillard que l’on voit, et non le gaz lui-même.'
+      explanation: À la sortie du bec, la vapeur d’eau gazeuse est invisible. En rencontrant l’air plus
+        frais, elle se condense en minuscules gouttelettes visibles qui forment le nuage blanc.
     high_school:
       explanation: À la sortie immédiate du bec d’une bouilloire, l’eau est sous forme de vapeur gazeuse
         pure, totalement invisible. Quelques centimètres plus loin, en se mélangeant à l’air plus frais,
@@ -3279,14 +3176,11 @@ experiences:
       explanation: Quand tu pousses fort sur la pompe, tu écrases l’air très vite dedans. Cet effort réchauffe
         l’air et le bout de la pompe !
     age_8_10:
-      explanation: Quand tu pousses fort sur la pompe, tu écrases l’air très vite dedans. Cet effort réchauffe
-        l’air et le bout de la pompe ! En poussant vite le piston, tu serres très fort les petits grains
-        d’air ensemble. Ils s’agitent plus vite et font chauffer le bas de la pompe.
+      explanation: En poussant vite le piston, tu serres très fort les petits grains d’air ensemble. Ils
+        s’agitent plus vite et font chauffer le bas de la pompe.
     age_11_13:
       explanation: Comprimer rapidement l’air lui transfère l’énergie mécanique de ta main. Les molécules
-        s’agitent davantage et la température de l’air et de la pompe grimpe. Le travail mécanique fourni
-        à l’air augmente son énergie interne, surtout lors d’une compression rapide. Des échanges avec
-        le cylindre et des frottements modifient aussi la température observée.
+        s’agitent davantage et la température de l’air et de la pompe grimpe.
     high_school:
       explanation: 'Pourquoi comprimer de l’air dans une pompe la réchauffe-t-il ? Le premier principe
         de la thermodynamique relie la variation d’énergie interne $\Delta U$ au travail $W$ et à la chaleur
@@ -3383,15 +3277,11 @@ experiences:
       explanation: Quand le gaz très serré sort vite de la bombe, il prend de la chaleur autour de lui.
         La bombe devient alors toute froide !
     age_8_10:
-      explanation: Quand le gaz très serré sort vite de la bombe, il prend de la chaleur autour de lui.
-        La bombe devient alors toute froide ! Quand tu appuies, le gaz comprimé s’échappe et du liquide
-        s’évapore dedans. Pour faire cela, ils prennent de la chaleur à la bombe, qui devient froide.
+      explanation: Quand tu appuies, le gaz comprimé s’échappe et du liquide s’évapore dedans. Pour faire
+        cela, ils prennent de la chaleur à la bombe, qui devient froide.
     age_11_13:
-      explanation: 'Lorsque tu pulvérises, le gaz se détend et le liquide interne se vaporise pour rétablir
-        la pression. Ces deux effets absorbent de la chaleur et refroidissent la bombe. Quand vous appuyez
-        sur la buse, la pression baisse dans la bombe : le gaz comprimé se détend et une partie du gaz
-        propulseur liquéfié s’évapore immédiatement pour rétablir la pression. Comme cette évaporation
-        absorbe beaucoup de chaleur, la paroi métallique refroidit vite.'
+      explanation: Lorsque tu pulvérises, le gaz se détend et le liquide interne se vaporise pour rétablir
+        la pression. Ces deux effets absorbent de la chaleur et refroidissent la bombe.
     high_school:
       explanation: Pourquoi une bombe aérosol devient-elle glacée quand on pulvérise ? Deux effets s’additionnent.
         D’abord, d’après le premier principe ($\Delta U = W + Q$), le gaz comprimé qui se détend rapidement
@@ -3477,20 +3367,18 @@ experiences:
       explanation: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu
         partout dans le ciel !
     age_8_10:
-      explanation: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu
-        partout dans le ciel ! La lumière blanche du Soleil mélange toutes les couleurs. En traversant
-        l’air, la lumière bleue rebondit dans toutes les directions et colore tout le ciel.
+      explanation: La lumière blanche du Soleil mélange toutes les couleurs. En traversant l’air, la lumière
+        bleue rebondit dans toutes les directions et colore tout le ciel.
     age_11_13:
       explanation: 'Les molécules de l’air diffusent la lumière solaire dans toutes les directions, mais
-        beaucoup plus le bleu que le rouge : c’est ce bleu diffusé qui colore le ciel. La diffusion moléculaire
-        favorise les courtes longueurs d''onde. Le spectre solaire, la sensibilité de l''œil, les aérosols
-        et les nuages contribuent aussi à la couleur perçue.'
+        beaucoup plus le bleu que le rouge : c’est ce bleu diffusé qui colore le ciel.'
     high_school:
-      explanation: 'Pourquoi le ciel est-il bleu en plein jour et rouge au coucher du Soleil ? Les molécules
-        de l’atmosphère (diazote, dioxygène), bien plus petites que la longueur d’onde $\lambda$ de la
-        lumière, diffusent les rayons solaires dans toutes les directions selon la loi de Rayleigh : l’intensité
-        diffusée varie comme $I(\lambda) \propto \lambda^{-4}$. La lumière bleue ($\lambda \approx 450\,\text{nm}$)
-        est ainsi diffusée environ $4,4$ fois plus efficacement que la lumière rouge ($\sim 650\,\text{nm}$).'
+      explanation: 'Pourquoi le ciel est-il bleu en plein jour ? Les molécules de l’atmosphère (diazote
+        $\text{N}_2$, dioxygène $\text{O}_2$), bien plus petites que la longueur d’onde $\lambda$ de la
+        lumière visible, diffusent les rayons solaires dans toutes les directions selon la loi de Rayleigh
+        : l’intensité diffusée varie comme $I(\lambda) \propto \lambda^{-4}$. La lumière bleue ($\lambda
+        \approx 450\,\text{nm}$) est ainsi diffusée environ $4,4$ fois plus efficacement que la lumière
+        rouge ($\sim 650\,\text{nm}$).'
     undergrad:
       explanation: Lorsque le rayon $a$ d’une particule est très inférieur à la longueur d’onde ($x =
         2\pi a/\lambda \ll 1$), le champ de l’onde incidente induit un dipôle électrique oscillant proportionnel
@@ -3578,21 +3466,19 @@ experiences:
       explanation: Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
         en chemin, et il reste l’orange et le rouge !
     age_8_10:
-      explanation: Le soir, la lumière du Soleil traverse beaucoup plus d’air. Presque tout le bleu rebondit
-        en chemin, et il reste l’orange et le rouge ! Le soir, le Soleil est bas et sa lumière traverse
-        une énorme couche d’air. Le bleu part ailleurs en chemin, laissant arriver l’orange et le rouge.
+      explanation: Le soir, le Soleil est bas et sa lumière traverse une énorme couche d’air. Le bleu
+        part ailleurs en chemin, laissant arriver l’orange et le rouge.
     age_11_13:
-      explanation: 'Quand le Soleil est bas, sa lumière parcourt un trajet bien plus long dans l’atmosphère.
-        Le bleu est diffusé en route, laissant dominer le rouge et l’orange. Les molécules d’air diffusent
-        beaucoup plus la lumière bleue que la rouge. Quand le Soleil est bas sur l’horizon, ses rayons
-        traversent une couche d’atmosphère bien plus épaisse : presque tout le bleu est diffusé sur le
-        trajet avant d’arriver jusqu’à nos yeux, laissant dominer l’orange et le rouge.'
+      explanation: Quand le Soleil est bas, sa lumière parcourt un trajet bien plus long dans l’atmosphère.
+        Le bleu est diffusé en route, laissant dominer le rouge et l’orange.
     high_school:
-      explanation: 'Pourquoi le ciel est-il bleu en plein jour et rouge au coucher du Soleil ? Les molécules
-        de l’atmosphère (diazote, dioxygène), bien plus petites que la longueur d’onde $\lambda$ de la
-        lumière, diffusent les rayons solaires dans toutes les directions selon la loi de Rayleigh : l’intensité
-        diffusée varie comme $I(\lambda) \propto \lambda^{-4}$. La lumière bleue ($\lambda \approx 450\,\text{nm}$)
-        est ainsi diffusée environ $4,4$ fois plus efficacement que la lumière rouge ($\sim 650\,\text{nm}$).'
+      explanation: 'Les molécules de l’atmosphère ($\text{N}_2$, $\text{O}_2$), bien plus petites que
+        la longueur d’onde $\lambda$ de la lumière visible, diffusent les rayons solaires selon la loi
+        de Rayleigh : $I(\lambda) \propto \lambda^{-4}$. Le bleu ($\lambda \approx 450\,\text{nm}$) est
+        diffusé environ $4,4$ fois plus que le rouge ($\approx 650\,\text{nm}$). Au coucher du Soleil,
+        les rayons rasants traversent une épaisseur d’atmosphère beaucoup plus grande qu’à midi : la lumière
+        bleue est presque entièrement diffusée sur le trajet, si bien que le faisceau direct qui atteint
+        nos yeux est dominé par l’orange et le rouge.'
     undergrad:
       explanation: Lorsque le rayon $a$ d’une particule est très inférieur à la longueur d’onde ($x =
         2\pi a/\lambda \ll 1$), le champ de l’onde incidente induit un dipôle électrique oscillant proportionnel
@@ -3672,20 +3558,17 @@ experiences:
       explanation: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que
         la paille semble cassée alors qu’elle est droite !
     age_8_10:
-      explanation: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que
-        la paille semble cassée alors qu’elle est droite ! En sortant de l’eau vers l’air, la lumière
-        accélère et change de direction. Ton œil croit qu’elle vient tout droit et voit la paille décalée.
+      explanation: En sortant de l’eau vers l’air, la lumière accélère et change de direction. Ton œil
+        croit qu’elle vient tout droit et voit la paille décalée.
     age_11_13:
-      explanation: 'La lumière va moins vite dans l’eau que dans l’air et change de direction à la surface
-        (réfraction). Notre cerveau prolonge les rayons en ligne droite, décalant la paille. La lumière
-        venant de la partie immergée change de direction aux interfaces. L’œil la prolonge comme si elle
-        arrivait en ligne droite : la position vue est décalée, alors que la paille reste droite.'
+      explanation: La lumière va moins vite dans l’eau que dans l’air et change de direction à la surface
+        (réfraction). Notre cerveau prolonge les rayons en ligne droite, décalant la paille.
     high_school:
       explanation: 'Lorsque la lumière issue de la paille immergée passe de l’eau ($n_1 \approx 1,33$)
         vers l’air ($n_2 \approx 1,00$), elle accélère et s’écarte de la normale selon la loi de Snell-Descartes
-        : $n_1 \sin\theta_1 = n_2 \sin\theta_2$. Comme notre cerveau prolonge les rayons reçus en ligne
-        droite, il reconstruit une image virtuelle plus proche de la surface et décalée, donnant l’illusion
-        d’une paille cassée.'
+        : $n_1 \sin i_1 = n_2 \sin i_2$. Comme notre cerveau prolonge les rayons reçus en ligne droite,
+        il reconstruit une image virtuelle plus proche de la surface et décalée, donnant l’illusion d’une
+        paille cassée.'
     undergrad:
       explanation: 'Pourquoi la lumière ralentit-elle dans l’eau ou le verre, et pourquoi l’indice dépend-il
         de la couleur ? À l’échelle microscopique, le champ électrique de l’onde fait osciller les électrons
@@ -3803,17 +3686,14 @@ experiences:
       explanation: La lumière blanche cache toutes les couleurs de l’arc-en-ciel. En traversant le verre
         en triangle, elles se séparent !
     age_8_10:
-      explanation: 'La lumière blanche cache toutes les couleurs de l’arc-en-ciel. En traversant le verre
-        en triangle, elles se séparent ! Le prisme en verre ne fabrique pas les couleurs : elles étaient
-        déjà dans la lumière blanche. Le verre dévie plus le bleu que le rouge, ce qui les sépare.'
+      explanation: 'Le prisme en verre ne fabrique pas les couleurs : elles étaient déjà dans la lumière
+        blanche. Le verre dévie plus le bleu que le rouge, ce qui les sépare.'
     age_11_13:
-      explanation: 'En traversant les deux faces du prisme, chaque couleur de la lumière blanche est réfractée
-        sous un angle légèrement différent (dispersion), étalant tout le spectre. L’indice du verre dépend
-        de la couleur. Les deux faces du prisme dévient donc différemment les composantes d’une lumière
-        blanche : elles existaient avant de traverser le verre.'
+      explanation: En traversant les deux faces du prisme, chaque couleur de la lumière blanche est réfractée
+        sous un angle légèrement différent (dispersion), étalant tout le spectre.
     high_school:
       explanation: 'En entrant dans un prisme en verre ($n \approx 1,5$) puis en en sortant, la lumière
-        change deux fois de direction selon la loi de Snell-Descartes : $n_1 \sin\theta_1 = n_2 \sin\theta_2$.
+        change deux fois de direction selon la loi de Snell-Descartes : $n_1 \sin i_1 = n_2 \sin i_2$.
         Comme l’indice du verre $n(\lambda)$ est légèrement plus grand pour le bleu et le violet que pour
         le rouge (dispersion optique), les deux déviations s’additionnent et séparent les couleurs déjà
         présentes dans la lumière blanche.'
@@ -3893,19 +3773,15 @@ experiences:
       explanation: Les gouttes de pluie attrapent la lumière du Soleil, la font rebondir dedans et renvoient
         toutes ses couleurs vers tes yeux !
     age_8_10:
-      explanation: Les gouttes de pluie attrapent la lumière du Soleil, la font rebondir dedans et renvoient
-        toutes ses couleurs vers tes yeux ! La lumière du Soleil entre dans chaque goutte de pluie, rebondit
-        au fond et ressort en séparant ses couleurs vers nous.
+      explanation: La lumière du Soleil entre dans chaque goutte de pluie, rebondit au fond et ressort
+        en séparant ses couleurs vers nous.
     age_11_13:
-      explanation: 'Dans chaque goutte, la lumière est réfractée, réfléchie au fond puis réfractée à nouveau.
-        Chaque couleur ressort sous un angle précis, formant un arc à l’opposé du Soleil. La lumière est
-        déviée à l’entrée d’une goutte, réfléchie à l’intérieur puis déviée à la sortie. Chaque couleur
-        ressort surtout dans certaines directions : la position de l’observateur compte autant que celle
-        des gouttes.'
+      explanation: Dans chaque goutte, la lumière est réfractée, réfléchie au fond puis réfractée à nouveau.
+        Chaque couleur ressort sous un angle précis, formant un arc à l’opposé du Soleil.
     high_school:
       explanation: 'Dans un arc-en-ciel primaire, chaque rayon solaire subit une réfraction en entrant
-        dans la goutte d’eau ($n_1 \sin\theta_1 = n_2 \sin\theta_2$), une réflexion interne sur sa face
-        arrière, puis une seconde réfraction en sortant. Comme l’indice de l’eau $n(\lambda)$ varie légèrement
+        dans la goutte d’eau ($n_1 \sin i_1 = n_2 \sin i_2$), une réflexion interne sur sa face arrière,
+        puis une seconde réfraction en sortant. Comme l’indice de l’eau $n(\lambda)$ varie légèrement
         avec la couleur, les rayons ressortent concentrés autour d’un angle précis par rapport à la direction
         opposée au Soleil : environ $42^\circ$ pour le rouge et $40^\circ$ pour le violet.'
     undergrad:
@@ -4012,23 +3888,18 @@ experiences:
       explanation: La lumière rebondit sur le devant et le dos de la bulle. Ces deux reflets se mélangent
         et font briller des couleurs qui tournent !
     age_8_10:
-      explanation: La lumière rebondit sur le devant et le dos de la bulle. Ces deux reflets se mélangent
-        et font briller des couleurs qui tournent ! La paroi d’une bulle est si fine que la lumière rebondit
-        sur ses deux côtés. Les deux reflets se mélangent et font briller des couleurs différentes selon
-        l’épaisseur.
+      explanation: La paroi d’une bulle est si fine que la lumière rebondit sur ses deux côtés. Les deux
+        reflets se mélangent et font briller des couleurs différentes selon l’épaisseur.
     age_11_13:
-      explanation: 'La lumière se réfléchit sur les deux faces du film de savon. Selon l’épaisseur locale,
-        les deux ondes se renforcent pour certaines couleurs et s’annulent pour d’autres. La lumière blanche
-        rebondit sur les deux faces de la très fine paroi de savon. Le rayon réfléchi au dos parcourt
-        un trajet légèrement plus long : les deux ondes s’additionnent pour renforcer certaines couleurs
-        et en effacer d’autres, selon l’épaisseur locale de la bulle et l’angle du regard.'
+      explanation: La lumière se réfléchit sur les deux faces du film de savon. Selon l’épaisseur locale,
+        les deux ondes se renforcent pour certaines couleurs et s’annulent pour d’autres.
     high_school:
-      explanation: 'Les reflets irisés d’une bulle de savon naissent de l’interférence entre deux rayons
-        : celui réfléchi sur la face externe du film et celui réfléchi sur sa face interne. Pour un film
-        d’indice $n \approx 1,33$ et d’épaisseur $t$, la réflexion externe subit un déphasage de $\pi$
-        (demi-longueur d’onde), mais pas l’interne : en incidence normale, une couleur de longueur d’onde
-        $\lambda$ est renforcée lorsque $2nt = (m + \tfrac{1}{2})\lambda$. Juste avant d’éclater ($t \ll
-        \lambda$), toutes les couleurs s’annulent et la bulle devient sombre.'
+      explanation: 'Les reflets irisés d’une bulle de savon naissent de l’interférence entre la lumière
+        réfléchie sur la face externe du film et celle réfléchie sur sa face interne. Pour un film d’indice
+        $n \approx 1,33$ et d’épaisseur $e$, la réflexion externe introduit un décalage supplémentaire
+        d’une demi-longueur d’onde ($\lambda/2$), mais pas l’interne : en incidence normale, une couleur
+        de longueur d’onde $\lambda$ est renforcée lorsque $2 n e = (k + \tfrac{1}{2})\lambda$ ($k$ entier).
+        Juste avant d’éclater ($e \ll \lambda$), toutes les couleurs s’annulent et la bulle devient sombre.'
     undergrad:
       explanation: Pour une lame mince d’indice $n$ et d’épaisseur $t$ éclairée sous un angle réfracté
         $\theta_t$, la différence de marche géométrique entre réflexions successives vaut $\Delta = 2
@@ -4116,22 +3987,19 @@ experiences:
       explanation: Une peau d’huile toute fine flotte sur la flaque. La lumière rebondit dessus et dessous,
         et cela fait des couleurs d’arc-en-ciel !
     age_8_10:
-      explanation: Une peau d’huile toute fine flotte sur la flaque. La lumière rebondit dessus et dessous,
-        et cela fait des couleurs d’arc-en-ciel ! La lumière rebondit sur le dessus et le dessous de la
-        fine couche d’huile. Ces deux reflets se combinent et font apparaître des bandes de couleurs.
+      explanation: La lumière rebondit sur le dessus et le dessous de la fine couche d’huile. Ces deux
+        reflets se combinent et font apparaître des bandes de couleurs.
     age_11_13:
-      explanation: 'Les reflets sur le dessus de la couche d’huile et à la frontière huile-eau interfèrent
-        entre eux, renforçant certaines couleurs selon l’épaisseur de la pellicule. La lumière se réfléchit
-        à la fois sur le dessus de la fine pellicule d’huile et à la frontière huile-eau. Le second rayon
-        parcourt un peu plus de distance : les deux ondes se combinent et renforcent ou annulent chaque
-        couleur selon l’épaisseur d’huile, dessinant des bandes irisées.'
+      explanation: Les reflets sur le dessus de la couche d’huile et à la frontière huile-eau interfèrent
+        entre eux, renforçant certaines couleurs selon l’épaisseur de la pellicule.
     high_school:
       explanation: 'Les reflets irisés d’une flaque viennent des interférences entre la lumière réfléchie
         sur la face supérieure de la fine couche d’huile ($n_{\text{huile}} \approx 1,47$) et celle réfléchie
         à l’interface huile–eau ($n_{\text{eau}} \approx 1,33$). Comme $n_{\text{air}} < n_{\text{huile}}
-        > n_{\text{eau}}$, seule la réflexion supérieure subit un déphasage de $\pi$ : en incidence normale,
-        une couleur de longueur d’onde $\lambda$ est renforcée lorsque $2 n_{\text{huile}} t = (m + \tfrac{1}{2})\lambda$,
-        dessinant des franges colorées qui suivent les variations locales d’épaisseur $t$.'
+        > n_{\text{eau}}$, seule la réflexion supérieure introduit un décalage d’une demi-longueur d’onde
+        ($\lambda/2$) : en incidence normale, une couleur de longueur d’onde $\lambda$ est renforcée lorsque
+        $2 n_{\text{huile}} e = (k + \tfrac{1}{2})\lambda$ ($k$ entier), dessinant des franges colorées
+        qui suivent les variations locales d’épaisseur $e$.'
     undergrad:
       explanation: Pour une lame mince d’indice $n$ et d’épaisseur $t$ éclairée sous un angle réfracté
         $\theta_t$, la différence de marche géométrique entre réflexions successives vaut $\Delta = 2
@@ -4207,23 +4075,19 @@ experiences:
       explanation: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la
         cuisine !
     age_8_10:
-      explanation: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la
-        cuisine ! Dans des tuyaux, un liquide spécial vole la chaleur des aliments. Une pompe l’envoie
+      explanation: Dans des tuyaux, un liquide spécial vole la chaleur des aliments. Une pompe l’envoie
         ensuite derrière le frigo pour rejeter cette chaleur dans la cuisine.
     age_11_13:
       explanation: 'À l’intérieur, un liquide s’évapore en prenant la chaleur des aliments. Puis une pompe
-        (le compresseur) serre ce gaz : il chauffe et rejette sa chaleur derrière le frigo. Un fluide
-        circule en boucle fermée. À l’intérieur, il se détend et s’évapore à très basse température, absorbant
-        la chaleur des aliments (comme l’eau qui rafraîchit la peau en séchant). Ensuite, le compresseur
-        électrique le comprime : il chauffe et redevient liquide à l’arrière en rejetant cette chaleur
-        dans la cuisine.'
+        (le compresseur) serre ce gaz : il chauffe et rejette sa chaleur derrière le frigo.'
     high_school:
-      explanation: 'Spontanément, la chaleur va toujours du chaud vers le froid : d’après le second principe
-        de la thermodynamique, pomper de la chaleur $Q_C$ depuis l’intérieur froid d’un frigo vers la
-        pièce chaude exige un travail électrique $W$. Par conservation de l’énergie, la grille arrière
-        rejette donc davantage de chaleur qu’elle n’en a prélevé : $Q_H = Q_C + W$. L’efficacité de la
-        machine est mesurée par son coefficient de performance $\text{COP} = Q_C / W$, qui reste toujours
-        inférieur à la limite idéale de Carnot.'
+      explanation: 'Spontanément, un transfert thermique se fait toujours du corps chaud vers le corps
+        froid. Pour transférer une énergie thermique $Q_{\text{froid}}$ depuis l’intérieur froid d’un
+        réfrigérateur vers la cuisine plus chaude, le compresseur doit fournir un travail électrique $W$
+        au fluide qui circule en boucle fermée (évaporation absorbant $Q = m L_v$ dedans, condensation
+        la libérant dehors). D’après le premier principe de la thermodynamique sur un cycle complet ($\Delta
+        U = 0$), l’énergie rejetée dans la pièce vaut $Q_{\text{chaud}} = Q_{\text{froid}} + W$ : un frigo
+        rejette donc toujours plus de chaleur qu’il n’en prélève.'
     undergrad:
       explanation: 'Un réfrigérateur ou une pompe à chaleur fonctionne selon un cycle de Rankine inversé,
         souvent tracé dans le diagramme pression-enthalpie $(P, h)$. Le fluide frigorigène subit quatre
@@ -4356,21 +4220,18 @@ experiences:
       explanation: La pompe à chaleur marche comme un frigo à l’envers. Elle prend la chaleur dehors et
         l’envoie chauffer la maison !
     age_8_10:
-      explanation: La pompe à chaleur marche comme un frigo à l’envers. Elle prend la chaleur dehors et
-        l’envoie chauffer la maison ! Même quand l’air dehors semble frais, il contient encore un peu
-        de chaleur. Un liquide spécial la capte dehors et une pompe l’envoie chauffer la maison.
+      explanation: Même quand l’air dehors semble frais, il contient encore un peu de chaleur. Un liquide
+        spécial la capte dehors et une pompe l’envoie chauffer la maison.
     age_11_13:
-      explanation: 'Comme un frigo inversé, un fluide très froid s’évapore dehors pour capter de la chaleur,
-        puis un compresseur le chauffe avant qu’il ne la libère dans la maison. Un fluide circule en boucle
-        fermée. Dehors, il est si froid qu’il s’évapore en captant de la chaleur dans l’air extérieur
-        (même à 0 °C !). Le compresseur électrique le comprime alors fortement : il devient brûlant et
-        se condense dans la maison en libérant la chaleur captée plus l’énergie électrique.'
+      explanation: Comme un frigo inversé, un fluide très froid s’évapore dehors pour capter de la chaleur,
+        puis un compresseur le chauffe avant qu’il ne la libère dans la maison.
     high_school:
-      explanation: 'Comment une pompe à chaleur peut-elle fournir $3$ à $4$ fois plus de chaleur que l’électricité
-        consommée ? Au lieu de fabriquer toute la chaleur par effet Joule, elle utilise un travail électrique
-        $W$ pour prélever une chaleur $Q_C$ dans l’air extérieur (qui contient de l’énergie même par temps
-        frais) et restituer la somme dans la maison : $Q_H = Q_C + W$. Son efficacité de chauffage est
-        mesurée par $\text{COP}_{\text{chaud}} = Q_H / W = 1 + Q_C / W > 1$.'
+      explanation: Comment une pompe à chaleur peut-elle fournir $3$ à $4$ fois plus d’énergie thermique
+        que l’électricité consommée ? Au lieu de tout produire par effet Joule, elle utilise un travail
+        électrique $W$ pour prélever de la chaleur $Q_{\text{froid}}$ dans l’air extérieur (par évaporation
+        d’un fluide très froid) et tout restituer dans la maison. D’après le premier principe sur un cycle
+        complet ($\Delta U = 0$), la chaleur livrée vaut $Q_{\text{chaud}} = Q_{\text{froid}} + W$, soit
+        une efficacité $Q_{\text{chaud}} / W = 1 + Q_{\text{froid}} / W > 1$.
     undergrad:
       explanation: 'Une pompe à chaleur suit un cycle de Rankine inversé en diagramme pression-enthalpie
         $(P, h)$ : évaporation isobare à l’extérieur (absorption de $Q_C$), compression quasi isentropique
@@ -4406,7 +4267,7 @@ experiences:
       de la chaleur dans l’air extérieur (même à 0 °C !). Le compresseur électrique le comprime alors
       fortement : il devient brûlant et se condense dans la maison en libérant la chaleur captée plus
       l’énergie électrique.'
-    heat_removal: A refrigerator removes heat from its cabinet.
+    heat_removal: Une pompe à chaleur prélève de la chaleur dans l’air extérieur pour chauffer l’intérieur.
     compressor_work: The compressor supplies work to drive the cycle.
   flow:
     key_idea: 'Une pompe à chaleur fonctionne comme un frigo inversé : un fluide capte la chaleur de l’air
@@ -4459,22 +4320,17 @@ experiences:
       explanation: Le climatiseur prend la chaleur de la pièce et la jette dehors. L’eau invisible de
         l’air fait aussi des gouttes sur ses tuyaux tout froids !
     age_8_10:
-      explanation: Le climatiseur prend la chaleur de la pièce et la jette dehors. L’eau invisible de
-        l’air fait aussi des gouttes sur ses tuyaux tout froids ! Un liquide dans le climatiseur prend
-        la chaleur de la pièce et la rejette dehors. En même temps, l’humidité de l’air fait des gouttes
-        sur ses tuyaux froids.
+      explanation: Un liquide dans le climatiseur prend la chaleur de la pièce et la rejette dehors. En
+        même temps, l’humidité de l’air fait des gouttes sur ses tuyaux froids.
     age_11_13:
       explanation: Un fluide absorbe la chaleur de la pièce puis la rejette dehors grâce à une pompe.
-        Les tuyaux intérieurs très froids condensent aussi l’humidité de l’air en gouttes. Un fluide s’évapore
-        dans l’unité intérieure pour absorber la chaleur de la pièce, puis un compresseur le renvoie dehors
-        où il se condense et rejette cette chaleur. En passant sur les tubes intérieurs très froids, la
-        vapeur d’eau de l’air se condense en gouttelettes évacuées par le tuyau.
+        Les tuyaux intérieurs très froids condensent aussi l’humidité de l’air en gouttes.
     high_school:
-      explanation: 'Un climatiseur pompe la chaleur $Q_C$ hors de la pièce pour la rejeter dans l’air
-        extérieur chaud grâce au travail électrique $W$ du compresseur : l’unité extérieure rejette donc
-        $Q_H = Q_C + W$, avec un coefficient de performance $\text{COP}_{\text{froid}} = Q_C / W$. En
-        parallèle, comme l’échangeur intérieur passe sous le point de rosée de la pièce, la vapeur d’eau
-        de l’air s’y condense en gouttelettes évacuées par le tuyau de condensat (déshumidification).'
+      explanation: Un climatiseur prélève une énergie thermique $Q_{\text{froid}}$ dans la pièce pour
+        la rejeter dehors grâce au travail électrique $W$ du compresseur. D’après le premier principe
+        de la thermodynamique sur un cycle complet ($\Delta U = 0$), l’unité extérieure rejette $Q_{\text{chaud}}
+        = Q_{\text{froid}} + W$. En parallèle, comme les tubes intérieurs passent sous la température
+        de rosée, la vapeur d’eau de l’air s’y condense en gouttelettes évacuées par le tuyau (déshumidification).
     undergrad:
       explanation: Un climatiseur réalise un cycle de Rankine inversé en diagramme $(P, h)$ dont l’efficacité
         frigorifique est bornée par $\text{COP}_{\text{froid}} \le T_C / (T_H - T_C)$. Sur l’évaporateur
@@ -4509,7 +4365,7 @@ experiences:
       un compresseur le renvoie dehors où il se condense et rejette cette chaleur. En passant sur les
       tubes intérieurs très froids, la vapeur d’eau de l’air se condense en gouttelettes évacuées par
       le tuyau.
-    heat_removal: A refrigerator removes heat from its cabinet.
+    heat_removal: Un climatiseur prélève de la chaleur dans la pièce et la rejette à l’extérieur.
     compressor_work: The compressor supplies work to drive the cycle.
   flow:
     key_idea: Le climatiseur pompe la chaleur de la pièce vers dehors grâce à un fluide en boucle ; l’humidité

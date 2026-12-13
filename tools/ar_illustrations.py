@@ -181,16 +181,17 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       <!-- Water volume -->
       <path d="M191 196 Q246 184 300 196 T409 196 L398 334 Q395 354 372 354 H228 Q205 354 202 334 Z" fill="url(#waterFill)"/>
       <ellipse cx="300" cy="196" rx="108" ry="12" fill="#cde3f2" stroke="#3b6fd8" stroke-width="2.5"/>
-      <!-- Real submerged straw segment (shifted at the meniscus!) -->
+      <!-- Submerged straw segment (appears bent upward & slightly shifted outward in water!) -->
       <g filter="url(#cutLift)">
-        <path d="M312 196 L246 336" stroke="#d94f30" stroke-width="18" stroke-linecap="round"/>
-        <path d="M312 196 L246 336" stroke="#fffaf0" stroke-width="14" stroke-linecap="round" stroke-dasharray="12 14"/>
-        <!-- Upper straw in air entering at a visibly offset position -->
-        <path d="M366 36 L288 196" stroke="#d94f30" stroke-width="18" stroke-linecap="round"/>
-        <path d="M366 36 L288 196" stroke="#fffaf0" stroke-width="14" stroke-linecap="round" stroke-dasharray="12 14"/>
+        <path d="M286 196 L236 318" stroke="#d94f30" stroke-width="18" stroke-linecap="round" opacity="0.45"/>
+        <path d="M276 196 L218 308" stroke="#d94f30" stroke-width="18" stroke-linecap="round"/>
+        <path d="M276 196 L218 308" stroke="#fffaf0" stroke-width="14" stroke-linecap="round" stroke-dasharray="12 14"/>
+        <!-- Upper straw in air meeting the meniscus cleanly -->
+        <path d="M366 36 L286 196" stroke="#d94f30" stroke-width="18" stroke-linecap="round"/>
+        <path d="M366 36 L286 196" stroke="#fffaf0" stroke-width="14" stroke-linecap="round" stroke-dasharray="12 14"/>
       </g>
-      <!-- Bent light ray showing refraction from underwater straw to viewer -->
-      <path class="anim-flow" d="M258 310 L356 196 L484 146" fill="none" stroke="#e09a1e" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
+      <!-- Refracted light ray bending away from normal at water-air interface toward viewer -->
+      <path class="anim-flow" d="M244 300 L338 196 L484 134" fill="none" stroke="#e09a1e" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
       <path d="M200 94 L214 316" fill="none" stroke="#eef7fc" stroke-width="7" stroke-linecap="round" opacity="0.65"/>''',
 
     ("glass_of_water", "condensation_droplets"): '''
@@ -275,21 +276,27 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       <g filter="url(#paperShadow)">
         <path d="M116 144 Q116 106 158 106 H442 Q484 106 484 144 L496 312 Q498 340 468 342 H132 Q102 340 104 312 Z" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4"/>
       </g>
-      <!-- Deep glowing recessed terracotta chamber -->
+      <!-- Deep glowing recessed terracotta chamber with bread slice between vertical glowing coils -->
       <rect x="152" y="156" width="296" height="156" rx="18" fill="#a8331c" stroke="#752010" stroke-width="3"/>
       <rect x="152" y="156" width="296" height="156" rx="18" fill="url(#heatPocket)"/>
-      <!-- Glowing hairpin heating coils -->
+      <!-- Cross-section of bread slice suspended right between the two glowing coils -->
+      <rect x="276" y="164" width="48" height="138" rx="10" fill="#f3c97d" stroke="#b07228" stroke-width="3.5"/>
+      <rect x="284" y="172" width="32" height="122" rx="6" fill="#fae2b1"/>
+      <!-- Glowing vertical hairpin heating coils on BOTH sides of the bread -->
       <g class="anim-warm" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#cutLift)">
-        <path d="M180 284 H272 Q284 284 284 270 Q284 256 272 256 H196 Q184 256 184 242 Q184 228 196 228 H272 Q284 228 284 214 Q284 200 272 200 H180" stroke="#f0be49" stroke-width="11"/>
-        <path d="M420 284 H328 Q316 284 316 270 Q316 256 328 256 H404 Q416 256 416 242 Q416 228 404 228 H328 Q316 228 316 214 Q316 200 328 200 H420" stroke="#f0be49" stroke-width="11"/>
-        <path d="M180 284 H272 Q284 284 284 270 Q284 256 272 256 H196 Q184 256 184 242 Q184 228 196 228 H272 Q284 228 284 214 Q284 200 272 200 H180" stroke="#ff6c42" stroke-width="5"/>
-        <path d="M420 284 H328 Q316 284 316 270 Q316 256 328 256 H404 Q416 256 416 242 Q416 228 404 228 H328 Q316 228 316 214 Q316 200 328 200 H420" stroke="#ff6c42" stroke-width="5"/>
+        <path d="M180 176 V292 M198 176 V292" stroke="#f0be49" stroke-width="9"/>
+        <path d="M402 176 V292 M420 176 V292" stroke="#f0be49" stroke-width="9"/>
+        <path d="M180 176 V292 M198 176 V292" stroke="#ff6c42" stroke-width="4"/>
+        <path d="M402 176 V292 M420 176 V292" stroke="#ff6c42" stroke-width="4"/>
       </g>
-      <!-- Wavy rising sunflower heat ribbons warming the toast -->
-      <g class="anim-rise" fill="none" stroke="#f0be49" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arrowSun)" filter="url(#cutLift)">
-        <path d="M244 216 Q230 176 246 138 T242 96"/>
-        <path d="M300 216 Q314 176 298 138 T302 90"/>
-        <path d="M356 216 Q342 176 358 138 T354 96"/>
+      <!-- Horizontal infrared radiation waves from BOTH glowing walls straight onto the bread faces -->
+      <g class="anim-flow" fill="none" stroke="#f0be49" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowSun)" filter="url(#cutLift)">
+        <path d="M210 198 Q228 186 244 198 T268 198"/>
+        <path d="M210 236 Q228 224 244 236 T268 236"/>
+        <path d="M210 274 Q228 262 244 274 T268 274"/>
+        <path d="M390 198 Q372 186 356 198 T332 198"/>
+        <path d="M390 236 Q372 224 356 236 T332 236"/>
+        <path d="M390 274 Q372 262 356 274 T332 274"/>
       </g>''',
 
     ("hair_dryer", "hot_air_nozzle_blast"): '''
@@ -426,10 +433,10 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       </g>
       <circle cx="152" cy="201" r="10" fill="#fffaf0" opacity="0.85"/>
       <circle cx="324" cy="201" r="10" fill="#fffaf0" opacity="0.85"/>
-      <!-- Looping sunflower magnetic field arcs -->
-      <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="5" stroke-linecap="round">
-        <path d="M174 146 C174 68 398 68 442 146"/>
-        <path d="M174 256 C174 334 398 334 442 256"/>
+      <!-- Closed magnetic field loops: right pole -> into steel -> return around to left pole (div B = 0) -->
+      <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowSun)">
+        <path d="M442 146 C398 68 174 68 174 146"/>
+        <path d="M442 256 C398 334 174 334 174 256"/>
         <path d="M372 201 H438" stroke="#d94f30" stroke-width="7" marker-end="url(#arrowWarm)"/>
       </g>''',
 
@@ -469,11 +476,11 @@ STATE_SCENES: dict[tuple[str, str], str] = {
         <path d="M192 146 H408 L402 218 H198 Z" fill="url(#waterFill)"/>
         <rect x="192" y="216" width="216" height="16" rx="6" fill="#d94f30" class="anim-warm"/>
       </g>
-      <!-- Sunflower magnetic field loops piercing right through cool glass into pan base -->
-      <g class="anim-flow" fill="none" stroke="#f0be49" stroke-width="5" stroke-linecap="round">
-        <path d="M214 294 C184 246 184 202 222 198"/>
-        <path d="M386 294 C416 246 416 202 378 198"/>
-        <path d="M300 284 V212" marker-end="url(#arrowSun)"/>
+      <!-- Closed magnetic field loops: UP through center into pan base, returning DOWN outside (div B = 0) -->
+      <g class="anim-flow" fill="none" stroke="#f0be49" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowSun)">
+        <path d="M222 198 C184 202 184 246 214 294"/>
+        <path d="M378 198 C416 202 416 246 386 294"/>
+        <path d="M300 284 V212"/>
       </g>''',
 
     ("flashlight", "straight_beam_in_dust"): '''
@@ -515,11 +522,11 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       </g>''',
 
     ("airplane", "wings_generating_lift"): '''
-      <!-- Clean Atelier airfoil cross-section in flight -->
+      <!-- Clean Atelier airfoil cross-section in flight with true downward airflow deflection (downwash) -->
       <g class="anim-flow-fast" fill="none" stroke="#3b6fd8" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowCold)">
-        <path d="M56 176 Q178 106 334 128 T544 178"/>
-        <path d="M56 140 Q186 78 342 96 T544 142" opacity="0.72"/>
-        <path d="M56 248 Q228 262 384 248 T544 244" stroke="#5a94cf"/>
+        <path d="M56 176 Q178 106 334 134 T544 226"/>
+        <path d="M56 138 Q186 78 342 104 T544 190" opacity="0.72"/>
+        <path d="M56 246 Q228 260 384 254 T544 282" stroke="#5a94cf"/>
       </g>
       <g class="anim-bob" filter="url(#paperShadow)">
         <path d="M158 214 Q174 152 308 158 Q402 164 468 208 Q366 226 232 224 Q168 224 158 214 Z" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4.5" stroke-linejoin="round"/>
@@ -544,15 +551,22 @@ STATE_SCENES: dict[tuple[str, str], str] = {
         <path d="M300 232 V128"/>
       </g>''',
 
-    ("glass_prism", "white_light_rainbow_band"): '''
-      <!-- Incoming white/gold beam -->
-      <path class="anim-flow" d="M48 214 L232 184" fill="none" stroke="#f0be49" stroke-width="10" stroke-linecap="round"/>
-      <!-- Dispersed cut-paper rainbow fan exiting right face -->
+    ("glass_prism", "rainbow_band_on_wall"): '''
+      <!-- Incoming white/gold beam bending DOWNWARD toward the prism base (red least bent, blue most bent!) -->
+      <path class="anim-flow" d="M48 226 L228 182" fill="none" stroke="#f0be49" stroke-width="10" stroke-linecap="round"/>
+      <!-- Internal refracted fan inside glass -->
+      <g fill="none" stroke-width="5" opacity="0.82">
+        <path d="M228 182 L360 190" stroke="#d94f30"/>
+        <path d="M228 182 L364 198" stroke="#f0be49"/>
+        <path d="M228 182 L368 206" stroke="#3f7d5b"/>
+        <path d="M228 182 L372 214" stroke="#3b6fd8"/>
+      </g>
+      <!-- Dispersed cut-paper rainbow fan bending further downward exiting right face -->
       <g class="anim-flow" fill="none" stroke-linecap="round">
-        <path d="M342 178 L544 134" stroke="#d94f30" stroke-width="8"/>
-        <path d="M348 190 L544 176" stroke="#f0be49" stroke-width="8"/>
-        <path d="M354 202 L544 218" stroke="#3f7d5b" stroke-width="8"/>
-        <path d="M360 214 L544 260" stroke="#3b6fd8" stroke-width="8"/>
+        <path d="M360 190 L544 218" stroke="#d94f30" stroke-width="8"/>
+        <path d="M364 198 L544 248" stroke="#f0be49" stroke-width="8"/>
+        <path d="M368 206 L544 278" stroke="#3f7d5b" stroke-width="8"/>
+        <path d="M372 214 L544 308" stroke="#3b6fd8" stroke-width="8"/>
       </g>
       <g filter="url(#paperShadow)">
         <path d="M168 326 L286 76 Q298 54 312 76 L432 326 Q442 342 418 342 H182 Q158 342 168 326 Z" fill="url(#glassBody)" stroke="#294f9f" stroke-width="4.5" stroke-linejoin="round"/>
@@ -575,7 +589,7 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       <circle cx="300" cy="196" r="46" fill="#fbf3e3" stroke="#294f9f" stroke-width="3.5"/>
       <circle cx="300" cy="196" r="22" fill="#efe2cb"/>''',
 
-    ("radiator", "warm_rising_air_currents"): '''
+    ("radiator", "rising_warm_air_curtain"): '''
       <g filter="url(#paperShadow)">
         <rect x="114" y="138" width="372" height="202" rx="18" fill="url(#cardBody)" stroke="#294f9f" stroke-width="4"/>
       </g>
@@ -593,6 +607,53 @@ STATE_SCENES: dict[tuple[str, str], str] = {
         <path d="M300 124 Q316 92 296 62 T302 28" stroke="#e09a1e" stroke-width="7" marker-end="url(#arrowSun)"/>
         <path d="M412 128 Q398 96 416 66 T412 32" stroke="#d94f30" stroke-width="7" marker-end="url(#arrowWarm)"/>
       </g>''',
+
+    ("aerosol_can", "cold_can_while_spraying"): '''
+      <!-- Frosty cold halo around metal aerosol can -->
+      <circle cx="242" cy="236" r="118" fill="#cde3f2" opacity="0.65"/>
+      <g filter="url(#paperShadow)">
+        <rect x="184" y="138" width="116" height="214" rx="20" fill="url(#metalBody)" stroke="#294f9f" stroke-width="4"/>
+        <path d="M196 138 Q242 96 288 138 Z" fill="#dcecf8" stroke="#294f9f" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="226" y="88" width="32" height="28" rx="6" fill="#294f9f"/>
+      </g>
+      <!-- Liquid propellant evaporating inside can (absorbing heat -> icy blue!) -->
+      <rect x="196" y="244" width="92" height="94" rx="10" fill="url(#waterFill)"/>
+      <g class="anim-rise" fill="#eef7fc" stroke="#294f9f" stroke-width="2">
+        <circle cx="222" cy="264" r="6"/><circle cx="252" cy="248" r="7"/><circle cx="236" cy="222" r="5"/>
+      </g>
+      <!-- Frost sparkles on outer can wall -->
+      <g stroke="#294f9f" stroke-width="3" stroke-linecap="round">
+        <path d="M158 210 V226 M150 218 H166"/>
+        <path d="M164 280 V294 M157 287 H171"/>
+        <path d="M322 252 V268 M314 260 H330"/>
+      </g>
+      <!-- Expanding gas spray jet shooting right from nozzle -->
+      <polygon points="260,96 520,42 520,162 260,110" fill="#96c3f0" opacity="0.34"/>
+      <g class="anim-flow-fast" fill="none" stroke="#3b6fd8" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M266 100 L492 64"/>
+        <path d="M266 104 L506 104"/>
+        <path d="M266 108 L492 144"/>
+      </g>''',
+
+    ("drinking_straw", "liquid_rising_when_sipping"): '''
+      <g filter="url(#paperShadow)">
+        <path d="M180 126 H420 L398 338 Q395 356 372 356 H228 Q205 356 202 338 Z" fill="url(#glassBody)" stroke="#294f9f" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <!-- Liquid inside glass -->
+      <path d="M192 214 H408 L398 338 Q395 354 372 354 H228 Q205 354 202 338 Z" fill="url(#waterFill)"/>
+      <ellipse cx="300" cy="214" rx="107" ry="11" fill="#cde3f2" stroke="#3b6fd8" stroke-width="2.5"/>
+      <!-- Straw with rising liquid column inside -->
+      <g filter="url(#cutLift)">
+        <rect x="284" y="42" width="24" height="278" rx="10" fill="#fffaf0" stroke="#294f9f" stroke-width="3.5"/>
+        <rect x="288" y="106" width="16" height="210" rx="6" fill="#d94f30"/>
+      </g>
+      <!-- Atmospheric pressure arrows pushing DOWN onto glass surface -->
+      <g class="anim-flow" fill="none" stroke="#294f9f" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M228 112 V198"/>
+        <path d="M368 112 V198"/>
+      </g>
+      <!-- Upward liquid rise arrow inside/beside straw -->
+      <path class="anim-rise" d="M332 184 V78" fill="none" stroke="#d94f30" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arrowWarm)"/>''',
 }
 
 
