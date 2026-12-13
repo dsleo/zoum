@@ -834,15 +834,20 @@ function scheduleFrameLoop(): void {
     const intervalMs = Math.max(baseInterval, (vision.lastLatencyMs ?? 0) * 2);
 
     if (state.feedMode === "sim") {
+      const simViewRect = el.viewfinder.getBoundingClientRect();
+      const simW = simViewRect.width || 390;
+      const simH = simViewRect.height || 844;
       if (!state.inspecting || state.liveTrackAR) {
-        renderSimulatedCameraFrame(el.simCanvas, nowMs);
+        renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH);
       }
       if (activeDetection && nowMs - state.lastDetectTimeMs >= intervalMs) {
         state.lastDetectTimeMs = nowMs;
         const { detections, filteredByAgeCount } = sampleSimulatedDetections(
           nowMs,
           stage1ObjectsForCorpus(),
-          currentAgeProfile().maxAge
+          currentAgeProfile().maxAge,
+          simW,
+          simH
         );
         state.tracks = tracker.update(detections, nowMs);
         state.nearestTrack = findNearestToReticle(state.tracks);

@@ -295,19 +295,33 @@ export class XRayRenderer {
     // Slight inset so the real object's edges frame our X-Ray cutaway cleanly
     const insetX = Math.min(12, rawW * 0.06);
     const insetY = Math.min(12, rawH * 0.05);
-    let w = Math.max(kind === "refrigerator" ? 136 : 168, rawW - insetX * 2);
-    let h = Math.max(kind === "refrigerator" ? 210 : 148, rawH - insetY * 2);
-
-    // Never overflow viewport safely between top HUD (76px) and bottom X-Ray controls (~195px)
+    const minW = kind === "refrigerator" ? 136 : 168;
+    const minH = kind === "refrigerator" ? 210 : 148;
+    const safeTop = 76;
+    const safeBottom = H - 196;
     const maxW = W - 28;
-    const maxH = H - 275;
-    w = Math.min(w, maxW);
-    h = Math.min(h, Math.max(150, maxH));
+    const maxH = Math.max(150, safeBottom - safeTop);
+
+    // First clip tall objects (like a refrigerator) to the visible band between top & bottom HUDs
+    // so the cutaway stays anchored inside the real object instead of sliding upward onto the wall.
+    const clippedTop = Math.max(safeTop, rawY + insetY);
+    const clippedBottom = Math.min(safeBottom, rawY + rawH - insetY);
+    const visibleH = clippedBottom - clippedTop;
+
+    let w = clamp(rawW - insetX * 2, minW, maxW);
+    let h: number;
+    let y: number;
+    if (visibleH >= minH) {
+      h = Math.min(visibleH, maxH);
+      y = clippedTop;
+    } else {
+      h = clamp(rawH - insetY * 2, minH, maxH);
+      const cy = rawY + rawH * 0.5;
+      y = clamp(cy - h * 0.5, safeTop, safeBottom - h);
+    }
 
     const cx = rawX + rawW * 0.5;
-    const cy = rawY + rawH * 0.5;
     const x = clamp(cx - w * 0.5, 14, W - 14 - w);
-    const y = clamp(cy - h * 0.5, 76, H - 196 - h);
     const r = Math.min(26, Math.min(w, h) * 0.14);
     return { x, y, w, h, r };
   }
