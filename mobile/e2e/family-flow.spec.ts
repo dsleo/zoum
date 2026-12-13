@@ -387,6 +387,14 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   expect(videoState.width).toBeGreaterThan(0);
   expect(videoState.height).toBeGreaterThan(0);
 
+  // Verify AI warmup never throws an "Err :" WebGL crash in headless/no-WebGL browsers,
+  // and live-camera Tap-to-Scan ONNX executes cleanly!
+  await page.waitForTimeout(800);
+  await expect(page.locator('#status-text')).not.toContainText('Err');
+  await page.locator('#btn-inspect-reticle').click();
+  await expect(page.locator('#status-text')).toContainText('Scan tactile', { timeout: 60000 });
+  await expect(page.locator('#status-text')).not.toContainText('Erreur');
+
   // Switch to Sim and back to Camera via top-left source switcher
   await page.locator('#btn-source-switcher').click();
   await page.locator('[data-source-action="sim"]').click();

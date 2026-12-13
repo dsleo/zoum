@@ -36,9 +36,28 @@ export interface VisionStatus {
  * - `lite0_int8` + `CPU` (XNNPACK SIMD) initializes cleanly with 117ms cold frame / ~95ms warm frames,
  *   4.4 MB cached locally in Service Worker, and requires validation on supported iOS Safari / Android Chrome devices.
  */
+function probeDomWebGLSupport(): boolean {
+  try {
+    const probe = document.createElement("canvas");
+    probe.width = 2;
+    probe.height = 2;
+    const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isWebGLRuntimeError(err: unknown): boolean {
+  const msg = err instanceof Error ? `${err.message} ${err.stack ?? ""}` : String(err);
+  return /activeTexture|GLctx|webgl|OpenGL|bindTexture/i.test(msg);
+}
+
 export class VisionEngine {
   private detector: ObjectDetector | null = null;
-  private loadingPromise: Promise<ObjectDetector> | null = null;
+  private loadingPromise: Promise<ObjectDetector | null> | null = null;
   private readonly onStatus: (status: VisionStatus) => void;
   private readonly frameCanvas: HTMLCanvasElement;
   private readonly frameCtx: CanvasRenderingContext2D;
@@ -48,6 +67,7 @@ export class VisionEngine {
   private lastVideoTimestampMs = 0;
 
   public stage1Ready = false;
+  public stage1Unavailable = false;
   public lastLatencyMs: number | null = null;
   public delegate: "CPU" = "CPU";
   public lastRawLabels: string[] = [];
@@ -86,9 +106,30 @@ export class VisionEngine {
     return this.clipMatcher.ready;
   }
 
-  private async ensureDetector(): Promise<ObjectDetector> {
+  private fallbackToTapOnlyMode(): void {
+    this.detector?.close();
+    this.detector = null;
+    this.loadingPromise = null;
+    this.stage1Ready = false;
+    this.stage1Unavailable = true;
+    this.onStatus({
+      stage: "stage1",
+      state: "ready",
+      detail: "Caméra · touchez un objet"
+    });
+    // Pre-warm pure-WASM CPU MobileCLIP-S0 (zero WebGL needed) for instant Tap-to-Scan
+    void this.warmupStage2().catch(() => {});
+  }
+
+  private async ensureDetector(): Promise<ObjectDetector | null> {
+    if (this.stage1Unavailable) return null;
     if (this.detector) return this.detector;
     if (this.loadingPromise) return this.loadingPromise;
+
+    if (!probeDomWebGLSupport()) {
+      this.fallbackToTapOnlyMode();
+      return null;
+    }
 
     this.loadingPromise = (async () => {
       this.onStatus({
@@ -102,7 +143,16 @@ export class VisionEngine {
       );
       const visionFileset = await FilesetResolver.forVisionTasks("./mediapipe");
 
+      // Pass an explicit DOM <canvas> instead of letting MediaPipe create an OffscreenCanvas(1,1),
+      // which avoids Firefox & Safari OffscreenCanvas WebGL2 context failures (GLctx undefined).
+      const glCanvas = document.createElement("canvas");
+      glCanvas.addEventListener("webglcontextlost", (ev) => {
+        ev.preventDefault();
+        this.fallbackToTapOnlyMode();
+      });
+
       const created = await MPObjectDetector.createFromOptions(visionFileset, {
+        canvas: glCanvas,
         baseOptions: {
           modelAssetPath: "./models/efficientdet_lite0_int8.tflite",
           delegate: "CPU"
@@ -127,6 +177,10 @@ export class VisionEngine {
       return await this.loadingPromise;
     } catch (err) {
       this.loadingPromise = null;
+      if (isWebGLRuntimeError(err)) {
+        this.fallbackToTapOnlyMode();
+        return null;
+      }
       const message = err instanceof Error ? err.message : String(err);
       this.onStatus({
         stage: "stage1",
@@ -156,6 +210,9 @@ export class VisionEngine {
   }> {
     const totalStart = performance.now();
     const detector = await this.ensureDetector();
+    if (!detector) {
+      return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
+    }
     const srcW =
       source instanceof HTMLVideoElement
         ? source.videoWidth
@@ -213,7 +270,16 @@ export class VisionEngine {
     }
 
     const t0 = performance.now();
-    const result = detector.detectForVideo(this.frameCanvas, this.monotonicTimestampMs());
+    let result;
+    try {
+      result = detector.detectForVideo(this.frameCanvas, this.monotonicTimestampMs());
+    } catch (err) {
+      if (isWebGLRuntimeError(err)) {
+        this.fallbackToTapOnlyMode();
+        return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
+      }
+      throw err;
+    }
     const latencyMs = Math.round(performance.now() - t0);
     this.lastLatencyMs = latencyMs;
 

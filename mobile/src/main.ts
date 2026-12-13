@@ -663,7 +663,7 @@ async function startLiveCamera(): Promise<void> {
     el.bottomDock.hidden = false;
     await attachCameraStream(el.cameraVideo, stream);
     syncSourcePopoverActive();
-    setHudStatus("Caméra", "ready");
+    setHudStatus(vision.stage1Unavailable ? "Caméra · touchez un objet" : "Caméra", "ready");
     if (prevFeed === "idle") pushNavHistory("viewfinder");
 
     vision.warmupStage1().catch((err) => {
@@ -826,7 +826,7 @@ function scheduleFrameLoop(): void {
             currentAgeProfile().maxAge
           )
           .then(({ detections, rawLabels, filteredByAgeCount, latencyMs }) => {
-            if (state.feedMode !== "camera") return;
+            if (state.feedMode !== "camera" || vision.stage1Unavailable) return;
             state.tracks = tracker.update(detections, performance.now());
             state.nearestTrack = findNearestToReticle(state.tracks);
 
