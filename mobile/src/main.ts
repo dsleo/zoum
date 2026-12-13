@@ -19,8 +19,9 @@ import { fetchJson } from './network.ts';
 import { manageOverlayFocus } from './overlayFocus.ts';
 import { prepareOffline } from './offline.ts';
 import {
-  openRearCamera,
+  attachCameraStream,
   renderSimulatedCameraFrame,
+  requestRearCameraStream,
   sampleSimulatedDetections
 } from "./cameraFeed.ts";
 import {
@@ -642,6 +643,7 @@ function stopFeed(): void {
 
 async function startLiveCamera(): Promise<void> {
   const prevFeed = state.feedMode;
+  const requestEpoch = state.feedEpoch;
   toggleSourcePopover(false);
   closeSettings();
   hideAbstention();
@@ -649,16 +651,19 @@ async function startLiveCamera(): Promise<void> {
   setHudStatus("Démarrage caméra…", "loading");
 
   try {
-    const epoch = state.feedEpoch + 1;
-    const stream = await openRearCamera(el.cameraVideo);
+    const stream = await requestRearCameraStream();
+    if (requestEpoch !== state.feedEpoch) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
     stopFeed();
-    if (epoch > state.feedEpoch + 1) { stream.getTracks().forEach(track => track.stop()); return; }
     state.cameraStream = stream;
     state.feedMode = "camera";
-    el.cameraVideo.hidden = false;
     el.launchCard.hidden = true;
     el.bottomDock.hidden = false;
+    await attachCameraStream(el.cameraVideo, stream);
     syncSourcePopoverActive();
+    setHudStatus("Caméra", "ready");
     if (prevFeed === "idle") pushNavHistory("viewfinder");
 
     vision.warmupStage1().catch((err) => {

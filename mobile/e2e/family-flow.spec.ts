@@ -342,3 +342,60 @@ test('rainbow observation and its full-circle extension are available on a narro
   await expect(page.locator('#inspector-sheet')).toBeHidden();
   await expect(page.locator('#map-sheet')).toBeVisible();
 });
+
+test('live camera attaches and plays the MediaStream both from Home and via the source switcher', async ({ page }) => {
+  await page.addInitScript(() => {
+    const makeStream = () => {
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 240;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#294f9f';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#f0be49';
+      ctx.fillRect(40, 40, 120, 120);
+      return c.captureStream(15);
+    };
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: async () => makeStream(),
+      },
+    });
+  });
+
+  await page.goto('/');
+  await page.locator('#btn-start-camera').click();
+  await expect(page.locator('#launch-card')).toBeHidden();
+  await expect(page.locator('#camera-video')).toBeVisible();
+  await expect(page.locator('#bottom-dock')).toBeVisible();
+
+  const videoState = await page.locator('#camera-video').evaluate((video: HTMLVideoElement) => {
+    const stream = video.srcObject as MediaStream | null;
+    const track = stream?.getVideoTracks()[0];
+    return {
+      hasStream: Boolean(stream),
+      trackState: track?.readyState ?? null,
+      paused: video.paused,
+      width: video.videoWidth,
+      height: video.videoHeight,
+    };
+  });
+  expect(videoState.hasStream).toBe(true);
+  expect(videoState.trackState).toBe('live');
+  expect(videoState.paused).toBe(false);
+  expect(videoState.width).toBeGreaterThan(0);
+  expect(videoState.height).toBeGreaterThan(0);
+
+  // Switch to Sim and back to Camera via top-left source switcher
+  await page.locator('#btn-source-switcher').click();
+  await page.locator('[data-source-action="sim"]').click();
+  await expect(page.locator('#sim-canvas')).toBeVisible();
+  await expect(page.locator('#camera-video')).toBeHidden();
+
+  await page.locator('#btn-source-switcher').click();
+  await page.locator('[data-source-action="camera"]').click();
+  await expect(page.locator('#camera-video')).toBeVisible();
+  const resumed = await page.locator('#camera-video').evaluate((v: HTMLVideoElement) => Boolean(v.srcObject) && !v.paused);
+  expect(resumed).toBe(true);
+});

@@ -228,17 +228,31 @@ export function sampleSimulatedDetections(
   return { detections, filteredByAgeCount };
 }
 
-export async function openRearCamera(videoEl: HTMLVideoElement): Promise<MediaStream> {
+export async function requestRearCameraStream(): Promise<MediaStream> {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error("API caméra indisponible dans ce navigateur.");
   }
-  const stream = await navigator.mediaDevices.getUserMedia({
+  return navigator.mediaDevices.getUserMedia({
     video: {
       facingMode: { ideal: "environment" }
     },
     audio: false
   });
+}
+
+export async function attachCameraStream(
+  videoEl: HTMLVideoElement,
+  stream: MediaStream
+): Promise<void> {
+  videoEl.hidden = false;
+  videoEl.muted = true;
+  videoEl.playsInline = true;
   videoEl.srcObject = stream;
   await videoEl.play();
+}
+
+export async function openRearCamera(videoEl: HTMLVideoElement): Promise<MediaStream> {
+  const stream = await requestRearCameraStream();
+  await attachCameraStream(videoEl, stream);
   return stream;
 }
