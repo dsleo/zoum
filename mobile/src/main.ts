@@ -679,7 +679,7 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   });
   // Keep #launch-title's growing letter spans intact ("Zoum")
   el.launchCopy.textContent = learningMode === 'duo'
-    ? "Pointez un objet du quotidien pour découvrir comment il fonctionne."
+    ? "Pointe un objet du quotidien et découvre comment il fonctionne !"
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";
   el.btnStartCameraLabel.textContent = "Explore le monde";
   el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer la démo" : "Scène démo";

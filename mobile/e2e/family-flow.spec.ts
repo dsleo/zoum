@@ -4,7 +4,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.goto('/');
   // Clean Home copy & CTAs: "Zoum", no "ensemble", "Explore le monde", "Découvertes" (no count), zero "Photo" CTA
   await expect(page.locator('#launch-title')).toHaveText('Zoum');
-  await expect(page.locator('#launch-copy')).toHaveText('Pointez un objet du quotidien pour découvrir comment il fonctionne.');
+  await expect(page.locator('#launch-copy')).toHaveText('Pointe un objet du quotidien et découvre comment il fonctionne !');
   await expect(page.locator('#btn-start-camera-label')).toHaveText('Explore le monde');
   await expect(page.locator('#btn-home-atlas')).toContainText('Découvertes');
   await expect(page.locator('#btn-home-atlas')).not.toContainText('37');
