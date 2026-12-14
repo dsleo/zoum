@@ -2,7 +2,7 @@ import type { RawDetection, Stage1ObjectEntry } from "./types.ts";
 
 export interface SimulatedStreamObject {
   ontologyObject: string;
-  /** Exact normalized [0..1] bounding box in `./demo/kitchen-scene.jpg` (756x1344) photo space. */
+  /** Exact normalized [0..1] bounding box in `./demo/kitchen-scene.webp` (756x1344) photo space. */
   baseBox: { x: number; y: number; w: number; h: number };
   score: number;
 }
@@ -62,10 +62,18 @@ function ensureDemoPhoto(): HTMLImageElement | null {
       demoPhotoImg = null;
       demoPhotoReady = false;
     };
-    img.src = "./demo/kitchen-scene.jpg";
+    img.src = "./demo/kitchen-scene.webp";
     demoPhotoImg = img;
   }
   return demoPhotoReady && demoPhotoImg.naturalWidth > 0 ? demoPhotoImg : null;
+}
+
+export interface SimulatedCameraOptions {
+  reducedMotion?: boolean;
+}
+
+export interface RearCameraOptions {
+  onTrackEnded?: () => void;
 }
 
 /**
@@ -77,7 +85,8 @@ export function computeDemoPhotoRect(
   viewW: number,
   viewH: number,
   timeMs: number,
-  photoAspect = DEMO_PHOTO_ASPECT
+  photoAspect = DEMO_PHOTO_ASPECT,
+  options?: SimulatedCameraOptions
 ): { x: number; y: number; w: number; h: number } {
   const safeW = Math.max(1, viewW);
   const safeH = Math.max(1, viewH);
@@ -102,8 +111,9 @@ export function computeDemoPhotoRect(
     }
   }
 
-  const swayX = Math.sin(timeMs / 950) * (safeW * 0.006);
-  const swayY = Math.cos(timeMs / 1200) * (safeH * 0.003);
+  const reducedMotion = options?.reducedMotion === true;
+  const swayX = reducedMotion ? 0 : Math.sin(timeMs / 950) * (safeW * 0.006);
+  const swayY = reducedMotion ? 0 : Math.cos(timeMs / 1200) * (safeH * 0.003);
   return {
     x: (safeW - drawW) / 2 + swayX,
     y: (safeH - drawH) / 2 + swayY,
@@ -115,9 +125,29 @@ export function computeDemoPhotoRect(
 export function renderSimulatedCameraFrame(
   canvas: HTMLCanvasElement,
   timeMs: number,
+  options?: SimulatedCameraOptions
+): void;
+export function renderSimulatedCameraFrame(
+  canvas: HTMLCanvasElement,
+  timeMs: number,
   viewportW?: number,
-  viewportH?: number
+  viewportH?: number,
+  options?: SimulatedCameraOptions
+): void;
+export function renderSimulatedCameraFrame(
+  canvas: HTMLCanvasElement,
+  timeMs: number,
+  viewportWOrOptions?: number | SimulatedCameraOptions,
+  viewportH?: number,
+  optionsArg?: SimulatedCameraOptions
 ): void {
+  const viewportW = typeof viewportWOrOptions === "number" ? viewportWOrOptions : undefined;
+  const options =
+    typeof viewportWOrOptions === "object" && viewportWOrOptions !== null
+      ? viewportWOrOptions
+      : optionsArg;
+  const effectiveTimeMs = options?.reducedMotion ? 0 : timeMs;
+
   // Keep canvas buffer aspect locked 1:1 to actual viewfinder CSS aspect so object-fit: cover never crops!
   if (viewportW && viewportH && viewportW > 0 && viewportH > 0) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -141,7 +171,7 @@ export function renderSimulatedCameraFrame(
   const img = ensureDemoPhoto();
   if (img) {
     const aspect = img.naturalWidth / img.naturalHeight;
-    const rect = computeDemoPhotoRect(w, h, timeMs, aspect);
+    const rect = computeDemoPhotoRect(w, h, effectiveTimeMs, aspect, options);
 
     // Seamless warm ceiling, wall & tile-floor backdrop around the photo on extra-tall/wide screens
     const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
@@ -173,12 +203,15 @@ export function sampleSimulatedDetections(
   stage1Objects: Stage1ObjectEntry[],
   maxAge = 99,
   viewportW = 390,
-  viewportH = 844
+  viewportH = 844,
+  options?: SimulatedCameraOptions
 ): { detections: RawDetection[]; filteredByAgeCount: number } {
   const byId = new Map(stage1Objects.map((o) => [o.object, o]));
   const safeW = Math.max(1, viewportW);
   const safeH = Math.max(1, viewportH);
-  const rect = computeDemoPhotoRect(safeW, safeH, timeMs, DEMO_PHOTO_ASPECT);
+  const reducedMotion = options?.reducedMotion === true;
+  const effectiveTimeMs = reducedMotion ? 0 : timeMs;
+  const rect = computeDemoPhotoRect(safeW, safeH, effectiveTimeMs, DEMO_PHOTO_ASPECT, { reducedMotion });
 
   const detections: RawDetection[] = [];
   let filteredByAgeCount = 0;
@@ -190,8 +223,8 @@ export function sampleSimulatedDetections(
       filteredByAgeCount += 1;
       continue;
     }
-    const jitterX = Math.sin(timeMs * 0.043 + item.baseBox.x * 20) * 0.002;
-    const jitterY = Math.cos(timeMs * 0.051 + item.baseBox.y * 20) * 0.002;
+    const jitterX = reducedMotion ? 0 : Math.sin(timeMs * 0.043 + item.baseBox.x * 20) * 0.002;
+    const jitterY = reducedMotion ? 0 : Math.cos(timeMs * 0.051 + item.baseBox.y * 20) * 0.002;
     const vx = (rect.x + item.baseBox.x * rect.w) / safeW + jitterX;
     const vy = (rect.y + item.baseBox.y * rect.h) / safeH + jitterY;
     const vw = (item.baseBox.w * rect.w) / safeW;
@@ -216,16 +249,92 @@ export function sampleSimulatedDetections(
   return { detections, filteredByAgeCount };
 }
 
-export async function requestRearCameraStream(): Promise<MediaStream> {
+const NON_FALLBACK_CAMERA_ERRORS = new Set([
+  "NotAllowedError",
+  "PermissionDeniedError",
+  "SecurityError",
+  "NotFoundError",
+  "DevicesNotFoundError"
+]);
+
+/**
+ * Listens for unexpected track termination (e.g. iOS Safari camera kill after backgrounding)
+ * on every video track of `stream`, invoking `onEnded` at most once.
+ * Returns a clean unsubscribe function.
+ */
+export function watchCameraStreamEnded(
+  stream: MediaStream,
+  onEnded: () => void
+): () => void {
+  const tracks = stream.getVideoTracks();
+  let fired = false;
+  const handleEnded = () => {
+    if (fired) return;
+    fired = true;
+    onEnded();
+  };
+  for (const track of tracks) {
+    track.addEventListener("ended", handleEnded);
+  }
+  return () => {
+    for (const track of tracks) {
+      track.removeEventListener("ended", handleEnded);
+    }
+  };
+}
+
+/** Returns true if the stream exists and has at least one live video track. */
+export function isCameraStreamLive(stream: MediaStream | null): boolean {
+  return stream !== null && stream.getVideoTracks().some((t) => t.readyState === "live");
+}
+
+export async function requestRearCameraStream(
+  options?: RearCameraOptions
+): Promise<MediaStream> {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error("API caméra indisponible dans ce navigateur.");
   }
-  return navigator.mediaDevices.getUserMedia({
-    video: {
-      facingMode: { ideal: "environment" }
+
+  // Constrain to 720p ideal so phones don't stream 4K only to downscale to 256–384 px,
+  // with graceful fallbacks if a browser rejects resolution or facingMode constraints.
+  const constraintTiers: MediaStreamConstraints[] = [
+    {
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: false
     },
-    audio: false
-  });
+    {
+      video: {
+        facingMode: { ideal: "environment" }
+      },
+      audio: false
+    },
+    {
+      video: true,
+      audio: false
+    }
+  ];
+
+  let lastError: unknown = null;
+  for (const constraints of constraintTiers) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (options?.onTrackEnded) {
+        watchCameraStreamEnded(stream, options.onTrackEnded);
+      }
+      return stream;
+    } catch (err) {
+      lastError = err;
+      const errName = err instanceof Error ? err.name : (err as { name?: string } | null)?.name;
+      if (errName && NON_FALLBACK_CAMERA_ERRORS.has(errName)) {
+        throw err;
+      }
+    }
+  }
+  throw lastError ?? new Error("Caméra indisponible.");
 }
 
 export async function attachCameraStream(

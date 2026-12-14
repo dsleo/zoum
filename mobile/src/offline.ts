@@ -1,16 +1,58 @@
 interface OfflineManifest { revision: string; assets: Array<{ url: string; bytes: number; sha256: string }> }
 
+export function getOfflineScopeSlug(baseUrl: string = globalThis.location?.href ?? 'https://localhost/'): string {
+  return new URL('./', baseUrl).pathname.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'root';
+}
+
+export function getOfflineCachePrefix(baseUrl?: string): string {
+  return `zoum-offline-${getOfflineScopeSlug(baseUrl)}-`;
+}
+
+export async function isOfflinePackReady(
+  baseUrl: string = globalThis.location?.href ?? 'https://localhost/'
+): Promise<{ ready: boolean; revision: string | null }> {
+  const cacheStorage = globalThis.caches;
+  if (!cacheStorage) {
+    return { ready: false, revision: null };
+  }
+  try {
+    const prefix = getOfflineCachePrefix(baseUrl);
+    const readyKey = new URL('./offline-ready', baseUrl).href;
+    const names = (await cacheStorage.keys()).filter(name => name.startsWith(prefix)).reverse();
+    for (const name of names) {
+      const cache = await cacheStorage.open(name);
+      const marker = await cache.match(readyKey);
+      if (marker) {
+        const markerRevision = (await marker.text()).trim();
+        const revision = markerRevision || name.slice(prefix.length) || null;
+        return { ready: true, revision };
+      }
+    }
+    return { ready: false, revision: null };
+  } catch {
+    return { ready: false, revision: null };
+  }
+}
+
 export async function prepareOffline(status: HTMLElement, button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
   try {
-    if (!('serviceWorker' in navigator) || !('caches' in window)) throw new Error('Ce navigateur ne permet pas la préparation hors ligne.');
-    if (!globalThis.crypto?.subtle) throw new Error('Le mode hors ligne nécessite une connexion HTTPS sécurisée.');
+    if (!('serviceWorker' in navigator) || !globalThis.caches) {
+      throw new Error('Ce navigateur ne permet pas la préparation hors ligne sur ton appareil.');
+    }
+    if (!globalThis.crypto?.subtle) {
+      throw new Error('Le mode hors ligne nécessite une connexion HTTPS sécurisée.');
+    }
     const response = await fetch('./offline-manifest.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error('La préparation hors ligne est disponible dans la version construite de l’application.');
+    if (!response.ok) {
+      throw new Error('La préparation hors ligne est disponible dans la version construite de l’application.');
+    }
     const manifest = await response.json() as OfflineManifest;
     await navigator.serviceWorker.register('./sw.js');
     await navigator.serviceWorker.ready;
-    const cache = await caches.open(`atlas-offline-${manifest.revision}`);
+    const prefix = getOfflineCachePrefix(location.href);
+    const cacheName = `${prefix}${manifest.revision}`;
+    const cache = await caches.open(cacheName);
     // Publish completeness last. An interrupted or quota-limited preparation never reports success.
     await cache.delete(new URL('./offline-ready', location.href).href);
     const totalMb = Math.ceil(manifest.assets.reduce((n, a) => n + a.bytes, 0) / 1e6);
@@ -28,11 +70,14 @@ export async function prepareOffline(status: HTMLElement, button: HTMLButtonElem
         }
         await cache.delete(url);
       }
-      const asset = await fetch(url, { signal: AbortSignal.timeout(120000) });
-      if (!asset.ok) throw new Error('Un fichier manque. Reconnectez-vous puis reprenez la préparation.');
+      // Bust GitHub Pages max-age=600 HTTP cache so fresh deploys never fail SHA-256 verification.
+      const asset = await fetch(url, { cache: 'reload', signal: AbortSignal.timeout(120000) });
+      if (!asset.ok) throw new Error('Un fichier manque. Connecte-toi puis reprends la préparation.');
       const buf = await asset.arrayBuffer();
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join('');
-      if (hash !== item.sha256) throw new Error('Une nouvelle version est disponible. Relancez la préparation pour obtenir les fichiers cohérents.');
+      if (hash !== item.sha256) {
+        throw new Error('Une nouvelle version est disponible. Réessaie la préparation pour enregistrer les fichiers à jour.');
+      }
       const headers = new Headers(asset.headers);
       headers.delete('content-encoding');
       headers.delete('vary');
@@ -66,11 +111,19 @@ export async function prepareOffline(status: HTMLElement, button: HTMLButtonElem
     await runQueue(largeAssets, 1);
 
     await cache.put(new URL('./offline-ready', location.href).href, new Response(manifest.revision));
-    status.textContent = 'Toutes les découvertes, les voix et les scans sont prêts hors ligne.';
+    status.textContent = 'Toutes les découvertes, les voix et les scans sont prêts hors ligne sur ton appareil.';
     button.textContent = 'Vérifier la préparation hors ligne';
-    for (const name of await caches.keys()) if (name.startsWith('atlas-offline-') && name !== `atlas-offline-${manifest.revision}`) await caches.delete(name);
+    for (const name of await caches.keys()) {
+      if ((name.startsWith(prefix) && name !== cacheName) || name.startsWith('atlas-offline-')) {
+        await caches.delete(name);
+      }
+    }
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : 'Préparation interrompue. Libérez de l’espace ou reconnectez-vous, puis réessayez.';
+    status.textContent = error instanceof Error
+      ? error.message
+      : 'Préparation interrompue. Libère un peu d’espace sur ton appareil ou connecte-toi, puis réessaie.';
     button.textContent = 'Reprendre la préparation hors ligne';
-  } finally { button.disabled = false; }
+  } finally {
+    button.disabled = false;
+  }
 }

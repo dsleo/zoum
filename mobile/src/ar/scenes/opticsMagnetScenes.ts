@@ -1,6 +1,8 @@
 import {
+  ATELIER_XRAY_PALETTE,
   clamp,
   drawArrowHead,
+  drawGlowSprite,
   drawSoftGlow,
   lerp,
   lerpRgba,
@@ -690,5 +692,161 @@ export function drawSkyRayleighXRayInterior(
     ctx.fillStyle = activeHotspot === 1 ? "#e6f5ff" : "#b8dcff";
     ctx.fill();
   }
+  ctx.restore();
+}
+
+/* ========================================================================
+   HERO ENGINE #9: PRISME / ARC-EN-CIEL (White Light -> Refractive Dispersion)
+   ======================================================================== */
+export function drawPrismOpticsXRayInterior(
+  ctx: CanvasRenderingContext2D,
+  p: PortalRect,
+  t: number,
+  boost: number,
+  px: number,
+  py: number,
+  activeHotspot: number
+): void {
+  const mx = px * 0.55;
+  const my = py * 0.55;
+  const speed = 1 + boost * 0.9;
+
+  // Equilateral glass prism geometry centered around (0.48, 0.54)
+  const apexX = p.x + p.w * 0.48 + mx;
+  const apexY = p.y + p.h * 0.21 + my;
+  const baseL = p.x + p.w * 0.28 + mx;
+  const baseR = p.x + p.w * 0.68 + mx;
+  const baseY = p.y + p.h * 0.78 + my;
+
+  // Entry point on left face & exit face endpoints
+  const entryU = 0.44 - boost * 0.06;
+  const entryX = lerp(apexX, baseL, entryU);
+  const entryY = lerp(apexY, baseY, entryU);
+
+  const srcX = p.x + p.w * 0.07 + mx;
+  const srcY = p.y + p.h * (0.52 + boost * 0.1) + my;
+
+  // 1. Incoming white light beam (Pin 1 / idx 0)
+  ctx.save();
+  drawGlowSprite(ctx, srcX + 8, srcY, activeHotspot === 0 ? 28 : 20, ATELIER_XRAY_PALETTE.paperCream, 0.75);
+  ctx.beginPath();
+  ctx.moveTo(srcX, srcY);
+  ctx.lineTo(entryX, entryY);
+  ctx.strokeStyle = activeHotspot === 0 ? ATELIER_XRAY_PALETTE.sunflowerLight : ATELIER_XRAY_PALETTE.paperCream;
+  ctx.lineWidth = activeHotspot === 0 ? 6.4 : 4.8;
+  ctx.lineCap = "round";
+  strokePathGlow(ctx, ATELIER_XRAY_PALETTE.sunflower, activeHotspot === 0 ? 10 : 6, 0.34);
+  ctx.stroke();
+
+  drawArrowHead(
+    ctx,
+    lerp(srcX, entryX, 0.55),
+    lerp(srcY, entryY, 0.55),
+    Math.atan2(entryY - srcY, entryX - srcX),
+    6.5,
+    ATELIER_XRAY_PALETTE.paperCream
+  );
+
+  for (let k = 0; k < 4; k++) {
+    const prog = (t * 0.65 * speed + k / 4) % 1;
+    const ox = lerp(srcX, entryX, prog) + px * 0.14;
+    const oy = lerp(srcY, entryY, prog) + py * 0.14;
+    drawGlowSprite(ctx, ox, oy, 8, ATELIER_XRAY_PALETTE.sunflowerLight, 0.58);
+    ctx.beginPath();
+    ctx.arc(ox, oy, 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = ATELIER_XRAY_PALETTE.paperCream;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 2. Dispersed 6-band spectral fan through & out of prism (Pin 3 / idx 2)
+  const spectrum: Array<{ color: string; exitU: number; endNy: number }> = [
+    { color: "#ff5c47", exitU: 0.44, endNy: 0.33 },
+    { color: "#ff9b42", exitU: 0.49, endNy: 0.43 },
+    { color: "#f8c648", exitU: 0.54, endNy: 0.53 },
+    { color: "#4eb883", exitU: 0.59, endNy: 0.63 },
+    { color: "#56a4ff", exitU: 0.64, endNy: 0.73 },
+    { color: "#a57cff", exitU: 0.69, endNy: 0.83 }
+  ];
+
+  const fanSpread = 1 + boost * 0.24;
+  const endX = p.x + p.w * 0.94 + mx;
+
+  ctx.save();
+  for (let i = 0; i < spectrum.length; i++) {
+    const band = spectrum[i];
+    const ex = lerp(apexX, baseR, band.exitU);
+    const ey = lerp(apexY, baseY, band.exitU);
+    const centeredOffset = (band.endNy - 0.58) * fanSpread;
+    const outY = clamp(p.y + p.h * (0.58 + centeredOffset) + my, p.y + p.h * 0.14, p.y + p.h * 0.90);
+
+    // Internal refracted ray inside glass/water
+    ctx.beginPath();
+    ctx.moveTo(entryX, entryY);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = band.color;
+    ctx.globalAlpha = 0.62;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // External fanned spectral ray
+    ctx.globalAlpha = activeHotspot === 2 ? 0.98 : 0.88;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(endX, outY);
+    ctx.strokeStyle = band.color;
+    ctx.lineWidth = (activeHotspot === 2 ? 4.4 : 3.2) + boost * 0.8;
+    ctx.lineCap = "round";
+    strokePathGlow(ctx, band.color, activeHotspot === 2 ? 8 : 4.5, 0.32);
+    ctx.stroke();
+
+    // Gliding spectral photon along each color band
+    const prog = (t * 0.58 * speed + i * 0.16) % 1;
+    const fx = lerp(ex, endX, prog) + px * 0.16;
+    const fy = lerp(ey, outY, prog) + py * 0.16;
+    drawGlowSprite(ctx, fx, fy, 8.5, band.color, 0.72);
+    ctx.beginPath();
+    ctx.arc(fx, fy, 2.7, 0, Math.PI * 2);
+    ctx.fillStyle = ATELIER_XRAY_PALETTE.paperCream;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 3. Translucent Atelier Glass Prism / Refractive Crystal (Pin 2 / idx 1)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(apexX, apexY);
+  ctx.lineTo(baseR, baseY);
+  ctx.lineTo(baseL, baseY);
+  ctx.closePath();
+
+  const prismGrad = ctx.createLinearGradient(baseL, apexY, baseR, baseY);
+  prismGrad.addColorStop(0, "rgba(218, 240, 255, 0.28)");
+  prismGrad.addColorStop(0.5, "rgba(134, 194, 255, 0.16)");
+  prismGrad.addColorStop(1, "rgba(255, 244, 218, 0.24)");
+  ctx.fillStyle = prismGrad;
+  ctx.fill();
+
+  ctx.strokeStyle = activeHotspot === 1 ? ATELIER_XRAY_PALETTE.sunflower : "rgba(220, 238, 255, 0.78)";
+  ctx.lineWidth = activeHotspot === 1 ? 3.2 : 2.2;
+  ctx.lineJoin = "round";
+  strokePathGlow(ctx, activeHotspot === 1 ? ATELIER_XRAY_PALETTE.sunflower : ATELIER_XRAY_PALETTE.cobalt, 6, 0.34);
+  ctx.stroke();
+
+  // Crisp facet specular gleam
+  ctx.beginPath();
+  ctx.moveTo(lerp(apexX, baseL, 0.16) + 4, lerp(apexY, baseY, 0.16) + 2);
+  ctx.lineTo(lerp(apexX, baseL, 0.72) + 8, lerp(apexY, baseY, 0.72) - 4);
+  ctx.strokeStyle = "rgba(255, 248, 235, 0.42)";
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Entry refraction sparkle
+  drawGlowSprite(ctx, entryX, entryY, 13, ATELIER_XRAY_PALETTE.paperCream, 0.75);
+  ctx.beginPath();
+  ctx.arc(entryX, entryY, 3.6, 0, Math.PI * 2);
+  ctx.fillStyle = ATELIER_XRAY_PALETTE.paperCream;
+  ctx.fill();
   ctx.restore();
 }

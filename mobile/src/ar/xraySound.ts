@@ -82,24 +82,24 @@ export class XRaySoundFX {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    if (kind === "refrigerator" || kind === "magnet_induction") {
+    if (kind === "refrigerator" || kind === "magnet_induction" || kind === "wireless_qi" || kind === "magnet_field") {
       // Warm friendly compressor / magnetic hum + gentle lift
       osc.type = "triangle";
       osc.frequency.setValueAtTime(118, now);
       osc.frequency.exponentialRampToValueAtTime(196, now + 0.18);
       osc.frequency.exponentialRampToValueAtTime(148, now + 0.34);
-    } else if (kind === "microwave" || kind === "toaster" || kind === "spoon_conduction") {
+    } else if (kind === "microwave" || kind === "toaster" || kind === "spoon_conduction" || kind === "hair_dryer_flow") {
       // Bouncy thermal wave shimmer
       osc.type = "sine";
       osc.frequency.setValueAtTime(440, now);
       osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
       osc.frequency.exponentialRampToValueAtTime(523, now + 0.28);
-    } else if (kind === "pot_kettle" || kind === "radiator") {
-      // Rising bubbly convection glide
+    } else if (kind === "pot_kettle" || kind === "radiator" || kind === "straw_pressure" || kind === "balloon_pressure" || kind === "sink_siphon") {
+      // Rising bubbly convection / pressure glide
       osc.type = "sine";
       osc.frequency.setValueAtTime(280, now);
       osc.frequency.exponentialRampToValueAtTime(540, now + 0.24);
-    } else if (kind === "water_refraction" || kind === "sky_rayleigh") {
+    } else if (kind === "water_refraction" || kind === "sky_rayleigh" || kind === "prism_optics") {
       // Crystalline optical bell sweep
       osc.type = "triangle";
       osc.frequency.setValueAtTime(523, now);

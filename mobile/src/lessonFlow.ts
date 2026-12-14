@@ -21,7 +21,7 @@ const SAFETY_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"
 const MYTH_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".5" fill="currentColor"/></svg>`;
 
 function listenBtn(sectionId: string, ariaLabel: string): string {
-  return `<button type="button" class="section-audio-btn" data-speak-section="${esc(sectionId)}" aria-label="${esc(ariaLabel)}" title="${esc(ariaLabel)}">
+  return `<button type="button" class="section-audio-btn" data-speak-section="${esc(sectionId)}" aria-label="${esc(ariaLabel)}" aria-pressed="false" title="${esc(ariaLabel)}">
     <svg class="icon-speak" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
     <svg class="icon-stop" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" hidden aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
   </button>`;
@@ -235,7 +235,7 @@ export class LessonReader {
 
         <div id="lesson-visual"></div>
 
-        <button type="button" class="kid-hero-audio-btn" data-speak-section="kid_full" aria-label="Écouter l’explication">
+        <button type="button" class="kid-hero-audio-btn" data-speak-section="kid_full" aria-label="Écouter l’explication" aria-pressed="false">
           <svg class="icon-speak" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
           <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
           <span class="kid-audio-label">Écouter</span>
@@ -244,7 +244,6 @@ export class LessonReader {
         <section class="lesson-script-card">
           <div class="lesson-card-top">
             <span class="lesson-card-eyebrow is-script">À comprendre</span>
-            ${listenBtn('script', 'Écouter l’explication')}
           </div>
           <p class="lesson-lead">${escFr(child.script)}</p>
         </section>

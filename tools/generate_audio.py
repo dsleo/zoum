@@ -22,6 +22,7 @@ import edge_tts
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPERIENCES_JSON = ROOT / "mobile" / "public" / "edge-bundle" / "experiences.fr.json"
+HOTSPOTS_JSON = ROOT / "mobile" / "src" / "ar" / "xrayHotspots.json"
 OUT_DIR = ROOT / "mobile" / "public" / "audio"
 
 DEFAULT_VOICE = "fr-FR-VivienneMultilingualNeural"
@@ -29,72 +30,22 @@ DEFAULT_RATE = "-4%"
 
 TIERS = ("age_5_7", "age_8_10", "age_11_13", "high_school", "undergrad")
 
-# Hardcoded X-Ray hotspot strings from mobile/src/main.ts
-EXTRA_XRAY_STRINGS = (
-    # refrigerator
-    "Prend la chaleur des aliments",
-    "Rejette la chaleur dans la pièce",
-    "La pompe pousse la chaleur vers dehors",
-    "Évaporateur : le liquide devient gaz et prend la chaleur",
-    "Condenseur : le gaz redevient liquide et libère la chaleur",
-    "Compresseur : pompe qui serre le gaz pour le faire chauffer",
-    # microwave
-    "Envoie des micro-ondes invisibles",
-    "Les molécules d’eau s’agitent très vite",
-    "L’eau chauffe vite, l’assiette peut aussi chauffer !",
-    "Le magnétron émet des ondes à 2,45 GHz",
-    "Les dipôles d’eau oscillent et dissipent de l’énergie",
-    "L’eau absorbe mieux l’énergie, puis chauffe le récipient",
-    # pot_kettle
-    "Le feu chauffe le fond de la casserole",
-    "L’eau chaude monte, l’eau froide redescend",
-    "Les bulles de vapeur montent et s’échappent",
-    "La plaque chauffe le fond par conduction",
-    "L’eau chaude moins dense monte : c’est la convection",
-    "À 100 °C, l’eau bout et devient gaz (vapeur)",
-    # toaster
-    "Les fils rouges deviennent brûlants",
-    "Des rayons de chaleur traversent l’air jusqu’au pain",
-    "La surface du pain dore et devient croustillante",
-    "Le courant chauffe les fils résistifs par effet Joule",
-    "Le rayonnement infrarouge voyage dans l’air sans contact",
-    "L’infrarouge chauffe la surface du pain et la fait dorer",
-    # radiator
-    "Le radiateur réchauffe l’air qui le touche",
-    "L’air chaud, plus léger, monte vers le plafond",
-    "L’air frais arrive par le bas pour être réchauffé",
-    "Les ailettes chaudes chauffent l’air à leur contact",
-    "L’air dilaté, moins dense, s’élève par convection",
-    "L’air plus frais est aspiré en bas et boucle le courant",
-    # water_refraction
-    "À la surface de l’eau, la lumière change de vitesse",
-    "Le rayon lumineux se plie en sortant de l’eau",
-    "Nos yeux voient la paille déplacée comme si elle était cassée",
-    "Surface eau-air : la lumière change de milieu et de vitesse",
-    "Le rayon se réfracte en s’éloignant de la normale",
-    "L’œil prolonge le rayon droit : image apparente décalée",
-    # magnet_induction
-    "La bobine crée un champ magnétique qui change vite",
-    "Des boucles magnétiques invisibles traversent le verre",
-    "Elles font tourner des courants qui chauffent le métal",
-    "La bobine parcourue par un courant alternatif crée un champ variable",
-    "Les lignes de champ magnétique forment des boucles fermées",
-    "Des courants induits circulent dans le métal et le chauffent",
-    # sky_rayleigh
-    "La lumière blanche du Soleil contient toutes les couleurs",
-    "L’air renvoie surtout le bleu dans tout le ciel",
-    "Au coucher, le rouge traverse tout l’air jusqu’à nos yeux",
-    "La lumière solaire mêle ondes bleues courtes et rouges longues",
-    "Les molécules d’air diffusent bien plus le bleu (Rayleigh)",
-    "En traversant plus d’air le soir, seul le rouge-orangé reste",
-    # spoon_conduction
-    "Côté chaud : les petits grains de métal vibrent très vite",
-    "La chaleur passe de proche en proche le long du métal",
-    "Le manche se réchauffe jusqu’au bout",
-    "Extrémité chaude : forte agitation des atomes du métal",
-    "Les électrons libres transportent vite l’énergie thermique",
-    "Le flux de chaleur atteint le manche par conduction",
-)
+
+def load_xray_hotspot_strings() -> tuple[str, ...]:
+    """Read X-Ray hotspot strings directly from mobile/src/ar/xrayHotspots.json."""
+    if not HOTSPOTS_JSON.exists():
+        return ()
+    data = json.loads(HOTSPOTS_JSON.read_text(encoding="utf-8"))
+    strings: list[str] = []
+    for section in ("hero", "mechanismFallbacks"):
+        group = data.get(section, {})
+        for spec in group.values():
+            strings.extend(spec.get("young", ()))
+            strings.extend(spec.get("older", ()))
+    return tuple(strings)
+
+
+EXTRA_XRAY_STRINGS = load_xray_hotspot_strings()
 
 MATH_REPLACEMENTS = (
     ("\\text{", ""),

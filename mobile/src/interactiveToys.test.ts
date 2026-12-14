@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { interactiveToyForExperience } from "./interactiveToys.ts";
 
 describe("Interactive 1-slider physics micro-toys", () => {
-  it("provides interactive toys for all 8 flagship experiences and returns null for others", () => {
+  it("provides interactive toys for all 13 flagship experiences and returns null for others", () => {
     const ids = [
       "sky__blue_sky",
       "sky__red_sunset",
@@ -11,7 +11,12 @@ describe("Interactive 1-slider physics micro-toys", () => {
       "glass_of_water__bent_straw",
       "bicycle_pump__warm_cylinder_after_pumping",
       "plastic_bottle__capped_resists_crushing",
-      "glass_prism__rainbow_band_on_wall"
+      "glass_prism__rainbow_band_on_wall",
+      "sky__rainbow_after_rain",
+      "drinking_straw__liquid_rising_when_sipping",
+      "bar_magnet__sticking_to_steel_surface",
+      "party_balloon__inflated_springy_wall",
+      "hair_dryer__hot_air_nozzle_blast"
     ];
     for (const id of ids) {
       const toy = interactiveToyForExperience(id);
@@ -21,6 +26,7 @@ describe("Interactive 1-slider physics micro-toys", () => {
       expect(svg0).toContain("<svg");
       expect(svg100).toContain("<svg");
       expect(svg0).not.toBe(svg100);
+      expect(svg0).not.toMatch(/#[0-9a-fA-F]{3,8}/);
       expect(toy!.describeValue(10, true).length).toBeGreaterThan(10);
       expect(toy!.describeValue(90, false).length).toBeGreaterThan(10);
     }

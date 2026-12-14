@@ -1,7 +1,6 @@
 import {
   TIER_LIST,
   type ARCallout,
-  type MechanismNode,
   type NormalizedBox,
   type ScoredStage2Candidate,
   type Stage1ObjectEntry,
@@ -46,6 +45,45 @@ export interface DetectionGuardRule {
   maxAspectRatio?: number;
 }
 
+export interface AmbiguousAliasRule {
+  ontologyObject: string;
+  minScore: number;
+  minArea?: number;
+}
+
+/**
+ * Ambiguous COCO aliases that map loosely to a specialized physics object
+ * (e.g., COCO "oven" → induction_cooktop, COCO "bowl" → pot_of_water).
+ * These require stricter confidence/geometry guards and explicit confirmation
+ * or CLIP verification rather than firing casual confident green dots.
+ */
+export const AMBIGUOUS_COCO_ALIASES: Readonly<Record<string, AmbiguousAliasRule>> = {
+  oven: { ontologyObject: "induction_cooktop", minScore: 0.65, minArea: 0.02 },
+  bowl: { ontologyObject: "pot_of_water", minScore: 0.68, minArea: 0.012 }
+};
+
+/** Returns true when a raw COCO detector label is an ambiguous proxy for an ontology object. */
+export function isAmbiguousCocoAlias(
+  rawLabel: string,
+  entry?: Pick<Stage1ObjectEntry, "object" | "requires_confirmation"> | null
+): boolean {
+  const norm = rawLabel.trim().toLowerCase();
+  const rule = AMBIGUOUS_COCO_ALIASES[norm];
+  if (!rule) return false;
+  return entry ? rule.ontologyObject === entry.object : true;
+}
+
+/**
+ * Returns true when a Stage 1 detection should be confirmed or verified via MobileCLIP
+ * before treating it as a confident match (ambiguous COCO aliases or `requires_confirmation`).
+ */
+export function requiresClipVerification(
+  rawLabel: string,
+  entry: Pick<Stage1ObjectEntry, "object" | "requires_confirmation">
+): boolean {
+  return Boolean(entry.requires_confirmation) || isAmbiguousCocoAlias(rawLabel, entry);
+}
+
 /** A library entry is camera-linked only when one of its objects has a capture path. */
 export function hasCameraCaptureAnchor(
   observables: ReadonlyArray<{ object: string }>,
@@ -78,7 +116,8 @@ export const CLASS_DETECTION_GUARDS: Record<string, DetectionGuardRule> = {
 export function passesDetectionGuard(
   ontologyObject: string,
   score: number,
-  box: NormalizedBox
+  box: NormalizedBox,
+  rawLabel?: string
 ): boolean {
   const rule = CLASS_DETECTION_GUARDS[ontologyObject] ?? { minScore: 0.44 };
   if (score < rule.minScore) return false;
@@ -89,6 +128,14 @@ export function passesDetectionGuard(
   if (rule.maxAspectRatio !== undefined && box.h > 0) {
     const aspect = box.w / box.h;
     if (aspect > rule.maxAspectRatio) return false;
+  }
+
+  if (rawLabel) {
+    const aliasRule = AMBIGUOUS_COCO_ALIASES[rawLabel.trim().toLowerCase()];
+    if (aliasRule && aliasRule.ontologyObject === ontologyObject) {
+      if (score < aliasRule.minScore) return false;
+      if (aliasRule.minArea !== undefined && area < aliasRule.minArea) return false;
+    }
   }
   return true;
 }
@@ -467,29 +514,4 @@ export function formatScienceText(raw: string): string {
 
   result += formatPlain(raw.slice(lastIndex));
   return result;
-}
-
-export function computeNodeDepths(nodes: MechanismNode[]): Map<string, number> {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const memo = new Map<string, number>();
-  const visiting = new Set<string>();
-
-  function depthOf(id: string): number {
-    const cached = memo.get(id);
-    if (cached !== undefined) return cached;
-    if (visiting.has(id)) return 0;
-    const node = byId.get(id);
-    if (!node || node.prerequisites.length === 0) {
-      memo.set(id, 0);
-      return 0;
-    }
-    visiting.add(id);
-    const d = 1 + Math.max(...node.prerequisites.map((p) => (byId.has(p) ? depthOf(p) : 0)));
-    visiting.delete(id);
-    memo.set(id, d);
-    return d;
-  }
-
-  for (const n of nodes) depthOf(n.id);
-  return memo;
 }

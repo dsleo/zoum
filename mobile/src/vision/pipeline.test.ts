@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Stage1ObjectEntry, Stage2StateCandidate } from "../types.ts";
+import {
+  computeDemoPhotoRect,
+  isCameraStreamLive,
+  requestRearCameraStream,
+  sampleSimulatedDetections,
+  watchCameraStreamEnded
+} from "../cameraFeed.ts";
 import {
   computeBoxLockedOverlayRect,
   computeCoverSourceCrop,
@@ -8,6 +15,7 @@ import {
   evaluateStage2Scores,
   formatScienceText,
   hasCameraCaptureAnchor,
+  isAmbiguousCocoAlias,
   isLiveARTargetVisible,
   isObjectAllowedForAge,
   mapContainBoxToViewport,
@@ -15,8 +23,10 @@ import {
   mapVideoBoxToViewport,
   padNormalizedBox,
   passesDetectionGuard,
+  requiresClipVerification,
   resolveCalloutLabel
 } from "./pipeline.ts";
+import { VisionEngine } from "./visionEngine.ts";
 
 const SAMPLE_STAGE1: Stage1ObjectEntry[] = [
   {
@@ -231,5 +241,196 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
 
     const rect = computeStrictObjectOverlayRect({ x: 0.05, y: 0.2, w: 0.34, h: 0.4 });
     expect(rect).toEqual({ x: 0.05, y: 0.2, w: 0.34, h: 0.4 });
+  });
+
+  it("applies stricter confidence/area guards and flags ambiguous COCO aliases (oven, bowl)", () => {
+    const potEntry: Stage1ObjectEntry = {
+      object: "pot_of_water",
+      display_name: "Pot of Water",
+      synonyms: ["saucepan"],
+      detector_aliases: ["bowl", "pot"],
+      min_age: 5,
+      state_count: 2,
+      requires_stage2: true,
+      direct_mechanism_id: null,
+      requires_confirmation: true
+    };
+    const cooktopEntry: Stage1ObjectEntry = {
+      object: "induction_cooktop",
+      display_name: "Induction Cooktop",
+      synonyms: ["induction stove"],
+      detector_aliases: ["oven"],
+      min_age: 5,
+      state_count: 1,
+      requires_stage2: false,
+      direct_mechanism_id: "electromagnetic_induction",
+      requires_confirmation: true
+    };
+
+    expect(isAmbiguousCocoAlias("bowl", potEntry)).toBe(true);
+    expect(isAmbiguousCocoAlias("pot", potEntry)).toBe(false);
+    expect(isAmbiguousCocoAlias("oven", cooktopEntry)).toBe(true);
+    expect(requiresClipVerification("bowl", potEntry)).toBe(true);
+    expect(requiresClipVerification("refrigerator", SAMPLE_STAGE1[0])).toBe(false);
+
+    // Ordinary cereal bowl / mediocre oven scores are rejected
+    expect(passesDetectionGuard("pot_of_water", 0.56, { x: 0.2, y: 0.3, w: 0.2, h: 0.2 }, "bowl")).toBe(false);
+    expect(passesDetectionGuard("induction_cooktop", 0.52, { x: 0.2, y: 0.3, w: 0.25, h: 0.2 }, "oven")).toBe(false);
+    // Small bowl box rejected even with high score
+    expect(passesDetectionGuard("pot_of_water", 0.80, { x: 0.2, y: 0.3, w: 0.08, h: 0.08 }, "bowl")).toBe(false);
+    // Direct "pot" label still passes standard guard; very confident large bowl/oven pass
+    expect(passesDetectionGuard("pot_of_water", 0.50, { x: 0.2, y: 0.3, w: 0.15, h: 0.15 }, "pot")).toBe(true);
+    expect(passesDetectionGuard("pot_of_water", 0.72, { x: 0.2, y: 0.3, w: 0.2, h: 0.2 }, "bowl")).toBe(true);
+    expect(passesDetectionGuard("induction_cooktop", 0.70, { x: 0.2, y: 0.3, w: 0.25, h: 0.2 }, "oven")).toBe(true);
+  });
+});
+
+describe("Camera Feed Constraints, Track-Ended Hooks & Reduced Motion", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("freezes simulated sway and jitter completely when reducedMotion is enabled", () => {
+    const r0 = computeDemoPhotoRect(390, 844, 0, undefined, { reducedMotion: true });
+    const r5 = computeDemoPhotoRect(390, 844, 5432, undefined, { reducedMotion: true });
+    expect(r0).toEqual(r5);
+
+    const d0 = sampleSimulatedDetections(0, SAMPLE_STAGE1, 99, 390, 844, { reducedMotion: true });
+    const d5 = sampleSimulatedDetections(5432, SAMPLE_STAGE1, 99, 390, 844, { reducedMotion: true });
+    expect(d0.detections).toEqual(d5.detections);
+  });
+
+  it("watches video tracks for ended events cleanly and checks stream liveness", () => {
+    const listeners = new Map<string, Set<() => void>>();
+    const track = {
+      readyState: "live",
+      addEventListener: vi.fn((ev: string, fn: () => void) => {
+        if (!listeners.has(ev)) listeners.set(ev, new Set());
+        listeners.get(ev)!.add(fn);
+      }),
+      removeEventListener: vi.fn((ev: string, fn: () => void) => {
+        listeners.get(ev)?.delete(fn);
+      })
+    };
+    const stream = { getVideoTracks: () => [track] } as unknown as MediaStream;
+
+    expect(isCameraStreamLive(null)).toBe(false);
+    expect(isCameraStreamLive(stream)).toBe(true);
+
+    const onEnded = vi.fn();
+    const unsub = watchCameraStreamEnded(stream, onEnded);
+    track.readyState = "ended";
+    listeners.get("ended")?.forEach((fn) => fn());
+    listeners.get("ended")?.forEach((fn) => fn());
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    expect(isCameraStreamLive(stream)).toBe(false);
+
+    unsub();
+    expect(track.removeEventListener).toHaveBeenCalledTimes(1);
+  });
+
+  it("requests 720p ideal first and falls back on OverconstrainedError without retrying NotAllowedError", async () => {
+    const fakeStream = { getVideoTracks: () => [] } as unknown as MediaStream;
+    const overconstrained = Object.assign(new Error("constraints"), { name: "OverconstrainedError" });
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(overconstrained)
+      .mockResolvedValueOnce(fakeStream);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+
+    const stream = await requestRearCameraStream();
+    expect(stream).toBe(fakeStream);
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia.mock.calls[0][0]).toEqual({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    expect(getUserMedia.mock.calls[1][0]).toEqual({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+
+    const denied = Object.assign(new Error("denied"), { name: "NotAllowedError" });
+    const deniedGum = vi.fn().mockRejectedValue(denied);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: deniedGum } });
+    await expect(requestRearCameraStream()).rejects.toThrow("denied");
+    expect(deniedGum).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("VisionEngine CLIP Fallback & Center-Reticle Auto-Assist", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function createEngineStub(): VisionEngine {
+    const fakeCtx = { drawImage: vi.fn(), fillRect: vi.fn(), getImageData: vi.fn() };
+    vi.stubGlobal("document", {
+      createElement: vi.fn(() => ({
+        width: 0,
+        height: 0,
+        getContext: vi.fn(() => fakeCtx)
+      }))
+    });
+    return new VisionEngine(() => {});
+  }
+
+  it("never promotes uncertain disambiguate CLIP fallback results into live detections", async () => {
+    const engine = createEngineStub();
+    const matchMock = vi.fn().mockResolvedValue({
+      decision: {
+        kind: "disambiguate",
+        candidates: [
+          {
+            entry: { index: 0, object: "refrigerator", display_name: "Refrigerator", min_age: 10, is_background: false },
+            score: 0.25
+          }
+        ]
+      },
+      latencyMs: 90
+    });
+    Object.assign(engine as unknown as Record<string, unknown>, {
+      stage1ClipFallback: true,
+      clipMatcher: { ready: true, matchTapAnywhere: matchMock, dispose: vi.fn() }
+    });
+
+    const source = { width: 640, height: 480 } as HTMLCanvasElement;
+    const res = await engine.detectFrame(source, SAMPLE_STAGE1, { width: 390, height: 844 }, 99);
+    expect(res.detections).toEqual([]);
+  });
+
+  it("classifies the center reticle hands-free across all allowed objects only on strict resolved matches", async () => {
+    const engine = createEngineStub();
+    const matchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        decision: {
+          kind: "resolved",
+          entry: { index: 0, object: "tea_kettle", display_name: "Tea Kettle", min_age: 8, is_background: false },
+          score: 0.31,
+          topCandidates: []
+        },
+        latencyMs: 85
+      })
+      .mockResolvedValueOnce({
+        decision: { kind: "disambiguate", candidates: [] },
+        latencyMs: 82
+      });
+    Object.assign(engine as unknown as Record<string, unknown>, {
+      clipMatcher: { ready: true, matchTapAnywhere: matchMock, dispose: vi.fn() }
+    });
+
+    const source = { width: 1280, height: 720 } as HTMLCanvasElement;
+    const hit = await engine.classifyCenterReticle(source, ["tea_kettle", "refrigerator"]);
+    expect(hit).not.toBeNull();
+    if (hit) {
+      expect(hit.object).toBe("tea_kettle");
+      expect(hit.score).toBe(0.31);
+      expect(hit.box.x + hit.box.w / 2).toBeCloseTo(0.5, 2);
+      expect(hit.box.y + hit.box.h / 2).toBeCloseTo(0.5, 2);
+    }
+
+    const miss = await engine.classifyCenterReticle(source, ["tea_kettle", "refrigerator"]);
+    expect(miss).toBeNull();
   });
 });

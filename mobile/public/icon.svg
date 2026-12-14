@@ -1,9 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
-  <rect width="192" height="192" rx="44" fill="#131921"/>
-  <circle cx="96" cy="96" r="56" stroke="#f4efe6" stroke-width="8"/>
-  <circle cx="96" cy="96" r="24" fill="#e66b3c"/>
-  <line x1="96" y1="22" x2="96" y2="48" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>
-  <line x1="96" y1="144" x2="96" y2="170" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>
-  <line x1="22" y1="96" x2="48" y2="96" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>
-  <line x1="144" y1="96" x2="170" y2="96" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Full-bleed warm Atelier Pop-Up cream background (no rounded corners) -->
+  <rect width="512" height="512" fill="#fbf3e3"/>
+
+  <!-- Subtle warm parchment cut-paper halo behind the lens -->
+  <circle cx="288" cy="224" r="172" fill="#f3e6cc"/>
+
+  <!-- Tactile cut-paper drop shadow -->
+  <g transform="translate(8 12)">
+    <line x1="180" y1="332" x2="100" y2="412" stroke="#dfd0b3" stroke-width="54" stroke-linecap="round"/>
+    <circle cx="288" cy="224" r="154" fill="#dfd0b3"/>
+  </g>
+
+  <!-- Magnifying lens handle (angled down-left at 45°, matching Zoum hero diorama) -->
+  <!-- Brass collar connecting rim to handle -->
+  <line x1="194" y1="318" x2="154" y2="358" stroke="#d4a134" stroke-width="40" stroke-linecap="butt"/>
+  <line x1="190" y1="322" x2="158" y2="354" stroke="#e8b949" stroke-width="34" stroke-linecap="butt"/>
+  <!-- Brass end pommel -->
+  <line x1="108" y1="404" x2="98" y2="414" stroke="#e8b949" stroke-width="52" stroke-linecap="round"/>
+  <!-- Cobalt blue handle grip -->
+  <line x1="158" y1="354" x2="112" y2="400" stroke="#294f9f" stroke-width="52" stroke-linecap="round"/>
+  <!-- Crisp paper highlight stripe along upper face of cobalt handle -->
+  <line x1="154" y1="348" x2="116" y2="386" stroke="#3f6cc6" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+  <!-- Clean brass collar ring between grip and neck -->
+  <line x1="164" y1="348" x2="156" y2="356" stroke="#e8b949" stroke-width="54" stroke-linecap="butt"/>
+
+  <!-- Outer cobalt magnifying lens rim -->
+  <circle cx="288" cy="224" r="154" fill="#294f9f"/>
+  <!-- Inner brass bezel ring -->
+  <circle cx="288" cy="224" r="127" fill="#e8b949"/>
+  <!-- Warm ivory X-Ray lens glass -->
+  <circle cx="288" cy="224" r="109" fill="#fffaf0"/>
+  <!-- Soft warm golden inner glass ring shadow -->
+  <circle cx="288" cy="224" r="104" stroke="#f2e2be" stroke-width="9"/>
+
+  <!-- Curved glass specular reflection (upper-left) -->
+  <path d="M210 186 A88 88 0 0 1 258 140" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Sunflower secondary X-Ray harmonic wave -->
+  <path
+    d="M200 248 C226 202, 260 202, 288 242 C316 282, 350 282, 376 238"
+    stroke="#e8b949"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Copper-terracotta primary X-Ray sine wave -->
+  <path
+    d="M200 222 C226 164, 260 164, 288 220 C316 276, 350 276, 376 218"
+    stroke="#ad4029"
+    stroke-width="23"
+    stroke-linecap="round"
+  />
+
+  <!-- Atelier 4-point sparkles inside the lens -->
+  <path d="M342 150 L347 164 L361 169 L347 174 L342 188 L337 174 L323 169 L337 164 Z" fill="#e8b949"/>
+  <path d="M234 270 L237.5 280 L247.5 283.5 L237.5 287 L234 297 L230.5 287 L220.5 283.5 L230.5 280 Z" fill="#294f9f"/>
 </svg>

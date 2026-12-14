@@ -231,6 +231,8 @@ export class MobileClipCropMatcher {
 
   private readonly cropCanvas: HTMLCanvasElement;
   private readonly cropCtx: CanvasRenderingContext2D;
+  /** Reusable 768 KB CHW float32 input buffer (3 × 256 × 256) to avoid per-crop GC churn. */
+  private readonly inputTensorData = new Float32Array(3 * 256 * 256);
   private readonly onStatus?: (msg: string) => void;
 
   public ready = false;
@@ -263,7 +265,7 @@ export class MobileClipCropMatcher {
       ]);
       const ort = ortModule as typeof ORT;
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', manifest))].map(x => x.toString(16).padStart(2, '0')).join('');
-      if (meta.manifest_sha256 !== hash || binary.byteLength !== meta.count * meta.dim * 4 || meta.dim !== 512 || meta.entries.some((e, i) => e.index !== i)) throw new Error('Les fichiers du scan ne correspondent pas. Reconnectez-vous et préparez les découvertes.');
+      if (meta.manifest_sha256 !== hash || binary.byteLength !== meta.count * meta.dim * 4 || meta.dim !== 512 || meta.entries.some((e, i) => e.index !== i)) throw new Error('Les fichiers du scan ne correspondent pas. Réessaie en ligne pour préparer les découvertes sur ton appareil.');
       ort.env.wasm.wasmPaths = new URL('./ort/', window.location.href).href;
       ort.env.wasm.numThreads = 1;
       this.ortModule = ort;
@@ -312,15 +314,15 @@ export class MobileClipCropMatcher {
       }
 
       const srcW =
-        source instanceof HTMLVideoElement
+        typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement
           ? source.videoWidth
-          : source instanceof HTMLImageElement
+          : typeof HTMLImageElement !== "undefined" && source instanceof HTMLImageElement
           ? source.naturalWidth
           : source.width;
       const srcH =
-        source instanceof HTMLVideoElement
+        typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement
           ? source.videoHeight
-          : source instanceof HTMLImageElement
+          : typeof HTMLImageElement !== "undefined" && source instanceof HTMLImageElement
           ? source.naturalHeight
           : source.height;
 
@@ -337,8 +339,8 @@ export class MobileClipCropMatcher {
       this.cropCtx.drawImage(source, sx, sy, sw, sh, 0, 0, 256, 256);
       const rgba = this.cropCtx.getImageData(0, 0, 256, 256).data;
 
-      // CHW float32 in [0..1] (do_normalize: false, do_rescale: true)
-      const chw = new Float32Array(3 * 256 * 256);
+      // CHW float32 in [0..1] (do_normalize: false, do_rescale: true) — reuses preallocated buffer
+      const chw = this.inputTensorData;
       const planeSize = 256 * 256;
       for (let i = 0; i < planeSize; i++) {
         const p = i * 4;
@@ -387,7 +389,12 @@ export class MobileClipCropMatcher {
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     cropBox: NormalizedBox,
     maxAge: number,
-    allowedObjectIds?: readonly string[]
+    allowedObjectIds?: readonly string[],
+    rankingOptions?: {
+      minCosine?: number;
+      autoResolveCosine?: number;
+      autoResolveMargin?: number;
+    }
   ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
     const { embedding, latencyMs } = await this.encodeCrop(source, cropBox, 0.0);
     const decision = rankStage1Embedding(
@@ -396,7 +403,7 @@ export class MobileClipCropMatcher {
       this.s1Meta!.entries,
       this.s1Meta!.dim,
       maxAge,
-      { allowedObjectIds }
+      { ...rankingOptions, allowedObjectIds }
     );
     return { decision, latencyMs };
   }

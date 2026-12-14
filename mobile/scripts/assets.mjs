@@ -41,10 +41,17 @@ async function offlineManifest() {
     'mediapipe/vision_wasm_nosimd_internal.js',
     'mediapipe/vision_wasm_nosimd_internal.wasm',
   ]);
+  const excludedStage2 = new Set([
+    'edge-bundle/stage2_embeddings.bin',
+    'edge-bundle/stage2_embeddings.json',
+    'edge-bundle/stage2_states.json',
+  ]);
   const files = (await walk(base)).filter(p => {
     if (p.endsWith('.map') || p.endsWith('/sw.js') || p.endsWith('/offline-manifest.json')) return false;
     const rel = path.relative(base, p).split(path.sep).join('/');
     if (redundantMediaPipe.has(rel)) return false;
+    if (excludedStage2.has(rel)) return false;
+    if (/\.(woff|ttf)$/i.test(rel)) return false;
     if (/^overlays\/[^/]+\.svg$/i.test(rel) && !usedOverlays.has(rel)) return false;
     return true;
   }).sort();

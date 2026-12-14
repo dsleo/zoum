@@ -118,9 +118,16 @@ const ALL_SCENE_KINDS: XRaySceneKind[] = [
   "toaster",
   "radiator",
   "water_refraction",
+  "prism_optics",
   "magnet_induction",
+  "wireless_qi",
   "sky_rayleigh",
   "spoon_conduction",
+  "straw_pressure",
+  "balloon_pressure",
+  "magnet_field",
+  "sink_siphon",
+  "hair_dryer_flow",
   "generic"
 ];
 
@@ -176,7 +183,7 @@ describe("XRayRenderer", () => {
     renderer.resize(844, 390);
 
     const safeTop = 58;
-    const safeBottom = 390 - 148; // 242
+    const safeBottom = 390 - 182; // 208
 
     for (const kind of ALL_SCENE_KINDS) {
       renderer.resetSmoothing();
@@ -201,7 +208,7 @@ describe("XRayRenderer", () => {
     }
   });
 
-  it("renders all 10 XRaySceneKinds without throwing and without setting shadowBlur > 0", () => {
+  it("renders all 17 XRaySceneKinds without throwing and without setting shadowBlur > 0", () => {
     const { canvas, getMaxShadowBlur } = createMockCanvas(300, 150);
     const renderer = new XRayRenderer(canvas);
     renderer.resize(390, 844);
@@ -264,7 +271,7 @@ describe("XRayRenderer", () => {
     renderer.resize(390, 844);
 
     // Trigger ripple at a unique coordinate so we can identify ripple arc calls cleanly
-    renderer.triggerRipple(123, 234);
+    renderer.triggerTapRipple(123, 234);
 
     // Render multiple frames under reducedMotion: true — ripple should neither draw nor advance
     const reducedState = makeBaseState({ kind: "generic", peel: 0, hotspots: [], reducedMotion: true });
@@ -292,7 +299,7 @@ describe("XRayRenderer", () => {
       const mock = createMockCanvas(300, 150);
       const r = new XRayRenderer(mock.canvas);
       r.resize(390, 844);
-      r.triggerRipple(123, 234);
+      r.triggerTapRipple(123, 234);
       const st = makeBaseState({ kind: "generic", peel: 0, hotspots: [], reducedMotion: false });
       let t = 1000;
       r.render(st, t);

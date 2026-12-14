@@ -1,7 +1,9 @@
 import type { NormalizedBox } from "../types.ts";
 import {
+  ATELIER_XRAY_PALETTE,
   clamp,
-  drawSoftGlow,
+  drawGlowSprite,
+  rgbaFromTuple,
   roundedRectPath,
   strokePathGlow,
   type PortalRect
@@ -20,9 +22,18 @@ import {
 } from "./scenes/thermalScenes.ts";
 import {
   drawMagnetInductionXRayInterior,
+  drawPrismOpticsXRayInterior,
   drawSkyRayleighXRayInterior,
   drawWaterRefractionXRayInterior
 } from "./scenes/opticsMagnetScenes.ts";
+import {
+  drawBalloonPressureXRayInterior,
+  drawHairDryerFlowXRayInterior,
+  drawMagnetFieldXRayInterior,
+  drawSinkSiphonXRayInterior,
+  drawStrawPressureXRayInterior,
+  drawWirelessQiXRayInterior
+} from "./scenes/everydayScenes.ts";
 
 export type { PortalRect };
 
@@ -33,9 +44,16 @@ export type XRaySceneKind =
   | "toaster"
   | "radiator"
   | "water_refraction"
+  | "prism_optics"
   | "magnet_induction"
+  | "wireless_qi"
   | "sky_rayleigh"
   | "spoon_conduction"
+  | "straw_pressure"
+  | "balloon_pressure"
+  | "magnet_field"
+  | "sink_siphon"
+  | "hair_dryer_flow"
   | "generic";
 
 export interface XRayHotspot {
@@ -132,10 +150,6 @@ export class XRayRenderer {
     this.rippleT = 1;
   }
 
-  public triggerRipple(cssX: number, cssY: number): void {
-    this.triggerTapRipple(cssX, cssY);
-  }
-
   public hitTestHotspot(cssX: number, cssY: number, hotspots: XRayHotspot[]): number {
     const p = this.lastPortal;
     for (const hs of hotspots) {
@@ -212,7 +226,7 @@ export class XRayRenderer {
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
     roundedRectPath(ctx, portal.x, portal.y, portal.w, portal.h, portal.r, false);
-    ctx.fillStyle = `rgba(21, 26, 36, ${surroundAlpha.toFixed(3)})`;
+    ctx.fillStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.surroundRgb, surroundAlpha);
     ctx.fill("evenodd");
     ctx.restore();
 
@@ -238,8 +252,8 @@ export class XRayRenderer {
 
       // Deep warm Atelier slate-indigo cutaway background (cohesive with paper palette, never cold green)
       const bgGrad = ctx.createLinearGradient(portal.x, portal.y, portal.x + portal.w, portal.y + portal.h);
-      bgGrad.addColorStop(0, `rgba(23, 32, 48, ${cavityAlpha.toFixed(3)})`);
-      bgGrad.addColorStop(1, `rgba(34, 45, 65, ${(cavityAlpha * 0.94).toFixed(3)})`);
+      bgGrad.addColorStop(0, rgbaFromTuple(ATELIER_XRAY_PALETTE.cavityTopRgb, cavityAlpha));
+      bgGrad.addColorStop(1, rgbaFromTuple(ATELIER_XRAY_PALETTE.cavityBottomRgb, cavityAlpha * 0.94));
       ctx.fillStyle = bgGrad;
       ctx.fillRect(portal.x, portal.y, portal.w, portal.h);
 
@@ -268,14 +282,35 @@ export class XRayRenderer {
         case "water_refraction":
           drawWaterRefractionXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
           break;
+        case "prism_optics":
+          drawPrismOpticsXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
         case "magnet_induction":
           drawMagnetInductionXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
+        case "wireless_qi":
+          drawWirelessQiXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
           break;
         case "sky_rayleigh":
           drawSkyRayleighXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
           break;
         case "spoon_conduction":
           drawSpoonConductionXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
+        case "straw_pressure":
+          drawStrawPressureXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
+        case "balloon_pressure":
+          drawBalloonPressureXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
+        case "magnet_field":
+          drawMagnetFieldXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
+        case "sink_siphon":
+          drawSinkSiphonXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
+          break;
+        case "hair_dryer_flow":
+          drawHairDryerFlowXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.activeHotspot);
           break;
         default:
           this.drawGenericXRayInterior(ctx, portal, t, boost, parallaxX, parallaxY, state.fallbackImg);
@@ -321,7 +356,7 @@ export class XRayRenderer {
       ctx.save();
       ctx.beginPath();
       ctx.arc(state.pointerX, state.pointerY, torchR, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(248, 198, 72, 0.85)";
+      ctx.strokeStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.sunflowerRgb, 0.85);
       ctx.lineWidth = 2.5;
       ctx.setLineDash([7, 6]);
       ctx.stroke();
@@ -336,7 +371,7 @@ export class XRayRenderer {
         const rad = 16 + (1 - this.rippleT) * 54;
         ctx.beginPath();
         ctx.arc(this.rippleX, this.rippleY, rad, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(248, 198, 72, ${(this.rippleT * 0.85).toFixed(3)})`;
+        ctx.strokeStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.sunflowerRgb, this.rippleT * 0.85);
         ctx.lineWidth = 2.5;
         ctx.stroke();
         ctx.restore();
@@ -362,7 +397,7 @@ export class XRayRenderer {
     const insetX = Math.min(12, rawW * 0.06);
     const insetY = Math.min(12, rawH * 0.05);
     const safeTop = H < 480 ? 58 : 76;
-    const safeBottom = H < 480 ? H - 148 : H - 196;
+    const safeBottom = H < 480 ? H - 182 : H - 220;
     const maxW = Math.max(120, W - 28);
     const maxH = Math.max(84, safeBottom - safeTop);
 
@@ -374,14 +409,18 @@ export class XRayRenderer {
         desiredMinH = 210;
         break;
       case "water_refraction":
+      case "straw_pressure":
         desiredMinW = 152;
         desiredMinH = 204;
         break;
       case "sky_rayleigh":
+      case "prism_optics":
+      case "hair_dryer_flow":
         desiredMinW = 212;
         desiredMinH = 158;
         break;
       case "toaster":
+      case "magnet_field":
         desiredMinW = 188;
         desiredMinH = 154;
         break;
@@ -394,10 +433,13 @@ export class XRayRenderer {
         desiredMinH = 148;
         break;
       case "pot_kettle":
+      case "sink_siphon":
         desiredMinW = 176;
         desiredMinH = 178;
         break;
       case "magnet_induction":
+      case "wireless_qi":
+      case "balloon_pressure":
         desiredMinW = 178;
         desiredMinH = 178;
         break;
@@ -441,7 +483,7 @@ export class XRayRenderer {
     alpha: number
   ): void {
     const step = 18;
-    ctx.fillStyle = `rgba(255, 244, 218, ${alpha.toFixed(3)})`;
+    ctx.fillStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.blueprintDotRgb, alpha);
     const startX = p.x + ((ox % step) + step) % step;
     const startY = p.y + ((oy % step) + step) % step;
     for (let y = startY; y < p.y + p.h; y += step) {
@@ -454,7 +496,7 @@ export class XRayRenderer {
   private drawRecessedInnerShadow(ctx: CanvasRenderingContext2D, p: PortalRect, alpha: number): void {
     ctx.save();
     roundedRectPath(ctx, p.x, p.y, p.w, p.h, p.r);
-    ctx.strokeStyle = `rgba(8, 12, 20, ${(0.55 * alpha).toFixed(3)})`;
+    ctx.strokeStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.shadowRgb, 0.55 * alpha);
     ctx.lineWidth = 10;
     ctx.stroke();
     ctx.restore();
@@ -472,14 +514,14 @@ export class XRayRenderer {
 
     // Soft outer warm-sunflower glow rim (2-pass stroke, zero shadowBlur)
     roundedRectPath(ctx, p.x, p.y, p.w, p.h, p.r);
-    ctx.strokeStyle = `rgba(248, 198, 72, ${(0.45 + peel * 0.42).toFixed(3)})`;
+    ctx.strokeStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.sunflowerRgb, 0.45 + peel * 0.42);
     ctx.lineWidth = 2.4;
-    strokePathGlow(ctx, "#f8c648", 6 + boost * 5, glow * 0.28);
+    strokePathGlow(ctx, ATELIER_XRAY_PALETTE.sunflower, 6 + boost * 5, glow * 0.28);
     ctx.stroke();
 
     // Inner subtle dashed Atelier cut-paper guide
     roundedRectPath(ctx, p.x + 5, p.y + 5, p.w - 10, p.h - 10, Math.max(8, p.r - 4));
-    ctx.strokeStyle = `rgba(255, 248, 232, ${(0.22 * peel).toFixed(3)})`;
+    ctx.strokeStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.paperCreamRgb, 0.22 * peel);
     ctx.lineWidth = 1.2;
     ctx.setLineDash([6, 6]);
     ctx.stroke();
@@ -555,28 +597,28 @@ export class XRayRenderer {
       ctx.globalAlpha = Math.min(1, peel * 1.25);
 
       if (active) {
-        drawSoftGlow(ctx, x, y, 24 * pulse, "#f8c648", 0.58);
+        drawGlowSprite(ctx, x, y, 24 * pulse, ATELIER_XRAY_PALETTE.sunflower, 0.58);
         ctx.beginPath();
         ctx.arc(x, y, 19 * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(248, 198, 72, 0.28)";
+        ctx.fillStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.sunflowerRgb, 0.28);
         ctx.fill();
       }
 
       // Soft drop shadow disk without shadowBlur
       ctx.beginPath();
       ctx.arc(x, y + 1.5, pinR + 2, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(8, 12, 20, 0.30)";
+      ctx.fillStyle = rgbaFromTuple(ATELIER_XRAY_PALETTE.shadowRgb, 0.3);
       ctx.fill();
 
       ctx.beginPath();
       ctx.arc(x, y, pinR, 0, Math.PI * 2);
-      ctx.fillStyle = active ? "#f8c648" : "rgba(255, 248, 235, 0.94)";
-      ctx.strokeStyle = "#182130";
+      ctx.fillStyle = active ? ATELIER_XRAY_PALETTE.sunflower : rgbaFromTuple(ATELIER_XRAY_PALETTE.paperCreamRgb, 0.94);
+      ctx.strokeStyle = ATELIER_XRAY_PALETTE.inkDark;
       ctx.lineWidth = 2.2;
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#182130";
+      ctx.fillStyle = ATELIER_XRAY_PALETTE.inkDark;
       ctx.font = "700 12px Outfit, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";

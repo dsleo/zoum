@@ -1,0 +1,461 @@
+{
+  "hero": {
+    "refrigerator": {
+      "coords": [[0.48, 0.34], [0.70, 0.81], [0.86, 0.42]],
+      "young": [
+        "Prend la chaleur des aliments",
+        "La pompe pousse la chaleur vers dehors",
+        "Rejette la chaleur dans la pièce"
+      ],
+      "older": [
+        "Évaporateur : le liquide devient gaz et prend la chaleur",
+        "Compresseur : pompe qui serre le gaz pour le faire chauffer",
+        "Condenseur : le gaz redevient liquide et libère la chaleur"
+      ]
+    },
+    "microwave": {
+      "coords": [[0.86, 0.46], [0.50, 0.52], [0.50, 0.78]],
+      "young": [
+        "Envoie des micro-ondes invisibles",
+        "Les molécules d’eau s’agitent très vite",
+        "L’eau chauffe vite, l’assiette peut aussi chauffer !"
+      ],
+      "older": [
+        "Le magnétron émet des ondes à 2,45 GHz",
+        "Les dipôles d’eau oscillent et dissipent de l’énergie",
+        "L’eau absorbe mieux l’énergie, puis chauffe le récipient"
+      ]
+    },
+    "pot_kettle": {
+      "coords": [[0.50, 0.87], [0.27, 0.54], [0.52, 0.20]],
+      "young": [
+        "Le feu chauffe le fond de la casserole",
+        "L’eau chaude monte, l’eau froide redescend",
+        "Les bulles de vapeur montent et s’échappent"
+      ],
+      "older": [
+        "La plaque chauffe le fond par conduction",
+        "L’eau chaude moins dense monte : c’est la convection",
+        "À 100 °C, l’eau bout et devient gaz (vapeur)"
+      ]
+    },
+    "toaster": {
+      "coords": [[0.16, 0.48], [0.31, 0.34], [0.50, 0.56]],
+      "young": [
+        "Les fils rouges deviennent brûlants",
+        "Des rayons de chaleur traversent l’air jusqu’au pain",
+        "La surface du pain dore et devient croustillante"
+      ],
+      "older": [
+        "Le courant chauffe les fils résistifs par effet Joule",
+        "Le rayonnement infrarouge voyage dans l’air sans contact",
+        "L’infrarouge chauffe la surface du pain et la fait dorer"
+      ]
+    },
+    "radiator": {
+      "coords": [[0.50, 0.64], [0.50, 0.24], [0.24, 0.89]],
+      "young": [
+        "Le radiateur réchauffe l’air qui le touche",
+        "L’air chaud, plus léger, monte vers le plafond",
+        "L’air frais arrive par le bas pour être réchauffé"
+      ],
+      "older": [
+        "Les ailettes chaudes chauffent l’air à leur contact",
+        "L’air dilaté, moins dense, s’élève par convection",
+        "L’air plus frais est aspiré en bas et boucle le courant"
+      ]
+    },
+    "water_refraction": {
+      "coords": [[0.55, 0.45], [0.71, 0.29], [0.42, 0.63]],
+      "young": [
+        "À la surface de l’eau, la lumière change de vitesse",
+        "Le rayon lumineux se plie en sortant de l’eau",
+        "Nos yeux voient la paille déplacée comme si elle était cassée"
+      ],
+      "older": [
+        "Surface eau-air : la lumière change de milieu et de vitesse",
+        "Le rayon se réfracte en s’éloignant de la normale",
+        "L’œil prolonge le rayon droit : image apparente décalée"
+      ]
+    },
+    "prism_optics": {
+      "coords": [[0.22, 0.49], [0.48, 0.56], [0.80, 0.58]],
+      "young": [
+        "La lumière blanche mélange déjà toutes les couleurs",
+        "Le verre ou la goutte d’eau plie chaque couleur différemment",
+        "Les couleurs se séparent en éventail arc-en-ciel"
+      ],
+      "older": [
+        "La lumière blanche superpose toutes les longueurs d’onde visibles",
+        "L’indice du verre varie avec la longueur d’onde (dispersion)",
+        "Le bleu-violet est davantage dévié que le rouge à la sortie"
+      ]
+    },
+    "magnet_induction": {
+      "coords": [[0.50, 0.80], [0.23, 0.53], [0.50, 0.27]],
+      "young": [
+        "La bobine crée un champ magnétique qui change vite",
+        "Des boucles magnétiques invisibles traversent le verre",
+        "Elles font tourner des courants qui chauffent le métal"
+      ],
+      "older": [
+        "La bobine parcourue par un courant alternatif crée un champ variable",
+        "Les lignes de champ magnétique forment des boucles fermées",
+        "Des courants induits circulent dans le métal et le chauffent"
+      ]
+    },
+    "wireless_qi": {
+      "coords": [[0.50, 0.78], [0.24, 0.55], [0.50, 0.25]],
+      "young": [
+        "Le socle envoie des vagues magnétiques invisibles",
+        "Ces boucles traversent la coque sans fil ni flamme",
+        "La bobine du téléphone les capte pour recharger sa batterie"
+      ],
+      "older": [
+        "La bobine émettrice crée un champ magnétique oscillant (~110–205 kHz)",
+        "Le flux magnétique traverse l’air et couple les deux bobines",
+        "Une tension induite alimente le circuit de charge de la batterie"
+      ]
+    },
+    "sky_rayleigh": {
+      "coords": [[0.23, 0.34], [0.52, 0.46], [0.80, 0.58]],
+      "young": [
+        "La lumière blanche du Soleil contient toutes les couleurs",
+        "L’air renvoie surtout le bleu dans tout le ciel",
+        "Au coucher, le rouge traverse tout l’air jusqu’à nos yeux"
+      ],
+      "older": [
+        "La lumière solaire mêle ondes bleues courtes et rouges longues",
+        "Les molécules d’air diffusent bien plus le bleu (Rayleigh)",
+        "En traversant plus d’air le soir, seul le rouge-orangé reste"
+      ]
+    },
+    "spoon_conduction": {
+      "coords": [[0.18, 0.50], [0.50, 0.50], [0.82, 0.50]],
+      "young": [
+        "Côté chaud : les petits grains de métal vibrent très vite",
+        "La chaleur passe de proche en proche le long du métal",
+        "Le manche se réchauffe jusqu’au bout"
+      ],
+      "older": [
+        "Extrémité chaude : forte agitation des atomes du métal",
+        "Les électrons libres transportent vite l’énergie thermique",
+        "Le flux de chaleur atteint le manche par conduction"
+      ]
+    },
+    "straw_pressure": {
+      "coords": [[0.28, 0.43], [0.52, 0.20], [0.52, 0.64]],
+      "young": [
+        "L’air tout autour appuie fort sur la surface de la boisson",
+        "En aspirant, on enlève de l’air en haut de la paille",
+        "L’air extérieur pousse alors le liquide vers le haut"
+      ],
+      "older": [
+        "La pression atmosphérique s’exerce partout sur la surface libre",
+        "L’aspiration abaisse la pression d’air au sommet de la paille",
+        "La différence de pression pousse la colonne liquide vers le haut"
+      ]
+    },
+    "balloon_pressure": {
+      "coords": [[0.46, 0.48], [0.77, 0.34], [0.22, 0.74]],
+      "young": [
+        "À l’intérieur, des milliards de grains d’air rebondissent vite",
+        "Leurs petits chocs poussent la paroi vers l’extérieur",
+        "Dehors, l’air appuie aussi : la paroi trouve son équilibre"
+      ],
+      "older": [
+        "Les molécules de gaz se déplacent vite et rebondissent sans cesse",
+        "Chaque choc exerce une force de pression sur la paroi élastique",
+        "Le volume se stabilise quand pression interne et externe + tension s’équilibrent"
+      ]
+    },
+    "magnet_field": {
+      "coords": [[0.50, 0.50], [0.50, 0.22], [0.80, 0.74]],
+      "young": [
+        "L’aimant a deux pôles opposés : Nord et Sud",
+        "Tout autour s’étendent des boucles invisibles d’un pôle à l’autre",
+        "Une boussole ou du fer suit la direction de ces boucles"
+      ],
+      "older": [
+        "Chaque aimant forme un dipôle inséparable à pôles Nord et Sud",
+        "Les lignes de champ magnétique bouclent du pôle Nord au pôle Sud",
+        "Les aiguilles et domaines du fer s’alignent tangents au champ"
+      ]
+    },
+    "sink_siphon": {
+      "coords": [[0.26, 0.20], [0.42, 0.77], [0.76, 0.41]],
+      "young": [
+        "L’eau s’écoule du lavabo vers le tuyau du bas",
+        "Le coude en U garde toujours un petit bouchon d’eau",
+        "Ce bouchon liquide bloque les odeurs du tuyau"
+      ],
+      "older": [
+        "L’eau descend par gravité dans la colonne d’évacuation",
+        "Le siphon en U piège en permanence un volume d’eau stagnante",
+        "Cette garde d’eau forme un joint étanche contre les gaz des égouts"
+      ]
+    },
+    "hair_dryer_flow": {
+      "coords": [[0.24, 0.48], [0.51, 0.48], [0.86, 0.48]],
+      "young": [
+        "Une petite hélice aspire l’air frais de la pièce",
+        "Des fils électriques rougis réchauffent l’air au passage",
+        "Un souffle d’air chaud sort vite pour sécher l’eau"
+      ],
+      "older": [
+        "Le moteur entraîne une turbine qui aspire et accélère l’air",
+        "Le fil résistif transforme l’électricité en chaleur (effet Joule)",
+        "Le jet d’air chaud et sec accélère l’évaporation à la surface"
+      ]
+    }
+  },
+  "mechanismFallbacks": {
+    "aerodynamic_lift": {
+      "coords": [[0.22, 0.46], [0.50, 0.34], [0.76, 0.66]],
+      "young": [
+        "L’air glisse tout autour de la surface inclinée",
+        "En dessous, l’air est ralenti et poussé vers le bas",
+        "En réaction, une force pousse vers le haut : c’est la portance"
+      ],
+      "older": [
+        "Le profil incliné dévie le flux d’air incident vers le bas",
+        "La pression devient plus faible au-dessus qu’en dessous",
+        "Ce gradient de pression et la déviation créent la portance"
+      ]
+    },
+    "air_is_matter": {
+      "coords": [[0.32, 0.48], [0.52, 0.34], [0.72, 0.62]],
+      "young": [
+        "L’air est invisible mais plein de minuscules grains qui pèsent",
+        "Quand on les enferme, ils résistent et poussent dans tous les sens",
+        "Comprimé, cet air agit comme un vrai ressort invisible"
+      ],
+      "older": [
+        "Un gaz est composé de molécules dotées d’une masse et d’une vitesse",
+        "Enfermées dans un volume clos, elles exercent une pression uniforme",
+        "Réduire le volume augmente les chocs et oppose une force élastique"
+      ]
+    },
+    "atmospheric_pressure": {
+      "coords": [[0.26, 0.44], [0.50, 0.30], [0.70, 0.66]],
+      "young": [
+        "Tout le poids de l’air au-dessus de nous appuie partout",
+        "On ne le sent pas quand la même pression pousse des deux côtés",
+        "S’il y a moins d’air d’un côté, l’air extérieur appuie fort"
+      ],
+      "older": [
+        "La colonne d’air atmosphérique exerce ~1 bar sur chaque surface",
+        "À l’équilibre, les pressions opposées se compensent exactement",
+        "Une dépression locale révèle aussitôt la poussée de l’air ambiant"
+      ]
+    },
+    "convection_and_buoyancy": {
+      "coords": [[0.50, 0.72], [0.50, 0.30], [0.24, 0.56]],
+      "young": [
+        "Quand l’air ou l’eau chauffe, il prend un peu plus de place",
+        "Devenu plus léger, il monte vers le haut",
+        "Le fluide plus frais descend prendre sa place : ça tourne"
+      ],
+      "older": [
+        "L’échauffement dilate le fluide et diminue sa masse volumique",
+        "La poussée d’Archimède fait monter les poches plus légères",
+        "Le fluide froid redescend et entretient une boucle de convection"
+      ]
+    },
+    "dielectric_heating": {
+      "coords": [[0.24, 0.44], [0.50, 0.52], [0.76, 0.60]],
+      "young": [
+        "Les ondes font tourner les molécules d’eau très vite",
+        "En se frottant entre elles, elles produisent de la chaleur",
+        "Sans eau, l’assiette reste bien plus tiède"
+      ],
+      "older": [
+        "Le champ électrique alternatif fait pivoter les dipôles d’eau",
+        "Les frottements moléculaires dissipent l’énergie en chaleur",
+        "Les matériaux secs sans dipôles libres absorbent très peu"
+      ]
+    },
+    "electromagnetic_induction": {
+      "coords": [[0.50, 0.74], [0.26, 0.48], [0.50, 0.26]],
+      "young": [
+        "Une bobine cache un champ magnétique qui change vite",
+        "Ce champ traverse le vide ou le verre sans contact",
+        "De l’autre côté, il met les charges électriques en mouvement"
+      ],
+      "older": [
+        "Un courant alternatif engendre un flux magnétique variable",
+        "La variation de flux traverse un milieu isolant sans contact",
+        "La loi de Faraday induit une tension et des courants à distance"
+      ]
+    },
+    "electromagnetic_waves": {
+      "coords": [[0.24, 0.48], [0.50, 0.48], [0.76, 0.48]],
+      "young": [
+        "Des ondes invisibles voyagent dans l’air à la vitesse de la lumière",
+        "Selon la taille des trous ou la matière, l’onde passe ou rebondit",
+        "Une grille métal à petits trous bloque certaines ondes, pas la lumière"
+      ],
+      "older": [
+        "Ondes radio, micro-ondes et lumière forment un même spectre",
+        "Une maille conductrice inférieure à λ/2 réfléchit les ondes",
+        "Les ondes radio de grande longueur d’onde traversent mieux les murs"
+      ]
+    },
+    "heat_conduction": {
+      "coords": [[0.22, 0.50], [0.50, 0.50], [0.78, 0.50]],
+      "young": [
+        "La chaleur passe d’un objet à un autre dès qu’ils se touchent",
+        "Certains matériaux comme le métal la laissent filer très vite",
+        "D’autres comme le tapis ou le bois la freinent"
+      ],
+      "older": [
+        "La conduction transfère l’énergie thermique de proche en proche",
+        "Un bon conducteur absorbe vite la chaleur de ta main au contact",
+        "Deux objets à même température paraissent différents selon leur conductivité"
+      ]
+    },
+    "joule_heating_radiation": {
+      "coords": [[0.26, 0.50], [0.50, 0.38], [0.74, 0.56]],
+      "young": [
+        "Le courant électrique frotte dans le fil et le fait chauffer",
+        "Très chaud, le fil devient rouge et rayonne de la chaleur",
+        "Cette chaleur voyage jusqu’à l’objet visé"
+      ],
+      "older": [
+        "Les électrons cèdent leur énergie au réseau du fil (P = R·I²)",
+        "Le fil chaud émet un rayonnement thermique infrarouge",
+        "Il réchauffe aussi l’air ou la surface en face de lui"
+      ]
+    },
+    "lcd_polarization": {
+      "coords": [[0.24, 0.48], [0.52, 0.50], [0.76, 0.50]],
+      "young": [
+        "La lumière d’un écran vibre dans une seule direction",
+        "Les lunettes polarisées agissent comme de minuscules barreaux",
+        "En tournant la tête, les barreaux bloquent la lumière et l’écran noircit"
+      ],
+      "older": [
+        "La dalle LCD émet une lumière polarisée linéairement",
+        "Le filtre polarisant ne laisse passer qu’une orientation du champ",
+        "À 90°, les axes sont croisés : l’intensité transmise chute (loi de Malus)"
+      ]
+    },
+    "light_as_waves": {
+      "coords": [[0.26, 0.54], [0.50, 0.44], [0.74, 0.54]],
+      "young": [
+        "La lumière avance comme de minuscules vagues sur l’eau",
+        "Les rayures fines d’un CD renvoient et mêlent ces vagues",
+        "Selon l’angle, certaines couleurs se renforcent et brillent"
+      ],
+      "older": [
+        "Les sillons micrométriques d’un CD forment un réseau de diffraction",
+        "Les ondes diffusées interfèrent selon l’angle et la longueur d’onde",
+        "Chaque couleur atteint son maximum d’intensité sous un angle précis"
+      ]
+    },
+    "light_travels_straight": {
+      "coords": [[0.20, 0.50], [0.52, 0.50], [0.80, 0.50]],
+      "young": [
+        "La lumière file tout droit tant qu’elle reste dans le même air",
+        "Les grains de poussière renvoient un peu de lumière vers nos yeux",
+        "On voit alors apparaître le faisceau rectiligne"
+      ],
+      "older": [
+        "Dans un milieu homogène, la lumière se propage en ligne droite",
+        "Les aérosols ou poussières diffusent une fraction du faisceau",
+        "S’il rencontre un obstacle opaque, le faisceau dessine une ombre nette"
+      ]
+    },
+    "magnetism_basics": {
+      "coords": [[0.28, 0.50], [0.52, 0.34], [0.76, 0.54]],
+      "young": [
+        "Un aimant crée tout autour de lui une zone invisible d’attraction",
+        "Dans l’acier ou le fer, de minuscules aimants s’alignent aussitôt",
+        "Résultat : les deux pièces se collent fermement sans colle"
+      ],
+      "older": [
+        "Le champ magnétique de l’aimant traverse l’air sans contact",
+        "Il oriente les domaines magnétiques du métal ferromagnétique",
+        "Cette aimantation induite engendre une force d’attraction nette"
+      ]
+    },
+    "phase_change_latent_heat": {
+      "coords": [[0.28, 0.60], [0.50, 0.42], [0.74, 0.30]],
+      "young": [
+        "L’eau peut changer de forme : liquide, glace ou gaz invisible",
+        "Pour passer de liquide à gaz, elle prend beaucoup de chaleur autour d’elle",
+        "Quand la vapeur froide touche l’air ou un verre, elle redevient gouttelettes"
+      ],
+      "older": [
+        "Un changement d’état absorbe ou libère la chaleur latente à T constante",
+        "L’évaporation puise cette énergie sur la peau ou dans la casserole",
+        "La condensation sur paroi froide restitue de fines gouttes liquides"
+      ]
+    },
+    "pressure_temperature_link": {
+      "coords": [[0.26, 0.54], [0.52, 0.44], [0.76, 0.50]],
+      "young": [
+        "Quand on serre un gaz, ses grains tapent plus fort et ça chauffe",
+        "Quand un gaz s’échappe et se détend vite, ça refroidit",
+        "Volume, pression et température évoluent toujours ensemble"
+      ],
+      "older": [
+        "Comprimer rapidement un gaz fournit un travail et élève sa température",
+        "À l’inverse, une détente rapide refroidit le gaz (PV = nRT)",
+        "C’est le cœur du pompage, des aérosols et des machines thermiques"
+      ]
+    },
+    "rayleigh_scattering": {
+      "coords": [[0.23, 0.34], [0.52, 0.46], [0.80, 0.58]],
+      "young": [
+        "La lumière du Soleil mêle toutes les couleurs de l’arc-en-ciel",
+        "Les grains d’air font rebondir surtout la couleur bleue",
+        "Le soir, le trajet est plus long : seul le rouge nous arrive"
+      ],
+      "older": [
+        "La diffusion Rayleigh est proportionnelle à 1/λ⁴",
+        "Les courtes longueurs d’onde bleues diffusent partout dans le ciel",
+        "Sous faible incidence, l’atmosphère filtre le bleu et laisse le rouge"
+      ]
+    },
+    "refraction_and_dispersion": {
+      "coords": [[0.24, 0.48], [0.50, 0.52], [0.78, 0.56]],
+      "young": [
+        "En changeant de milieu, la lumière ralentit et tourne",
+        "Chaque couleur tourne un tout petit peu différemment",
+        "C’est ce virage qui plie la paille ou sépare l’arc-en-ciel"
+      ],
+      "older": [
+        "À l’interface de deux milieux, la vitesse de la lumière change",
+        "La loi de Snell-Descartes régit la déviation du rayon réfracté",
+        "Comme l’indice dépend de λ, les couleurs se séparent (dispersion)"
+      ]
+    },
+    "thin_film_interference": {
+      "coords": [[0.26, 0.48], [0.50, 0.44], [0.74, 0.56]],
+      "young": [
+        "La lumière rebondit sur le dessus ET sur le dessous du film mince",
+        "Les deux rayons réfléchis se mêlent à la sortie",
+        "Selon l’épaisseur du film, une couleur brille et une autre s’efface"
+      ],
+      "older": [
+        "La lumière se réfléchit sur les deux faces d’une couche nanométrique",
+        "La différence de marche optique crée des interférences constructives/destructives",
+        "Les variations d’épaisseur font danser les irisations colorées"
+      ]
+    },
+    "vapor_compression_cycle": {
+      "coords": [[0.28, 0.36], [0.52, 0.72], [0.78, 0.42]],
+      "young": [
+        "Un fluide spécial prend la chaleur d’un côté en s’évaporant",
+        "Une pompe le compresse et l’envoie de l’autre côté",
+        "Là, il redevient liquide et libère cette chaleur dans l’air"
+      ],
+      "older": [
+        "À l’évaporateur basse pression, le fluide absorbe la chaleur en bouillant",
+        "Le compresseur élève sa pression et sa température de condensation",
+        "Le condenseur cède la chaleur vers l’extérieur et le détendeur boucle le cycle"
+      ]
+    }
+  }
+}

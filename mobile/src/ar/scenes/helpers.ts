@@ -6,6 +6,45 @@ export interface PortalRect {
   r: number;
 }
 
+/**
+ * Shared Atelier Pop-Up X-Ray palette tokens for recessed slate-indigo cavities,
+ * warm cream blueprint accents, sunflower energy highlights, cobalt cool/flux tones,
+ * copper thermal glows, and sage equilibrium indicators.
+ */
+export const ATELIER_XRAY_PALETTE = {
+  cavityTopRgb: [23, 32, 48] as const,
+  cavityBottomRgb: [34, 45, 65] as const,
+  surroundRgb: [21, 26, 36] as const,
+  shadowRgb: [8, 12, 20] as const,
+  inkDark: "#182130",
+  paperCream: "#fff8eb",
+  paperCreamRgb: [255, 248, 235] as const,
+  blueprintDotRgb: [255, 244, 218] as const,
+  sunflower: "#f8c648",
+  sunflowerLight: "#fff1b8",
+  sunflowerRgb: [248, 198, 72] as const,
+  cobalt: "#56a4ff",
+  cobaltDeep: "#2c66c8",
+  cobaltLight: "#a8d8ff",
+  cobaltRgb: [86, 164, 255] as const,
+  copper: "#e07a47",
+  copperHot: "#ff6b3d",
+  copperGlow: "#ff9b54",
+  copperRgb: [224, 122, 71] as const,
+  sage: "#4eb883",
+  sageLight: "#9be5be",
+  sageRgb: [78, 184, 131] as const,
+  magnetNorth: "#e55643",
+  magnetSouth: "#3c7be0",
+  glassStroke: "rgba(214, 234, 255, 0.48)",
+  metalStroke: "rgba(220, 232, 252, 0.45)",
+  metalFill: "#3a465c"
+} as const;
+
+export function rgbaFromTuple(rgb: readonly [number, number, number], alpha: number): string {
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${clamp(alpha, 0, 1).toFixed(3)})`;
+}
+
 const GLOW_SPRITE_SIZE = 64;
 const glowSpriteCache = new Map<string, HTMLCanvasElement>();
 
@@ -96,6 +135,9 @@ export function drawSoftGlow(
   ctx.fill();
   ctx.restore();
 }
+
+/** Alias for `drawSoftGlow` emphasizing the cached offscreen glow sprite (zero shadowBlur). */
+export const drawGlowSprite = drawSoftGlow;
 
 /**
  * Stroke a glowing halo around the current path using a wider translucent pass (zero shadowBlur).

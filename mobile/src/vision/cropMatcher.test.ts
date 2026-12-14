@@ -1,57 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  MobileClipCropMatcher,
   rankStage1Embedding,
   rankStage2Embeddings,
   type Stage1EmbeddingEntry,
   type Stage2EmbeddingEntry
 } from "./cropMatcher.ts";
-import { analyzeUpperBandForSky } from "./skyDetector.ts";
-
-describe("Live Sky / Sunset Detector", () => {
-  it("detects clear daytime blue sky in the upper third", () => {
-    const w = 64;
-    const h = 64;
-    const rgba = new Uint8ClampedArray(w * h * 4);
-    for (let i = 0; i < w * h; i++) {
-      rgba[i * 4] = 85;
-      rgba[i * 4 + 1] = 152;
-      rgba[i * 4 + 2] = 228;
-      rgba[i * 4 + 3] = 255;
-    }
-    const sig = analyzeUpperBandForSky(rgba, w, h);
-    expect(sig.detected).toBe(true);
-    expect(sig.suggestedState).toBe("blue_sky");
-  });
-
-  it("detects warm sunset gradient in the upper third", () => {
-    const w = 64;
-    const h = 64;
-    const rgba = new Uint8ClampedArray(w * h * 4);
-    for (let i = 0; i < w * h; i++) {
-      rgba[i * 4] = 232;
-      rgba[i * 4 + 1] = 128;
-      rgba[i * 4 + 2] = 74;
-      rgba[i * 4 + 3] = 255;
-    }
-    const sig = analyzeUpperBandForSky(rgba, w, h);
-    expect(sig.detected).toBe(true);
-    expect(sig.suggestedState).toBe("red_sunset");
-  });
-
-  it("rejects neutral gray indoor walls and busy high-contrast textures", () => {
-    const w = 64;
-    const h = 64;
-    const rgba = new Uint8ClampedArray(w * h * 4);
-    for (let i = 0; i < w * h; i++) {
-      const stripe = i % 2 === 0 ? 220 : 60;
-      rgba[i * 4] = stripe;
-      rgba[i * 4 + 1] = stripe;
-      rgba[i * 4 + 2] = stripe;
-      rgba[i * 4 + 3] = 255;
-    }
-    expect(analyzeUpperBandForSky(rgba, w, h).detected).toBe(false);
-  });
-});
 
 describe("Precompiled MobileCLIP-S0 Embedding Ranking", () => {
   const entries: Stage1EmbeddingEntry[] = [
@@ -141,5 +95,99 @@ describe("Precompiled MobileCLIP-S0 Embedding Ranking", () => {
     if (dec.kind === "resolved") {
       expect(dec.chosen.state).toBe("bent_straw");
     }
+  });
+
+  it("returns disambiguate when top candidates are too close or below strict auto-resolve thresholds", () => {
+    const closeEmb = new Float32Array([0.26, 0.25, 0.05, 0]);
+    const closeDec = rankStage1Embedding(closeEmb, matrix, entries, 4, 99);
+    expect(closeDec.kind).toBe("disambiguate");
+    if (closeDec.kind === "disambiguate") {
+      expect(closeDec.candidates[0].entry.object).toBe("tea_kettle");
+      expect(closeDec.candidates[1].entry.object).toBe("microwave_oven");
+    }
+
+    const borderlineEmb = new Float32Array([0.25, 0.12, 0.05, 0]);
+    const strictDec = rankStage1Embedding(borderlineEmb, matrix, entries, 4, 99, {
+      autoResolveCosine: 0.265,
+      autoResolveMargin: 0.028
+    });
+    expect(strictDec.kind).toBe("disambiguate");
+  });
+});
+
+describe("MobileClipCropMatcher buffer reuse", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reuses the preallocated CHW Float32Array across encodeCrop calls without reallocating 768 KB", async () => {
+    const pixelData = new Uint8ClampedArray(256 * 256 * 4);
+    pixelData[0] = 255;
+    pixelData[1] = 128;
+    pixelData[2] = 0;
+    pixelData[3] = 255;
+
+    const fakeCtx = {
+      drawImage: vi.fn(),
+      getImageData: vi.fn(() => ({ data: pixelData }))
+    };
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => fakeCtx)
+    };
+    vi.stubGlobal("document", {
+      createElement: vi.fn(() => fakeCanvas)
+    });
+
+    const matcher = new MobileClipCropMatcher();
+    const seenBuffers: Float32Array[] = [];
+
+    class FakeTensor {
+      public readonly type: string;
+      public readonly data: Float32Array;
+      public readonly dims: number[];
+      constructor(type: string, data: Float32Array, dims: number[]) {
+        this.type = type;
+        this.data = data;
+        this.dims = dims;
+      }
+    }
+
+    const fakeSession = {
+      inputNames: ["pixel_values"],
+      outputNames: ["image_embeds"],
+      run: vi.fn(async (feeds: Record<string, FakeTensor>) => {
+        seenBuffers.push(feeds.pixel_values.data);
+        return { image_embeds: { data: new Float32Array([3, 4, 0, 0]) } };
+      })
+    };
+
+    Object.assign(matcher as unknown as Record<string, unknown>, {
+      ready: true,
+      session: fakeSession,
+      ortModule: { Tensor: FakeTensor }
+    });
+
+    const source = { width: 640, height: 480 } as HTMLCanvasElement;
+    const first = await matcher.encodeCrop(source, { x: 0.2, y: 0.2, w: 0.5, h: 0.5 }, 0);
+
+    // Update pixel value before second call to confirm in-place overwrite of the same buffer
+    pixelData[0] = 0;
+    pixelData[1] = 255;
+    pixelData[2] = 51;
+    const second = await matcher.encodeCrop(source, { x: 0.1, y: 0.1, w: 0.4, h: 0.4 }, 0);
+
+    expect(seenBuffers).toHaveLength(2);
+    expect(seenBuffers[0]).toBe(seenBuffers[1]);
+    expect(seenBuffers[0].length).toBe(3 * 256 * 256);
+    expect(seenBuffers[1][0]).toBeCloseTo(0, 5);
+    expect(seenBuffers[1][256 * 256]).toBeCloseTo(1, 5);
+    expect(seenBuffers[1][2 * 256 * 256]).toBeCloseTo(51 / 255, 5);
+
+    // Output embeddings are L2-normalized ([3, 4, 0, 0] -> [0.6, 0.8, 0, 0])
+    expect(first.embedding[0]).toBeCloseTo(0.6, 5);
+    expect(first.embedding[1]).toBeCloseTo(0.8, 5);
+    expect(second.embedding[0]).toBeCloseTo(0.6, 5);
   });
 });

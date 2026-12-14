@@ -118,7 +118,7 @@ export function renderAtlasGraphMap(
   const allClusters = [...byObject.values()];
   if (allClusters.length === 0) {
     container.innerHTML =
-      '<p class="map-empty-state">Aucun objet disponible pour cette tranche d’âge. Changez l’âge en haut à droite pour en explorer d’autres.</p>';
+      '<p class="map-empty-state">Aucun objet disponible pour cette tranche d’âge. Change l’âge ou cherche un autre objet.</p>';
     return { domains: [], scrollToDomain: () => {} };
   }
 
@@ -143,6 +143,12 @@ export function renderAtlasGraphMap(
   }
 
   const STAGE_W = 360;
+  const remPx =
+    typeof window !== "undefined"
+      ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      : 16;
+  const scaleRem = Math.max(1, remPx / 16);
+  const rowPitch = Math.round(112 * scaleRem);
   const htmlParts: string[] = ['<div class="atlas-carousel" id="atlas-carousel" role="region" aria-label="Cartes des domaines">'];
 
   orderedDomains.forEach((domain, slideIndex) => {
@@ -157,8 +163,7 @@ export function renderAtlasGraphMap(
     const domainTitle = options.domainNames[domain] ?? domain;
 
     const cols = clusters.length <= 2 ? clusters.length : 3;
-    const rowPitch = 112;
-    const topPad = 56;
+    const topPad = Math.round(56 * scaleRem);
     const positioned: PositionedNode[] = clusters.map((cluster, idx) => {
       const row = Math.floor(idx / cols);
       const col = idx % cols;
@@ -177,7 +182,7 @@ export function renderAtlasGraphMap(
     });
 
     const rowsCount = Math.ceil(clusters.length / cols);
-    const stageH = Math.max(220, topPad + (rowsCount - 1) * rowPitch + 72);
+    const stageH = Math.max(220, topPad + (rowsCount - 1) * rowPitch + Math.round(76 * scaleRem));
 
     // Draw clean, uniform solid curved edges ONLY for real mechanism/prerequisite links
     // (capped to nearest 2 connections per node so islands stay airy and legible)

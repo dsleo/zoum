@@ -13,7 +13,8 @@ import {
   isObjectAllowedForAge,
   mapContainBoxToViewport,
   mapDetectorLabelToOntology,
-  passesDetectionGuard
+  passesDetectionGuard,
+  viewportTapToSourceCrop
 } from "./pipeline.ts";
 
 export interface VisionStatus {
@@ -21,6 +22,24 @@ export interface VisionStatus {
   state: "idle" | "loading" | "ready" | "error";
   detail: string;
   delegate?: "CPU";
+}
+
+export interface TapMatchResult {
+  object: string;
+  displayName: string;
+  score: number;
+  box: NormalizedBox;
+  latencyMs: number;
+  decision: Extract<TapAnywhereDecision, { kind: "resolved" }>;
+}
+
+export interface CenterReticleOptions {
+  maxAge?: number;
+  viewportRect?: { width: number; height: number };
+  cropFraction?: number;
+  minCosine?: number;
+  autoResolveCosine?: number;
+  autoResolveMargin?: number;
 }
 
 /**
@@ -54,6 +73,18 @@ function createPermissiveWebGLCanvas(): HTMLCanvasElement {
   return glCanvas;
 }
 
+function getSourceDimensions(
+  source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement
+): { width: number; height: number; isImage: boolean } {
+  if (typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement) {
+    return { width: source.videoWidth, height: source.videoHeight, isImage: false };
+  }
+  if (typeof HTMLImageElement !== "undefined" && source instanceof HTMLImageElement) {
+    return { width: source.naturalWidth, height: source.naturalHeight, isImage: true };
+  }
+  return { width: source.width, height: source.height, isImage: false };
+}
+
 function isWebGLRuntimeError(err: unknown): boolean {
   const msg = err instanceof Error ? `${err.message} ${err.stack ?? ""}` : String(err);
   return /activeTexture|GLctx|webgl|OpenGL|bindTexture/i.test(msg);
@@ -66,6 +97,11 @@ export class VisionEngine {
   private readonly frameCanvas: HTMLCanvasElement;
   private readonly frameCtx: CanvasRenderingContext2D;
   private readonly clipMatcher: MobileClipCropMatcher;
+  private glCanvas: HTMLCanvasElement | null = null;
+  private glContextLostHandler: ((ev: Event) => void) | null = null;
+  private glContextRestoredHandler: (() => void) | null = null;
+  private contextLostPendingRestore = false;
+  private disposed = false;
   private lastVideoTimestampMs = 0;
 
   public stage1Ready = false;
@@ -94,12 +130,27 @@ export class VisionEngine {
     return this.stage1Ready || (this.stage1ClipFallback && this.clipMatcher.ready);
   }
 
-  private activateLiveClipFallback(): void {
+  private detachGlCanvasListeners(): void {
+    if (this.glCanvas) {
+      if (this.glContextLostHandler) {
+        this.glCanvas.removeEventListener("webglcontextlost", this.glContextLostHandler);
+      }
+      if (this.glContextRestoredHandler) {
+        this.glCanvas.removeEventListener("webglcontextrestored", this.glContextRestoredHandler);
+      }
+    }
+    this.glCanvas = null;
+    this.glContextLostHandler = null;
+    this.glContextRestoredHandler = null;
+  }
+
+  private activateLiveClipFallback(awaitContextRestore = false): void {
     this.detector?.close();
     this.detector = null;
     this.loadingPromise = null;
     this.stage1Ready = false;
     this.stage1ClipFallback = true;
+    this.contextLostPendingRestore = awaitContextRestore;
     this.onStatus({
       stage: "stage1",
       state: "loading",
@@ -109,6 +160,7 @@ export class VisionEngine {
     void this.clipMatcher
       .ensureReady()
       .then(() => {
+        if (!this.stage1ClipFallback || this.disposed) return;
         this.onStatus({
           stage: "stage1",
           state: "ready",
@@ -117,16 +169,17 @@ export class VisionEngine {
         });
       })
       .catch(() => {
+        if (!this.stage1ClipFallback || this.disposed) return;
         this.onStatus({
           stage: "stage1",
           state: "ready",
-          detail: "Caméra · touchez un objet"
+          detail: "Caméra · touche un objet"
         });
       });
   }
 
   private async ensureDetector(): Promise<ObjectDetector | null> {
-    if (this.stage1ClipFallback) return null;
+    if (this.disposed || this.stage1ClipFallback) return null;
     if (this.detector) return this.detector;
     if (this.loadingPromise) return this.loadingPromise;
 
@@ -144,11 +197,27 @@ export class VisionEngine {
 
       // Pass an explicit DOM <canvas> with failIfMajorPerformanceCaveat: false instead of
       // letting MediaPipe create an OffscreenCanvas(1,1) (avoids Firefox & Safari GLctx crashes).
+      this.detachGlCanvasListeners();
       const glCanvas = createPermissiveWebGLCanvas();
-      glCanvas.addEventListener("webglcontextlost", (ev) => {
+      const onContextLost = (ev: Event) => {
         ev.preventDefault();
-        this.activateLiveClipFallback();
-      });
+        this.activateLiveClipFallback(true);
+      };
+      const onContextRestored = () => {
+        if (this.disposed || !this.contextLostPendingRestore) return;
+        this.contextLostPendingRestore = false;
+        this.stage1ClipFallback = false;
+        this.loadingPromise = null;
+        this.stage1Ready = false;
+        void this.ensureDetector().catch(() => {
+          // If WebGL still cannot bind after restore, ensureDetector handles fallback cleanly.
+        });
+      };
+      glCanvas.addEventListener("webglcontextlost", onContextLost);
+      glCanvas.addEventListener("webglcontextrestored", onContextRestored);
+      this.glCanvas = glCanvas;
+      this.glContextLostHandler = onContextLost;
+      this.glContextRestoredHandler = onContextRestored;
 
       const created = await MPObjectDetector.createFromOptions(visionFileset, {
         canvas: glCanvas,
@@ -229,24 +298,12 @@ export class VisionEngine {
       }
       return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
-    const srcW =
-      source instanceof HTMLVideoElement
-        ? source.videoWidth
-        : source instanceof HTMLImageElement
-        ? source.naturalWidth
-        : source.width;
-    const srcH =
-      source instanceof HTMLVideoElement
-        ? source.videoHeight
-        : source instanceof HTMLImageElement
-        ? source.naturalHeight
-        : source.height;
+    const { width: srcW, height: srcH, isImage: isContainPhoto } = getSourceDimensions(source);
 
     if (srcW <= 0 || srcH <= 0) {
       return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
 
-    const isContainPhoto = source instanceof HTMLImageElement;
     const maxDim = 384;
     let dstW: number;
     let dstH: number;
@@ -291,7 +348,7 @@ export class VisionEngine {
       result = detector.detectForVideo(this.frameCanvas, this.monotonicTimestampMs());
     } catch (err) {
       if (isWebGLRuntimeError(err)) {
-        this.activateLiveClipFallback();
+        this.activateLiveClipFallback(this.glCanvas !== null);
         return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
       }
       throw err;
@@ -332,8 +389,8 @@ export class VisionEngine {
           )
         : rawNorm;
 
-      // Run precision & geometry guards in raw image coordinates (independent of viewport letterboxing)
-      if (!passesDetectionGuard(mapped.object, score, rawNorm)) continue;
+      // Run precision & geometry guards in raw image coordinates (including ambiguous COCO alias rules)
+      if (!passesDetectionGuard(mapped.object, score, rawNorm, label)) continue;
 
       if (!isObjectAllowedForAge(mapped, maxAge)) {
         filteredByAgeCount += 1;
@@ -373,23 +430,11 @@ export class VisionEngine {
     filteredByAgeCount: number;
     latencyMs: number;
   }> {
-    const srcW =
-      source instanceof HTMLVideoElement
-        ? source.videoWidth
-        : source instanceof HTMLImageElement
-        ? source.naturalWidth
-        : source.width;
-    const srcH =
-      source instanceof HTMLVideoElement
-        ? source.videoHeight
-        : source instanceof HTMLImageElement
-        ? source.naturalHeight
-        : source.height;
+    const { width: srcW, height: srcH, isImage: isContainPhoto } = getSourceDimensions(source);
     if (srcW <= 0 || srcH <= 0) {
       return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
 
-    const isContainPhoto = source instanceof HTMLImageElement;
     let sourceCrop: NormalizedBox;
     if (isContainPhoto) {
       sourceCrop = { x: 0.14, y: 0.14, w: 0.72, h: 0.72 };
@@ -432,19 +477,6 @@ export class VisionEngine {
           box: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 }
         });
       }
-    } else if (decision.kind === "disambiguate" && decision.candidates[0] && decision.candidates[0].score >= 0.24) {
-      const top = decision.candidates[0];
-      const entry = stage1Objects.find((o) => o.object === top.entry.object);
-      if (entry) {
-        rawLabels.push(`${entry.object} ${Math.round(top.score * 100)}%`);
-        detections.push({
-          rawLabel: entry.object,
-          ontologyObject: entry.object,
-          displayName: entry.requires_confirmation ? entry.detection_name ?? entry.display_name : entry.display_name,
-          score: top.score,
-          box: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 }
-        });
-      }
     }
 
     this.lastRawLabels = rawLabels;
@@ -458,12 +490,81 @@ export class VisionEngine {
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
     sourceCrop: NormalizedBox,
     maxAge: number,
-    allowedObjectIds?: readonly string[]
+    allowedObjectIds?: readonly string[],
+    rankingOptions?: {
+      minCosine?: number;
+      autoResolveCosine?: number;
+      autoResolveMargin?: number;
+    }
   ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
-    return this.clipMatcher.matchTapAnywhere(source, sourceCrop, maxAge, allowedObjectIds);
+    return this.clipMatcher.matchTapAnywhere(
+      source,
+      sourceCrop,
+      maxAge,
+      allowedObjectIds,
+      rankingOptions
+    );
+  }
+
+  /**
+   * Hands-free Steady-Reticle Auto-Assist across all 37 ontology objects.
+   * Classifies a centered `(0.5, 0.5)` crop via MobileCLIP-S0 using strict auto-resolve
+   * thresholds so `main.ts` only surfaces high-confidence matches (never uncertain disambiguations).
+   */
+  public async classifyCenterReticle(
+    source: HTMLVideoElement | HTMLCanvasElement | HTMLImageElement,
+    allowedObjectIds: readonly string[],
+    options: CenterReticleOptions = {}
+  ): Promise<TapMatchResult | null> {
+    if (allowedObjectIds.length === 0) return null;
+
+    const { width: srcW, height: srcH, isImage } = getSourceDimensions(source);
+    if (srcW <= 0 || srcH <= 0) return null;
+
+    const viewW = options.viewportRect?.width ?? srcW;
+    const viewH = options.viewportRect?.height ?? srcH;
+    const fitMode = isImage ? "contain" : "cover";
+
+    const mapped = viewportTapToSourceCrop(
+      0.5,
+      0.5,
+      srcW,
+      srcH,
+      viewW,
+      viewH,
+      fitMode,
+      options.cropFraction ?? 0.42
+    );
+    if (!mapped) return null;
+
+    const { decision, latencyMs } = await this.matchTapAnywhere(
+      source,
+      mapped.sourceCrop,
+      options.maxAge ?? 99,
+      allowedObjectIds,
+      {
+        minCosine: options.minCosine ?? 0.21,
+        autoResolveCosine: options.autoResolveCosine ?? 0.265,
+        autoResolveMargin: options.autoResolveMargin ?? 0.028
+      }
+    );
+
+    if (decision.kind !== "resolved") return null;
+
+    return {
+      object: decision.entry.object,
+      displayName: decision.entry.display_name,
+      score: decision.score,
+      box: mapped.viewportBox,
+      latencyMs,
+      decision
+    };
   }
 
   public dispose(): void {
+    this.disposed = true;
+    this.contextLostPendingRestore = false;
+    this.detachGlCanvasListeners();
     this.detector?.close();
     this.detector = null;
     this.loadingPromise = null;

@@ -5,7 +5,6 @@ import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
 import "@fontsource/outfit/latin-800.css";
-import "@fontsource/bricolage-grotesque/latin-700.css";
 import "@fontsource/bricolage-grotesque/latin-800.css";
 import "./styles.css";
 import {
@@ -26,13 +25,20 @@ import {
 import { XRaySoundFX } from './ar/xraySound.ts';
 import { fetchJson } from './network.ts';
 import { manageOverlayFocus } from './overlayFocus.ts';
-import { prepareOffline } from './offline.ts';
+import { isOfflinePackReady, prepareOffline } from './offline.ts';
 import {
   attachCameraStream,
+  isCameraStreamLive,
   renderSimulatedCameraFrame,
   requestRearCameraStream,
   sampleSimulatedDetections
 } from "./cameraFeed.ts";
+import {
+  evaluateTapLookAway,
+  findReacquiredLockedTrack,
+  SteadyReticleMonitor,
+  type TapLookAwayState
+} from "./cameraLifecycle.ts";
 import {
   AGE_PROFILES,
   TIER_LIST,
@@ -170,6 +176,11 @@ const narrator = new SpeechNarrator();
 const patchTracker = new HybridPatchTracker();
 const xraySound = new XRaySoundFX();
 const discoveryProgress = new DiscoveryProgress();
+const steadyReticle = new SteadyReticleMonitor();
+const tapLookAwayState: TapLookAwayState = { lowConfSinceMs: null };
+let reticleAssistInFlight = false;
+let reticleAssistTrack: TrackedObject | null = null;
+let reticleAssistExpiresMs = 0;
 let unlockToastTimer: number | null = null;
 let pendingMissionCluster: AtlasObjectCluster | null = null;
 
@@ -202,6 +213,7 @@ const el = {
   xrayBoostLabel: document.getElementById("xray-boost-label") as HTMLElement,
   btnXrayListen: document.getElementById("btn-xray-listen") as HTMLButtonElement,
   btnXrayFiche: document.getElementById("btn-xray-fiche") as HTMLButtonElement,
+  topHud: document.querySelector(".top-hud") as HTMLElement,
   statusDot: document.getElementById("status-dot") as HTMLElement,
   statusText: document.getElementById("status-text") as HTMLElement,
   btnHudHome: document.getElementById("btn-hud-home") as HTMLButtonElement,
@@ -318,6 +330,10 @@ function syncBackgroundInert(): void {
   }
   syncOverlayFocus();
   el.viewfinder.inert = Boolean(topModal);
+  const xrayOpen = Boolean(state.arActive && !el.arLayer.hidden);
+  if (el.topHud) {
+    el.topHud.inert = Boolean(topModal) || xrayOpen;
+  }
   for (const surface of stack) {
     surface.inert = Boolean(topModal && surface !== topModal);
   }
@@ -363,7 +379,7 @@ function openAtlasMissionModal(cluster: AtlasObjectCluster): void {
   el.atlasMissionCopy.textContent =
     learningMode === "kid" || state.ageProfileIndex === 0
       ? "Trouve cet objet autour de toi avec la caméra pour l’ajouter à tes découvertes\u00A0!"
-      : "Pointez cet objet avec la caméra pour l’ajouter à vos découvertes\u00A0!";
+      : "Pointe cet objet avec la caméra pour l’ajouter à tes découvertes\u00A0!";
   if (cluster.thumb) {
     el.atlasMissionThumb.src = cluster.thumb;
     el.atlasMissionThumb.hidden = false;
@@ -447,6 +463,7 @@ function goHome(): void {
   if (state.inspecting) closeInspector("close");
   toggleSourcePopover(false);
   closeSettings();
+  closeAtlasMissionModal();
   el.mapSheet.hidden = true;
   hideAbstention();
   hideStage2Sheet();
@@ -486,16 +503,21 @@ const lessonReader = new LessonReader(
   }
 );
 
-const vision = new VisionEngine((status) => {
-  // Keep model loading status from overwriting the live camera telemetry.
-  if (status.stage === "stage2" && state.feedMode !== "idle" && !tapScanInFlight) {
-    return;
-  }
-  setHudStatus(
-    status.detail,
-    status.state === "ready" ? "ready" : status.state === "error" ? "idle" : "loading"
-  );
-});
+function createVisionEngine(): VisionEngine {
+  return new VisionEngine((status) => {
+    // Keep model loading status from overwriting the live camera telemetry.
+    if (status.stage === "stage2" && state.feedMode !== "idle" && !tapScanInFlight) {
+      return;
+    }
+    setHudStatus(
+      status.detail,
+      status.state === "ready" ? "ready" : status.state === "error" ? "idle" : "loading"
+    );
+  });
+}
+
+let vision = createVisionEngine();
+let visionDisposed = false;
 
 function currentAgeProfile(): AgeProfile {
   return AGE_PROFILES[state.ageProfileIndex];
@@ -685,7 +707,7 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
   el.btnStartSimLabel.textContent = isYoungExplorer ? "Essayer la démo" : "Scène démo";
   el.agePickerLabel.textContent = isYoungExplorer ? "Pour quel âge ?" : "Tranche d’âge";
   el.stage2Badge.textContent = isYoungExplorer ? "Objet à choisir" : "Objet à identifier";
-  el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisissez l’objet scanné";
+  el.stage2Heading.textContent = isYoungExplorer ? "Quel objet vois-tu ?" : "Choisis l’objet scanné";
   el.mapSheetTitle.textContent = "Mes découvertes";
   el.mapSearchInput.placeholder = isYoungExplorer
     ? "Air, eau, lumière, frigo…"
@@ -717,9 +739,22 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
 
 /* ---------- Feed Lifecycle & Throttled Stage 1 Loop ---------- */
 
+function ensureActiveVision(): VisionEngine {
+  if (visionDisposed) {
+    vision = createVisionEngine();
+    visionDisposed = false;
+  }
+  return vision;
+}
+
 function stopFeed(): void {
   stopPinLoop();
   patchTracker.reset();
+  tapLookAwayState.lowConfSinceMs = null;
+  steadyReticle.reset();
+  reticleAssistTrack = null;
+  reticleAssistExpiresMs = 0;
+  tapLookAwayState.lowConfSinceMs = null;
   el.discoveryModal.hidden = true;
   state.feedEpoch += 1;
   if (state.rafId !== null) {
@@ -747,11 +782,19 @@ async function startLiveCamera(): Promise<void> {
   hideAbstention();
   hideStage2Sheet();
   setHudStatus("Démarrage caméra…", "loading");
+  const activeVision = ensureActiveVision();
 
   let acquiredStream: MediaStream | null = null;
   let activeEpoch = requestEpoch;
   try {
-    acquiredStream = await requestRearCameraStream();
+    acquiredStream = await requestRearCameraStream({
+      onTrackEnded: () => {
+        if (state.feedMode !== "camera" || document.hidden) return;
+        if (isCameraStreamLive(state.cameraStream)) return;
+        setHudStatus("Caméra en veille", "paused");
+        showAbstention("La caméra s’est arrêtée en arrière-plan. Touche «\u00A0Explore le monde\u00A0» pour la relancer.");
+      }
+    });
     if (requestEpoch !== state.feedEpoch) {
       acquiredStream.getTracks().forEach((track) => track.stop());
       return;
@@ -761,16 +804,16 @@ async function startLiveCamera(): Promise<void> {
     state.cameraStream = acquiredStream;
     state.feedMode = "camera";
     el.launchCard.hidden = true;
-    el.bottomDock.hidden = false;
+    el.bottomDock.hidden = state.inspecting;
     await attachCameraStream(el.cameraVideo, acquiredStream);
     if (activeEpoch !== state.feedEpoch) {
       return;
     }
     syncSourcePopoverActive();
-    setHudStatus(vision.liveDetectionReady ? "IA prête" : "Caméra", "ready");
+    setHudStatus(activeVision.liveDetectionReady ? "IA prête" : "Caméra", "ready");
     if (prevFeed === "idle") pushNavHistory("viewfinder");
 
-    vision.warmupStage1().catch((err) => {
+    activeVision.warmupStage1().catch((err) => {
       setHudStatus(`IA hors ligne (${String(err).slice(0, 22)})`, "idle");
     });
 
@@ -792,7 +835,7 @@ async function startLiveCamera(): Promise<void> {
     }
     const msg = err instanceof Error ? err.message : "Accès caméra refusé";
     setHudStatus("Caméra indisponible", "idle");
-    showAbstention(`${msg}. Utilisez « Scène démo » ou « Découvertes » pour explorer.`);
+    showAbstention(`${msg}. Utilise «\u00A0Scène démo\u00A0» ou «\u00A0Découvertes\u00A0» pour explorer.`);
   }
 }
 
@@ -815,6 +858,10 @@ function startSimulatedStream(): void {
 
 function scheduleFrameLoop(): void {
   const tick = (nowMs: number) => {
+    if (state.feedMode === "idle") {
+      state.rafId = null;
+      return;
+    }
     const uiPaused = document.hidden || !el.mapSheet.hidden || !el.settingsSheet.hidden || !el.discoveryModal.hidden;
     const shouldDetectWhileInspecting = state.inspecting && state.liveTrackAR;
     const activeDetection = !state.inspecting || shouldDetectWhileInspecting;
@@ -825,8 +872,11 @@ function scheduleFrameLoop(): void {
     if (state.feedMode === "sim" && !uiPaused) {
       const simW = state.viewW;
       const simH = state.viewH;
-      if (!state.inspecting || state.liveTrackAR) {
-        renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH);
+      // Only repaint simulated camera when visible (not hidden behind opaque lesson backdrop)
+      if (!state.inspecting || state.arActive) {
+        renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH, {
+          reducedMotion: prefersReducedMotion
+        });
       }
       if (activeDetection && nowMs - state.lastDetectTimeMs >= intervalMs) {
         state.lastDetectTimeMs = nowMs;
@@ -835,7 +885,8 @@ function scheduleFrameLoop(): void {
           stage1ObjectsForCorpus(),
           currentAgeProfile().maxAge,
           simW,
-          simH
+          simH,
+          { reducedMotion: prefersReducedMotion }
         );
         state.tracks = tracker.update(detections, nowMs);
         state.nearestTrack = findNearestToReticle(state.tracks);
@@ -863,6 +914,7 @@ function scheduleFrameLoop(): void {
       ) {
         state.detectInFlight = true;
         state.lastDetectTimeMs = nowMs;
+        const frameEpoch = state.feedEpoch;
         vision
           .detectFrame(
             el.cameraVideo,
@@ -871,8 +923,18 @@ function scheduleFrameLoop(): void {
             currentAgeProfile().maxAge
           )
           .then(({ detections, rawLabels, filteredByAgeCount, latencyMs }) => {
-            if (state.feedMode !== "camera") return;
-            state.tracks = tracker.update(detections, performance.now());
+            if (state.feedMode !== "camera" || frameEpoch !== state.feedEpoch) return;
+            const liveTracks = tracker.update(detections, performance.now());
+            if (liveTracks.length > 0) {
+              reticleAssistTrack = null;
+              steadyReticle.reset();
+              state.tracks = liveTracks;
+            } else if (reticleAssistTrack && performance.now() < reticleAssistExpiresMs) {
+              state.tracks = [reticleAssistTrack];
+            } else {
+              reticleAssistTrack = null;
+              state.tracks = [];
+            }
             state.nearestTrack = findNearestToReticle(state.tracks);
 
             if (state.inspecting) {
@@ -887,9 +949,66 @@ function scheduleFrameLoop(): void {
                     : filteredByAgeCount > 0
                     ? `${filteredByAgeCount} >${currentAgeProfile().maxAge} ans`
                     : rawLabels.length > 0
-                    ? "touchez un objet"
+                    ? "touche un objet"
                     : "recherche…";
                 setHudStatus(`IA ${latencyMs} ms · ${summary}`, "ready");
+              }
+
+              // Hands-free Steady-Reticle Auto-Assist for all 37 objects when EfficientDet finds no hit
+              if (
+                liveTracks.length === 0 &&
+                !tapScanInFlight &&
+                !reticleAssistInFlight &&
+                vision.stage1Ready &&
+                el.stage2Sheet.hidden &&
+                el.abstentionPill.hidden &&
+                supportedObjectIds().size > 0
+              ) {
+                const steadyLuma = sampleLiveLuma();
+                if (steadyReticle.update(steadyLuma?.data ?? null, nowMs)) {
+                  steadyReticle.markTriggered(nowMs);
+                  reticleAssistInFlight = true;
+                  const assistEpoch = state.feedEpoch;
+                  void vision
+                    .classifyCenterReticle(el.cameraVideo, [...supportedObjectIds()], {
+                      viewportRect: { width: state.viewW, height: state.viewH },
+                      maxAge: currentAgeProfile().maxAge
+                    })
+                    .then((match) => {
+                      if (
+                        !match ||
+                        assistEpoch !== state.feedEpoch ||
+                        state.feedMode !== "camera" ||
+                        state.inspecting
+                      ) {
+                        return;
+                      }
+                      const frName = objectLabel(match.object);
+                      reticleAssistTrack = {
+                        trackId: -2,
+                        ontologyObject: match.object,
+                        displayName: frName,
+                        score: match.score,
+                        box: match.box,
+                        centerX: match.box.x + match.box.w * 0.5,
+                        centerY: match.box.y + match.box.h * 0.5,
+                        hits: 2,
+                        missed: 0,
+                        confirmed: true
+                      };
+                      reticleAssistExpiresMs = performance.now() + 2600;
+                      if (state.tracks.length === 0) {
+                        state.tracks = [reticleAssistTrack];
+                        state.nearestTrack = reticleAssistTrack;
+                        renderTracks();
+                        setHudStatus(`Objet repéré : ${frName}`, "ready");
+                      }
+                    })
+                    .catch(() => {})
+                    .finally(() => {
+                      reticleAssistInFlight = false;
+                    });
+                }
               }
             }
           })
@@ -1014,41 +1133,52 @@ function renderXRayFrame(nowMs: number): void {
     }
   }
 
-  // Smart look-away detection on live camera: allow a brief wiggle grace, then gracefully dissolve!
-  if (state.feedMode === "camera" && state.liveTrackAR && state.lastLockedSeenMs !== null) {
-    const missedMs = nowMs - state.lastLockedSeenMs;
-    const cx = state.lockedBox.x + state.lockedBox.w * 0.5;
-    const cy = state.lockedBox.y + state.lockedBox.h * 0.5;
-    const driftedOut = cx < 0.04 || cx > 0.96 || cy < 0.04 || cy > 0.96;
-    const fastLookAway = missedMs > 480 && (patchTracker.confidence < 0.48 || driftedOut);
-    const hardTimeout = missedMs > 1450;
+  // Smart look-away detection on live camera (both COCO-locked & tap-scanned optical flow!)
+  let shouldDissolve = false;
+  if (state.feedMode === "camera") {
+    if (state.liveTrackAR && state.lastLockedSeenMs !== null) {
+      const missedMs = nowMs - state.lastLockedSeenMs;
+      const cx = state.lockedBox.x + state.lockedBox.w * 0.5;
+      const cy = state.lockedBox.y + state.lockedBox.h * 0.5;
+      const driftedOut = cx < 0.04 || cx > 0.96 || cy < 0.04 || cy > 0.96;
+      const fastLookAway = missedMs > 480 && (patchTracker.confidence < 0.48 || driftedOut);
+      const hardTimeout = missedMs > 1450;
+      shouldDissolve = fastLookAway || hardTimeout;
+    } else if (!state.liveTrackAR) {
+      shouldDissolve = evaluateTapLookAway(
+        nowMs,
+        patchTracker.confidence,
+        state.lockedBox,
+        tapLookAwayState
+      );
+    }
+  }
 
-    if (fastLookAway || hardTimeout) {
-      if (!state.xrayDissolving) {
-        state.xrayDissolving = true;
-        xraySound.playDeactivate();
-      }
-      state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 2.88 * dtSec);
-      if (state.xrayFadeAlpha <= 0.02) {
-        state.xrayDissolving = false;
-        state.xrayFadeAlpha = 1;
-        state.targetInFrame = false;
-        if (state.xrayEntryOrigin === "direct") {
-          closeInspector();
-        } else {
-          state.arActive = false;
-          // Keep inspectorSheet hidden here so syncARLayer() restores sheetBackdrop, inspectorSheet, and inert cleanly!
-          syncARLayer(node);
-        }
-        return;
-      }
-    } else if (state.xrayFadeAlpha < 1) {
+  if (shouldDissolve) {
+    if (!state.xrayDissolving) {
+      state.xrayDissolving = true;
+      xraySound.playDeactivate();
+    }
+    state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 2.88 * dtSec);
+    if (state.xrayFadeAlpha <= 0.02) {
       state.xrayDissolving = false;
-      state.xrayFadeAlpha = Math.min(1, state.xrayFadeAlpha + 7.2 * dtSec);
+      state.xrayFadeAlpha = 1;
+      state.targetInFrame = false;
+      tapLookAwayState.lowConfSinceMs = null;
+      if (state.xrayEntryOrigin === "direct") {
+        closeInspector();
+      } else {
+        state.arActive = false;
+        // Keep inspectorSheet hidden here so syncARLayer() restores sheetBackdrop, inspectorSheet, and inert cleanly!
+        syncARLayer(node);
+      }
+      return;
     }
   } else {
     state.xrayDissolving = false;
-    state.xrayFadeAlpha = 1;
+    state.xrayFadeAlpha = state.feedMode === "camera" && state.xrayFadeAlpha < 1
+      ? Math.min(1, state.xrayFadeAlpha + 7.2 * dtSec)
+      : 1;
   }
 
   xrayRenderer.resize(state.viewW, state.viewH);
@@ -1075,17 +1205,20 @@ function renderXRayFrame(nowMs: number): void {
   state.xrayStaticDrawn = true;
 }
 
-function syncXRayCaption(node: MechanismNode | null): void {
+function syncXRayCaption(node: MechanismNode | null, announce = false): void {
   const exp = selectedExperience();
   const kind = resolveXRaySceneKind(node, exp);
   const hotspots = resolveXRayHotspots(node, kind);
   if (!state.arActive || hotspots.length === 0) {
     el.arFocusCaption.hidden = true;
+    el.captionText.setAttribute("aria-live", "off");
     return;
   }
   const idx = ((state.activePinIndex % hotspots.length) + hotspots.length) % hotspots.length;
   state.activePinIndex = idx;
   el.captionNum.textContent = String(idx + 1);
+  // Suppress aria-live during automatic 3.6 s ticks; announce only on user-initiated pin changes
+  el.captionText.setAttribute("aria-live", announce ? "polite" : "off");
   el.captionText.innerHTML = formatScienceText(hotspots[idx].label);
   el.arFocusCaption.hidden = false;
   state.xrayStaticDrawn = false;
@@ -1150,8 +1283,14 @@ function syncARLayer(node: MechanismNode | null): void {
 function syncLiveLockedOverlay(): void {
   if (!state.lockedObjectId || !state.liveTrackAR) return;
   const nowMs = performance.now();
-  const match = state.tracks.find((t) => t.trackId === state.lockedTrackId);
+  const match = findReacquiredLockedTrack(
+    state.tracks,
+    state.lockedTrackId,
+    state.lockedObjectId,
+    state.lockedBox
+  );
   if (match) {
+    state.lockedTrackId = match.trackId;
     const luma = state.arActive ? sampleLiveLuma() : null;
     patchTracker.fuseDetectorBox(match.box, nowMs, luma ?? undefined);
     state.lockedBox = patchTracker.currentBox ?? match.box;
@@ -1162,10 +1301,13 @@ function syncLiveLockedOverlay(): void {
     // When on the card sheet, keep brief 1.8s hysteresis for the "Rayons X" button availability
     state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 1800);
   }
-  const node = state.selectedMechanismId
-    ? corpusNodesMap().get(state.selectedMechanismId) ?? null
-    : null;
-  if (!state.arActive || match) syncARLayer(node);
+  // Never re-run full syncARLayer() on every 160 ms tick while X-Ray is already active (avoids DOM/VoiceOver thrash)
+  if (!state.arActive) {
+    const node = state.selectedMechanismId
+      ? corpusNodesMap().get(state.selectedMechanismId) ?? null
+      : null;
+    syncARLayer(node);
+  }
 }
 
 /* ---------- Anchor Dots & Tap-to-Inspect ---------- */
@@ -1276,9 +1418,10 @@ function renderTracks(): void {
 }
 
 async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<void> {
+  bindGyroscopeOnce();
   const capture = state.stage1Objects.find(e => e.object === track.ontologyObject);
   if (!confirmed && capture?.requires_confirmation && state.feedMode !== 'sim') {
-    el.stage2Heading.textContent = 'Quel objet souhaites-tu comprendre ?';
+    el.stage2Heading.textContent = 'Quel objet veux-tu comprendre\u00A0?';
     el.stage2Badge.textContent = 'Le type exact reste à confirmer';
     el.stage2List.innerHTML = `<button type="button" class="stage2-option" id="confirm-object">${escapeHtml(objectLabel(track.ontologyObject))}</button><button type="button" class="stage2-option" id="reject-object">Un autre objet · continuer à chercher</button>`;
     document.getElementById('confirm-object')!.onclick = () => { hideStage2Sheet(); void handleTrackTap(track, true); };
@@ -1299,7 +1442,7 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
     showAbstention(
       state.corpus === "canon"
         ? `Aucun nœud validé ne couvre encore : ${label}.`
-        : `${label} dépasse votre filtre d'âge (${currentAgeProfile().label}).`
+        : `${label} dépasse ton filtre d’âge (${currentAgeProfile().label}).`
     );
     return;
   }
@@ -1330,7 +1473,7 @@ function showTapAnywhereDisambiguation(
   latencyMs: number
 ): void {
   el.stage2Badge.textContent = `Scan tactile (${latencyMs} ms) · Confirmer`;
-  el.stage2Heading.textContent = "Quel objet avez-vous touché ?";
+  el.stage2Heading.textContent = "Quel objet as-tu touché\u00A0?";
   el.stage2List.innerHTML = candidates
     .map(
       ({ entry }, idx) => `
@@ -1339,7 +1482,7 @@ function showTapAnywhereDisambiguation(
           <strong>${escapeHtml(objectLabel(entry.object))}</strong>
 
         </div>
-        <p>Dès ${entry.min_age} ans · Touchez pour explorer son mécanisme</p>
+        <p>Dès ${entry.min_age}\u00A0ans · Touche pour explorer son mécanisme</p>
       </button>`
     )
     .join("");
@@ -1374,6 +1517,7 @@ let lastTapScanResultMs = 0;
 
 async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<void> {
   if (tapScanInFlight) return;
+  bindGyroscopeOnce();
   hideAbstention();
   hideStage2Sheet();
   toggleSourcePopover(false);
@@ -1401,7 +1545,7 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     fitMode
   );
   if (!mapped) {
-    showAbstention("Touchez directement un objet dans l'image.");
+    showAbstention("Touche directement un objet dans l’image.");
     return;
   }
 
@@ -1413,7 +1557,8 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
   el.tapScanRing.hidden = false;
 
   try {
-    const { decision, latencyMs } = await vision.matchTapAnywhere(
+    const activeVision = ensureActiveVision();
+    const { decision, latencyMs } = await activeVision.matchTapAnywhere(
       source,
       mapped.sourceCrop,
       99,
@@ -1434,7 +1579,7 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
       const frName = objectLabel(decision.entry.object);
       setHudStatus(`Scan tactile ${latencyMs} ms · filtré`, "ready");
       showAbstention(
-        `Ressemble à : ${frName} (dès ${decision.entry.min_age} ans) — masqué par votre filtre ${currentAgeProfile().label}. Touchez le badge d'âge en haut pour débloquer.`
+        `Ressemble à : ${frName} (dès ${decision.entry.min_age}\u00A0ans) — masqué par ton filtre ${currentAgeProfile().label}. Touche le badge d’âge en haut pour débloquer.`
       );
       return;
     }
@@ -1485,7 +1630,7 @@ function hideStage2Sheet(): void {
 function showAbstention(detail?: string): void {
   hideStage2Sheet();
   el.abstentionDetail.textContent =
-    detail ?? "Touchez un point lumineux ou visez un objet du quotidien.";
+    detail ?? "Touche un point lumineux ou vise un objet du quotidien.";
   el.abstentionPill.hidden = false;
 }
 
@@ -1672,6 +1817,7 @@ function openInspector(
   state.xrayFadeAlpha = 1;
   state.xrayDissolving = false;
   state.xrayStaticDrawn = false;
+  tapLookAwayState.lowConfSinceMs = null;
   el.xrayPeelSlider.value = "90";
   el.xrayPeelSlider.setAttribute("aria-valuetext", "90 %");
 
@@ -1733,6 +1879,7 @@ function closeInspector(mode: "back" | "close" = "close"): void {
   stopNarrationUI();
   stopPinLoop();
   patchTracker.reset();
+  tapLookAwayState.lowConfSinceMs = null;
   el.discoveryModal.hidden = true;
   el.sheetBackdrop.hidden = true;
   el.inspectorSheet.hidden = true;
@@ -1808,7 +1955,7 @@ function speakSection(sectionId: string, text: string, button: HTMLButtonElement
 
   if (!narrator.canSpeak(text)) {
     el.audioStatus.hidden = false;
-    el.audioStatus.textContent = "Ajoutez une voix française dans les réglages de votre appareil.";
+    el.audioStatus.textContent = "Ajoute une voix française dans les réglages de ton appareil.";
     return;
   }
 
@@ -1867,9 +2014,9 @@ function startPinLoop(node: MechanismNode): void {
     if (count <= 1) return;
     state.activePinIndex = (state.activePinIndex + 1) % count;
     if (state.arActive) {
-      syncXRayCaption(node);
+      syncXRayCaption(node, false);
     } else {
-      renderARPins(node);
+      renderARPins(node, false);
     }
   }, 3600);
 }
@@ -1907,9 +2054,9 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true, focuse
   const wrapped = ((idx % count) + count) % count;
   state.activePinIndex = wrapped;
   if (state.arActive) {
-    syncXRayCaption(node);
+    syncXRayCaption(node, true);
   } else {
-    renderARPins(node);
+    renderARPins(node, true);
   }
   if (focusedContainer) {
     focusedContainer.querySelector<HTMLButtonElement>(`.ar-pin[data-pin-idx="${wrapped}"] .ar-pin-btn`)?.focus({ preventScroll: true });
@@ -1932,8 +2079,21 @@ function focusAndSpeakPin(node: MechanismNode, idx: number, speak = true, focuse
 }
 
 function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
-  container.innerHTML = "";
   const callouts = lessonCallouts(node);
+  const key = `${node.id}:${state.tierIndex}:${callouts.length}`;
+  // Update active pin classes in-place when same mechanism/tier is rendered so keyboard focus never drops on 3.6 s ticks!
+  if (container.dataset.pinKey === key && container.children.length === callouts.length) {
+    Array.from(container.children).forEach((child, idx) => {
+      const isActive = idx === state.activePinIndex;
+      child.classList.toggle("is-active", isActive);
+      const btn = child.querySelector<HTMLButtonElement>(".ar-pin-btn");
+      if (btn) btn.setAttribute("aria-pressed", String(isActive));
+    });
+    return;
+  }
+
+  container.dataset.pinKey = key;
+  container.innerHTML = "";
   callouts.forEach((callout, idx) => {
     const isActive = idx === state.activePinIndex;
     const pin = document.createElement("div");
@@ -1947,6 +2107,7 @@ function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
     btn.type = "button";
     btn.className = "ar-pin-btn";
     btn.textContent = String(idx + 1);
+    btn.setAttribute("aria-pressed", String(isActive));
     btn.setAttribute("aria-label", `Point ${idx + 1} : ${label}`);
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -1957,12 +2118,14 @@ function populatePinLayer(container: HTMLElement, node: MechanismNode): void {
   });
 }
 
-function renderARPins(node: MechanismNode): void {
-  el.cardPinsLayer.innerHTML = "";
+function renderARPins(node: MechanismNode, announce = false): void {
   const callouts = lessonCallouts(node);
   const hasPins = Boolean(node.ar_overlay && callouts.length);
   el.cardCaptionBar.hidden = !hasPins;
   if (!hasPins) {
+    el.cardPinsLayer.dataset.pinKey = "";
+    el.cardPinsLayer.innerHTML = "";
+    el.cardCaptionText.setAttribute("aria-live", "off");
     el.cardCaptionText.textContent = '';
   } else {
     if (state.activePinIndex >= callouts.length) {
@@ -1971,10 +2134,12 @@ function renderARPins(node: MechanismNode): void {
     const activeLabel = resolveCalloutLabel(callouts[state.activePinIndex], state.tierIndex);
     const formattedLabel = formatScienceText(activeLabel);
     el.cardCaptionNum.textContent = String(state.activePinIndex + 1);
+    // Keep aria-live silent on auto-ticks; announce only on explicit user pin click/step
+    el.cardCaptionText.setAttribute("aria-live", announce ? "polite" : "off");
     el.cardCaptionText.innerHTML = formattedLabel;
     populatePinLayer(el.cardPinsLayer, node);
   }
-  syncXRayCaption(node);
+  syncXRayCaption(node, announce);
   syncARLayer(node);
 }
 
@@ -2138,7 +2303,7 @@ async function loadBundle(): Promise<void> {
     setHudStatus('Découvertes prêtes', 'ready');
   } catch (error) {
     retry.hidden = false;
-    document.getElementById('offline-status')!.textContent = 'Les découvertes ne sont pas chargées. Reconnectez-vous puis réessayez.';
+    document.getElementById('offline-status')!.textContent = 'Les découvertes ne sont pas chargées. Reconnecte-toi puis réessaie.';
     setHudStatus('Chargement à réessayer', 'idle');
     console.error(error);
   }
@@ -2154,11 +2319,17 @@ async function init(): Promise<void> {
     el.settingsCorpusRow.hidden = true;
   }
   void loadBundle();
+  void isOfflinePackReady().then(({ ready }) => {
+    if (!ready) return;
+    el.homeOfflineNote.textContent = "100 % sur ton appareil · Prêt hors ligne ✓";
+    el.offlineStatus.textContent = "Toutes les découvertes, les voix et les scans sont prêts hors ligne sur ton appareil.";
+    el.btnPrepareOffline.textContent = "Vérifier la préparation hors ligne";
+  });
   document.getElementById('btn-retry-bundle')!.onclick = () => { void loadBundle(); };
   el.btnPrepareOffline.onclick = () => {
     void prepareOffline(el.offlineStatus, el.btnPrepareOffline).then(() => {
       if (el.offlineStatus.textContent?.includes("prêts hors ligne")) {
-        el.homeOfflineNote.textContent = "100 % sur votre appareil · Prêt hors ligne ✓";
+        el.homeOfflineNote.textContent = "100 % sur ton appareil · Prêt hors ligne ✓";
       }
     });
   };
@@ -2170,14 +2341,38 @@ async function init(): Promise<void> {
     if (!state.inspecting) return;
     el.cardSvgImg.hidden = true;
     el.cardPinsLayer.replaceChildren();
-    el.arLayer.hidden = true; state.arActive = false;
     el.diagramError.hidden = false;
+    const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
+    const kind = resolveXRaySceneKind(node, selectedExperience());
+    // Procedural 60 FPS hero scenes draw dynamically without relying on cardSvgImg
+    if (state.arActive && kind !== "generic") return;
+    el.arLayer.hidden = true;
+    state.arActive = false;
     el.inspectorSheet.dataset.arActive = 'false';
     el.sheetBackdrop.hidden = false;
     el.inspectorSheet.hidden = false;
     syncBackgroundInert();
     setSheetSnap('expanded');
   };
+  for (const loopBox of [el.cardDiagramBox, el.arFocusCaption]) {
+    loopBox.addEventListener("focusin", () => {
+      state.pinLoopPaused = true;
+    });
+    loopBox.addEventListener("focusout", (ev) => {
+      const next = ev.relatedTarget as Node | null;
+      if (!next || !loopBox.contains(next)) {
+        state.pinLoopPaused = false;
+      }
+    });
+    loopBox.addEventListener("pointerenter", () => {
+      state.pinLoopPaused = true;
+    });
+    loopBox.addEventListener("pointerleave", () => {
+      if (!loopBox.contains(document.activeElement)) {
+        state.pinLoopPaused = false;
+      }
+    });
+  }
   el.sheetScroll.addEventListener("scroll", syncSheetScrollFade, { passive: true });
   window.addEventListener("resize", () => {
     measureViewfinder();
@@ -2298,13 +2493,14 @@ async function init(): Promise<void> {
   });
 
   el.btnInspectReticle.addEventListener("click", () => {
+    bindGyroscopeOnce();
     if (state.nearestTrack) {
       void handleTrackTap(state.nearestTrack);
     } else if (state.feedMode === "camera" || state.feedMode === "sim") {
       // Tap-anywhere center shutter scan across all 37 ontology objects!
       void handleTapAnywhere(0.5, 0.44);
     } else {
-      showAbstention("Visez près d'un point lumineux ou changez votre tranche d’âge.");
+      showAbstention("Vise près d’un point lumineux ou change la tranche d’âge.");
     }
   });
 
@@ -2384,6 +2580,11 @@ async function init(): Promise<void> {
     state.xrayFadeAlpha = 1;
     state.xrayDissolving = false;
     state.xrayStaticDrawn = false;
+    tapLookAwayState.lowConfSinceMs = null;
+    if (state.feedMode === "camera" && state.cameraStream && el.cameraVideo.paused) {
+      el.cameraVideo.play().catch(() => {});
+      setHudStatus("Rayons X", "ready");
+    }
     el.xrayPeelSlider.value = "90";
     el.xrayPeelSlider.setAttribute("aria-valuetext", "90 %");
     xrayRenderer.resetSmoothing();
@@ -2583,8 +2784,13 @@ async function init(): Promise<void> {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       if (state.feedMode === "camera") el.cameraVideo.pause();
-    } else if (state.feedMode === "camera" && state.cameraStream && (!state.inspecting || state.liveTrackAR)) {
-      el.cameraVideo.play().catch(() => {});
+    } else if (state.feedMode === "camera") {
+      if (!isCameraStreamLive(state.cameraStream)) {
+        // iOS Safari ended the camera track while backgrounded -> auto-reacquire seamlessly
+        void startLiveCamera();
+      } else if (!state.inspecting || state.liveTrackAR || state.arActive) {
+        el.cameraVideo.play().catch(() => {});
+      }
     }
   });
 
@@ -2594,5 +2800,21 @@ async function init(): Promise<void> {
   void narrator.loadAudioManifest();
 }
 
-window.addEventListener("pagehide", () => { stopPinLoop(); narrator.stop(); stopFeed(); vision.dispose(); });
+window.addEventListener("pagehide", () => {
+  stopPinLoop();
+  narrator.stop();
+  goHome();
+  vision.dispose();
+  visionDisposed = true;
+});
+
+window.addEventListener("pageshow", (ev) => {
+  if (!ev.persisted) return;
+  if (state.feedMode === "idle") {
+    el.launchCard.hidden = false;
+    el.bottomDock.hidden = true;
+    syncBackgroundInert();
+  }
+});
+
 void init();
