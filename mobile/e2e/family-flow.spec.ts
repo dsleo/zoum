@@ -79,6 +79,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#inspector-sheet')).toBeVisible();
   await expect(page.locator('#sheet-profile-label')).toHaveText('Fac');
   await page.locator('.lesson-deepen > summary').click();
+  await expect(page.locator('.lesson-math .katex-pending')).toHaveCount(0);
   await expect(page.locator('.lesson-math')).toContainText('Carnot');
   await expect(page.locator('.lesson-math .katex-error')).toHaveCount(0);
 
@@ -289,13 +290,11 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#lesson-next')).toHaveText('J’ai compris ✓');
 });
 
-test('corrupt photo preserves active stream with visible recovery and failed illustration retains explanation', async ({ page }) => {
+test('photo mode is fully removed and failed illustration retains explanation with visible recovery', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('#photo-input')).toHaveCount(0);
+  await expect(page.locator('#captured-photo')).toHaveCount(0);
   await page.locator('#btn-start-sim').click();
-  await expect(page.locator('#sim-canvas')).toBeVisible();
-  // Corrupt photo upload from Sim must NOT destroy the active Sim stream!
-  await page.locator('#photo-input').setInputFiles({ name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not an image') });
-  await expect(page.locator('#abstention-detail')).toContainText('photo');
   await expect(page.locator('#sim-canvas')).toBeVisible();
   await expect(page.locator('#launch-card')).toBeHidden();
 
@@ -333,9 +332,10 @@ test('production offline preparation includes untouched lessons and local scan a
 test('tap recognition executes the staged ONNX runtime rather than merely loading its files', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/');
-  await page.locator('#photo-input').setInputFiles({ name: 'blank.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844"><rect width="390" height="844" fill="#ddd"/></svg>') });
-  await expect(page.locator('#captured-photo')).toBeVisible();
-  await page.locator('#btn-inspect-reticle').click();
+  await page.locator('#btn-start-sim').click();
+  await expect(page.locator('#sim-canvas')).toBeVisible();
+  // Tap directly on an open area of the live simulated canvas to execute on-device MobileCLIP-S0 ONNX inference
+  await page.locator('#viewfinder').click({ position: { x: 260, y: 520 } });
   await expect(page.locator('#status-text')).toContainText('Scan tactile', { timeout: 100000 });
   await expect(page.locator('#status-text')).not.toContainText('Erreur');
   await expect(page.locator('#tap-scan-ring')).toBeHidden();
@@ -359,6 +359,7 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
     visited += 1;
     await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'adult');
     await expect(page.locator('.lesson-detail')).not.toBeEmpty();
+    await expect(page.locator('.lesson-math .katex-pending')).toHaveCount(0);
     await expect(page.locator('.lesson-math .katex-error')).toHaveCount(0);
     if (!await page.locator('#card-pins-layer button').count()) {
       await expect(page.locator('#card-caption-bar')).toBeHidden();

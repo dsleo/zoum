@@ -1,4 +1,3 @@
-import katex from 'katex';
 import {
   TIER_LIST,
   type ARCallout,
@@ -9,6 +8,37 @@ import {
   type Stage2Decision,
   type Stage2StateCandidate
 } from "../types.ts";
+
+type KatexLike = {
+  renderToString(expr: string, options: Record<string, unknown>): string;
+};
+
+let katexRuntime: KatexLike | null = null;
+let katexLoadPromise: Promise<boolean> | null = null;
+
+export function isKatexLoaded(): boolean {
+  return katexRuntime !== null;
+}
+
+/** Lazily loads KaTeX + stylesheet only when Lycée/Fac math is actually displayed. */
+export function ensureKatexLoaded(): Promise<boolean> {
+  if (katexRuntime) return Promise.resolve(true);
+  if (!katexLoadPromise) {
+    katexLoadPromise = Promise.all([
+      import("katex"),
+      import("katex/dist/katex.min.css").catch(() => undefined)
+    ])
+      .then(([mod]) => {
+        katexRuntime = (mod.default ?? mod) as KatexLike;
+        return true;
+      })
+      .catch(() => {
+        katexLoadPromise = null;
+        return false;
+      });
+  }
+  return katexLoadPromise;
+}
 
 export interface DetectionGuardRule {
   minScore: number;
@@ -420,14 +450,18 @@ export function formatScienceText(raw: string): string {
     if (!expr) continue;
 
     result += formatPlain(raw.slice(lastIndex, start));
-    result += katex.renderToString(expr, {
-      displayMode: displayExpr !== undefined,
-      throwOnError: false,
-      strict: "ignore",
-      trust: false,
-      maxExpand: 200,
-      output: "htmlAndMathml"
-    });
+    if (katexRuntime) {
+      result += katexRuntime.renderToString(expr, {
+        displayMode: displayExpr !== undefined,
+        throwOnError: false,
+        strict: "ignore",
+        trust: false,
+        maxExpand: 200,
+        output: "htmlAndMathml"
+      });
+    } else {
+      result += `<span class="katex-pending">${escapeHtml(expr)}</span>`;
+    }
     lastIndex = start + match[0].length;
   }
 
@@ -438,16 +472,20 @@ export function formatScienceText(raw: string): string {
 export function computeNodeDepths(nodes: MechanismNode[]): Map<string, number> {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const memo = new Map<string, number>();
+  const visiting = new Set<string>();
 
   function depthOf(id: string): number {
     const cached = memo.get(id);
     if (cached !== undefined) return cached;
+    if (visiting.has(id)) return 0;
     const node = byId.get(id);
     if (!node || node.prerequisites.length === 0) {
       memo.set(id, 0);
       return 0;
     }
+    visiting.add(id);
     const d = 1 + Math.max(...node.prerequisites.map((p) => (byId.has(p) ? depthOf(p) : 0)));
+    visiting.delete(id);
     memo.set(id, d);
     return d;
   }

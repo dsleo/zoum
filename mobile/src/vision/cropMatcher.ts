@@ -222,6 +222,7 @@ export class MobileClipCropMatcher {
   private session: ORT.InferenceSession | null = null;
   private ortModule: typeof ORT | null = null;
   private loadingPromise: Promise<void> | null = null;
+  private runQueue: Promise<unknown> = Promise.resolve();
 
   private s1Meta: Stage1EmbeddingMeta | null = null;
   private s1Matrix: Float32Array | null = null;
@@ -249,6 +250,9 @@ export class MobileClipCropMatcher {
     if (this.loadingPromise) return this.loadingPromise;
 
     this.loadingPromise = (async () => {
+      if (!globalThis.crypto?.subtle) {
+        throw new Error("Le scan visuel nécessite une connexion HTTPS sécurisée.");
+      }
       this.onStatus?.("Chargement scan…");
 
       const [ortModule, meta, binary, manifest] = await Promise.all([
@@ -282,6 +286,12 @@ export class MobileClipCropMatcher {
     }
   }
 
+  private enqueueRun<T>(task: () => Promise<T>): Promise<T> {
+    const next = this.runQueue.then(task, task);
+    this.runQueue = next.then(() => undefined, () => undefined);
+    return next;
+  }
+
   /**
    * Extracts a square crop around `box` (normalized [0..1] in `source`), resizes to 256x256,
    * rescales to [0, 1] CHW (matching Xenova/mobileclip_s0 preprocessor_config.json),
@@ -293,59 +303,84 @@ export class MobileClipCropMatcher {
     padRatio = 0.1
   ): Promise<{ embedding: Float32Array; latencyMs: number }> {
     await this.ensureReady();
-    const session = this.session!;
-    const ort = this.ortModule!;
 
-    const srcW =
-      source instanceof HTMLVideoElement
-        ? source.videoWidth
-        : source instanceof HTMLImageElement
-        ? source.naturalWidth
-        : source.width;
-    const srcH =
-      source instanceof HTMLVideoElement
-        ? source.videoHeight
-        : source instanceof HTMLImageElement
-        ? source.naturalHeight
-        : source.height;
+    return this.enqueueRun(async () => {
+      const session = this.session;
+      const ort = this.ortModule;
+      if (!session || !ort) {
+        throw new Error("Session de scan fermée.");
+      }
 
-    const padded = padNormalizedBox(box, padRatio);
-    const sx = Math.floor(padded.x * srcW);
-    const sy = Math.floor(padded.y * srcH);
-    const sw = Math.max(16, Math.floor(padded.w * srcW));
-    const sh = Math.max(16, Math.floor(padded.h * srcH));
+      const srcW =
+        source instanceof HTMLVideoElement
+          ? source.videoWidth
+          : source instanceof HTMLImageElement
+          ? source.naturalWidth
+          : source.width;
+      const srcH =
+        source instanceof HTMLVideoElement
+          ? source.videoHeight
+          : source instanceof HTMLImageElement
+          ? source.naturalHeight
+          : source.height;
 
-    this.cropCtx.drawImage(source, sx, sy, sw, sh, 0, 0, 256, 256);
-    const rgba = this.cropCtx.getImageData(0, 0, 256, 256).data;
+      if (srcW <= 0 || srcH <= 0) {
+        throw new Error("Image source invalide.");
+      }
 
-    // CHW float32 in [0..1] (do_normalize: false, do_rescale: true)
-    const chw = new Float32Array(3 * 256 * 256);
-    const planeSize = 256 * 256;
-    for (let i = 0; i < planeSize; i++) {
-      const p = i * 4;
-      chw[i] = rgba[p] / 255.0;
-      chw[planeSize + i] = rgba[p + 1] / 255.0;
-      chw[2 * planeSize + i] = rgba[p + 2] / 255.0;
+      const padded = padNormalizedBox(box, padRatio);
+      const sx = Math.max(0, Math.min(srcW - 1, Math.floor(padded.x * srcW)));
+      const sy = Math.max(0, Math.min(srcH - 1, Math.floor(padded.y * srcH)));
+      const sw = Math.max(1, Math.min(srcW - sx, Math.max(16, Math.floor(padded.w * srcW))));
+      const sh = Math.max(1, Math.min(srcH - sy, Math.max(16, Math.floor(padded.h * srcH))));
+
+      this.cropCtx.drawImage(source, sx, sy, sw, sh, 0, 0, 256, 256);
+      const rgba = this.cropCtx.getImageData(0, 0, 256, 256).data;
+
+      // CHW float32 in [0..1] (do_normalize: false, do_rescale: true)
+      const chw = new Float32Array(3 * 256 * 256);
+      const planeSize = 256 * 256;
+      for (let i = 0; i < planeSize; i++) {
+        const p = i * 4;
+        chw[i] = rgba[p] / 255.0;
+        chw[planeSize + i] = rgba[p + 1] / 255.0;
+        chw[2 * planeSize + i] = rgba[p + 2] / 255.0;
+      }
+
+      const t0 = performance.now();
+      const tensor = new ort.Tensor("float32", chw, [1, 3, 256, 256]);
+      const inputName = session.inputNames[0] ?? "pixel_values";
+      const outputs = await session.run({ [inputName]: tensor });
+      const outName = session.outputNames.includes("image_embeds")
+        ? "image_embeds"
+        : session.outputNames[0];
+      const raw = outputs[outName].data as Float32Array;
+
+      // L2 normalize
+      let normSq = 0;
+      for (let i = 0; i < raw.length; i++) normSq += raw[i] * raw[i];
+      const norm = Math.max(Math.sqrt(normSq), 1e-8);
+      const embedding = new Float32Array(raw.length);
+      for (let i = 0; i < raw.length; i++) embedding[i] = raw[i] / norm;
+
+      const latencyMs = Math.round(performance.now() - t0);
+      return { embedding, latencyMs };
+    });
+  }
+
+  public dispose(): void {
+    const session = this.session;
+    this.session = null;
+    this.ortModule = null;
+    this.loadingPromise = null;
+    this.s1Meta = null;
+    this.s1Matrix = null;
+    this.s2Meta = null;
+    this.s2Matrix = null;
+    this.ready = false;
+    if (session && typeof session.release === "function") {
+      void session.release().catch(() => {});
     }
-
-    const t0 = performance.now();
-    const tensor = new ort.Tensor("float32", chw, [1, 3, 256, 256]);
-    const inputName = session.inputNames[0] ?? "pixel_values";
-    const outputs = await session.run({ [inputName]: tensor });
-    const outName = session.outputNames.includes("image_embeds")
-      ? "image_embeds"
-      : session.outputNames[0];
-    const raw = outputs[outName].data as Float32Array;
-
-    // L2 normalize
-    let normSq = 0;
-    for (let i = 0; i < raw.length; i++) normSq += raw[i] * raw[i];
-    const norm = Math.max(Math.sqrt(normSq), 1e-8);
-    const embedding = new Float32Array(raw.length);
-    for (let i = 0; i < raw.length; i++) embedding[i] = raw[i] / norm;
-
-    const latencyMs = Math.round(performance.now() - t0);
-    return { embedding, latencyMs };
   }
 
   public async matchTapAnywhere(

@@ -56,13 +56,6 @@ export function cleanTextForSpeech(raw: string): string {
     .trim();
 }
 
-export interface TourCallbacks {
-  onIntroStart?: () => void;
-  onPinStep?: (pinIndex: number) => void;
-  onComplete?: () => void;
-  onError?: (reason: string) => void;
-}
-
 export interface AudioManifest {
   voice: string;
   rate?: string;
@@ -86,16 +79,6 @@ export class SpeechNarrator {
   public isSpeaking = false;
 
   constructor() {
-    if (this.audioEl) {
-      this.audioEl.onended = null;
-      this.audioEl.onerror = null;
-      try {
-        this.audioEl.pause();
-        this.audioEl.currentTime = 0;
-      } catch {
-        // Ignore audio pause/seek edge cases
-      }
-    }
     if (this.supported) {
       this.refreshFrenchVoice();
       try {
@@ -235,16 +218,6 @@ export class SpeechNarrator {
         return;
       }
 
-      if (!this.supported) {
-        this.isSpeaking = true;
-        this.fallbackTimer = window.setTimeout(() => {
-          if (this.activeToken !== token) return;
-          this.isSpeaking = false;
-          options.onEnd?.();
-        }, 1200);
-        return;
-      }
-
       const launch = () => {
         if (this.activeToken !== token) return;
         const utter = this.buildUtterance(cleaned, options.rate ?? 0.96);
@@ -284,25 +257,31 @@ export class SpeechNarrator {
         this.audioEl.preload = "auto";
       }
       const audio = this.audioEl;
+      let fallbackTriggered = false;
+      const triggerFallback = () => {
+        if (this.activeToken !== token || fallbackTriggered) return;
+        fallbackTriggered = true;
+        audio.onended = null;
+        audio.onerror = null;
+        speakWithWebSpeech();
+      };
       audio.src = audioUrl;
       // Clips are synthesized at warm -4% cadence; nudge only slightly gentler for 5–7 readers
       const requestedRate = options.rate ?? 0.98;
       audio.playbackRate = requestedRate <= 0.9 ? 0.94 : 1.0;
       audio.onended = () => {
-        if (this.activeToken !== token) return;
+        if (this.activeToken !== token || fallbackTriggered) return;
         this.isSpeaking = false;
         options.onEnd?.();
       };
       audio.onerror = () => {
-        if (this.activeToken !== token) return;
-        speakWithWebSpeech();
+        triggerFallback();
       };
       this.isSpeaking = true;
       const playResult = audio.play();
       if (playResult && typeof playResult.catch === "function") {
         playResult.catch(() => {
-          if (this.activeToken !== token) return;
-          speakWithWebSpeech();
+          triggerFallback();
         });
       }
       return;
@@ -310,103 +289,4 @@ export class SpeechNarrator {
 
     speakWithWebSpeech();
   }
-
-  /**
-   * Walks sequentially through an intro explanation followed by Pin 1 -> Pin N,
-   * highlighting each AR pin on the schematic as it speaks that part's label.
-   */
-  public startGuidedTour(
-    introText: string,
-    pinLabels: string[],
-    rate: number,
-    callbacks: TourCallbacks
-  ): void {
-    const wasBusy =
-      this.supported && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
-    this.stop();
-    const token = this.activeToken;
-
-    const queue: Array<{ text: string; pinIndex: number | null }> = [];
-    if (introText.trim()) {
-      queue.push({ text: introText, pinIndex: null });
-    }
-    pinLabels.forEach((label, idx) => {
-      queue.push({
-        text: `Étape ${idx + 1}. ${label}`,
-        pinIndex: idx
-      });
-    });
-
-    if (queue.length === 0) {
-      callbacks.onComplete?.();
-      return;
-    }
-
-    this.isSpeaking = true;
-
-    const runStep = (stepIdx: number) => {
-      if (this.activeToken !== token) return;
-      if (stepIdx >= queue.length) {
-        this.isSpeaking = false;
-        this.activeUtterance = null;
-        callbacks.onComplete?.();
-        return;
-      }
-
-      const step = queue[stepIdx];
-      if (step.pinIndex === null) {
-        callbacks.onIntroStart?.();
-      } else {
-        callbacks.onPinStep?.(step.pinIndex);
-      }
-
-      const cleaned = cleanTextForSpeech(step.text);
-      if (!this.supported || !this.localVoiceAvailable) {
-        this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 1600);
-        return;
-      }
-
-      const utter = this.buildUtterance(cleaned, rate);
-      this.activeUtterance = utter;
-      utter.onend = () => {
-        if (this.activeToken !== token) return;
-        this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 300);
-      };
-      utter.onerror = () => {
-        if (this.activeToken !== token) return;
-        this.fallbackTimer = window.setTimeout(() => runStep(stepIdx + 1), 1400);
-      };
-      window.speechSynthesis.speak(utter);
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-    };
-
-    if (wasBusy) {
-      this.fallbackTimer = window.setTimeout(() => runStep(0), 40);
-    } else {
-      runStep(0);
-    }
-  }
-}
-
-/** Builds a kid-friendly French "Wonder Hunt" prompt from other everyday objects sharing a mechanism. */
-export function buildWonderHuntPrompt(
-  otherObjectNames: string[],
-  tierIndex: number
-): string | null {
-  const unique = Array.from(new Set(otherObjectNames)).filter(Boolean);
-  if (unique.length === 0) return null;
-
-  const list =
-    unique.length === 1
-      ? unique[0]
-      : unique.length === 2
-      ? `${unique[0]} ou ${unique[1]}`
-      : `${unique[0]}, ${unique[1]} ou ${unique[2]}`;
-
-  if (tierIndex <= 1) {
-    return `Peux-tu repérer ceci autour de toi : ${list} ? Ils utilisent exactement le même secret scientifique !`;
-  }
-  return `Essaie de scanner ensuite : ${list} — le même mécanisme physique les explique tous.`;
 }

@@ -1,25 +1,29 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-age-theme="atelier">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self';"
+    />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#fbf3e3" />
     <title>Voir l’invisible</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   </head>
   <body>
     <div class="phone-shell" id="phone-shell">
       <!-- FULL-BLEED CAMERA VIEWFINDER -->
       <main class="viewfinder" id="viewfinder" aria-label="Viseur caméra">
-        <video id="camera-video" class="camera-media" playsinline muted hidden></video>
-        <img id="captured-photo" class="camera-media" alt="Photo capturée pour analyse" hidden />
-        <canvas id="sim-canvas" class="camera-media" width="756" height="1636" hidden></canvas>
+        <video id="camera-video" class="camera-media" playsinline muted aria-hidden="true" hidden></video>
+        <canvas id="sim-canvas" class="camera-media" width="756" height="1636" aria-hidden="true" hidden></canvas>
 
         <!-- Center optical reticle -->
         <div class="optical-reticle" aria-hidden="true"></div>
@@ -34,7 +38,7 @@
 
         <!-- FULL-SCREEN ATELIER SUPERHERO X-RAY VISION LAYER -->
         <div class="ar-layer" id="ar-layer" role="region" aria-label="Vision Rayons X interactive" hidden>
-          <canvas id="xray-canvas" class="xray-canvas" aria-label="Vue Rayons X en direct sur l’objet"></canvas>
+          <canvas id="xray-canvas" class="xray-canvas" role="img" aria-label="Vue Rayons X en direct sur l’objet"></canvas>
 
           <!-- Minimal top Atelier X-Ray bar (single clean exit) -->
           <div class="xray-top-bar" id="xray-top-bar">
@@ -59,7 +63,7 @@
               <button type="button" class="caption-nav-btn" id="btn-pin-prev" aria-label="Point précédent">&lsaquo;</button>
               <button type="button" class="caption-body-btn" id="btn-caption-speak" title="Écouter ce repère">
                 <span class="caption-num" id="caption-num">1</span>
-                <span class="caption-text" id="caption-text">Prend la chaleur dedans</span>
+                <span class="caption-text" id="caption-text" aria-live="polite">Prend la chaleur dedans</span>
               </button>
               <button type="button" class="caption-nav-btn" id="btn-pin-next" aria-label="Point suivant">&rsaquo;</button>
             </div>
@@ -68,7 +72,7 @@
             <div class="xray-peel-bar">
               <label class="xray-slider-wrap" for="xray-peel-slider">
                 <span class="xray-slider-label">Rayons X</span>
-                <input type="range" id="xray-peel-slider" class="xray-peel-slider" min="0" max="100" value="90" aria-label="Intensité des Rayons X" />
+                <input type="range" id="xray-peel-slider" class="xray-peel-slider" min="0" max="100" value="90" aria-label="Intensité des Rayons X" aria-valuetext="90 %" />
               </label>
               <button type="button" class="xray-boost-btn" id="btn-xray-boost" hidden>
                 <span aria-hidden="true">⚡</span>
@@ -118,14 +122,6 @@
               <span class="chip-caret" aria-hidden="true">▾</span>
             </button>
           </div>
-
-          <input
-            id="photo-input"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            hidden
-          />
         </header>
 
         <!-- COMPACT LIVE SOURCE SWITCHER POPOVER (Viewfinder) -->
@@ -226,23 +222,6 @@
           <button type="button" class="pill-close" id="btn-close-abstention" aria-label="Fermer">&times;</button>
         </div>
 
-        <!-- TAP-TO-SCAN OBJECT DISAMBIGUATION SHEET -->
-        <section
-          class="stage2-sheet"
-          id="stage2-sheet"
-          aria-label="Choix de l'objet reconnu"
-          hidden
-        >
-          <div class="stage2-top">
-            <span class="stage2-badge" id="stage2-badge">Objet à identifier</span>
-            <button type="button" class="sheet-icon-btn" id="btn-close-stage2" aria-label="Fermer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <h2 class="stage2-heading" id="stage2-heading">Choisissez ce que vous voyez</h2>
-          <div class="stage2-list" id="stage2-list"></div>
-        </section>
-
         <!-- BOTTOM CAMERA CONTROL DOCK (Pure: centered Scan shutter only) -->
         <footer class="bottom-dock" id="bottom-dock" hidden>
           <button type="button" class="dock-capture-btn" id="btn-inspect-reticle" aria-label="Scanner l’objet au centre">
@@ -256,12 +235,33 @@
         </footer>
       </main>
 
+      <!-- TAP-TO-SCAN OBJECT DISAMBIGUATION SHEET (sibling of viewfinder so background inert works) -->
+      <section
+        class="stage2-sheet"
+        id="stage2-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stage2-heading"
+        hidden
+      >
+        <div class="stage2-top">
+          <span class="stage2-badge" id="stage2-badge">Objet à identifier</span>
+          <button type="button" class="sheet-icon-btn" id="btn-close-stage2" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <h2 class="stage2-heading" id="stage2-heading">Choisissez ce que vous voyez</h2>
+        <div class="stage2-list" id="stage2-list"></div>
+      </section>
+
       <!-- JOYFUL DISCOVERY UNLOCK CELEBRATION TOAST (1-tap jump to Mes découvertes) -->
-      <button type="button" class="unlock-toast" id="unlock-toast" role="status" aria-live="polite" hidden>
-        <span class="unlock-toast-star" aria-hidden="true">★</span>
-        <span id="unlock-toast-text">Nouvel objet débloqué !</span>
-        <span class="unlock-toast-chevron" aria-hidden="true">›</span>
-      </button>
+      <div class="unlock-toast-region" role="status" aria-live="polite">
+        <button type="button" class="unlock-toast" id="unlock-toast" hidden>
+          <span class="unlock-toast-star" aria-hidden="true">★</span>
+          <span id="unlock-toast-text">Nouvel objet débloqué !</span>
+          <span class="unlock-toast-chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
 
       <!-- UNIFIED PROFILE & SETTINGS BOTTOM SHEET (Mode + Age + SFX + Offline + Corpus) -->
       <div class="sheet-backdrop" id="settings-backdrop" hidden></div>
@@ -284,12 +284,12 @@
 
           <div class="settings-group">
             <p class="settings-label" id="age-picker-label">Tranche d’âge</p>
-            <div class="age-pills" id="settings-age-pills" role="group" aria-label="Tranche d'âge de l'explorateur">
-              <button type="button" class="age-pill" data-age-idx="0">5–7</button>
-              <button type="button" class="age-pill" data-age-idx="1">8–10</button>
-              <button type="button" class="age-pill is-active" data-age-idx="2">11–13</button>
-              <button type="button" class="age-pill" data-age-idx="3">Lycée</button>
-              <button type="button" class="age-pill" data-age-idx="4">Fac</button>
+            <div class="age-pills" id="settings-age-pills" role="group" aria-labelledby="age-picker-label">
+              <button type="button" class="age-pill" data-age-idx="0" aria-pressed="false">5–7</button>
+              <button type="button" class="age-pill" data-age-idx="1" aria-pressed="false">8–10</button>
+              <button type="button" class="age-pill is-active" data-age-idx="2" aria-pressed="true">11–13</button>
+              <button type="button" class="age-pill" data-age-idx="3" aria-pressed="false">Lycée</button>
+              <button type="button" class="age-pill" data-age-idx="4" aria-pressed="false">Fac</button>
             </div>
           </div>
 
@@ -301,8 +301,8 @@
             <button type="button" id="btn-prepare-offline" class="settings-action-btn">Préparer</button>
           </div>
 
-          <div class="settings-group settings-row-inline">
-            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Démo : tout le catalogue</button>
+          <div class="settings-group settings-row-inline" id="settings-corpus-row">
+            <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Catalogue : toutes les fiches</button>
           </div>
         </div>
       </section>
@@ -357,11 +357,12 @@
 
       <!-- True Modal Backdrop + Lesson Sheet (Adult brief → child sharing → Duo Atelier à deux) -->
       <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
-      <aside
+      <section
         class="inspector-sheet"
         id="inspector-sheet"
         role="dialog"
         aria-modal="true"
+        aria-labelledby="lesson-heading"
         aria-label="Fiche scientifique interactive"
         data-snap="closed"
         hidden
@@ -408,7 +409,7 @@
               </div>
             </div>
             <div class="card-svg-wrap">
-              <img id="card-svg-img" class="card-svg-img" alt="Schéma interactif du mécanisme" />
+              <img id="card-svg-img" class="card-svg-img" decoding="async" alt="Schéma interactif du mécanisme" />
               <div class="ar-pins-layer" id="card-pins-layer"></div>
             </div>
             <p id="diagram-error" class="diagram-error" role="status" hidden>Le dessin n’est pas disponible. L’explication reste accessible ; réessayez depuis vos découvertes.</p>
@@ -417,21 +418,21 @@
               <button type="button" class="caption-nav-btn is-light" id="btn-card-pin-prev" aria-label="Point précédent">&lsaquo;</button>
               <button type="button" class="caption-body-btn is-light" id="btn-card-caption-speak" title="Écouter ce repère">
                 <span class="caption-num" id="card-caption-num">1</span>
-                <span class="caption-text" id="card-caption-text"></span>
+                <span class="caption-text" id="card-caption-text" aria-live="polite"></span>
                 <svg class="caption-speak-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
               </button>
               <button type="button" class="caption-nav-btn is-light" id="btn-card-pin-next" aria-label="Point suivant">&rsaquo;</button>
             </div>
           </div>
         </div>
-      </aside>
+      </section>
 
       <!-- FULL-SCREEN MOBILE DISCOVERIES & CAROUSEL SHEET -->
       <section class="map-sheet" id="map-sheet" role="dialog" aria-modal="true" aria-label="Mes découvertes" hidden>
         <header class="map-sheet-header">
           <div class="map-header-copy">
             <h2 id="map-sheet-title">Mes découvertes</h2>
-            <p id="map-sheet-subtitle" aria-live="polite">37 objets · 45 découvertes</p>
+            <p id="map-sheet-subtitle" aria-live="polite">Chargement…</p>
           </div>
           <div class="map-header-actions">
             <button type="button" class="sheet-profile-btn" id="btn-map-profile" aria-haspopup="dialog" aria-label="Changer l’âge ou le mode">

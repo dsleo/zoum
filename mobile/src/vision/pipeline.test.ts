@@ -4,6 +4,7 @@ import {
   computeBoxLockedOverlayRect,
   computeCoverSourceCrop,
   computeStrictObjectOverlayRect,
+  ensureKatexLoaded,
   evaluateStage2Scores,
   formatScienceText,
   hasCameraCaptureAnchor,
@@ -202,7 +203,8 @@ describe("Stage 1 & Stage 2 Ontology Pipeline (v2)", () => {
     expect(contain.y + contain.h).toBeLessThan(0.65);
   });
 
-  it("formats inline and display LaTeX cleanly, preserves math punctuation, and escapes HTML safely", () => {
+  it("formats inline and display LaTeX cleanly, preserves math punctuation, and escapes HTML safely", async () => {
+    await ensureKatexLoaded();
     const formatted = formatScienceText("Coût \\$5 : $Q_H = Q_C + W$, $T_1 < T_2$, $\\{x : x > 0\\}$ & 'test' <script>");
     expect(formatted).toContain("Coût $5\u00A0:");
     expect(formatted).toContain('class="katex"');

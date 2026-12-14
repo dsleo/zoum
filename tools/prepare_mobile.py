@@ -35,13 +35,27 @@ def main() -> None:
         raise RuntimeError('Run npm --prefix mobile ci first')
     (public / 'licenses').mkdir(exist_ok=True)
     shutil.copy2(node / '@fontsource/outfit/LICENSE', public / 'licenses/outfit.txt')
-    (public / 'mediapipe').mkdir(exist_ok=True)
-    for path in (node / '@mediapipe/tasks-vision/wasm').glob('*'):
-        shutil.copy2(path, public / 'mediapipe' / path.name)
+    mp_dir = public / 'mediapipe'
+    mp_dir.mkdir(exist_ok=True)
+    mp_files = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']
+    for existing in mp_dir.glob('*'):
+        if existing.name not in mp_files and existing.is_file():
+            existing.unlink()
+    for name in mp_files:
+        shutil.copy2(node / '@mediapipe/tasks-vision/wasm' / name, mp_dir / name)
     (public / 'ort').mkdir(exist_ok=True)
     for name in ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']:
         shutil.copy2(node / 'onnxruntime-web/dist' / name, public / 'ort' / name)
     subprocess.run([sys.executable, str(ROOT / 'tools/build.py')], cwd=ROOT, check=True)
+    # Prune unused legacy top-level mechanism SVGs copied from repo root overlays/
+    overlays_dir = public / 'overlays'
+    exp_path = public / 'edge-bundle/experiences.fr.json'
+    if overlays_dir.exists() and exp_path.exists():
+        exp_data = json.loads(exp_path.read_text(encoding='utf-8'))
+        used_assets = {e['visual']['asset'] for e in exp_data.get('experiences', [])}
+        for svg in overlays_dir.glob('*.svg'):
+            if f'overlays/{svg.name}' not in used_assets:
+                svg.unlink()
     subprocess.run([sys.executable, str(ROOT / 'tools/compile_embeddings.py')], cwd=ROOT, check=True)
     (public / 'models/models.lock.json').write_text(json.dumps({
         'revision': REVISION, 'assets': {p: {'url': url, 'sha256': digest} for p, (url, digest) in MODELS.items()}

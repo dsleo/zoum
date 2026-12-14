@@ -2,8 +2,7 @@ import { wikipediaLinksForMechanism } from './deepenLinks.ts';
 import { isYoungAutonomousKid, type Experience } from './experiences.ts';
 import { interactiveToyForExperience } from './interactiveToys.ts';
 import type { ExplanationTier, MechanismNode } from './types.ts';
-import { escapeHtml, formatFrenchPunctuation } from './vision/pipeline.ts';
-import 'katex/dist/katex.min.css';
+import { ensureKatexLoaded, escapeHtml, formatFrenchPunctuation, isKatexLoaded } from './vision/pipeline.ts';
 
 const TIERS: [ExplanationTier, string][] = [
   ['age_5_7', '5–7 ans'],
@@ -38,6 +37,9 @@ export class LessonReader {
   private mode: 'duo' | 'kid' = 'duo';
   private siblingCount = 1;
   private scrollPositions: Partial<Record<LessonStage, number>> = {};
+  private toyValues = new Map<string, number>();
+  private toyRafId: number | null = null;
+  private renderToken = 0;
 
   constructor(
     private root: HTMLElement,
@@ -125,7 +127,7 @@ export class LessonReader {
     if (!myth && !deepen) return '';
 
     const wikiMarkup = wikiLinks.length
-      ? `<div class="lesson-deepen-links" aria-label="Articles Wikipédia associés">
+      ? `<nav class="lesson-deepen-links" aria-label="Articles Wikipédia associés">
           <span class="lesson-deepen-links-label">Pour aller plus loin sur Wikipédia</span>
           <div class="lesson-deepen-pills">
             ${wikiLinks
@@ -135,7 +137,7 @@ export class LessonReader {
               )
               .join('')}
           </div>
-        </div>`
+        </nav>`
       : '';
 
     return `<div class="lesson-extras">
@@ -170,7 +172,9 @@ export class LessonReader {
     const toy = interactiveToyForExperience(this.experience.id);
     if (!toy) return '';
     const young = this.tier <= 1;
-    const initVal = toy.initialValue;
+    const savedVal = this.toyValues.get(toy.id);
+    const initVal = savedVal !== undefined ? savedVal : toy.initialValue;
+    const valueText = (toy as { formatValueText?: (v: number) => string }).formatValueText?.(initVal) ?? `${initVal} %`;
     return `<section class="lesson-toy-card" id="lesson-toy-card" data-toy-id="${esc(toy.id)}" aria-label="${esc(toy.label)}">
       <div class="lesson-card-top">
         <span class="lesson-card-eyebrow is-toy">${esc(toy.eyebrow)}</span>
@@ -178,7 +182,7 @@ export class LessonReader {
       <div class="lesson-toy-stage" id="lesson-toy-stage">${toy.renderSvg(initVal)}</div>
       <label class="lesson-toy-control" for="lesson-toy-slider">
         <span class="lesson-toy-label">${esc(toy.label)}</span>
-        <input type="range" id="lesson-toy-slider" class="lesson-toy-slider" min="0" max="100" value="${initVal}" aria-label="${esc(toy.label)}" />
+        <input type="range" id="lesson-toy-slider" class="lesson-toy-slider" min="0" max="100" value="${initVal}" aria-label="${esc(toy.label)}" aria-valuetext="${esc(valueText)}" />
         <span class="lesson-toy-scale"><span>${esc(toy.minLabel)}</span><span>${esc(toy.maxLabel)}</span></span>
       </label>
       <p class="lesson-toy-caption" id="lesson-toy-caption" aria-live="polite">${escFr(toy.describeValue(initVal, young))}</p>
@@ -299,21 +303,56 @@ export class LessonReader {
         ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}`;
     }
 
+    this.renderToken += 1;
+    const token = this.renderToken;
+    if (this.toyRafId !== null) {
+      cancelAnimationFrame(this.toyRafId);
+      this.toyRafId = null;
+    }
+
     this.root.dataset.stage = this.stage;
     this.root.dataset.youngKid = String(youngKid);
     this.root.innerHTML = body;
     const visual = this.root.querySelector('#lesson-visual');
     if (visual) visual.append(this.diagram);
+
+    // Lazily load KaTeX + stylesheet only when equations are rendered (Lycée / Fac)
+    if (!isKatexLoaded() && this.root.querySelector('.katex-pending')) {
+      const deepenRaw = this.tier >= 3 ? e.tiers[TIERS[this.tier][0]].explanation : '';
+      const mythRaw = this.node?.common_myths[0] ?? '';
+      void ensureKatexLoaded().then((loaded) => {
+        if (!loaded || token !== this.renderToken) return;
+        const mathEl = this.root.querySelector<HTMLElement>('.lesson-math');
+        if (mathEl && deepenRaw) mathEl.innerHTML = this.hooks.format(deepenRaw);
+        const mythEl = this.root.querySelector<HTMLElement>('.lesson-myth p');
+        if (mythEl && mythRaw) mythEl.innerHTML = this.hooks.format(mythRaw);
+      });
+    }
+
     const toy = interactiveToyForExperience(e.id);
     const toySlider = this.root.querySelector<HTMLInputElement>('#lesson-toy-slider');
     const toyStage = this.root.querySelector<HTMLElement>('#lesson-toy-stage');
     const toyCaption = this.root.querySelector<HTMLElement>('#lesson-toy-caption');
     if (toy && toySlider && toyStage && toyCaption) {
       const young = this.tier <= 1;
-      toySlider.addEventListener('input', () => {
-        const val = Number(toySlider.value);
+      let pendingVal: number | null = null;
+      const flushToy = () => {
+        this.toyRafId = null;
+        if (pendingVal === null) return;
+        const val = pendingVal;
+        pendingVal = null;
         toyStage.innerHTML = toy.renderSvg(val);
         toyCaption.textContent = frPunct(toy.describeValue(val, young));
+      };
+      toySlider.addEventListener('input', () => {
+        const val = Number(toySlider.value);
+        this.toyValues.set(toy.id, val);
+        const valueText = (toy as { formatValueText?: (v: number) => string }).formatValueText?.(val) ?? `${val} %`;
+        toySlider.setAttribute('aria-valuetext', valueText);
+        pendingVal = val;
+        if (this.toyRafId === null) {
+          this.toyRafId = requestAnimationFrame(flushToy);
+        }
       });
     }
 

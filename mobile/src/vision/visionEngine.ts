@@ -2,9 +2,7 @@ import type { ObjectDetector } from "@mediapipe/tasks-vision";
 import type {
   NormalizedBox,
   RawDetection,
-  Stage1ObjectEntry,
-  Stage2Decision,
-  Stage2StateCandidate
+  Stage1ObjectEntry
 } from "../types.ts";
 import {
   MobileClipCropMatcher,
@@ -12,11 +10,9 @@ import {
 } from "./cropMatcher.ts";
 import {
   computeCoverSourceCrop,
-  evaluateStage2Scores,
   isObjectAllowedForAge,
   mapContainBoxToViewport,
   mapDetectorLabelToOntology,
-  padNormalizedBox,
   passesDetectionGuard
 } from "./pipeline.ts";
 
@@ -69,8 +65,6 @@ export class VisionEngine {
   private readonly onStatus: (status: VisionStatus) => void;
   private readonly frameCanvas: HTMLCanvasElement;
   private readonly frameCtx: CanvasRenderingContext2D;
-  private readonly cropCanvas: HTMLCanvasElement;
-  private readonly cropCtx: CanvasRenderingContext2D;
   private readonly clipMatcher: MobileClipCropMatcher;
   private lastVideoTimestampMs = 0;
 
@@ -87,11 +81,6 @@ export class VisionEngine {
     if (!fCtx) throw new Error("2D frame canvas unavailable");
     this.frameCtx = fCtx;
 
-    this.cropCanvas = document.createElement("canvas");
-    const cCtx = this.cropCanvas.getContext("2d", { willReadFrequently: true });
-    if (!cCtx) throw new Error("2D crop canvas unavailable");
-    this.cropCtx = cCtx;
-
     this.clipMatcher = new MobileClipCropMatcher((msg) => {
       this.onStatus({ stage: "stage2", state: "loading", detail: msg });
     });
@@ -99,19 +88,6 @@ export class VisionEngine {
 
   public async warmupStage1(): Promise<void> {
     await this.ensureDetector();
-  }
-
-  public async warmupStage2(): Promise<void> {
-    await this.clipMatcher.ensureReady();
-    this.onStatus({
-      stage: "stage2",
-      state: "ready",
-      detail: "IA + Scan prêts"
-    });
-  }
-
-  public get stage2Ready(): boolean {
-    return this.clipMatcher.ready;
   }
 
   public get liveDetectionReady(): boolean {
@@ -187,12 +163,17 @@ export class VisionEngine {
 
       // Verify WebGL context actually bound before declaring Stage 1 ready
       // (Emscripten logs & silently returns an uninitialized GLctx when WebGL is completely blocked).
-      const testCanvas = this.frameCanvas;
-      testCanvas.width = 32;
-      testCanvas.height = 32;
-      this.frameCtx.fillStyle = "#888";
-      this.frameCtx.fillRect(0, 0, 32, 32);
-      created.detectForVideo(testCanvas, this.monotonicTimestampMs());
+      try {
+        const testCanvas = this.frameCanvas;
+        testCanvas.width = 32;
+        testCanvas.height = 32;
+        this.frameCtx.fillStyle = "#888";
+        this.frameCtx.fillRect(0, 0, 32, 32);
+        created.detectForVideo(testCanvas, this.monotonicTimestampMs());
+      } catch (err) {
+        created.close();
+        throw err;
+      }
 
       this.detector = created;
       this.stage1Ready = true;
@@ -482,89 +463,12 @@ export class VisionEngine {
     return this.clipMatcher.matchTapAnywhere(source, sourceCrop, maxAge, allowedObjectIds);
   }
 
-  public async classifyStage2Crop(
-    source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
-    box: NormalizedBox,
-    candidates: Stage2StateCandidate[],
-    objectId?: string
-  ): Promise<{ decision: Stage2Decision; latencyMs: number }> {
-    // Prefer real precompiled MobileCLIP-S0 Stage 2 embeddings whenever available
-    if (objectId) {
-      try {
-        return await this.clipMatcher.matchStage2State(source, box, objectId, candidates);
-      } catch {
-        // Gracefully fall back to fast RGB heuristic if offline before CLIP cache warmed
-      }
-    }
-
-    const t0 = performance.now();
-    const srcW =
-      source instanceof HTMLVideoElement
-        ? source.videoWidth
-        : source instanceof HTMLImageElement
-        ? source.naturalWidth
-        : source.width;
-    const srcH =
-      source instanceof HTMLVideoElement
-        ? source.videoHeight
-        : source instanceof HTMLImageElement
-        ? source.naturalHeight
-        : source.height;
-
-    const scoresByPrompt: Record<string, number> = {};
-    if (srcW > 0 && srcH > 0) {
-      const padded = padNormalizedBox(box, 0.1);
-      const sx = Math.floor(padded.x * srcW);
-      const sy = Math.floor(padded.y * srcH);
-      const sw = Math.max(8, Math.floor(padded.w * srcW));
-      const sh = Math.max(8, Math.floor(padded.h * srcH));
-
-      this.cropCanvas.width = 64;
-      this.cropCanvas.height = 64;
-      this.cropCtx.drawImage(source, sx, sy, sw, sh, 0, 0, 64, 64);
-      const pixels = this.cropCtx.getImageData(0, 0, 64, 64).data;
-
-      let rSum = 0;
-      let gSum = 0;
-      let bSum = 0;
-      let brightCount = 0;
-      const n = pixels.length / 4;
-      for (let i = 0; i < pixels.length; i += 4) {
-        rSum += pixels[i];
-        gSum += pixels[i + 1];
-        bSum += pixels[i + 2];
-        if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 580) brightCount++;
-      }
-      const rAvg = rSum / n;
-      const gAvg = gSum / n;
-      const bAvg = bSum / n;
-      const brightRatio = brightCount / n;
-
-      candidates.forEach((cand, idx) => {
-        let score = 0.45 - idx * 0.04;
-        if (cand.state === "blue_sky" && bAvg > rAvg + 25) score = 0.72;
-        if (cand.state === "red_sunset" && rAvg > bAvg + 25) score = 0.72;
-        if (cand.state === "rolling_boil" && brightRatio > 0.35) score = 0.56;
-        if (cand.state === "condensation_droplets" && bAvg > gAvg) score = 0.52;
-        scoresByPrompt[cand.clip_prompt] = score;
-      });
-    } else {
-      candidates.forEach((cand, idx) => {
-        scoresByPrompt[cand.clip_prompt] = 0.48 - idx * 0.05;
-      });
-    }
-
-    const latencyMs = Math.max(1, Math.round(performance.now() - t0));
-    return {
-      decision: evaluateStage2Scores(candidates, scoresByPrompt),
-      latencyMs
-    };
-  }
-
   public dispose(): void {
     this.detector?.close();
     this.detector = null;
     this.loadingPromise = null;
     this.stage1Ready = false;
+    this.stage1ClipFallback = false;
+    this.clipMatcher.dispose();
   }
 }

@@ -33,7 +33,21 @@ async function verify() {
 async function walk(dir) { const result = []; for (const entry of await readdir(dir, { withFileTypes: true })) { const full = path.join(dir, entry.name); if (entry.isDirectory()) result.push(...await walk(full)); else result.push(full); } return result; }
 async function offlineManifest() {
   const base = path.join(root, 'dist');
-  const files = (await walk(base)).filter(p => !p.endsWith('.map') && !p.endsWith('/sw.js') && !p.endsWith('/offline-manifest.json')).sort();
+  const { experiences } = await json('public/edge-bundle/experiences.fr.json');
+  const usedOverlays = new Set(experiences.map(e => e.visual.asset));
+  const redundantMediaPipe = new Set([
+    'mediapipe/vision_wasm_module_internal.js',
+    'mediapipe/vision_wasm_module_internal.wasm',
+    'mediapipe/vision_wasm_nosimd_internal.js',
+    'mediapipe/vision_wasm_nosimd_internal.wasm',
+  ]);
+  const files = (await walk(base)).filter(p => {
+    if (p.endsWith('.map') || p.endsWith('/sw.js') || p.endsWith('/offline-manifest.json')) return false;
+    const rel = path.relative(base, p).split(path.sep).join('/');
+    if (redundantMediaPipe.has(rel)) return false;
+    if (/^overlays\/[^/]+\.svg$/i.test(rel) && !usedOverlays.has(rel)) return false;
+    return true;
+  }).sort();
   const assets = await Promise.all(files.map(async p => ({ url: p.endsWith('/index.html') ? './' : './' + path.relative(base, p).split(path.sep).join('/'), bytes: (await stat(p)).size, sha256: digest(await readFile(p)) })));
   const revision = digest(JSON.stringify(assets)).slice(0, 20);
   await writeFile(path.join(base, 'offline-manifest.json'), JSON.stringify({ revision, assets }, null, 2));

@@ -16,6 +16,11 @@ import {
 } from './experiences.ts';
 import { HybridPatchTracker } from './ar/patchTracker.ts';
 import { XRayRenderer, type XRayHotspot, type XRaySceneKind } from './ar/xrayCanvas.ts';
+import {
+  resolveXRayBoostLabel,
+  resolveXRayHotspots as resolveCatalogHotspots,
+  resolveXRaySceneKind
+} from './ar/xrayCatalog.ts';
 import { XRaySoundFX } from './ar/xraySound.ts';
 import { fetchJson } from './network.ts';
 import { manageOverlayFocus } from './overlayFocus.ts';
@@ -63,7 +68,7 @@ function loadSavedLearningMode(): LearningMode {
 }
 
 let learningMode: LearningMode = loadSavedLearningMode();
-type FeedMode = "idle" | "camera" | "photo" | "sim";
+type FeedMode = "idle" | "camera" | "sim";
 type CardReturnTarget = "viewfinder" | "atlas" | "xray";
 
 function loadSavedAgeIndex(): number {
@@ -135,12 +140,27 @@ const state = {
   xrayPointerY: null as number | null,
   xrayPointerActive: false,
   xrayGyroBound: false,
-  xrayPhotoRafId: null as number | null,
+  xrayLastFrameMs: 0,
+  xrayStaticDrawn: false,
+  viewW: 390,
+  viewH: 844,
   atlasCarouselDomain: "heat_and_matter" as string,
   cardReturnTo: "viewfinder" as CardReturnTarget,
   atlasScrollTop: 0,
   feedEpoch: 0
 };
+
+const reducedMotionMql =
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+let prefersReducedMotion = reducedMotionMql?.matches ?? false;
+reducedMotionMql?.addEventListener?.("change", (ev) => {
+  prefersReducedMotion = ev.matches;
+});
+
+let cachedNodesSource: GraphArtifact | null = null;
+let cachedNodesMap = new Map<string, MechanismNode>();
 
 let atlasCarouselHandle: AtlasCarouselHandle | null = null;
 
@@ -161,7 +181,6 @@ const tracker = new IoUTracker({
 const el = {
   viewfinder: document.getElementById("viewfinder") as HTMLElement,
   cameraVideo: document.getElementById("camera-video") as HTMLVideoElement,
-  capturedPhoto: document.getElementById("captured-photo") as HTMLImageElement,
   simCanvas: document.getElementById("sim-canvas") as HTMLCanvasElement,
   anchorLayer: document.getElementById("anchor-layer") as HTMLElement,
   tapScanRing: document.getElementById("tap-scan-ring") as HTMLElement,
@@ -188,7 +207,6 @@ const el = {
   sourcePopover: document.getElementById("source-popover") as HTMLElement,
   btnHudProfile: document.getElementById("btn-hud-profile") as HTMLButtonElement,
   hudProfileLabel: document.getElementById("hud-profile-label") as HTMLElement,
-  photoInput: document.getElementById("photo-input") as HTMLInputElement,
   launchCard: document.getElementById("launch-card") as HTMLElement,
   btnHomeProfile: document.getElementById("btn-home-profile") as HTMLButtonElement,
   homeProfileLabel: document.getElementById("home-profile-label") as HTMLElement,
@@ -207,6 +225,7 @@ const el = {
   settingsSheet: document.getElementById("settings-sheet") as HTMLElement,
   btnCloseSettings: document.getElementById("btn-close-settings") as HTMLButtonElement,
   settingsAgePills: document.querySelectorAll<HTMLButtonElement>("#settings-age-pills .age-pill"),
+  settingsCorpusRow: document.getElementById("settings-corpus-row") as HTMLElement | null,
   btnToggleCorpus: document.getElementById("btn-toggle-corpus") as HTMLButtonElement,
   btnPrepareOffline: document.getElementById("btn-prepare-offline") as HTMLButtonElement,
   offlineStatus: document.getElementById("offline-status") as HTMLElement,
@@ -276,21 +295,50 @@ const el = {
 
 const xrayRenderer = new XRayRenderer(el.xrayCanvas);
 
+let syncOverlayFocus: () => void = () => {};
+
 function syncBackgroundInert(): void {
-  const modalOpen =
-    !el.inspectorSheet.hidden ||
-    !el.mapSheet.hidden ||
-    !el.settingsSheet.hidden ||
-    !el.discoveryModal.hidden ||
-    !el.atlasMissionModal.hidden;
-  el.viewfinder.inert = modalOpen;
+  // Ordered from topmost to lowest modal layer so stacked modals properly inert lower dialogs
+  const stack: HTMLElement[] = [
+    el.settingsSheet,
+    el.atlasMissionModal,
+    el.discoveryModal,
+    el.inspectorSheet,
+    el.mapSheet,
+    el.stage2Sheet
+  ];
+  const topModal = stack.find((surface) => !surface.hidden) ?? null;
+  // Un-inert the newly active target first, then capture/restore focus synchronously BEFORE inerting background
+  if (topModal) {
+    topModal.inert = false;
+  } else {
+    el.viewfinder.inert = false;
+  }
+  syncOverlayFocus();
+  el.viewfinder.inert = Boolean(topModal);
+  for (const surface of stack) {
+    surface.inert = Boolean(topModal && surface !== topModal);
+  }
+}
+
+function measureViewfinder(): void {
+  const rect = el.viewfinder.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    state.viewW = rect.width;
+    state.viewH = rect.height;
+    xrayRenderer.resize(state.viewW, state.viewH);
+    state.xrayStaticDrawn = false;
+  }
 }
 
 function showUnlockToast(objId: string): void {
   const eligible = supportedObjectIds();
-  const total = eligible.size || 37;
+  const total = eligible.size;
   const unlocked = discoveryProgress.discoveredObjectCount(eligible);
-  el.unlockToastText.textContent = `Débloqué : ${objectLabel(objId)} (${unlocked}/${total})`;
+  el.unlockToastText.textContent =
+    total > 0
+      ? `Débloqué : ${objectLabel(objId)} (${unlocked}/${total})`
+      : `Débloqué : ${objectLabel(objId)}`;
   el.unlockToast.hidden = false;
   xraySound.playHotspotPop(0);
   if (unlockToastTimer !== null) window.clearTimeout(unlockToastTimer);
@@ -303,6 +351,7 @@ function showUnlockToast(objId: string): void {
 function closeAtlasMissionModal(): void {
   el.atlasMissionModal.hidden = true;
   pendingMissionCluster = null;
+  lastPushedNavTag = null;
   syncBackgroundInert();
 }
 
@@ -324,7 +373,10 @@ function openAtlasMissionModal(cluster: AtlasObjectCluster): void {
   pushNavHistory("mission");
 }
 
+let lastPushedNavTag: string | null = null;
 function pushNavHistory(tag: string): void {
+  if (lastPushedNavTag === tag) return;
+  lastPushedNavTag = tag;
   try {
     window.history.pushState({ atlasNav: tag }, "");
   } catch {
@@ -335,7 +387,9 @@ function pushNavHistory(tag: string): void {
 function syncSourcePopoverActive(): void {
   el.sourcePopover.querySelectorAll<HTMLButtonElement>("[data-source-action]").forEach((btn) => {
     const action = btn.dataset.sourceAction;
-    btn.classList.toggle("is-active", action === state.feedMode);
+    const isActive = action === state.feedMode;
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-current", isActive ? "true" : "false");
   });
 }
 
@@ -360,6 +414,7 @@ function openSettings(focusOffline = false): void {
 function closeSettings(): void {
   el.settingsBackdrop.hidden = true;
   el.settingsSheet.hidden = true;
+  lastPushedNavTag = null;
   syncBackgroundInert();
 }
 
@@ -376,6 +431,7 @@ function openAtlas(): void {
 function closeAtlas(): void {
   state.atlasScrollTop = el.mapSheetBody.scrollTop;
   el.mapSheet.hidden = true;
+  lastPushedNavTag = null;
   if (state.feedMode === "idle") {
     el.launchCard.hidden = false;
     el.bottomDock.hidden = true;
@@ -394,6 +450,7 @@ function goHome(): void {
   hideStage2Sheet();
   stopFeed();
   state.feedMode = "idle";
+  lastPushedNavTag = null;
   el.bottomDock.hidden = true;
   el.launchCard.hidden = false;
   setHudStatus(`Prêt · ${ageFilteredNodes(false).length} mécanismes`, "ready");
@@ -495,7 +552,12 @@ function ageFilteredNodes(includeAllAges = false): MechanismNode[] {
 }
 
 function corpusNodesMap(): Map<string, MechanismNode> {
-  return new Map(corpusNodes().map((n) => [n.id, n]));
+  const graph = state.corpus === "canon" ? state.canonGraph : state.allGraph;
+  if (graph !== cachedNodesSource) {
+    cachedNodesSource = graph;
+    cachedNodesMap = new Map((graph ? graph.nodes : []).map((n) => [n.id, n]));
+  }
+  return cachedNodesMap;
 }
 
 function prettySnake(id: string): string {
@@ -655,7 +717,6 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
 
 function stopFeed(): void {
   stopPinLoop();
-  stopXRayPhotoLoop();
   patchTracker.reset();
   el.discoveryModal.hidden = true;
   state.feedEpoch += 1;
@@ -669,7 +730,6 @@ function stopFeed(): void {
   }
   el.cameraVideo.srcObject = null;
   el.cameraVideo.hidden = true;
-  el.capturedPhoto.hidden = true;
   el.simCanvas.hidden = true;
   tracker.reset();
   state.tracks = [];
@@ -686,18 +746,24 @@ async function startLiveCamera(): Promise<void> {
   hideStage2Sheet();
   setHudStatus("Démarrage caméra…", "loading");
 
+  let acquiredStream: MediaStream | null = null;
+  let activeEpoch = requestEpoch;
   try {
-    const stream = await requestRearCameraStream();
+    acquiredStream = await requestRearCameraStream();
     if (requestEpoch !== state.feedEpoch) {
-      stream.getTracks().forEach((track) => track.stop());
+      acquiredStream.getTracks().forEach((track) => track.stop());
       return;
     }
     stopFeed();
-    state.cameraStream = stream;
+    activeEpoch = state.feedEpoch;
+    state.cameraStream = acquiredStream;
     state.feedMode = "camera";
     el.launchCard.hidden = true;
     el.bottomDock.hidden = false;
-    await attachCameraStream(el.cameraVideo, stream);
+    await attachCameraStream(el.cameraVideo, acquiredStream);
+    if (activeEpoch !== state.feedEpoch) {
+      return;
+    }
     syncSourcePopoverActive();
     setHudStatus(vision.liveDetectionReady ? "IA prête" : "Caméra", "ready");
     if (prevFeed === "idle") pushNavHistory("viewfinder");
@@ -708,9 +774,23 @@ async function startLiveCamera(): Promise<void> {
 
     scheduleFrameLoop();
   } catch (err) {
+    if (acquiredStream) {
+      acquiredStream.getTracks().forEach((track) => track.stop());
+    }
+    if (state.cameraStream === acquiredStream) {
+      state.cameraStream = null;
+      el.cameraVideo.srcObject = null;
+      el.cameraVideo.hidden = true;
+      state.feedMode = "idle";
+      el.launchCard.hidden = false;
+      el.bottomDock.hidden = true;
+    }
+    if (state.feedEpoch !== requestEpoch && state.feedEpoch !== activeEpoch) {
+      return;
+    }
     const msg = err instanceof Error ? err.message : "Accès caméra refusé";
     setHudStatus("Caméra indisponible", "idle");
-    showAbstention(`${msg}. Utilisez « Photo » ou « Scène démo » pour explorer.`);
+    showAbstention(`${msg}. Utilisez « Scène démo » ou « Découvertes » pour explorer.`);
   }
 }
 
@@ -731,98 +811,18 @@ function startSimulatedStream(): void {
   scheduleFrameLoop();
 }
 
-async function analyzeUploadedPhoto(file: File): Promise<void> {
-  toggleSourcePopover(false);
-  closeSettings();
-  hideAbstention();
-
-  // Validate and decode offscreen BEFORE touching any active camera/sim stream
-  if (!file.type.startsWith('image/') || file.size > 30 * 1024 * 1024) {
-    throw new Error('Choisissez une image de moins de 30 Mo.');
-  }
-  const url = URL.createObjectURL(file);
-  try {
-    const probe = new Image();
-    await new Promise<void>((resolve, reject) => {
-      probe.onload = () => resolve();
-      probe.onerror = () => reject(new Error("Impossible de décoder l'image"));
-      probe.src = url;
-    });
-    if (state.inspecting) closeInspector("close");
-    const prevFeed = state.feedMode;
-    stopFeed();
-    hideStage2Sheet();
-    const epoch = state.feedEpoch;
-
-    await new Promise<void>((resolve, reject) => {
-      el.capturedPhoto.onload = () => resolve();
-      el.capturedPhoto.onerror = () => reject(new Error("Impossible d'afficher l'image"));
-      el.capturedPhoto.src = url;
-    });
-    if (epoch !== state.feedEpoch) return;
-    state.feedMode = "photo";
-    el.capturedPhoto.hidden = false;
-    el.launchCard.hidden = true;
-    el.bottomDock.hidden = false;
-    syncSourcePopoverActive();
-    if (prevFeed === "idle") pushNavHistory("viewfinder");
-  } finally {
-    URL.revokeObjectURL(url);
-    el.capturedPhoto.onload = null;
-    el.capturedPhoto.onerror = null;
-  }
-
-  setHudStatus("Photo · analyse…", "loading");
-
-  try {
-    const viewRect = el.viewfinder.getBoundingClientRect();
-    const { detections, filteredByAgeCount, latencyMs } = await vision.detectFrame(
-      el.capturedPhoto,
-      stage1ObjectsForCorpus(),
-      { width: viewRect.width || 390, height: viewRect.height || 844 },
-      currentAgeProfile().maxAge
-    );
-    const now = performance.now();
-    tracker.reset();
-    let confirmed: TrackedObject[] = [];
-    for (let i = 0; i < 3; i++) {
-      confirmed = tracker.update(detections, now + i * 50);
-    }
-    state.tracks = confirmed;
-    state.nearestTrack = findNearestToReticle(confirmed);
-    renderTracks();
-
-    if (confirmed.length === 0) {
-      setHudStatus(`IA ${latencyMs} ms · 0 résultat`, "ready");
-      showAbstention(
-        filteredByAgeCount > 0
-          ? `${filteredByAgeCount} objet(s) masqué(s) par le filtre ${currentAgeProfile().label}. Touchez le badge d'âge en haut pour afficher les niveaux avancés.`
-          : "Aucun objet scientifique détecté automatiquement. Touchez directement un objet sur la photo pour lancer le scan tactile."
-      );
-    } else {
-      setHudStatus(
-        `IA ${latencyMs} ms · ${confirmed.length} détecté${confirmed.length > 1 ? "s" : ""}`,
-        "ready"
-      );
-    }
-  } catch (err) {
-    setHudStatus("Échec de l'analyse", "idle");
-    showAbstention(err instanceof Error ? err.message : "Erreur d'inférence sur l'appareil");
-  }
-}
-
 function scheduleFrameLoop(): void {
   const tick = (nowMs: number) => {
+    const uiPaused = document.hidden || !el.mapSheet.hidden || !el.settingsSheet.hidden || !el.discoveryModal.hidden;
     const shouldDetectWhileInspecting = state.inspecting && state.liveTrackAR;
     const activeDetection = !state.inspecting || shouldDetectWhileInspecting;
     // Run slightly slower (120 ms MediaPipe / 550 ms pure-WASM CPU CLIP) to keep thermals cool
     const baseInterval = vision.stage1ClipFallback ? 550 : state.inspecting ? 160 : 120;
     const intervalMs = Math.max(baseInterval, (vision.lastLatencyMs ?? 0) * 2);
 
-    if (state.feedMode === "sim") {
-      const simViewRect = el.viewfinder.getBoundingClientRect();
-      const simW = simViewRect.width || 390;
-      const simH = simViewRect.height || 844;
+    if (state.feedMode === "sim" && !uiPaused) {
+      const simW = state.viewW;
+      const simH = state.viewH;
       if (!state.inspecting || state.liveTrackAR) {
         renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH);
       }
@@ -841,15 +841,17 @@ function scheduleFrameLoop(): void {
           syncLiveLockedOverlay();
         } else {
           renderTracks();
-          const hiddenNote =
-            filteredByAgeCount > 0 ? ` · ${filteredByAgeCount} masqué${filteredByAgeCount > 1 ? "s" : ""}` : "";
-          setHudStatus(
-            `Scène · ${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}${hiddenNote}`,
-            "ready"
-          );
+          if (!tapScanInFlight && performance.now() - lastTapScanResultMs > 3000) {
+            const hiddenNote =
+              filteredByAgeCount > 0 ? ` · ${filteredByAgeCount} masqué${filteredByAgeCount > 1 ? "s" : ""}` : "";
+            setHudStatus(
+              `Scène · ${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}${hiddenNote}`,
+              "ready"
+            );
+          }
         }
       }
-    } else if (state.feedMode === "camera" && !document.hidden && el.mapSheet.hidden && el.settingsSheet.hidden) {
+    } else if (state.feedMode === "camera" && !uiPaused) {
       if (
         vision.liveDetectionReady &&
         activeDetection &&
@@ -859,12 +861,11 @@ function scheduleFrameLoop(): void {
       ) {
         state.detectInFlight = true;
         state.lastDetectTimeMs = nowMs;
-        const viewRect = el.viewfinder.getBoundingClientRect();
         vision
           .detectFrame(
             el.cameraVideo,
             stage1ObjectsForCorpus(),
-            { width: viewRect.width || 390, height: viewRect.height || 844 },
+            { width: state.viewW, height: state.viewH },
             currentAgeProfile().maxAge
           )
           .then(({ detections, rawLabels, filteredByAgeCount, latencyMs }) => {
@@ -877,15 +878,17 @@ function scheduleFrameLoop(): void {
               setHudStatus(`AR direct · ${latencyMs} ms`, "ready");
             } else {
               renderTracks();
-              const summary =
-                state.tracks.length > 0
-                  ? `${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}`
-                  : filteredByAgeCount > 0
-                  ? `${filteredByAgeCount} >${currentAgeProfile().maxAge} ans`
-                  : rawLabels.length > 0
-                  ? "touchez un objet"
-                  : "recherche…";
-              setHudStatus(`IA ${latencyMs} ms · ${summary}`, "ready");
+              if (!tapScanInFlight && performance.now() - lastTapScanResultMs > 3000) {
+                const summary =
+                  state.tracks.length > 0
+                    ? `${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}`
+                    : filteredByAgeCount > 0
+                    ? `${filteredByAgeCount} >${currentAgeProfile().maxAge} ans`
+                    : rawLabels.length > 0
+                    ? "touchez un objet"
+                    : "recherche…";
+                setHudStatus(`IA ${latencyMs} ms · ${summary}`, "ready");
+              }
             }
           })
           .catch((err) => {
@@ -899,7 +902,16 @@ function scheduleFrameLoop(): void {
     }
 
     if (state.arActive && !el.arLayer.hidden && !document.hidden) {
-      renderXRayFrame(nowMs);
+      const canSkipStatic =
+        prefersReducedMotion &&
+        state.xrayStaticDrawn &&
+        state.xrayBoost <= 0 &&
+        !state.xrayDissolving &&
+        !state.xrayPointerActive &&
+        state.feedMode === "sim";
+      if (!canSkipStatic) {
+        renderXRayFrame(nowMs);
+      }
     }
 
     state.rafId = requestAnimationFrame(tick);
@@ -921,255 +933,13 @@ function resolveARIllustration(node: MechanismNode): string | null {
   return selectedExperience() ? `./${selectedExperience()!.visual.asset}` : node.ar_overlay ? `./${node.ar_overlay.asset}` : null;
 }
 
-function resolveXRaySceneKind(node: MechanismNode | null, exp: Experience | undefined): XRaySceneKind {
-  if (!node || !exp) return "generic";
-  if (exp.object === "refrigerator" && exp.mechanism_id === "vapor_compression_cycle") {
-    return "refrigerator";
-  }
-  if (exp.object === "microwave_oven" && exp.mechanism_id === "dielectric_heating") {
-    return "microwave";
-  }
-  if (exp.object === "pot_of_water" || exp.object === "tea_kettle") {
-    return "pot_kettle";
-  }
-  if (exp.object === "toaster") {
-    return "toaster";
-  }
-  if (exp.object === "radiator") {
-    return "radiator";
-  }
-  if (exp.object === "glass_of_water" && exp.mechanism_id === "refraction_and_dispersion") {
-    return "water_refraction";
-  }
-  if (exp.mechanism_id === "electromagnetic_induction") {
-    return "magnet_induction";
-  }
-  if (exp.object === "sky") {
-    return "sky_rayleigh";
-  }
-  if (exp.object === "metal_spoon" || exp.object === "cast_iron_pan") {
-    return "spoon_conduction";
-  }
-  return "generic";
-}
-
-function resolveXRayBoostLabel(kind: XRaySceneKind): string {
-  switch (kind) {
-    case "refrigerator":
-      return "Refroidir +";
-    case "microwave":
-    case "pot_kettle":
-    case "radiator":
-    case "spoon_conduction":
-      return "Chauffer +";
-    case "toaster":
-      return "Griller +";
-    case "water_refraction":
-      return "Incliner +";
-    case "magnet_induction":
-      return "Puissance +";
-    case "sky_rayleigh":
-      return "Coucher +";
-    default:
-      return "Chauffer +";
-  }
-}
-
 function resolveXRayHotspots(node: MechanismNode | null, kind: XRaySceneKind): XRayHotspot[] {
-  if (!node) return [];
-  const callouts = lessonCallouts(node);
-  const young = state.tierIndex <= 1;
-
-  if (kind === "refrigerator") {
-    // True thermodynamic cycle order: 1. Evaporator (inside) -> 2. Compressor (bottom pump) -> 3. Condenser (rear grille)
-    const coords: Array<[number, number]> = [
-      [0.48, 0.34],
-      [0.70, 0.81],
-      [0.86, 0.42]
-    ];
-    const defaults = young
-      ? [
-          "Prend la chaleur des aliments",
-          "La pompe pousse la chaleur vers dehors",
-          "Rejette la chaleur dans la pièce"
-        ]
-      : [
-          "Évaporateur : le liquide devient gaz et prend la chaleur",
-          "Compresseur : pompe qui serre le gaz pour le faire chauffer",
-          "Condenseur : le gaz redevient liquide et libère la chaleur"
-        ];
-    return coords.map(([nx, ny], i) => ({
-      index: i,
-      nx,
-      ny,
-      label: callouts[i] ? resolveCalloutLabel(callouts[i], state.tierIndex) : defaults[i]
-    }));
-  }
-
-  if (kind === "microwave") {
-    const labels = young
-      ? [
-          "Envoie des micro-ondes invisibles",
-          "Les molécules d’eau s’agitent très vite",
-          "L’eau chauffe vite, l’assiette peut aussi chauffer !"
-        ]
-      : [
-          "Le magnétron émet des ondes à 2,45 GHz",
-          "Les dipôles d’eau oscillent et dissipent de l’énergie",
-          "L’eau absorbe mieux l’énergie, puis chauffe le récipient"
-        ];
-    return [
-      { index: 0, nx: 0.86, ny: 0.46, label: labels[0] },
-      { index: 1, nx: 0.50, ny: 0.52, label: labels[1] },
-      { index: 2, nx: 0.50, ny: 0.78, label: labels[2] }
-    ];
-  }
-
-  if (kind === "pot_kettle") {
-    const labels = young
-      ? [
-          "Le feu chauffe le fond de la casserole",
-          "L’eau chaude monte, l’eau froide redescend",
-          "Les bulles de vapeur montent et s’échappent"
-        ]
-      : [
-          "La plaque chauffe le fond par conduction",
-          "L’eau chaude moins dense monte : c’est la convection",
-          "À 100 °C, l’eau bout et devient gaz (vapeur)"
-        ];
-    return [
-      { index: 0, nx: 0.50, ny: 0.87, label: labels[0] },
-      { index: 1, nx: 0.27, ny: 0.54, label: labels[1] },
-      { index: 2, nx: 0.52, ny: 0.20, label: labels[2] }
-    ];
-  }
-
-  if (kind === "toaster") {
-    const labels = young
-      ? [
-          "Les fils rouges deviennent brûlants",
-          "Des rayons de chaleur traversent l’air jusqu’au pain",
-          "La surface du pain dore et devient croustillante"
-        ]
-      : [
-          "Le courant chauffe les fils résistifs par effet Joule",
-          "Le rayonnement infrarouge voyage dans l’air sans contact",
-          "L’infrarouge chauffe la surface du pain et la fait dorer"
-        ];
-    return [
-      { index: 0, nx: 0.16, ny: 0.48, label: labels[0] },
-      { index: 1, nx: 0.31, ny: 0.34, label: labels[1] },
-      { index: 2, nx: 0.50, ny: 0.56, label: labels[2] }
-    ];
-  }
-
-  if (kind === "radiator") {
-    const labels = young
-      ? [
-          "Le radiateur réchauffe l’air qui le touche",
-          "L’air chaud, plus léger, monte vers le plafond",
-          "L’air frais arrive par le bas pour être réchauffé"
-        ]
-      : [
-          "Les ailettes chaudes chauffent l’air à leur contact",
-          "L’air dilaté, moins dense, s’élève par convection",
-          "L’air plus frais est aspiré en bas et boucle le courant"
-        ];
-    return [
-      { index: 0, nx: 0.50, ny: 0.64, label: labels[0] },
-      { index: 1, nx: 0.50, ny: 0.24, label: labels[1] },
-      { index: 2, nx: 0.24, ny: 0.89, label: labels[2] }
-    ];
-  }
-
-  if (kind === "water_refraction") {
-    const labels = young
-      ? [
-          "À la surface de l’eau, la lumière change de vitesse",
-          "Le rayon lumineux se plie en sortant de l’eau",
-          "Nos yeux voient la paille déplacée comme si elle était cassée"
-        ]
-      : [
-          "Surface eau-air : la lumière change de milieu et de vitesse",
-          "Le rayon se réfracte en s’éloignant de la normale",
-          "L’œil prolonge le rayon droit : image apparente décalée"
-        ];
-    return [
-      { index: 0, nx: 0.55, ny: 0.45, label: labels[0] },
-      { index: 1, nx: 0.71, ny: 0.29, label: labels[1] },
-      { index: 2, nx: 0.42, ny: 0.63, label: labels[2] }
-    ];
-  }
-
-  if (kind === "magnet_induction") {
-    const labels = young
-      ? [
-          "La bobine crée un champ magnétique qui change vite",
-          "Des boucles magnétiques invisibles traversent le verre",
-          "Elles font tourner des courants qui chauffent le métal"
-        ]
-      : [
-          "La bobine parcourue par un courant alternatif crée un champ variable",
-          "Les lignes de champ magnétique forment des boucles fermées",
-          "Des courants induits circulent dans le métal et le chauffent"
-        ];
-    return [
-      { index: 0, nx: 0.50, ny: 0.80, label: labels[0] },
-      { index: 1, nx: 0.23, ny: 0.53, label: labels[1] },
-      { index: 2, nx: 0.50, ny: 0.27, label: labels[2] }
-    ];
-  }
-
-  if (kind === "sky_rayleigh") {
-    const labels = young
-      ? [
-          "La lumière blanche du Soleil contient toutes les couleurs",
-          "L’air renvoie surtout le bleu dans tout le ciel",
-          "Au coucher, le rouge traverse tout l’air jusqu’à nos yeux"
-        ]
-      : [
-          "La lumière solaire mêle ondes bleues courtes et rouges longues",
-          "Les molécules d’air diffusent bien plus le bleu (Rayleigh)",
-          "En traversant plus d’air le soir, seul le rouge-orangé reste"
-        ];
-    return [
-      { index: 0, nx: 0.23, ny: 0.34, label: labels[0] },
-      { index: 1, nx: 0.52, ny: 0.46, label: labels[1] },
-      { index: 2, nx: 0.80, ny: 0.58, label: labels[2] }
-    ];
-  }
-
-  if (kind === "spoon_conduction") {
-    const labels = young
-      ? [
-          "Côté chaud : les petits grains de métal vibrent très vite",
-          "La chaleur passe de proche en proche le long du métal",
-          "Le manche se réchauffe jusqu’au bout"
-        ]
-      : [
-          "Extrémité chaude : forte agitation des atomes du métal",
-          "Les électrons libres transportent vite l’énergie thermique",
-          "Le flux de chaleur atteint le manche par conduction"
-        ];
-    return [
-      { index: 0, nx: 0.18, ny: 0.50, label: labels[0] },
-      { index: 1, nx: 0.50, ny: 0.50, label: labels[1] },
-      { index: 2, nx: 0.82, ny: 0.50, label: labels[2] }
-    ];
-  }
-
-  return callouts.map((c, i) => ({
-    index: i,
-    nx: c.position[0],
-    ny: c.position[1],
-    label: resolveCalloutLabel(c, state.tierIndex)
-  }));
+  return resolveCatalogHotspots(node, kind, state.tierIndex, node ? lessonCallouts(node) : []);
 }
 
 function sampleLiveLuma(): ReturnType<HybridPatchTracker["sampleSource"]> {
-  const viewRect = el.viewfinder.getBoundingClientRect();
-  const viewW = viewRect.width || 390;
-  const viewH = viewRect.height || 844;
+  const viewW = state.viewW;
+  const viewH = state.viewH;
   if (state.feedMode === "camera" && el.cameraVideo.readyState >= 2) {
     return patchTracker.sampleSource(el.cameraVideo, viewW, viewH);
   }
@@ -1180,6 +950,10 @@ function sampleLiveLuma(): ReturnType<HybridPatchTracker["sampleSource"]> {
 }
 
 function bindGyroscopeOnce(): void {
+  state.xrayGyroLastBeta = null;
+  state.xrayGyroLastGamma = null;
+  state.xrayGyroDeltaX = 0;
+  state.xrayGyroDeltaY = 0;
   if (state.xrayGyroBound || typeof window === "undefined" || !("DeviceOrientationEvent" in window)) return;
   const attach = () => {
     if (state.xrayGyroBound) return;
@@ -1212,36 +986,19 @@ function bindGyroscopeOnce(): void {
   }
 }
 
-function stopXRayPhotoLoop(): void {
-  if (state.xrayPhotoRafId !== null) {
-    cancelAnimationFrame(state.xrayPhotoRafId);
-    state.xrayPhotoRafId = null;
-  }
-}
-
-function ensureXRayPhotoLoop(): void {
-  if (state.feedMode !== "photo" || state.xrayPhotoRafId !== null) return;
-  const step = (nowMs: number) => {
-    if (!state.arActive || state.feedMode !== "photo") {
-      state.xrayPhotoRafId = null;
-      return;
-    }
-    renderXRayFrame(nowMs);
-    state.xrayPhotoRafId = requestAnimationFrame(step);
-  };
-  state.xrayPhotoRafId = requestAnimationFrame(step);
-}
-
 function renderXRayFrame(nowMs: number): void {
   if (!state.arActive || !state.lockedBox || !state.selectedMechanismId) return;
+  const dtSec = state.xrayLastFrameMs > 0 ? Math.min(0.05, Math.max(0.001, (nowMs - state.xrayLastFrameMs) / 1000)) : 1 / 60;
+  state.xrayLastFrameMs = nowMs;
+
   const node = corpusNodesMap().get(state.selectedMechanismId) ?? null;
   const exp = selectedExperience();
   const kind = resolveXRaySceneKind(node, exp);
   const hotspots = resolveXRayHotspots(node, kind);
 
-  // Smoothly decay interactive turbo boost (~4 seconds of playful energy per tap)
+  // Smoothly decay interactive turbo boost (~2.6 seconds of playful energy per tap, dt-normalized for 60Hz/120Hz)
   if (state.xrayBoost > 0) {
-    state.xrayBoost = Math.max(0, state.xrayBoost - 0.0065);
+    state.xrayBoost = Math.max(0, state.xrayBoost - 0.39 * dtSec);
   }
 
   // Advance 60 FPS patch optical flow + gyro delta between 6 Hz COCO detector updates
@@ -1269,7 +1026,7 @@ function renderXRayFrame(nowMs: number): void {
         state.xrayDissolving = true;
         xraySound.playDeactivate();
       }
-      state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 0.048);
+      state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 2.88 * dtSec);
       if (state.xrayFadeAlpha <= 0.02) {
         state.xrayDissolving = false;
         state.xrayFadeAlpha = 1;
@@ -1278,29 +1035,22 @@ function renderXRayFrame(nowMs: number): void {
           closeInspector();
         } else {
           state.arActive = false;
-          el.arLayer.hidden = true;
-          el.viewfinder.dataset.xrayActive = "false";
-          el.inspectorSheet.hidden = false;
-          el.inspectorSheet.dataset.arActive = "false";
+          // Keep inspectorSheet hidden here so syncARLayer() restores sheetBackdrop, inspectorSheet, and inert cleanly!
           syncARLayer(node);
         }
         return;
       }
     } else if (state.xrayFadeAlpha < 1) {
       state.xrayDissolving = false;
-      state.xrayFadeAlpha = Math.min(1, state.xrayFadeAlpha + 0.12);
+      state.xrayFadeAlpha = Math.min(1, state.xrayFadeAlpha + 7.2 * dtSec);
     }
   } else {
     state.xrayDissolving = false;
     state.xrayFadeAlpha = 1;
   }
 
-  const viewRect = el.viewfinder.getBoundingClientRect();
-  const viewW = viewRect.width || 390;
-  const viewH = viewRect.height || 844;
-  xrayRenderer.resize(viewW, viewH);
+  xrayRenderer.resize(state.viewW, state.viewH);
 
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   xrayRenderer.render(
     {
       kind,
@@ -1316,10 +1066,11 @@ function renderXRayFrame(nowMs: number): void {
       pointerActive: state.xrayPointerActive,
       fallbackImg: el.cardSvgImg,
       fadeAlpha: state.xrayFadeAlpha,
-      reducedMotion
+      reducedMotion: prefersReducedMotion
     },
     nowMs
   );
+  state.xrayStaticDrawn = true;
 }
 
 function syncXRayCaption(node: MechanismNode | null): void {
@@ -1335,6 +1086,7 @@ function syncXRayCaption(node: MechanismNode | null): void {
   el.captionNum.textContent = String(idx + 1);
   el.captionText.innerHTML = formatScienceText(hotspots[idx].label);
   el.arFocusCaption.hidden = false;
+  state.xrayStaticDrawn = false;
 }
 
 function syncARLayer(node: MechanismNode | null): void {
@@ -1365,12 +1117,12 @@ function syncARLayer(node: MechanismNode | null): void {
     el.inspectorSheet.hidden = true;
     syncBackgroundInert();
     syncXRayCaption(node);
+    state.xrayLastFrameMs = 0;
+    state.xrayStaticDrawn = false;
     renderXRayFrame(performance.now());
-    ensureXRayPhotoLoop();
   } else {
     el.arLayer.hidden = true;
     el.arFocusCaption.hidden = true;
-    stopXRayPhotoLoop();
     if (state.inspecting && el.inspectorSheet.hidden) {
       el.sheetBackdrop.hidden = false;
       el.inspectorSheet.hidden = false;
@@ -1431,9 +1183,8 @@ function renderTracks(): void {
   });
 
   // Lightweight 2D collision avoidance so anchor pills never cover another object's pulsing dot.
-  const viewRect = el.viewfinder.getBoundingClientRect();
-  const viewW = viewRect.width || 390;
-  const viewH = viewRect.height || 844;
+  const viewW = state.viewW;
+  const viewH = state.viewH;
   const placedTags: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
   const overlaps = (a: { x1: number; y1: number; x2: number; y2: number }, b: { x1: number; y1: number; x2: number; y2: number }) =>
     a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
@@ -1529,8 +1280,10 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
     el.stage2Badge.textContent = 'Le type exact reste à confirmer';
     el.stage2List.innerHTML = `<button type="button" class="stage2-option" id="confirm-object">${escapeHtml(objectLabel(track.ontologyObject))}</button><button type="button" class="stage2-option" id="reject-object">Un autre objet · continuer à chercher</button>`;
     document.getElementById('confirm-object')!.onclick = () => { hideStage2Sheet(); void handleTrackTap(track, true); };
-    document.getElementById('reject-object')!.onclick = () => { hideStage2Sheet(); showAbstention('Essaie une photo plus proche, ou retrouve ton objet dans la recherche.'); };
+    document.getElementById('reject-object')!.onclick = () => { hideStage2Sheet(); showAbstention('Approche-toi un peu plus de l’objet, ou retrouve-le dans Mes découvertes.'); };
     el.stage2Sheet.hidden = false;
+    el.bottomDock.hidden = true;
+    syncBackgroundInert();
     return;
   }
   state.lockedTrackId = track.trackId >= 0 ? track.trackId : null;
@@ -1611,9 +1364,11 @@ function showTapAnywhereDisambiguation(
 
   el.stage2Sheet.hidden = false;
   el.bottomDock.hidden = true;
+  syncBackgroundInert();
 }
 
 let tapScanInFlight = false;
+let lastTapScanResultMs = 0;
 
 async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<void> {
   if (tapScanInFlight) return;
@@ -1622,27 +1377,25 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
   toggleSourcePopover(false);
   closeSettings();
 
-  // In simulated feed mode, empty taps demonstrate calibrated abstention directly
-  if (state.feedMode !== "camera" && state.feedMode !== "photo") {
+  if (state.feedMode !== "camera" && state.feedMode !== "sim") {
     showAbstention();
     return;
   }
 
-  const source = state.feedMode === "camera" ? el.cameraVideo : el.capturedPhoto;
+  const source = state.feedMode === "camera" ? el.cameraVideo : el.simCanvas;
   const mediaW =
-    source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+    source instanceof HTMLVideoElement ? source.videoWidth : source.width;
   const mediaH =
-    source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
-  const viewRect = el.viewfinder.getBoundingClientRect();
-  const fitMode = state.feedMode === "camera" ? "cover" : "contain";
+    source instanceof HTMLVideoElement ? source.videoHeight : source.height;
+  const fitMode = "cover";
 
   const mapped = viewportTapToSourceCrop(
     tapNormX,
     tapNormY,
     mediaW,
     mediaH,
-    viewRect.width || 390,
-    viewRect.height || 844,
+    state.viewW,
+    state.viewH,
     fitMode
   );
   if (!mapped) {
@@ -1668,12 +1421,14 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     if (scanEpoch !== state.feedEpoch) return;
 
     if (decision.kind === "abstain") {
+      lastTapScanResultMs = performance.now();
       setHudStatus(`Scan tactile ${latencyMs} ms · hors carte`, "ready");
       showAbstention(decision.reason);
       return;
     }
 
     if (decision.kind === "filtered_by_age") {
+      lastTapScanResultMs = performance.now();
       const frName = objectLabel(decision.entry.object);
       setHudStatus(`Scan tactile ${latencyMs} ms · filtré`, "ready");
       showAbstention(
@@ -1683,12 +1438,14 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
     }
 
     if (decision.kind === "disambiguate") {
+      lastTapScanResultMs = performance.now();
       setHudStatus(`Scan tactile ${latencyMs} ms · choisir`, "ready");
       showTapAnywhereDisambiguation(decision.candidates, mapped.viewportBox, latencyMs);
       return;
     }
 
     // Resolved object match: open its linked explanation and object-level lesson switcher.
+    lastTapScanResultMs = performance.now();
     const frName = objectLabel(decision.entry.object);
     setHudStatus(`Scan tactile ${latencyMs} ms · ${frName}`, "ready");
     const syntheticTrack: TrackedObject = {
@@ -1716,15 +1473,17 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
 
 function hideStage2Sheet(): void {
   el.stage2Sheet.hidden = true;
+  lastPushedNavTag = null;
   if (state.feedMode !== "idle" && el.inspectorSheet.hidden) {
     el.bottomDock.hidden = false;
   }
+  syncBackgroundInert();
 }
 
 function showAbstention(detail?: string): void {
   hideStage2Sheet();
   el.abstentionDetail.textContent =
-    detail ?? "Touchez un point lumineux ou prenez une photo d'un objet suivi.";
+    detail ?? "Touchez un point lumineux ou visez un objet du quotidien.";
   el.abstentionPill.hidden = false;
 }
 
@@ -1736,6 +1495,7 @@ function hideAbstention(): void {
 
 function closeDiscoveryModal(): void {
   el.discoveryModal.hidden = true;
+  lastPushedNavTag = null;
   if (state.feedMode !== "idle" && el.inspectorSheet.hidden && el.stage2Sheet.hidden) {
     el.bottomDock.hidden = false;
   }
@@ -1909,7 +1669,9 @@ function openInspector(
   state.xrayBoost = 0;
   state.xrayFadeAlpha = 1;
   state.xrayDissolving = false;
+  state.xrayStaticDrawn = false;
   el.xrayPeelSlider.value = "90";
+  el.xrayPeelSlider.setAttribute("aria-valuetext", "90 %");
 
   if (!state.liveTrackAR && !directXRay && state.feedMode === "camera" && !el.cameraVideo.paused) {
     el.cameraVideo.pause();
@@ -1968,7 +1730,6 @@ function closeInspector(mode: "back" | "close" = "close"): void {
   const returnTarget = state.cardReturnTo;
   stopNarrationUI();
   stopPinLoop();
-  stopXRayPhotoLoop();
   patchTracker.reset();
   el.discoveryModal.hidden = true;
   el.sheetBackdrop.hidden = true;
@@ -1980,6 +1741,7 @@ function closeInspector(mode: "back" | "close" = "close"): void {
   state.selectedMechanismId = null;
   state.inspecting = false;
   state.arActive = false;
+  lastPushedNavTag = null;
   state.cardReturnTo = "viewfinder";
   state.xrayBoost = 0;
   state.xrayPointerActive = false;
@@ -2381,9 +2143,16 @@ async function loadBundle(): Promise<void> {
 }
 
 async function init(): Promise<void> {
+  measureViewfinder();
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => measureViewfinder());
+    ro.observe(el.viewfinder);
+  }
+  if (import.meta.env.VITE_CONTENT_MODE === "reviewed" && el.settingsCorpusRow) {
+    el.settingsCorpusRow.hidden = true;
+  }
   void loadBundle();
   document.getElementById('btn-retry-bundle')!.onclick = () => { void loadBundle(); };
-  document.querySelectorAll<HTMLButtonElement>('[data-photo-picker]').forEach(button => button.onclick = () => el.photoInput.click());
   el.btnPrepareOffline.onclick = () => {
     void prepareOffline(el.offlineStatus, el.btnPrepareOffline).then(() => {
       if (el.offlineStatus.textContent?.includes("prêts hors ligne")) {
@@ -2396,6 +2165,7 @@ async function init(): Promise<void> {
     if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
   };
   el.cardSvgImg.onerror = () => {
+    if (!state.inspecting) return;
     el.cardSvgImg.hidden = true;
     el.cardPinsLayer.replaceChildren();
     el.arLayer.hidden = true; state.arActive = false;
@@ -2408,6 +2178,7 @@ async function init(): Promise<void> {
   };
   el.sheetScroll.addEventListener("scroll", syncSheetScrollFade, { passive: true });
   window.addEventListener("resize", () => {
+    measureViewfinder();
     syncSheetScrollFade();
     if (state.lockedBox && state.arActive) {
       const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
@@ -2438,7 +2209,7 @@ async function init(): Promise<void> {
     }
   };
 
-  manageOverlayFocus([
+  syncOverlayFocus = manageOverlayFocus([
     { element: el.mapSheet, close: closeAtlas },
     { element: el.inspectorSheet, close: () => closeInspector("close") },
     { element: el.arLayer, close: closeXRayOverlay },
@@ -2491,23 +2262,30 @@ async function init(): Promise<void> {
     startSimulatedStream();
   });
 
-  el.photoInput.addEventListener("change", () => {
-    const file = el.photoInput.files?.[0];
-    if (file) {
-      void analyzeUploadedPhoto(file).catch(() => {
-        showAbstention("Cette photo ne peut pas être ouverte. Choisissez une image JPEG ou PNG, puis réessayez.");
-      });
-      el.photoInput.value = "";
-    }
-  });
-
   // Viewfinder Top HUD: Home ← & Live Source Switcher ▾
   el.btnHudHome.addEventListener("click", goHome);
   el.btnSourceSwitcher.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleSourcePopover();
   });
-  el.sourcePopover.querySelectorAll<HTMLButtonElement>("[data-source-action]").forEach((btn) => {
+  const sourceMenuItems = Array.from(el.sourcePopover.querySelectorAll<HTMLButtonElement>("[data-source-action]"));
+  el.sourcePopover.addEventListener("keydown", (e) => {
+    const idx = sourceMenuItems.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      sourceMenuItems[(idx + 1) % sourceMenuItems.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      sourceMenuItems[(idx - 1 + sourceMenuItems.length) % sourceMenuItems.length]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      sourceMenuItems[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      sourceMenuItems[sourceMenuItems.length - 1]?.focus();
+    }
+  });
+  sourceMenuItems.forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.dataset.sourceAction;
       toggleSourcePopover(false);
@@ -2520,7 +2298,7 @@ async function init(): Promise<void> {
   el.btnInspectReticle.addEventListener("click", () => {
     if (state.nearestTrack) {
       void handleTrackTap(state.nearestTrack);
-    } else if (state.feedMode === "camera" || state.feedMode === "photo") {
+    } else if (state.feedMode === "camera" || state.feedMode === "sim") {
       // Tap-anywhere center shutter scan across all 37 ontology objects!
       void handleTapAnywhere(0.5, 0.44);
     } else {
@@ -2528,7 +2306,7 @@ async function init(): Promise<void> {
     }
   });
 
-  // Tapping anywhere on live camera / photo runs MobileCLIP-S0 Tap-Anywhere crop matcher!
+  // Tapping anywhere on live camera / demo scene runs MobileCLIP-S0 Tap-Anywhere crop matcher!
   el.viewfinder.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
     if (!el.sourcePopover.hidden && !target.closest(".source-popover") && !target.closest("#btn-source-switcher")) {
@@ -2593,7 +2371,7 @@ async function init(): Promise<void> {
     if (!node) return;
     if (!state.targetInFrame || !state.lockedBox) {
       window.setTimeout(() => {
-        el.cardDiagramBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.cardDiagramBox.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
       }, 80);
       return;
     }
@@ -2603,7 +2381,9 @@ async function init(): Promise<void> {
     state.xrayBoost = 0;
     state.xrayFadeAlpha = 1;
     state.xrayDissolving = false;
+    state.xrayStaticDrawn = false;
     el.xrayPeelSlider.value = "90";
+    el.xrayPeelSlider.setAttribute("aria-valuetext", "90 %");
     xrayRenderer.resetSmoothing();
     xraySound.playActivate();
     bindGyroscopeOnce();
@@ -2616,6 +2396,7 @@ async function init(): Promise<void> {
     const node = corpusNodesMap().get(state.selectedMechanismId) ?? null;
     const kind = resolveXRaySceneKind(node, selectedExperience());
     state.xrayBoost = 1;
+    state.xrayStaticDrawn = false;
     xraySound.playBoost(kind);
     el.btnXrayBoost.classList.add("is-boosted");
     window.setTimeout(() => el.btnXrayBoost.classList.remove("is-boosted"), 650);
@@ -2628,6 +2409,7 @@ async function init(): Promise<void> {
 
   // Browser Back / OS swipe-back pops the top surface cleanly without leaving the app
   window.addEventListener("popstate", () => {
+    lastPushedNavTag = null;
     if (!el.settingsSheet.hidden) { closeSettings(); return; }
     if (!el.atlasMissionModal.hidden) { closeAtlasMissionModal(); return; }
     if (!el.sourcePopover.hidden) { toggleSourcePopover(false); return; }
@@ -2640,7 +2422,10 @@ async function init(): Promise<void> {
   });
 
   el.xrayPeelSlider.addEventListener("input", () => {
-    state.xrayPeel = Number(el.xrayPeelSlider.value) / 100;
+    const pct = Number(el.xrayPeelSlider.value);
+    state.xrayPeel = pct / 100;
+    state.xrayStaticDrawn = false;
+    el.xrayPeelSlider.setAttribute("aria-valuetext", `${pct} %`);
     xraySound.playSliderTick();
   });
 
@@ -2685,6 +2470,7 @@ async function init(): Promise<void> {
     state.xrayPointerActive = false;
     state.xrayPointerX = null;
     state.xrayPointerY = null;
+    state.xrayStaticDrawn = false;
     if (Math.hypot(x - xrayDownX, y - xrayDownY) <= 14 && state.selectedMechanismId) {
       const node = corpusNodesMap().get(state.selectedMechanismId) ?? null;
       const exp = selectedExperience();
@@ -2704,6 +2490,7 @@ async function init(): Promise<void> {
     state.xrayPointerActive = false;
     state.xrayPointerX = null;
     state.xrayPointerY = null;
+    state.xrayStaticDrawn = false;
   });
 
   // Direct vertical drag on bottom sheet chrome (touch + pointer) to expand, peek, or close
@@ -2786,9 +2573,17 @@ async function init(): Promise<void> {
     state.corpus = state.corpus === "all" ? "canon" : "all";
     el.btnToggleCorpus.textContent =
       state.corpus === "all"
-        ? "Démo : tout le catalogue"
-        : `Corpus : Validés (${state.canonGraph?.meta.node_count ?? 0})`;
+        ? "Catalogue : toutes les fiches"
+        : `Fiches vérifiées (${state.canonGraph?.meta.node_count ?? 0})`;
     applyAgeProfile(state.ageProfileIndex);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (state.feedMode === "camera") el.cameraVideo.pause();
+    } else if (state.feedMode === "camera" && state.cameraStream && (!state.inspecting || state.liveTrackAR)) {
+      el.cameraVideo.play().catch(() => {});
+    }
   });
 
   if ("serviceWorker" in navigator) {

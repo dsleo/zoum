@@ -33,11 +33,13 @@ const DOMAIN_ORDER = [
 ] as const;
 
 const DOMAIN_THREADS: Record<string, string> = {
-  heat_and_matter: "#d94f30",
-  light_and_optics: "#d69e24",
-  fluids_and_pressure: "#3f7d5b",
-  electricity_and_magnetism: "#3b66c2"
+  heat_and_matter: "var(--accent-copper)",
+  light_and_optics: "var(--accent-sunflower-ink)",
+  fluids_and_pressure: "var(--accent-teal)",
+  electricity_and_magnetism: "var(--accent-cobalt)"
 };
+
+let activeScrollDebounce: number | null = null;
 
 function shortMapLabel(full: string): string {
   if (full.length <= 16) return full;
@@ -80,6 +82,11 @@ export function renderAtlasGraphMap(
     onActiveDomainChange?: (domain: string) => void;
   }
 ): AtlasCarouselHandle {
+  if (activeScrollDebounce !== null) {
+    window.clearTimeout(activeScrollDebounce);
+    activeScrollDebounce = null;
+  }
+
   const byObject = new Map<string, AtlasObjectCluster>();
   for (const exp of experiences) {
     const node = nodesMap.get(exp.mechanism_id);
@@ -146,7 +153,7 @@ export function renderAtlasGraphMap(
       return scoreB - scoreA || a.label.localeCompare(b.label, "fr");
     });
 
-    const threadColor = DOMAIN_THREADS[domain] ?? "#4b6cb7";
+    const threadColor = DOMAIN_THREADS[domain] ?? "var(--accent-cobalt)";
     const domainTitle = options.domainNames[domain] ?? domain;
 
     const cols = clusters.length <= 2 ? clusters.length : 3;
@@ -159,7 +166,7 @@ export function renderAtlasGraphMap(
       const xSpacing = STAGE_W / (itemsInRow + 1);
       const rowSway = itemsInRow === 3 ? (row % 2 === 1 ? 8 : -6) : 0;
       const colArc = itemsInRow === 3 ? (col === 1 ? -10 : 7) : col === 0 ? -4 : 6;
-      const cx = Math.max(54, Math.min(STAGE_W - 54, Math.round(xSpacing * (col + 1) + rowSway)));
+      const cx = Math.max(66, Math.min(STAGE_W - 66, Math.round(xSpacing * (col + 1) + rowSway)));
       const cy = Math.round(topPad + row * rowPitch + colArc);
       return {
         cluster,
@@ -211,7 +218,7 @@ export function renderAtlasGraphMap(
       const mx = (a.cx + b.cx) / 2;
       const my = (a.cy + b.cy) / 2 - 12;
       edgePaths.push(
-        `<path class="atlas-edge" d="M ${a.cx} ${a.cy} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx} ${b.cy}" stroke="${threadColor}" />`
+        `<path class="atlas-edge" d="M ${a.cx} ${a.cy} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx} ${b.cy}" style="stroke:${threadColor}" />`
       );
     }
 
@@ -247,7 +254,7 @@ export function renderAtlasGraphMap(
             <span class="domain-dot" data-domain="${escapeHtml(domain)}" aria-hidden="true"></span>
             <h3>${escapeHtml(domainTitle)}</h3>
           </div>
-          <span class="atlas-island-progress" aria-label="${unlockedInIsland} sur ${clusters.length} débloqués">${unlockedInIsland} / ${clusters.length}</span>
+          <span class="atlas-island-progress"><span aria-hidden="true">${unlockedInIsland} / ${clusters.length}</span><span class="sr-only">${unlockedInIsland} sur ${clusters.length} débloqués</span></span>
         </header>
         <div class="atlas-stage-scroll">
           <div class="atlas-stage" style="height:${stageH}px">
@@ -283,12 +290,13 @@ export function renderAtlasGraphMap(
     });
   });
 
-  let scrollDebounce: number | null = null;
   let lastReportedDomain = options.activeDomain && orderedDomains.includes(options.activeDomain)
     ? options.activeDomain
     : orderedDomains[0];
 
   const detectCenteredSlide = () => {
+    activeScrollDebounce = null;
+    if (!carousel.isConnected) return;
     const center = carousel.scrollLeft + carousel.clientWidth / 2;
     let bestDomain = lastReportedDomain;
     let bestDist = Infinity;
@@ -309,8 +317,8 @@ export function renderAtlasGraphMap(
   carousel.addEventListener(
     "scroll",
     () => {
-      if (scrollDebounce !== null) window.clearTimeout(scrollDebounce);
-      scrollDebounce = window.setTimeout(detectCenteredSlide, 70);
+      if (activeScrollDebounce !== null) window.clearTimeout(activeScrollDebounce);
+      activeScrollDebounce = window.setTimeout(detectCenteredSlide, 70);
     },
     { passive: true }
   );

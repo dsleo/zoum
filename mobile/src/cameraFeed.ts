@@ -58,6 +58,10 @@ function ensureDemoPhoto(): HTMLImageElement | null {
     img.onload = () => {
       demoPhotoReady = true;
     };
+    img.onerror = () => {
+      demoPhotoImg = null;
+      demoPhotoReady = false;
+    };
     img.src = "./demo/kitchen-scene.jpg";
     demoPhotoImg = img;
   }
@@ -233,10 +237,4 @@ export async function attachCameraStream(
   videoEl.playsInline = true;
   videoEl.srcObject = stream;
   await videoEl.play();
-}
-
-export async function openRearCamera(videoEl: HTMLVideoElement): Promise<MediaStream> {
-  const stream = await requestRearCameraStream();
-  await attachCameraStream(videoEl, stream);
-  return stream;
 }
