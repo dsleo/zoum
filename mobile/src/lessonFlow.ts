@@ -49,7 +49,7 @@ export class LessonReader {
     private hooks: {
       close: () => void;
       stop: () => void;
-      speak: (sectionId: string, text: string, button: HTMLButtonElement) => void;
+      speak: (sectionId: string, text: string | string[], button: HTMLButtonElement) => void;
       openPicker: () => void;
       nextSibling: () => void;
       format: (copy: string) => string;
@@ -88,14 +88,14 @@ export class LessonReader {
     this.root.parentElement!.scrollTop = top;
   }
 
-  private textForSection(sectionId: string): string {
+  private textForSection(sectionId: string): string | string[] {
     const e = this.experience;
     if (!e) return '';
     if (sectionId === 'key_idea') return e.flow.key_idea;
     if (sectionId === 'adult_detail') return e.flow.adult_detail;
     if (sectionId === 'kid_full') {
       const c = e.flow.sharing[TIERS[this.tier][0]];
-      return `${e.title} ${c.script}`;
+      return [e.title, c.script];
     }
     if (sectionId === 'script') {
       const c = e.flow.sharing[TIERS[this.tier][0]];
@@ -381,7 +381,8 @@ export class LessonReader {
       btn.addEventListener('click', () => {
         const id = btn.dataset.speakSection ?? '';
         const text = this.textForSection(id);
-        if (text) this.hooks.speak(id, text, btn);
+        const hasContent = Array.isArray(text) ? text.some((s) => s.trim().length > 0) : text.trim().length > 0;
+        if (hasContent) this.hooks.speak(id, text, btn);
       });
     });
 

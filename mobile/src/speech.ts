@@ -148,8 +148,12 @@ export class SpeechNarrator {
     return this.clipMap.get(cleaned) ?? null;
   }
 
-  public canSpeak(text?: string): boolean {
-    if (text && this.resolveAudioUrl(text)) return true;
+  public canSpeak(text?: string | readonly string[]): boolean {
+    if (Array.isArray(text)) {
+      if (text.some((part) => Boolean(this.resolveAudioUrl(part)))) return true;
+    } else if (typeof text === "string" && this.resolveAudioUrl(text)) {
+      return true;
+    }
     return this.clipMap.size > 0 || this.localVoiceAvailable;
   }
 
@@ -200,93 +204,120 @@ export class SpeechNarrator {
     text: string,
     options: { rate?: number; onEnd?: () => void } = {}
   ): void {
+    this.speakSequence([text], options);
+  }
+
+  /**
+   * Speaks one or more text segments seamlessly in sequence while reusing the same
+   * gesture-unlocked HTMLAudioElement (iOS Safari safe) so combined reads like
+   * `[title, script]` never require duplicating full MP3 files on disk.
+   */
+  public speakSequence(
+    texts: readonly string[],
+    options: { rate?: number; onEnd?: () => void } = {}
+  ): void {
     const wasBusy =
       this.supported && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     this.stop();
     const token = this.activeToken;
-    const cleaned = cleanTextForSpeech(text);
-    if (!cleaned) {
+    const segments = texts.map(cleanTextForSpeech).filter((s) => s.length > 0);
+    if (segments.length === 0) {
       options.onEnd?.();
       return;
     }
 
-    const speakWithWebSpeech = () => {
+    const playAt = (index: number, waitAfterCancel: boolean): void => {
       if (this.activeToken !== token) return;
-      if (!this.localVoiceAvailable) {
+      if (index >= segments.length) {
         this.isSpeaking = false;
         options.onEnd?.();
         return;
       }
 
-      const launch = () => {
+      const cleaned = segments[index];
+      const onSegmentDone = () => {
         if (this.activeToken !== token) return;
-        const utter = this.buildUtterance(cleaned, options.rate ?? 0.96);
-        this.activeUtterance = utter;
-        utter.onend = () => {
-          if (this.activeToken !== token) return;
+        playAt(index + 1, false);
+      };
+
+      const speakWithWebSpeech = () => {
+        if (this.activeToken !== token) return;
+        if (!this.localVoiceAvailable) {
           this.isSpeaking = false;
-          this.activeUtterance = null;
           options.onEnd?.();
-        };
-        utter.onerror = () => {
+          return;
+        }
+
+        const launch = () => {
           if (this.activeToken !== token) return;
-          this.isSpeaking = false;
-          this.activeUtterance = null;
-          options.onEnd?.();
+          const utter = this.buildUtterance(cleaned, options.rate ?? 0.96);
+          this.activeUtterance = utter;
+          utter.onend = () => {
+            if (this.activeToken !== token) return;
+            this.activeUtterance = null;
+            onSegmentDone();
+          };
+          utter.onerror = () => {
+            if (this.activeToken !== token) return;
+            this.isSpeaking = false;
+            this.activeUtterance = null;
+            options.onEnd?.();
+          };
+          this.isSpeaking = true;
+          window.speechSynthesis.speak(utter);
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
         };
-        this.isSpeaking = true;
-        window.speechSynthesis.speak(utter);
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
+
+        // If we had to cancel an active utterance, yield one tiny tick so WebKit clears its queue cleanly
+        if (waitAfterCancel) {
+          this.fallbackTimer = window.setTimeout(launch, 40);
+        } else {
+          launch();
         }
       };
 
-      // If we had to cancel an active utterance, yield one tiny tick so WebKit clears its queue cleanly
-      if (wasBusy) {
-        this.fallbackTimer = window.setTimeout(launch, 40);
-      } else {
-        launch();
+      // Prefer pre-rendered neural French MP3 clip (synchronous start for iOS Safari user gesture)
+      const audioUrl = this.resolveAudioUrl(cleaned);
+      if (audioUrl && typeof Audio !== "undefined") {
+        if (!this.audioEl) {
+          this.audioEl = new Audio();
+          this.audioEl.preload = "auto";
+        }
+        const audio = this.audioEl;
+        let fallbackTriggered = false;
+        const triggerFallback = () => {
+          if (this.activeToken !== token || fallbackTriggered) return;
+          fallbackTriggered = true;
+          audio.onended = null;
+          audio.onerror = null;
+          speakWithWebSpeech();
+        };
+        audio.src = audioUrl;
+        // Clips are synthesized at warm -4% cadence; nudge only slightly gentler for 5–7 readers
+        const requestedRate = options.rate ?? 0.98;
+        audio.playbackRate = requestedRate <= 0.9 ? 0.94 : 1.0;
+        audio.onended = () => {
+          if (this.activeToken !== token || fallbackTriggered) return;
+          onSegmentDone();
+        };
+        audio.onerror = () => {
+          triggerFallback();
+        };
+        this.isSpeaking = true;
+        const playResult = audio.play();
+        if (playResult && typeof playResult.catch === "function") {
+          playResult.catch(() => {
+            triggerFallback();
+          });
+        }
+        return;
       }
+
+      speakWithWebSpeech();
     };
 
-    // Option A: Prefer pre-rendered neural French MP3 clip (synchronous start for iOS Safari user gesture)
-    const audioUrl = this.resolveAudioUrl(cleaned);
-    if (audioUrl && typeof Audio !== "undefined") {
-      if (!this.audioEl) {
-        this.audioEl = new Audio();
-        this.audioEl.preload = "auto";
-      }
-      const audio = this.audioEl;
-      let fallbackTriggered = false;
-      const triggerFallback = () => {
-        if (this.activeToken !== token || fallbackTriggered) return;
-        fallbackTriggered = true;
-        audio.onended = null;
-        audio.onerror = null;
-        speakWithWebSpeech();
-      };
-      audio.src = audioUrl;
-      // Clips are synthesized at warm -4% cadence; nudge only slightly gentler for 5–7 readers
-      const requestedRate = options.rate ?? 0.98;
-      audio.playbackRate = requestedRate <= 0.9 ? 0.94 : 1.0;
-      audio.onended = () => {
-        if (this.activeToken !== token || fallbackTriggered) return;
-        this.isSpeaking = false;
-        options.onEnd?.();
-      };
-      audio.onerror = () => {
-        triggerFallback();
-      };
-      this.isSpeaking = true;
-      const playResult = audio.play();
-      if (playResult && typeof playResult.catch === "function") {
-        playResult.catch(() => {
-          triggerFallback();
-        });
-      }
-      return;
-    }
-
-    speakWithWebSpeech();
+    playAt(0, wasBusy);
   }
 }

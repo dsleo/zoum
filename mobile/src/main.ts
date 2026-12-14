@@ -1948,12 +1948,13 @@ function stopNarrationUI(): void {
   el.audioStatus.hidden = true;
 }
 
-function speakSection(sectionId: string, text: string, button: HTMLButtonElement): void {
+function speakSection(sectionId: string, textOrParts: string | string[], button: HTMLButtonElement): void {
   const alreadyPlayingSame = state.activeSpeakSection === sectionId && narrator.isSpeaking;
   stopNarrationUI();
-  if (alreadyPlayingSame || !text.trim()) return;
+  const parts = Array.isArray(textOrParts) ? textOrParts.filter((s) => s.trim().length > 0) : textOrParts.trim() ? [textOrParts] : [];
+  if (alreadyPlayingSame || parts.length === 0) return;
 
-  if (!narrator.canSpeak(text)) {
+  if (!narrator.canSpeak(parts)) {
     el.audioStatus.hidden = false;
     el.audioStatus.textContent = "Ajoute une voix française dans les réglages de ton appareil.";
     return;
@@ -1973,7 +1974,7 @@ function speakSection(sectionId: string, text: string, button: HTMLButtonElement
   if (textEl) textEl.textContent = "Arrêter";
 
   const rate = state.tierIndex === 0 ? 0.88 : state.tierIndex === 1 ? 0.94 : 0.98;
-  narrator.speakSingle(text, {
+  narrator.speakSequence(parts, {
     rate,
     onEnd: () => stopNarrationUI()
   });
@@ -2637,8 +2638,7 @@ async function init(): Promise<void> {
     if (!exp) return;
     const tier = TIER_LIST[state.tierIndex].key;
     const sharing = exp.flow.sharing[tier];
-    const spoken = `${exp.title} ${sharing.script}`;
-    speakSection("xray_full", spoken, el.btnXrayListen);
+    speakSection("xray_full", [exp.title, sharing.script], el.btnXrayListen);
   });
 
   // Interactive X-Ray Canvas: drag for finger X-Ray flashlight; tap hotspots or boost interior!

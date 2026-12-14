@@ -256,6 +256,49 @@ describe("Speech Sanitizer & Narrator (FR)", () => {
     expect(narrator.isSpeaking).toBe(false);
   });
 
+  it("plays multi-segment sequences on one reused Audio element and cancels cleanly on stop()", () => {
+    const env = installSpeechMocks(true);
+    activeRestore = env.restore;
+
+    const narrator = new SpeechNarrator();
+    const title = "Pourquoi le frigo est chaud derrière ?";
+    const script = "Le frigo déplace la chaleur vers l’arrière.";
+    narrator.registerAudioManifest({
+      voice: "fr-FR-VivienneMultilingualNeural",
+      clips: {
+        [cleanTextForSpeech(title)]: "title001.mp3",
+        [cleanTextForSpeech(script)]: "script001.mp3"
+      }
+    });
+
+    const onEnd = vi.fn();
+    narrator.speakSequence([title, script], { onEnd });
+    const audio = env.getLastAudio()!;
+    expect(audio.instance.src).toBe("./audio/title001.mp3");
+    expect(narrator.isSpeaking).toBe(true);
+    expect(onEnd).not.toHaveBeenCalled();
+
+    // Segment 1 ends -> same Audio element advances seamlessly to segment 2
+    audio.instance.onended?.();
+    expect(audio.instance.src).toBe("./audio/script001.mp3");
+    expect(narrator.isSpeaking).toBe(true);
+    expect(onEnd).not.toHaveBeenCalled();
+
+    // Segment 2 ends -> sequence finishes once
+    audio.instance.onended?.();
+    expect(narrator.isSpeaking).toBe(false);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    // Stopping mid-segment-1 cancels segment 2 completely
+    const onEnd2 = vi.fn();
+    narrator.speakSequence([title, script], { onEnd: onEnd2 });
+    const savedEnded = audio.instance.onended;
+    narrator.stop();
+    savedEnded?.();
+    expect(audio.instance.src).toBe("./audio/title001.mp3");
+    expect(onEnd2).not.toHaveBeenCalled();
+  });
+
   it("maintains TS↔Python audio manifest parity with zero missing MP3 clips", () => {
     const manifestPath = path.join(PUBLIC_DIR, "audio", "manifest.json");
     const experiencesPath = path.join(PUBLIC_DIR, "edge-bundle", "experiences.fr.json");
@@ -301,13 +344,13 @@ describe("Speech Sanitizer & Narrator (FR)", () => {
     };
 
     for (const exp of experiences) {
+      checkRaw(exp.title);
       checkRaw(exp.flow?.key_idea);
       checkRaw(exp.flow?.adult_detail);
       for (const tier of tiers) {
         const script = exp.flow?.sharing?.[tier]?.script;
         if (script) {
           checkRaw(script);
-          checkRaw(`${exp.title ?? ""} ${script}`);
         }
       }
       const follow = exp.flow?.follow_up;

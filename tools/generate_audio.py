@@ -16,6 +16,8 @@ import asyncio
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import edge_tts
@@ -27,6 +29,7 @@ OUT_DIR = ROOT / "mobile" / "public" / "audio"
 
 DEFAULT_VOICE = "fr-FR-VivienneMultilingualNeural"
 DEFAULT_RATE = "-4%"
+DEFAULT_BITRATE = "28k"
 
 TIERS = ("age_5_7", "age_8_10", "age_11_13", "high_school", "undergrad")
 
@@ -130,11 +133,13 @@ def collect_spoken_strings() -> list[str]:
         add(flow.get("adult_detail"))
         sharing = flow.get("sharing", {})
         title = exp.get("title", "")
+        # Synthesize title ONCE per experience and play [title, script] sequentially via SpeechNarrator.speakSequence()
+        # instead of duplicating full `title + script` MP3s across all 5 tiers (~16 MB saved!).
+        add(title)
         for tier in TIERS:
             script = (sharing.get(tier) or {}).get("script")
             if script:
                 add(script)
-                add(f"{title} {script}")
         follow = flow.get("follow_up")
         if follow:
             steps = " ".join(follow.get("steps") or [])
@@ -149,9 +154,51 @@ def collect_spoken_strings() -> list[str]:
     return ordered
 
 
-def clip_filename(voice: str, rate: str, cleaned: str) -> str:
+def legacy_clip_filename(voice: str, rate: str, cleaned: str) -> str:
     key = f"{voice}|{rate}|{cleaned}".encode("utf-8")
     return f"{hashlib.sha256(key).hexdigest()[:12]}.mp3"
+
+
+def clip_filename(voice: str, rate: str, cleaned: str, bitrate: str = DEFAULT_BITRATE) -> str:
+    if not bitrate or bitrate == "48k":
+        return legacy_clip_filename(voice, rate, cleaned)
+    key = f"{voice}|{rate}|{bitrate}|{cleaned}".encode("utf-8")
+    return f"{hashlib.sha256(key).hexdigest()[:12]}.mp3"
+
+
+def transcode_voice_mp3(src: Path, dst: Path, bitrate: str) -> bool:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg or not bitrate or bitrate == "48k":
+        return False
+    tmp = dst.with_suffix(".enc.mp3")
+    res = subprocess.run(
+        [
+            ffmpeg,
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(src),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "24000",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            bitrate,
+            "-map_metadata",
+            "-1",
+            str(tmp),
+        ],
+        check=False,
+    )
+    if res.returncode == 0 and tmp.exists() and tmp.stat().st_size > 256:
+        tmp.replace(dst)
+        return True
+    tmp.unlink(missing_ok=True)
+    return False
 
 
 async def synthesize_one(
@@ -159,10 +206,18 @@ async def synthesize_one(
     text: str,
     voice: str,
     rate: str,
+    bitrate: str,
     target: Path,
+    legacy_source: Path | None = None,
 ) -> tuple[bool, int]:
     if target.exists() and target.stat().st_size > 256:
         return (False, target.stat().st_size)
+
+    # Fast local migration: if an existing 48k clip for this exact text is already on disk,
+    # transcode it offline to target voice bitrate without re-hitting Microsoft TTS!
+    if legacy_source and legacy_source.exists() and legacy_source.stat().st_size > 256:
+        if await asyncio.to_thread(transcode_voice_mp3, legacy_source, target, bitrate):
+            return (True, target.stat().st_size)
 
     tmp = target.with_suffix(".tmp.mp3")
     async with sem:
@@ -172,8 +227,14 @@ async def synthesize_one(
                 comm = edge_tts.Communicate(text, voice=voice, rate=rate)
                 await comm.save(str(tmp))
                 if tmp.exists() and tmp.stat().st_size > 256:
-                    tmp.replace(target)
-                    return (True, target.stat().st_size)
+                    if bitrate and bitrate != "48k" and shutil.which("ffmpeg"):
+                        ok = await asyncio.to_thread(transcode_voice_mp3, tmp, target, bitrate)
+                        tmp.unlink(missing_ok=True)
+                        if ok:
+                            return (True, target.stat().st_size)
+                    else:
+                        tmp.replace(target)
+                        return (True, target.stat().st_size)
                 raise RuntimeError(f"Empty audio output for: {text[:40]}")
             except Exception as err:  # noqa: BLE001
                 last_err = err
@@ -187,22 +248,30 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="Generate neural French MP3 clips for mobile narration.")
     parser.add_argument("--voice", default=DEFAULT_VOICE, help="Edge neural voice ID")
     parser.add_argument("--rate", default=DEFAULT_RATE, help="Speaking rate offset (e.g. -4%%)")
+    parser.add_argument("--bitrate", default=DEFAULT_BITRATE, help="Target voice MP3 bitrate (e.g. 28k or 48k)")
     parser.add_argument("--concurrency", type=int, default=8, help="Parallel synthesis requests")
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     strings = collect_spoken_strings()
     sem = asyncio.Semaphore(max(1, args.concurrency))
+    effective_bitrate = args.bitrate if shutil.which("ffmpeg") else "48k"
 
     manifest_clips: dict[str, str] = {}
     tasks: list[asyncio.Task[tuple[bool, int]]] = []
     expected_files: set[str] = set()
 
     for cleaned in strings:
-        fname = clip_filename(args.voice, args.rate, cleaned)
+        fname = clip_filename(args.voice, args.rate, cleaned, effective_bitrate)
+        legacy_fname = legacy_clip_filename(args.voice, args.rate, cleaned)
+        legacy_path = OUT_DIR / legacy_fname if legacy_fname != fname else None
         manifest_clips[cleaned] = fname
         expected_files.add(fname)
-        tasks.append(asyncio.create_task(synthesize_one(sem, cleaned, args.voice, args.rate, OUT_DIR / fname)))
+        tasks.append(
+            asyncio.create_task(
+                synthesize_one(sem, cleaned, args.voice, args.rate, effective_bitrate, OUT_DIR / fname, legacy_path)
+            )
+        )
 
     created = 0
     reused = 0
@@ -228,6 +297,7 @@ async def main() -> None:
     manifest_payload = {
         "voice": args.voice,
         "rate": args.rate,
+        "bitrate": effective_bitrate,
         "count": len(manifest_clips),
         "clips": manifest_clips,
     }
