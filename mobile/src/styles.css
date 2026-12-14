@@ -51,6 +51,7 @@
   --scrim: rgba(25, 22, 18, 0.56);
 
   --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", var(--font-sans);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --z-viewfinder-ui: 10;
@@ -489,13 +490,26 @@ body {
   justify-content: flex-start;
   flex-shrink: 0;
   padding: max(env(safe-area-inset-top, 14px), 18px) 1.35rem calc(env(safe-area-inset-bottom, 14px) + 1rem);
-  background:
-    radial-gradient(circle 112px at calc(100% - 24px) 4px, rgba(232, 185, 73, 0.85) 99%, transparent 100%),
-    radial-gradient(circle 105px at 9px calc(100% - 13px), #dce6f9 99%, transparent 100%),
-    var(--surface-paper);
+  background-color: var(--surface-paper);
+  background-image: radial-gradient(rgba(148, 134, 113, 0.22) 1px, transparent 1px);
+  background-size: 22px 22px;
   color: var(--ink-dark);
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.launch-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.launch-bg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .launch-card > * {
@@ -548,31 +562,118 @@ body {
   align-items: center;
   text-align: center;
   margin: auto 0;
-  padding: 1.2rem 0 1rem;
+  padding: 0.75rem 0 0.9rem;
 }
 
 .launch-vignette {
-  margin-bottom: 1.15rem;
-  filter: drop-shadow(0 5px 0 rgba(37, 34, 29, 0.09));
+  margin-bottom: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.launch-hero-art {
+  width: min(260px, 68vw);
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 16px rgba(37, 34, 29, 0.08));
+  animation: zoum-hero-arrive 520ms var(--ease-out) both;
 }
 
 .launch-title {
-  max-width: 13ch;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: clamp(2.05rem, 9.2vw, 2.7rem);
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  padding: 0.04em 0.14em 0.08em 0.04em;
+  font-family: var(--font-display);
+  font-size: clamp(4.1rem, 19.5vw, 5.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
   font-weight: 800;
   color: var(--ink-dark);
 }
 
+.zoum-ch {
+  display: inline-block;
+  transform-origin: 50% 82%;
+  text-shadow:
+    0.055em 0.06em 0 #f0be49,
+    0.095em 0.105em 0 rgba(37, 34, 29, 0.15);
+  animation: zoum-letter-pop 460ms var(--ease-out) both;
+}
+
+.zoum-ch-1 {
+  font-size: 0.56em;
+  --zoum-rot: -4.5deg;
+  --zoum-y: -0.03em;
+  transform: translateY(var(--zoum-y)) rotate(var(--zoum-rot));
+  animation-delay: 40ms;
+}
+
+.zoum-ch-2 {
+  font-size: 0.85em;
+  --zoum-rot: 2deg;
+  --zoum-y: 0em;
+  margin-left: -0.01em;
+  transform: translateY(var(--zoum-y)) rotate(var(--zoum-rot));
+  animation-delay: 95ms;
+}
+
+.zoum-ch-3 {
+  font-size: 1.07em;
+  --zoum-rot: -1.5deg;
+  --zoum-y: 0.01em;
+  margin-left: -0.02em;
+  transform: translateY(var(--zoum-y)) rotate(var(--zoum-rot));
+  animation-delay: 150ms;
+}
+
+.zoum-ch-4 {
+  font-size: 1.32em;
+  --zoum-rot: 2.5deg;
+  --zoum-y: 0.02em;
+  margin-left: -0.025em;
+  color: var(--accent-cobalt);
+  text-shadow:
+    0.048em 0.054em 0 #f0be49,
+    0.082em 0.092em 0 rgba(37, 34, 29, 0.16);
+  transform: translateY(var(--zoum-y)) rotate(var(--zoum-rot));
+  animation-delay: 205ms;
+}
+
+@keyframes zoum-hero-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes zoum-letter-pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--zoum-y, 0em) + 12px)) scale(0.76) rotate(var(--zoum-rot, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--zoum-y, 0em)) scale(1) rotate(var(--zoum-rot, 0deg));
+  }
+}
+
 .launch-copy {
-  max-width: 24ch;
-  margin: 0.75rem 0 0;
-  color: var(--ink-mid);
+  max-width: 25ch;
+  margin: 0.65rem 0 0;
+  color: var(--ink-soft);
   font-size: 0.98rem;
-  line-height: 1.45;
+  font-weight: 500;
+  line-height: 1.44;
 }
 
 .launch-actions {
@@ -3166,30 +3267,44 @@ body {
    ========================================================================== */
 @media (max-height: 740px) {
   .launch-card {
-    padding-top: calc(env(safe-area-inset-top, 12px) + 12px);
-    padding-bottom: calc(env(safe-area-inset-bottom, 10px) + 10px);
+    padding-top: calc(env(safe-area-inset-top, 12px) + 10px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 10px) + 8px);
   }
 
   .launch-hero {
-    padding: 0.65rem 0 0.55rem;
+    padding: 0.45rem 0 0.5rem;
   }
 
   .launch-vignette {
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.4rem;
   }
 
-  .launch-vignette svg {
-    height: 84px;
-    width: auto;
+  .launch-hero-art {
+    width: min(194px, 52vw);
   }
 
   .launch-title {
-    font-size: 2rem;
+    font-size: clamp(3.25rem, 15.8vw, 4.1rem);
   }
 
   .launch-copy {
-    margin-top: 0.5rem;
-    font-size: 0.94rem;
+    margin-top: 0.45rem;
+    font-size: 0.93rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .launch-hero-art {
+    width: min(144px, 43vw);
+  }
+
+  .launch-title {
+    font-size: clamp(2.65rem, 13.5vw, 3.2rem);
+  }
+
+  .launch-copy {
+    margin-top: 0.3rem;
+    font-size: 0.88rem;
   }
 }
 

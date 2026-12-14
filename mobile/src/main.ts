@@ -5,6 +5,8 @@ import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
 import "@fontsource/outfit/latin-800.css";
+import "@fontsource/bricolage-grotesque/latin-700.css";
+import "@fontsource/bricolage-grotesque/latin-800.css";
 import "./styles.css";
 import {
   isExperienceEligible,
@@ -675,7 +677,7 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
     b.classList.toggle('is-selected', selected);
     b.setAttribute('aria-pressed', String(selected));
   });
-  el.launchTitle.textContent = "Zoum";
+  // Keep #launch-title's growing letter spans intact ("Zoum")
   el.launchCopy.textContent = learningMode === 'duo'
     ? "Pointez un objet du quotidien pour découvrir comment il fonctionne."
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";

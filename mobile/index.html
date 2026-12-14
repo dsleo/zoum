@@ -142,6 +142,43 @@
 
         <!-- ULTRA-LIGHT ATELIER POP-UP HOMEPAGE (4 calm controls total) -->
         <section class="launch-card" id="launch-card" aria-label="Accueil Zoum">
+          <!-- Layered Atelier Pop-Up cut-paper background stage -->
+          <div class="launch-bg" aria-hidden="true">
+            <svg class="launch-bg-svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none">
+              <!-- Top-right layered sunflower cut-paper sun & brass compass arc -->
+              <circle cx="378" cy="18" r="126" fill="#f0be49" fill-opacity="0.72"/>
+              <circle cx="384" cy="14" r="96" fill="#e8b949"/>
+              <circle cx="384" cy="14" r="142" stroke="#ad4029" stroke-width="1.35" stroke-dasharray="5 7" opacity="0.28"/>
+
+              <!-- Left margin warm terracotta paper peek -->
+              <circle cx="-18" cy="198" r="56" fill="#e76f51" fill-opacity="0.16"/>
+              <circle cx="-18" cy="198" r="70" stroke="#ad4029" stroke-width="1.15" stroke-dasharray="3 6" opacity="0.22"/>
+
+              <!-- Concentric optical zoom rings behind hero artwork -->
+              <g opacity="0.88">
+                <circle cx="195" cy="242" r="118" fill="#fffdf8" fill-opacity="0.46"/>
+                <circle cx="195" cy="242" r="138" stroke="#294f9f" stroke-width="1.25" stroke-dasharray="6 8" opacity="0.22"/>
+                <circle cx="195" cy="242" r="176" stroke="#c8a97a" stroke-width="1.15" stroke-dasharray="3 9" opacity="0.42"/>
+                <circle cx="195" cy="242" r="218" stroke="#294f9f" stroke-width="1" stroke-dasharray="2 11" opacity="0.14"/>
+                <!-- Precision optical tick marks -->
+                <path d="M195 96 V108 M195 376 V388 M49 242 H61 M329 242 H341" stroke="#294f9f" stroke-width="1.5" stroke-linecap="round" opacity="0.24"/>
+              </g>
+
+              <!-- Editorial 4-point cut-paper sparkles matching hero artwork -->
+              <path d="M44 148 L46.8 155.2 L54 158 L46.8 160.8 L44 168 L41.2 160.8 L34 158 L41.2 155.2 Z" fill="#e8b949" opacity="0.88"/>
+              <path d="M342 190 L344.2 195.8 L350 198 L344.2 200.2 L342 206 L339.8 200.2 L334 198 L339.8 195.8 Z" fill="#294f9f" opacity="0.46"/>
+              <path d="M36 422 L38 427 L43 429 L38 431 L36 436 L34 431 L29 429 L34 427 Z" fill="#ad4029" opacity="0.42"/>
+              <circle cx="332" cy="402" r="4" fill="#3f7d5b" opacity="0.35"/>
+              <circle cx="52" cy="316" r="3.5" fill="#e8b949" opacity="0.72"/>
+
+              <!-- Bottom layered cut-paper pop-up horizon cradling the CTA shelf -->
+              <path d="M-20 626 Q98 584 208 614 T410 598 L410 864 L-20 864 Z" fill="#dce6f9" fill-opacity="0.72"/>
+              <path d="M-20 626 Q98 584 208 614 T410 598" stroke="#c3d4f2" stroke-width="1.6"/>
+              <path d="M-20 658 Q120 626 238 648 T410 636 L410 864 L-20 864 Z" fill="#f4e8d2"/>
+              <path d="M-20 658 Q120 626 238 648 T410 636" stroke="#e4d4b7" stroke-width="1.5"/>
+            </svg>
+          </div>
+
           <div class="launch-top-bar">
             <button type="button" class="home-chip is-profile" id="btn-home-profile" aria-haspopup="dialog" aria-label="Changer le profil ou l’âge">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>
@@ -160,27 +197,20 @@
           </div>
 
           <div class="launch-hero">
-            <!-- Atelier Pop-Up cut-paper X-Ray lens vignette -->
+            <!-- Bespoke Atelier Pop-Up cut-paper X-Ray magnifying lens diorama -->
             <div class="launch-vignette" aria-hidden="true">
-              <svg viewBox="0 0 148 112" width="148" height="112" fill="none">
-                <ellipse cx="74" cy="100" rx="48" ry="7" fill="#eadfcd"/>
-                <!-- Paper phone / lens frame -->
-                <rect x="26" y="14" width="96" height="76" rx="22" fill="#fffdf8" stroke="#294f9f" stroke-width="3.2"/>
-                <path d="M56 14 L62 6 H86 L92 14 Z" fill="#f0be49" stroke="#294f9f" stroke-width="2.6" stroke-linejoin="round"/>
-                <!-- X-Ray cutaway inside lens -->
-                <circle cx="74" cy="52" r="26" fill="#22355c" stroke="#294f9f" stroke-width="3"/>
-                <circle cx="74" cy="52" r="21" stroke="#f0be49" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
-                <!-- Cut-paper thermal wave + spark inside -->
-                <path d="M57 56 Q65 44 74 52 T91 48" stroke="#f0be49" stroke-width="3" stroke-linecap="round"/>
-                <path d="M59 64 Q67 54 74 60 T89 58" stroke="#e86f52" stroke-width="2.6" stroke-linecap="round"/>
-                <circle cx="67" cy="43" r="4" fill="#82bce2"/>
-                <circle cx="83" cy="43" r="3" fill="#fffdf8"/>
-                <!-- Corner viewfinder accent -->
-                <circle cx="106" cy="30" r="3.5" fill="#d94f30"/>
-              </svg>
+              <img
+                class="launch-hero-art"
+                src="./demo/zoum-hero.webp"
+                alt=""
+                width="640"
+                height="574"
+                decoding="async"
+                fetchpriority="high"
+              />
             </div>
 
-            <h1 class="launch-title" id="launch-title">Zoum</h1>
+            <h1 class="launch-title" id="launch-title" aria-label="Zoum"><span class="zoum-ch zoum-ch-1" aria-hidden="true">Z</span><span class="zoum-ch zoum-ch-2" aria-hidden="true">o</span><span class="zoum-ch zoum-ch-3" aria-hidden="true">u</span><span class="zoum-ch zoum-ch-4" aria-hidden="true">m</span></h1>
             <p class="launch-copy" id="launch-copy">
               Pointez un objet du quotidien pour découvrir comment il fonctionne.
             </p>
