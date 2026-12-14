@@ -214,7 +214,7 @@ export class SpeechNarrator {
    */
   public speakSequence(
     texts: readonly string[],
-    options: { rate?: number; onEnd?: () => void } = {}
+    options: { rate?: number; onEnd?: () => void; onSegmentStart?: (index: number) => void } = {}
   ): void {
     const wasBusy =
       this.supported && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
@@ -264,6 +264,7 @@ export class SpeechNarrator {
             options.onEnd?.();
           };
           this.isSpeaking = true;
+          options.onSegmentStart?.(index);
           window.speechSynthesis.speak(utter);
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
@@ -306,6 +307,7 @@ export class SpeechNarrator {
           triggerFallback();
         };
         this.isSpeaking = true;
+        options.onSegmentStart?.(index);
         const playResult = audio.play();
         if (playResult && typeof playResult.catch === "function") {
           playResult.catch(() => {

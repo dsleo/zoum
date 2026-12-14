@@ -1,5 +1,6 @@
 import { frPunct, LessonReader } from './lessonFlow.ts';
 import { renderAtlasGraphMap, type AtlasCarouselHandle, type AtlasObjectCluster } from './atlasMap.ts';
+import { ATLAS_MISSIONS, computeMissionProgress, DEMO_KITCHEN_OBJECTS, missionById, missionTargetObjects } from './atlasMissions.ts';
 import { DiscoveryProgress } from './discoveryProgress.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
@@ -127,6 +128,7 @@ const state = {
   cardObjectId: null as string | null,
   cardSiblings: [] as Stage2StateCandidate[],
   cardSiblingIndex: 0,
+  activeAtlasMissionId: null as string | null,
   activePinIndex: 0,
   tourRunning: false,
   activeSpeakSection: null as string | null,
@@ -266,7 +268,9 @@ const el = {
   atlasMissionCopy: document.getElementById("atlas-mission-copy") as HTMLElement,
   btnCloseMissionModal: document.getElementById("btn-close-mission-modal") as HTMLButtonElement,
   btnMissionCamera: document.getElementById("btn-mission-camera") as HTMLButtonElement,
+  btnMissionDemo: document.getElementById("btn-mission-demo") as HTMLButtonElement,
   btnMissionPeek: document.getElementById("btn-mission-peek") as HTMLButtonElement,
+  atlasMissionsStrip: document.getElementById("atlas-missions-strip") as HTMLElement,
   sheetBackdrop: document.getElementById("sheet-backdrop") as HTMLElement,
   inspectorSheet: document.getElementById("inspector-sheet") as HTMLElement,
   sheetChrome: document.getElementById("sheet-chrome") as HTMLElement,
@@ -386,6 +390,7 @@ function openAtlasMissionModal(cluster: AtlasObjectCluster): void {
   } else {
     el.atlasMissionThumb.hidden = true;
   }
+  el.btnMissionDemo.hidden = !DEMO_KITCHEN_OBJECTS.has(cluster.objectId);
   el.atlasMissionModal.hidden = false;
   syncBackgroundInert();
   pushNavHistory("mission");
@@ -491,6 +496,12 @@ const lessonReader = new LessonReader(
     close: closeInspector,
     stop: stopNarrationUI,
     speak: speakSection,
+    focusCallout: (calloutId) => {
+      const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
+      if (!node) return;
+      const idx = lessonCallouts(node).findIndex((c) => c.id === calloutId);
+      if (idx >= 0) focusAndSpeakPin(node, idx, false);
+    },
     openPicker: openCurrentObjectDiscoveryPicker,
     nextSibling: openNextSiblingDiscovery,
     format: formatScienceText,
@@ -1934,7 +1945,7 @@ function resetSectionAudioButton(btn: HTMLButtonElement): void {
   btn.querySelector<SVGElement>(".icon-speak")?.removeAttribute("hidden");
   btn.querySelector<SVGElement>(".icon-stop")?.setAttribute("hidden", "");
   const textEl = btn.querySelector<HTMLElement>(".kid-audio-label");
-  if (textEl) textEl.textContent = "Écouter";
+  if (textEl) textEl.textContent = textEl.dataset.originalLabel ?? "Écouter";
 }
 
 function stopNarrationUI(): void {
@@ -1946,9 +1957,15 @@ function stopNarrationUI(): void {
   state.activeSpeakSection = null;
   state.activeSpeakBtn = null;
   el.audioStatus.hidden = true;
+  lessonReader.clearSpeakingBeat();
 }
 
-function speakSection(sectionId: string, textOrParts: string | string[], button: HTMLButtonElement): void {
+function speakSection(
+  sectionId: string,
+  textOrParts: string | string[],
+  button: HTMLButtonElement,
+  options: { onSegmentStart?: (index: number) => void; onEnd?: () => void } = {}
+): void {
   const alreadyPlayingSame = state.activeSpeakSection === sectionId && narrator.isSpeaking;
   stopNarrationUI();
   const parts = Array.isArray(textOrParts) ? textOrParts.filter((s) => s.trim().length > 0) : textOrParts.trim() ? [textOrParts] : [];
@@ -1971,12 +1988,19 @@ function speakSection(sectionId: string, textOrParts: string | string[], button:
   button.querySelector<SVGElement>(".icon-speak")?.setAttribute("hidden", "");
   button.querySelector<SVGElement>(".icon-stop")?.removeAttribute("hidden");
   const textEl = button.querySelector<HTMLElement>(".kid-audio-label");
-  if (textEl) textEl.textContent = "Arrêter";
+  if (textEl) {
+    if (!textEl.dataset.originalLabel) textEl.dataset.originalLabel = textEl.textContent ?? "Écouter";
+    textEl.textContent = "Arrêter";
+  }
 
   const rate = state.tierIndex === 0 ? 0.88 : state.tierIndex === 1 ? 0.94 : 0.98;
   narrator.speakSequence(parts, {
     rate,
-    onEnd: () => stopNarrationUI()
+    onSegmentStart: options.onSegmentStart,
+    onEnd: () => {
+      options.onEnd?.();
+      stopNarrationUI();
+    }
   });
 }
 
@@ -2205,12 +2229,40 @@ function renderMapSheet(filter = ""): void {
     ? `${searched.length} résultat${searched.length > 1 ? "s" : ""} · ${currentAgeProfile().label}`
     : `${unlockedCount} / ${uniqueObjects.size} débloqués · ${currentAgeProfile().label}`;
 
+  el.atlasMissionsStrip.hidden = isSearching;
   if (!isSearching) {
+    el.atlasMissionsStrip.innerHTML = ATLAS_MISSIONS.map((m) => {
+      const prog = computeMissionProgress(m, (objId) => discoveryProgress.isObjectDiscovered(objId));
+      const active = state.activeAtlasMissionId === m.id;
+      return `<button type="button" class="atlas-mission-pill is-${m.accent}${active ? " is-active" : ""}${prog.completed ? " is-complete" : ""}" data-mission-id="${escapeHtml(m.id)}" aria-pressed="${active ? "true" : "false"}">
+        <span class="atlas-mission-name">${escapeHtml(m.shortTitle)}</span>
+        <span class="atlas-mission-count">${prog.unlocked}/${prog.total}${prog.completed ? " ★" : ""}</span>
+      </button>`;
+    }).join("");
+
+    el.atlasMissionsStrip.querySelectorAll<HTMLButtonElement>("[data-mission-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mid = btn.dataset.missionId ?? null;
+        if (!mid) return;
+        const nextActive = state.activeAtlasMissionId === mid ? null : mid;
+        state.activeAtlasMissionId = nextActive;
+        const mission = missionById(nextActive);
+        if (mission) {
+          state.atlasCarouselDomain = mission.primaryDomain;
+        }
+        renderMapSheet(filter);
+        if (mission) {
+          atlasCarouselHandle?.scrollToDomain(mission.primaryDomain, true);
+        }
+      });
+    });
+
     atlasCarouselHandle = renderAtlasGraphMap(el.mapSheetBody, searched, nodesMap, {
       domainNames: state.fr?.domains ?? {},
       objectLabel,
       learningMode,
       activeDomain: state.atlasCarouselDomain,
+      highlightedObjects: missionTargetObjects(state.activeAtlasMissionId),
       isObjectDiscovered: (objId) => discoveryProgress.isObjectDiscovered(objId),
       onActiveDomainChange: (domain) => {
         state.atlasCarouselDomain = domain;
@@ -2545,6 +2597,11 @@ async function init(): Promise<void> {
     closeAtlasMissionModal();
     closeAtlas();
     void startLiveCamera();
+  });
+  el.btnMissionDemo.addEventListener("click", () => {
+    closeAtlasMissionModal();
+    closeAtlas();
+    startSimulatedStream();
   });
   el.btnMissionPeek.addEventListener("click", () => {
     const cluster = pendingMissionCluster;

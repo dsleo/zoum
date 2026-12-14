@@ -1,6 +1,7 @@
 import { wikipediaLinksForMechanism } from './deepenLinks.ts';
 import { isYoungAutonomousKid, type Experience } from './experiences.ts';
 import { interactiveToyForExperience } from './interactiveToys.ts';
+import { kidBeatText, kidStoryForExperience, type KidStory } from './kidStories.ts';
 import type { ExplanationTier, MechanismNode } from './types.ts';
 import { ensureKatexLoaded, escapeHtml, formatFrenchPunctuation, isKatexLoaded } from './vision/pipeline.ts';
 
@@ -27,6 +28,24 @@ function listenBtn(sectionId: string, ariaLabel: string): string {
   </button>`;
 }
 
+function storyChoiceIcon(name: string): string {
+  const icons: Record<string, string> = {
+    snow: `<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>`,
+    flame: `<path d="M12 3c2.5 3.2 5 5.6 5 9.2a5 5 0 0 1-10 0c0-2.1 1-4.1 2.2-5.6.3 1.3 1.1 2.1 2 2.4-.5-2.2-.2-4.3.8-6Z"/>`,
+    wind: `<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h8"/>`,
+    waves: `<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>`,
+    layers: `<path d="M12 4 3 9l9 5 9-5-9-5ZM3 14l9 5 9-5"/>`,
+    loop: `<path d="M17 4l3 3-3 3"/><path d="M4 11V9a2 2 0 0 1 2-2h14"/><path d="M7 20l-3-3 3-3"/><path d="M20 13v2a2 2 0 0 1-2 2H4"/>`,
+    straw: `<path d="M7 21 13 6l5-2"/><path d="M5 13h12"/>`,
+    spark: `<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/>`,
+    magnet: `<path d="M6 5v7a6 6 0 0 0 12 0V5h-3.5v7a2.5 2.5 0 0 1-5 0V5H6Z"/><line x1="6" y1="8.5" x2="9.5" y2="8.5"/><line x1="14.5" y1="8.5" x2="18" y2="8.5"/>`,
+    balloon: `<ellipse cx="12" cy="10" rx="6.5" ry="7.5"/><path d="M12 17.5v3.5"/>`,
+    sun: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>`
+  };
+  const body = icons[name] ?? icons.spark;
+  return `<svg class="kid-choice-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
 /** A calm, focused 3-stage lesson reader: adult brief → shared words & invitation → optional hands-on activity.
  * The diagram is parked in `storage` when not displayed in the active stage so DOM listeners stay intact. */
 export class LessonReader {
@@ -40,6 +59,9 @@ export class LessonReader {
   private toyValues = new Map<string, number>();
   private toyRafId: number | null = null;
   private renderToken = 0;
+  private kidBeat: 0 | 1 | 2 = 0;
+  private chosenGuessId: string | null = null;
+  private activeSpeakingBeat: number | null = null;
 
   constructor(
     private root: HTMLElement,
@@ -49,7 +71,13 @@ export class LessonReader {
     private hooks: {
       close: () => void;
       stop: () => void;
-      speak: (sectionId: string, text: string | string[], button: HTMLButtonElement) => void;
+      speak: (
+        sectionId: string,
+        text: string | string[],
+        button: HTMLButtonElement,
+        options?: { onSegmentStart?: (index: number) => void; onEnd?: () => void }
+      ) => void;
+      focusCallout?: (calloutId: string) => void;
       openPicker: () => void;
       nextSibling: () => void;
       format: (copy: string) => string;
@@ -67,8 +95,31 @@ export class LessonReader {
     this.tier = tier;
     this.siblingCount = siblingCount;
     this.stage = this.mode === 'duo' ? 'adult' : 'sharing';
+    this.kidBeat = 0;
+    this.chosenGuessId = null;
+    this.activeSpeakingBeat = null;
     this.scrollPositions = {};
     this.render();
+  }
+
+  public clearSpeakingBeat(): void {
+    if (this.activeSpeakingBeat === null) return;
+    this.activeSpeakingBeat = null;
+    this.root.querySelectorAll<HTMLElement>('.kid-beat-card.is-speaking-beat').forEach((card) => {
+      card.classList.remove('is-speaking-beat');
+    });
+  }
+
+  private setSpeakingBeat(index: number | null, story?: KidStory | null): void {
+    this.activeSpeakingBeat = index;
+    this.root.querySelectorAll<HTMLElement>('.kid-beat-card').forEach((card) => {
+      const idx = Number(card.dataset.beatIndex);
+      card.classList.toggle('is-speaking-beat', index !== null && idx === index);
+    });
+    if (index !== null && story) {
+      const calloutId = story.beats[index]?.calloutId;
+      if (calloutId) this.hooks.focusCallout?.(calloutId);
+    }
   }
 
   setMode(mode: 'duo' | 'kid'): void {
@@ -91,6 +142,23 @@ export class LessonReader {
   private textForSection(sectionId: string): string | string[] {
     const e = this.experience;
     if (!e) return '';
+    const story = kidStoryForExperience(e.id);
+    if (story) {
+      if (sectionId === 'kid_mystery') return story.mysteryQuestion;
+      if (sectionId === 'kid_story_all') {
+        return story.beats.map((b) => kidBeatText(b, this.tier));
+      }
+      if (sectionId.startsWith('kid_beat_')) {
+        const idx = Number(sectionId.replace('kid_beat_', ''));
+        const beat = story.beats[idx];
+        return beat ? kidBeatText(beat, this.tier) : '';
+      }
+      if (sectionId.startsWith('kid_choice_')) {
+        const cid = sectionId.replace('kid_choice_', '');
+        const choice = story.choices.find((c) => c.id === cid);
+        return choice?.reply ?? '';
+      }
+    }
     if (sectionId === 'key_idea') return e.flow.key_idea;
     if (sectionId === 'adult_detail') return e.flow.adult_detail;
     if (sectionId === 'kid_full') {
@@ -106,6 +174,112 @@ export class LessonReader {
       return a ? `${a.title}. ${a.conditions} ${a.safety} ${a.steps.join(' ')}` : '';
     }
     return '';
+  }
+
+  private goKidBeat(nextBeat: 0 | 1 | 2): void {
+    this.hooks.stop();
+    this.activeSpeakingBeat = null;
+    this.kidBeat = nextBeat;
+    this.render();
+    this.root.parentElement!.scrollTop = 0;
+    this.root.querySelector<HTMLElement>('#lesson-heading')?.focus({ preventScroll: true });
+  }
+
+  private renderKidStory(e: Experience, story: KidStory): string {
+    const tabs: Array<{ idx: 0 | 1 | 2; num: string; label: string }> = [
+      { idx: 0, num: '1', label: 'Mystère' },
+      { idx: 1, num: '2', label: 'Coulisses' },
+      { idx: 2, num: '3', label: 'Teste !' }
+    ];
+    const stepper = `<nav class="kid-story-stepper" role="tablist" aria-label="Étapes de l’histoire">
+      ${tabs
+        .map(
+          (t) => `<button type="button" role="tab" class="kid-step-pill${this.kidBeat === t.idx ? ' is-active' : ''}" data-kid-beat="${t.idx}" aria-selected="${this.kidBeat === t.idx ? 'true' : 'false'}">
+            <span class="kid-step-num" aria-hidden="true">${t.num}</span>
+            <span>${esc(t.label)}</span>
+          </button>`
+        )
+        .join('')}
+    </nav>`;
+
+    if (this.kidBeat === 0) {
+      const chosen = story.choices.find((c) => c.id === this.chosenGuessId) ?? null;
+      return `
+        ${stepper}
+        <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
+
+        <section class="kid-mystery-card" aria-label="Le mystère à deviner">
+          <div class="lesson-card-top">
+            <span class="lesson-card-eyebrow is-key">Devine avant de regarder</span>
+            ${listenBtn('kid_mystery', 'Écouter la question mystère')}
+          </div>
+          <p class="kid-mystery-question">${escFr(story.mysteryQuestion)}</p>
+
+          <div class="kid-guess-grid" role="group" aria-label="Choisis ton hypothèse">
+            ${story.choices
+              .map((c) => {
+                const isSelected = this.chosenGuessId === c.id;
+                return `<button type="button" class="kid-guess-btn${isSelected ? ' is-chosen' : ''}" data-guess-choice="${esc(c.id)}" aria-pressed="${isSelected ? 'true' : 'false'}">
+                  <span class="kid-guess-icon">${storyChoiceIcon(c.icon)}</span>
+                  <span class="kid-guess-label">${escFr(c.label)}</span>
+                </button>`;
+              })
+              .join('')}
+          </div>
+
+          ${
+            chosen
+              ? `<div class="kid-guess-reply" role="status" aria-live="polite">
+                  <div class="kid-guess-reply-row">
+                    <p>${escFr(chosen.reply)}</p>
+                    ${listenBtn(`kid_choice_${chosen.id}`, 'Réécouter la réponse')}
+                  </div>
+                </div>`
+              : `<p class="kid-guess-hint">Aucune mauvaise réponse — choisis ton idée ou passe directement aux coulisses !</p>`
+          }
+        </section>
+        ${this.otherQuestionsFooter()}`;
+    }
+
+    if (this.kidBeat === 1) {
+      return `
+        ${stepper}
+        <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
+
+        <div id="lesson-visual"></div>
+
+        <button type="button" class="kid-hero-audio-btn" data-speak-section="kid_story_all" aria-label="Écouter l’histoire en 3 étapes" aria-pressed="false">
+          <svg class="icon-speak" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+          <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <span class="kid-audio-label">Écouter l’histoire</span>
+        </button>
+
+        <section class="lesson-script-card kid-beats-panel" aria-label="L’histoire en 3 temps">
+          <div class="kid-beats-list">
+            ${story.beats
+              .map((beat, idx) => {
+                const isSpeaking = this.activeSpeakingBeat === idx;
+                return `<button type="button" class="kid-beat-card${isSpeaking ? ' is-speaking-beat' : ''}" data-beat-index="${idx}" data-speak-section="kid_beat_${idx}" aria-label="Étape ${beat.step} : ${esc(beat.title)}" aria-pressed="false">
+                  <span class="kid-beat-badge" aria-hidden="true">${beat.step}</span>
+                  <span class="kid-beat-copy">
+                    <strong>${escFr(beat.title)}</strong>
+                    <span>${escFr(kidBeatText(beat, this.tier))}</span>
+                  </span>
+                </button>`;
+              })
+              .join('')}
+          </div>
+        </section>
+        ${this.otherQuestionsFooter()}`;
+    }
+
+    return `
+      ${stepper}
+      <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
+      <p class="kid-play-banner">${escFr(story.playPrompt)}</p>
+      ${this.toyMarkup()}
+      ${e.flow.extension ? `<details class="lesson-extension"><summary>${escFr(e.flow.extension.question)}</summary><p>${escFr(e.flow.extension.explanation)}</p></details>` : ''}
+      ${this.otherQuestionsFooter()}`;
   }
 
   private go(stage: LessonStage): void {
@@ -200,6 +374,7 @@ export class LessonReader {
     this.storage.append(this.diagram);
 
     const youngKid = isYoungAutonomousKid(this.mode, this.tier);
+    const kidStory = youngKid && this.stage === 'sharing' ? kidStoryForExperience(e.id) : null;
     const totalDuoSteps = a ? 3 : 2;
     let body = '';
 
@@ -229,6 +404,8 @@ export class LessonReader {
 
         ${this.extras()}
         ${this.otherQuestionsFooter()}`;
+    } else if (kidStory) {
+      body = this.renderKidStory(e, kidStory);
     } else if (this.stage === 'sharing' && youngKid) {
       body = `
         <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
@@ -311,6 +488,8 @@ export class LessonReader {
 
     this.root.dataset.stage = this.stage;
     this.root.dataset.youngKid = String(youngKid);
+    this.root.dataset.kidStory = String(Boolean(kidStory));
+    this.root.dataset.kidBeat = kidStory ? String(this.kidBeat) : '';
     this.root.innerHTML = body;
     const visual = this.root.querySelector('#lesson-visual');
     if (visual) visual.append(this.diagram);
@@ -355,34 +534,96 @@ export class LessonReader {
       });
     }
 
-    const hideBack = this.stage === 'adult' || (!duo && this.stage === 'sharing');
-    const backLabel = this.stage === 'sharing'
-      ? 'Pour vous'
-      : this.tier < 3 ? 'Avec l’enfant' : 'Explorer';
-    const isFinal = this.stage === 'practical' || (this.stage === 'sharing' && !a);
-    const nextLabel = this.stage === 'adult'
-      ? (this.tier < 3 ? 'Avec l’enfant →' : 'Explorer ensemble →')
-      : this.stage === 'sharing' && a
-        ? 'À vous de jouer →'
-        : youngKid ? 'J’ai compris ✓' : 'Fermer';
+    const hideBack = kidStory
+      ? this.kidBeat === 0
+      : this.stage === 'adult' || (!duo && this.stage === 'sharing');
+    const backLabel = kidStory
+      ? (this.kidBeat === 2 ? 'Coulisses' : 'Mystère')
+      : this.stage === 'sharing'
+        ? 'Pour vous'
+        : this.tier < 3 ? 'Avec l’enfant' : 'Explorer';
+    const isFinal = kidStory
+      ? this.kidBeat === 2
+      : this.stage === 'practical' || (this.stage === 'sharing' && !a);
+    const nextLabel = kidStory
+      ? (this.kidBeat === 0 ? 'Voir les coulisses →' : this.kidBeat === 1 ? 'Teste toi-même →' : 'J’ai compris ✓')
+      : this.stage === 'adult'
+        ? (this.tier < 3 ? 'Avec l’enfant →' : 'Explorer ensemble →')
+        : this.stage === 'sharing' && a
+          ? 'À vous de jouer →'
+          : youngKid ? 'J’ai compris ✓' : 'Fermer';
 
     this.footer.innerHTML = `
       <button type="button" class="lesson-back" id="lesson-back" ${hideBack ? 'hidden' : ''}>← ${backLabel}</button>
       <button type="button" class="lesson-next${isFinal ? ' is-finish' : ''}" id="lesson-next">${nextLabel}</button>`;
 
-    this.footer.querySelector('#lesson-next')!.addEventListener('click', () =>
-      this.stage === 'adult' ? this.go('sharing') : this.stage === 'sharing' && a ? this.go('practical') : this.hooks.close()
-    );
-    this.footer.querySelector('#lesson-back')!.addEventListener('click', () =>
-      this.go(this.stage === 'practical' ? 'sharing' : 'adult')
-    );
+    this.footer.querySelector('#lesson-next')!.addEventListener('click', () => {
+      if (kidStory) {
+        if (this.kidBeat === 0) this.goKidBeat(1);
+        else if (this.kidBeat === 1) this.goKidBeat(2);
+        else this.hooks.close();
+        return;
+      }
+      if (this.stage === 'adult') this.go('sharing');
+      else if (this.stage === 'sharing' && a) this.go('practical');
+      else this.hooks.close();
+    });
+    this.footer.querySelector('#lesson-back')!.addEventListener('click', () => {
+      if (kidStory) {
+        if (this.kidBeat === 2) this.goKidBeat(1);
+        else if (this.kidBeat === 1) this.goKidBeat(0);
+        return;
+      }
+      this.go(this.stage === 'practical' ? 'sharing' : 'adult');
+    });
+
+    if (kidStory) {
+      this.root.querySelectorAll<HTMLButtonElement>('[data-kid-beat]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const next = Number(tab.dataset.kidBeat) as 0 | 1 | 2;
+          if (next === 0 || next === 1 || next === 2) this.goKidBeat(next);
+        });
+      });
+
+      this.root.querySelectorAll<HTMLButtonElement>('[data-guess-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.guessChoice ?? '';
+          if (!cid) return;
+          this.chosenGuessId = cid;
+          const choice = kidStory.choices.find((c) => c.id === cid);
+          this.render();
+          if (choice) {
+            const replyBtn = this.root.querySelector<HTMLButtonElement>(`[data-speak-section="kid_choice_${cid}"]`);
+            if (replyBtn) {
+              this.hooks.speak(`kid_choice_${cid}`, choice.reply, replyBtn);
+            }
+          }
+        });
+      });
+    }
 
     this.root.querySelectorAll<HTMLButtonElement>('[data-speak-section]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.speakSection ?? '';
         const text = this.textForSection(id);
         const hasContent = Array.isArray(text) ? text.some((s) => s.trim().length > 0) : text.trim().length > 0;
-        if (hasContent) this.hooks.speak(id, text, btn);
+        if (!hasContent) return;
+        if (id === 'kid_story_all' && kidStory) {
+          this.hooks.speak(id, text, btn, {
+            onSegmentStart: (segIdx) => this.setSpeakingBeat(segIdx, kidStory),
+            onEnd: () => this.clearSpeakingBeat()
+          });
+          return;
+        }
+        if (id.startsWith('kid_beat_') && kidStory) {
+          const beatIdx = Number(id.replace('kid_beat_', ''));
+          this.hooks.speak(id, text, btn, {
+            onSegmentStart: () => this.setSpeakingBeat(beatIdx, kidStory),
+            onEnd: () => this.clearSpeakingBeat()
+          });
+          return;
+        }
+        this.hooks.speak(id, text, btn);
       });
     });
 

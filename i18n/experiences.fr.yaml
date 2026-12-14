@@ -195,25 +195,24 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
-        bien rond.
+      explanation: 'Ton ballon n’est pas vide : il est rempli d’air invisible ! Des milliers de petits
+        grains d’air rebondissent partout dedans et poussent le caoutchouc pour le garder rond.'
     age_8_10:
-      explanation: L’air dans le ballon est fait de minuscules grains invisibles qui bougent vite. Ils
-        tapent sans arrêt contre le caoutchouc et le tendent.
+      explanation: L’air est fait de milliards de grains invisibles qui filent dans tous les sens. Enfermés
+        dans le ballon, leurs chocs constants poussent sur le caoutchouc et le maintiennent tendu.
     age_11_13:
-      explanation: Les milliards de molécules d’air enfermées rebondissent sans arrêt contre la paroi.
-        Leurs chocs créent une pression qui maintient le ballon gonflé.
+      explanation: Les milliards de molécules d’air enfermées dans le ballon rebondissent sans arrêt contre
+        sa paroi. L’ensemble de leurs chocs crée une pression supérieure à celle dehors, qui tend le ballon.
     high_school:
       explanation: La pression de l’air naît des chocs incessants de ses molécules sur la paroi ($P =
-        F/S$). Dans le modèle du gaz parfait, pression $P$, volume $V$, quantité de matière $n$ et température
-        absolue $T$ sont reliés par $PV = nRT$ (avec $R = 8,314\,\text{J}\cdot\text{mol}^{-1}\cdot\text{K}^{-1}$).
-        En gonflant le ballon, on augmente la quantité d’air $n$, ce qui élève la pression intérieure
-        au-dessus de la pression atmosphérique ($P_{\text{int}} > P_0$) et tend la paroi élastique.
+        F/S$). Dans le modèle du gaz parfait (programme de 1re Spé), pression $P$, volume $V$, quantité
+        de matière $n$ et température absolue $T$ sont reliés par $PV = nRT$ (avec $R = 8,314\,\text{J}\cdot\text{mol}^{-1}\cdot\text{K}^{-1}$).
+        En gonflant le ballon, on augmente $n$, ce qui élève la pression intérieure au-dessus de la pression
+        atmosphérique ($P_{\text{int}} > P_0$) et tend la paroi élastique.
     undergrad:
       explanation: 'En physique statistique, l’air aux conditions usuelles se modélise comme un gaz parfait
-        diatomique décrit par l’équation d’état $PV = N k_B T$, où $P$ est la pression, $V$ le volume,
-        $N$ le nombre de molécules, $k_B$ la constante de Boltzmann et $T$ la température absolue. Les
-        vitesses suivent la distribution de Maxwell-Boltzmann et le libre parcours moyen entre deux collisions
+        diatomique décrit par $PV = N k_B T$, où $N$ est le nombre de molécules et $k_B$ la constante
+        de Boltzmann. Les vitesses suivent la distribution de Maxwell-Boltzmann et le libre parcours moyen
         vaut $\lambda \approx 68\,\text{nm}$ : comme le nombre de Knudsen vérifie $\text{Kn} = \lambda
         / L \ll 1$, l’air se comporte à notre échelle comme un fluide continu.'
   safety: Gardez les petits objets et les morceaux de ballon hors de la bouche. Un adulte accompagne l'observation.
@@ -251,32 +250,32 @@ experiences:
       molécules avec les parois ; le dessin de particules reste un modèle grossi.
     sharing:
       age_5_7:
-        script: Le ballon est plein d’air invisible. Cet air pousse tout autour pour garder le ballon
-          bien rond.
+        script: 'Ton ballon n’est pas vide : il est plein d’air invisible ! Des petits grains d’air rebondissent
+          dedans et poussent le caoutchouc pour le garder rond.'
         invitation: Dessine ce qui occupe l’intérieur du ballon, même si on ne le voit pas.
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
       age_8_10:
-        script: L’air dans le ballon est fait de minuscules grains invisibles qui bougent vite. Ils tapent
-          sans arrêt contre le caoutchouc et le tendent.
+        script: L’air est fait de milliards de grains invisibles qui filent partout. Enfermés dans le
+          ballon, leurs chocs poussent le caoutchouc et le gardent tendu.
         invitation: Dessine ce qui occupe l’intérieur du ballon, même si on ne le voit pas.
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
       age_11_13:
-        script: Les milliards de molécules d’air enfermées rebondissent sans arrêt contre la paroi. Leurs
-          chocs créent une pression qui maintient le ballon gonflé.
+        script: Les molécules d’air enfermées rebondissent sans arrêt contre la paroi. Leurs chocs créent
+          une pression plus forte que dehors, qui maintient le ballon gonflé.
         invitation: Dessine ce qui occupe l’intérieur du ballon, même si on ne le voit pas.
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
       high_school:
-        script: Dans le modèle du gaz parfait, pression, volume, quantité de matière et température sont
-          liés ; gonfler le ballon augmente la pression intérieure.
+        script: Dans le modèle du gaz parfait ($PV = nRT$), ajouter de l’air élève la pression intérieure
+          au-dessus de la pression atmosphérique et tend la paroi élastique.
         invitation: Comment dessinerais-tu l'air que l'on ne voit pas ?
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
       undergrad:
-        script: 'Le gaz parfait est une approximation : interactions moléculaires, élasticité des parois
-          et échanges thermiques peuvent compter.'
+        script: 'Le modèle du gaz parfait reste une première approche : tension élastique non linéaire
+          du latex, interactions moléculaires et échanges thermiques interviennent aussi.'
         invitation: Comment dessinerais-tu l'air que l'on ne voit pas ?
         support: S’il dessine du vide, proposez des points pour représenter l’air. Précisez qu’ils sont
           grossis et que les molécules bougent.
@@ -375,28 +374,28 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
-        vers ta bouche.
+      explanation: L’air tout autour appuie sans cesse sur ton verre comme une main invisible. Quand tu
+        aspires, tu fais de la place dans la paille, et cette main pousse le jus !
     age_8_10:
-      explanation: En aspirant, tu retires de l’air dans la paille. L’air de la pièce appuie alors plus
-        fort sur le verre et fait monter la boisson.
+      explanation: 'L’air de la pièce appuie en permanence sur la surface du verre. En aspirant, tu retires
+        de l’air dans la paille : l’air dehors appuie plus fort et pousse la boisson vers ta bouche.'
     age_11_13:
-      explanation: Aspirer fait baisser la pression dans la paille. La pression de l’air extérieur sur
-        la boisson devient plus forte et la pousse vers le haut.
+      explanation: 'L’air exerce une pression atmosphérique sur la boisson. Aspirer diminue la pression
+        dans la paille : la pression extérieure, plus élevée, pousse alors le liquide vers le haut.'
     high_school:
       explanation: 'L’air au-dessus de nous pèse de tout son poids : au niveau de la mer, la pression
-        atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$ (l’équivalent du poids d’environ $10\,\text{tonnes}$
-        sur chaque mètre carré). En aspirant, on abaisse la pression $P_{\text{int}}$ dans la paille,
-        et la différence $\Delta P = P_0 - P_{\text{int}}$ pousse le liquide vers le haut sur une hauteur
-        $h = \Delta P / (\rho g)$ : même avec un vide parfait ($P_{\text{int}} = 0$), une paille ne peut
-        jamais faire monter l’eau à plus de $h_{\max} = P_0 / (\rho g) \approx 10,3\,\text{m}$.'
+        atmosphérique vaut $P_0 \approx 101,3\,\text{kPa}$ (soit l’équivalent d’environ $10\,\text{tonnes}$
+        sur chaque mètre carré). En aspirant, on abaisse la pression $P_{\text{int}}$ dans la paille ;
+        d’après la loi fondamentale de la statique des fluides (programme de 1re Spé), la différence $\Delta
+        P = P_0 - P_{\text{int}}$ pousse le liquide sur une hauteur $h = \Delta P / (\rho g)$ : même avec
+        un vide parfait, l’eau ne monte jamais au-dessus de $h_{\max} = P_0 / (\rho g) \approx 10,3\,\text{m}$.'
     undergrad:
       explanation: En statique des fluides, l’équilibre d’une colonne liquide dans un tube vertical s’écrit
         $P_{\text{int}} + \rho g h = P_0$, où $\rho$ est la masse volumique du liquide, $g$ la pesanteur
         et $P_0$ la pression atmosphérique sur la surface libre. Au-delà de la limite hydrostatique ($h
         \approx 10,3\,\text{m}$ pour l’eau), le liquide se vaporise (cavitation) dès que $P_{\text{int}}$
-        atteint sa pression de vapeur saturante ; en écoulement réel, la viscosité et la géométrie du
-        tube modifient le débit.
+        atteint sa pression de vapeur saturante ; en écoulement réel, la viscosité et la géométrie modifient
+        le débit.
   safety: Utilisez uniquement une boisson à température ambiante ; ne courez jamais avec une paille en
     bouche.
   review:
@@ -435,32 +434,32 @@ experiences:
       surface de la boisson est alors plus élevée et produit la poussée qui la fait monter.
     sharing:
       age_5_7:
-        script: Quand tu aspires, tu enlèves l’air dans la paille. L’air dehors pousse alors la boisson
-          vers ta bouche.
+        script: L’air appuie sans cesse sur ton verre comme une main invisible. Quand tu aspires, tu fais
+          de la place dans la paille, et cette main pousse le jus !
         invitation: Suis sur le dessin le trajet de la boisson et indique ce qui la pousse.
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
       age_8_10:
-        script: En aspirant, tu retires de l’air dans la paille. L’air de la pièce appuie alors plus fort
-          sur le verre et fait monter la boisson.
+        script: 'L’air de la pièce appuie en permanence sur le verre. En aspirant, tu retires de l’air
+          dans la paille : l’air dehors appuie plus fort et pousse la boisson.'
         invitation: Suis sur le dessin le trajet de la boisson et indique ce qui la pousse.
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
       age_11_13:
-        script: Aspirer fait baisser la pression dans la paille. La pression de l’air extérieur sur la
-          boisson devient plus forte et la pousse vers le haut.
+        script: Aspirer abaisse la pression dans la paille. La pression atmosphérique extérieure sur la
+          surface du verre devient supérieure et pousse le liquide vers le haut.
         invitation: Suis sur le dessin le trajet de la boisson et indique ce qui la pousse.
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
       high_school:
-        script: La force nette vient de l’écart entre la pression atmosphérique extérieure et la pression
-          plus basse dans la paille ; même le vide ne monte l’eau qu’à dix mètres.
+        script: La poussée nette naît de l’écart entre la pression atmosphérique extérieure et la pression
+          réduite dans la paille ; même le vide ne monte l’eau qu’à dix mètres.
         invitation: Qu'est-ce qui pousse la boisson en dehors de la paille ?
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
       undergrad:
-        script: Les bilans de pression et l'hydrostatique doivent être adaptés à la géométrie, aux interfaces
-          et aux écoulements.
+        script: L’équilibre hydrostatique $P_{\text{int}} + \rho g h = P_0$ borne la hauteur d’aspiration,
+          limitée ensuite par la cavitation et les pertes visqueuses en écoulement.
         invitation: Qu'est-ce qui pousse la boisson en dehors de la paille ?
         support: Si la bouche semble tirer le liquide avec une ficelle invisible, montrez la pression
           plus faible dans la paille et l’air qui pousse sur la boisson.
@@ -673,20 +672,21 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon
-        qui bloque les mauvaises odeurs.
+      explanation: 'Le virage du tuyau garde toujours une petite flaque d’eau au fond. Cette flaque fait
+        comme une porte fermée : l’eau passe, mais les mauvaises odeurs restent coincées !'
     age_8_10:
-      explanation: Le virage du tuyau garde toujours un petit fond d’eau. Cette eau bloque les mauvaises
-        odeurs des égouts tout en laissant passer l’eau sale.
+      explanation: Quand l’eau s’écoule, la courbure du tuyau en U garde toujours un fond d’eau. Ce bouchon
+        liquide laisse passer la nouvelle eau, mais bloque l’air et les odeurs des égouts.
     age_11_13:
-      explanation: Le coude du siphon retient une petite réserve d’eau. Elle forme un joint étanche qui
-        empêche les gaz des canalisations de remonter dans la pièce.
+      explanation: Le coude en U du siphon retient une réserve permanente d’eau (la garde d’eau). Elle
+        forme un joint étanche qui bloque les gaz des canalisations tout en laissant l’eau s’écouler.
     high_school:
-      explanation: Sous un évier, le tuyau courbé (siphon en U) conserve toujours une petite garde d’eau
-        de hauteur $h$ (typiquement $5\,\text{cm}$). Cette colonne d’eau oppose une barrière hydrostatique
-        capable de résister à une surpression des canalisations jusqu’à $\Delta P_{\max} = \rho g h \approx
-        500\,\text{Pa}$ (avec $\rho = 1000\,\text{kg/m}^3$ et $g \approx 9,8\,\text{m/s}^2$), bloquant
-        les gaz d’égout tout en laissant l’eau s’écouler par gravité.
+      explanation: Sous un évier, le tuyau courbé (siphon en U) conserve toujours une garde d’eau de hauteur
+        $h$ (typiquement $5\,\text{cm}$). D’après la loi fondamentale de la statique des fluides (programme
+        de 1re Spé), cette colonne d’eau oppose une barrière hydrostatique capable de résister à une surpression
+        des canalisations jusqu’à $\Delta P_{\max} = \rho g h \approx 500\,\text{Pa}$ (avec $\rho = 1000\,\text{kg/m}^3$
+        et $g \approx 9,8\,\text{m/s}^2$), bloquant les gaz d’égout tout en laissant l’eau s’écouler par
+        gravité.
     undergrad:
       explanation: 'Le siphon d’évier réalise une fermeture hydraulique gouvernée par l’équilibre hydrostatique
         : $P_{\text{canalisation}} - P_{\text{atm}} = \rho g \Delta h$, où $\Delta h$ est la dénivellation
@@ -718,32 +718,32 @@ experiences:
       direct des gaz des canalisations ; ce mécanisme n’est pas celui d’une ventouse.
     sharing:
       age_5_7:
-        script: Le tuyau courbé sous l’évier garde toujours un peu d’eau. Cette eau fait un bouchon qui
-          bloque les mauvaises odeurs.
+        script: 'Le virage du tuyau garde toujours une petite flaque d’eau au fond. Elle fait comme une
+          porte : l’eau passe, mais les mauvaises odeurs restent coincées !'
         invitation: Trace sur le schéma le chemin de l’eau, puis montre l’eau qui reste.
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
       age_8_10:
-        script: Le virage du tuyau garde toujours un petit fond d’eau. Cette eau bloque les mauvaises
-          odeurs des égouts tout en laissant passer l’eau sale.
+        script: La courbure en U du tuyau garde toujours un fond d’eau. Ce bouchon liquide laisse passer
+          la nouvelle eau, mais bloque les odeurs des égouts.
         invitation: Trace sur le schéma le chemin de l’eau, puis montre l’eau qui reste.
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
       age_11_13:
-        script: Le coude du siphon retient une petite réserve d’eau. Elle forme un joint étanche qui empêche
-          les gaz des canalisations de remonter dans la pièce.
+        script: Le coude du siphon retient une garde d’eau permanente. Elle forme un joint étanche qui
+          empêche les gaz des canalisations de remonter dans la pièce.
         invitation: Trace sur le schéma le chemin de l’eau, puis montre l’eau qui reste.
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
       high_school:
-        script: Le siphon maintient une barrière liquide contre les gaz. Son fonctionnement dépend notamment
-          de la garde d’eau et des pressions dans le réseau.
+        script: La garde d’eau du siphon oppose une barrière hydrostatique ($\Delta P = \rho g h$) aux
+          gaz des canalisations tout en laissant l’eau s’écouler par gravité.
         invitation: À quoi pourrait servir de l'eau qui reste dans un tuyau ?
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
       undergrad:
-        script: 'Le siphon est une fermeture hydraulique : sa garde d’eau oppose une hauteur hydrostatique
-          au passage des gaz, tant qu’elle reste suffisante.'
+        script: 'Le siphon est une fermeture hydraulique : sa garde d’eau équilibre les écarts de pression
+          du réseau tant qu’elle n’est ni évaporée ni désamorcée par dépression.'
         invitation: À quoi pourrait servir de l'eau qui reste dans un tuyau ?
         support: 'Si le coude semble aspirer, suivez plutôt le passage possible des gaz : l’eau restante
           fait une barrière, pas une ventouse.'
@@ -757,21 +757,21 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
-        et ça tourne en rond.
+      explanation: Au fond de la casserole, l’eau chaude devient plus légère et monte comme un ballon.
+        L’eau fraîche du haut redescend à sa place, et ça fait un grand manège !
     age_8_10:
-      explanation: En chauffant au fond, l’eau devient un peu plus légère et monte. L’eau plus fraîche
-        du dessus redescend alors prendre sa place.
+      explanation: 'L’eau chauffée au fond prend un peu plus de place : elle devient plus légère et monte.
+        En haut, l’eau fraîche redescend prendre sa place, créant une boucle continue.'
     age_11_13:
-      explanation: Chauffée par le fond, l’eau se dilate, devient moins dense et monte. L’eau plus fraîche
-        redescend, créant une boucle de mouvement appelée convection.
+      explanation: 'Chauffée par le fond, l’eau se dilate : sa masse volumique diminue légèrement et elle
+        monte. L’eau plus fraîche et plus dense redescend, créant une boucle de convection.'
     high_school:
       explanation: 'Chauffée au fond de la casserole, une portion d’eau de volume $V$ se dilate : sa masse
         volumique $\rho_{\text{chaud}}$ devient légèrement inférieure à celle de l’eau plus fraîche qui
         l’entoure ($\rho_{\text{froid}}$). La poussée d’Archimède exercée par l’eau environnante ($\Pi
         = \rho_{\text{froid}} V g$) dépasse alors son poids ($P = \rho_{\text{chaud}} V g$). Cette résultante
         verticale vers le haut met l’eau en mouvement : l’eau chaude monte, se refroidit en surface et
-        redescend, formant une boucle de convection naturelle.'
+        redescend, formant une boucle de convection naturelle (programme de Terminale Spé).'
     undergrad:
       explanation: En mécanique des fluides, l’approximation de Boussinesq traite la masse volumique $\rho_0$
         comme constante partout sauf dans le terme de flottabilité $-\rho_0 \beta (T - T_0)\mathbf{g}$
@@ -819,26 +819,26 @@ experiences:
       naturelle.
     sharing:
       age_5_7:
-        script: Dans la casserole, l’eau chaude du fond monte vers le haut. L’eau plus fraîche redescend
-          et ça tourne en rond.
+        script: Au fond de la casserole, l’eau chaude devient légère et monte comme un ballon. L’eau fraîche
+          du haut redescend à sa place, et ça fait un manège !
         invitation: Avec ton doigt, dessine une boucle de circulation sur le schéma.
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
       age_8_10:
-        script: En chauffant au fond, l’eau devient un peu plus légère et monte. L’eau plus fraîche du
-          dessus redescend alors prendre sa place.
+        script: 'L’eau chauffée au fond prend un peu plus de place : elle devient plus légère et monte.
+          L’eau fraîche du dessus redescend prendre sa place en boucle.'
         invitation: Avec ton doigt, dessine une boucle de circulation sur le schéma.
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
       age_11_13:
-        script: Chauffée par le fond, l’eau se dilate, devient moins dense et monte. L’eau plus fraîche
-          redescend, créant une boucle de mouvement appelée convection.
+        script: Chauffée par le fond, l’eau se dilate, sa masse volumique diminue et elle monte. L’eau
+          plus fraîche et plus dense redescend, formant une boucle de convection.
         invitation: Avec ton doigt, dessine une boucle de circulation sur le schéma.
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
       high_school:
-        script: La convection naturelle associe conduction thermique au fond de la casserole et mouvement
-          d’ensemble entretenu par les écarts de masse volumique.
+        script: 'La convection naturelle associe conduction au fond et mouvement d’ensemble : l’eau chaude,
+          moins dense, subit une poussée d’Archimède supérieure à son poids et monte.'
         invitation: Comment dessiner un trajet qui fait une boucle dans l'eau ?
         support: Si tout monte en même temps, cherchez où l’eau peut redescendre pour remplacer celle
           qui est montée. Restez sur le dessin.
@@ -1124,32 +1124,32 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
-        les aliments deviennent chauds !
+      explanation: Le micro-ondes envoie des vagues invisibles qui font danser très vite les gouttes d’eau
+        cachées dans ton plat. Comme quand tu frottes tes mains très vite, ça chauffe !
     age_8_10:
-      explanation: Le four envoie des ondes invisibles qui font trembler très vite l’eau dans les aliments.
-        Ce mouvement crée de la chaleur, qui réchauffe ensuite l’assiette.
+      explanation: Des ondes invisibles secouent l’eau cachée dans les aliments. L’eau s’agite et chauffe
+        vite ; ensuite seulement, les aliments chauds réchauffent l’assiette qui les touche.
     age_11_13:
-      explanation: Les micro-ondes font pivoter très vite les molécules d’eau des aliments. Cette agitation
-        se transforme en chaleur, puis se transmet au reste du plat.
+      explanation: Les micro-ondes sont des ondes invisibles qui font pivoter très vite les molécules
+        d’eau des aliments. Cette agitation thermique chauffe le plat, puis la chaleur se propage à l’assiette.
     high_school:
       explanation: Un four à micro-ondes émet une onde électromagnétique de fréquence $f = 2,45\,\text{GHz}$,
-        soit une longueur d’onde $\lambda = c/f \approx 12,2\,\text{cm}$. La molécule d’eau $\text{H}_2\text{O}$
-        étant coudée et polaire (pôle $\delta^-$ côté oxygène, $\delta^+$ côté hydrogènes), le champ électrique
-        alternatif qui s’inverse 2,45 milliards de fois par seconde la fait pivoter sans cesse. Freinées
-        par leurs liaisons hydrogène, les molécules s’agitent et convertissent l’énergie électromagnétique
-        en énergie thermique. Contrairement au mythe, $2,45\,\text{GHz}$ n’est pas une fréquence de résonance
-        de l’eau, mais une bande radio libre choisie pour pénétrer de $1$ à $3\,\text{cm}$ dans les aliments.
+        soit une longueur d’onde $\lambda = c/f \approx 12,2\,\text{cm}$ (programme de 1re Spé). La molécule
+        d’eau $\text{H}_2\text{O}$ étant coudée et polaire (pôle $\delta^-$ côté oxygène, $\delta^+$ côté
+        hydrogènes), le champ électrique alternatif qui s’inverse 2,45 milliards de fois par seconde la
+        fait pivoter sans cesse. Freinées par leurs liaisons hydrogène, les molécules s’agitent et convertissent
+        l’énergie électromagnétique en énergie thermique. Contrairement au mythe, $2,45\,\text{GHz}$ n’est
+        pas une fréquence de résonance de l’eau, mais une bande radio libre choisie pour pénétrer de $1$
+        à $3\,\text{cm}$ dans les aliments.
     undergrad:
       explanation: Dans un milieu diélectrique à pertes, la permittivité relative complexe s’écrit $\varepsilon_r
         = \varepsilon_r' - i\varepsilon_r''$, où la partie imaginaire $\varepsilon_r''(f)$ mesure la dissipation
         d’énergie. La puissance volumique convertie en chaleur vaut $P_v = \pi f \varepsilon_0 \varepsilon_r''(f)
-        |\mathbf{E}_0|^2 = \frac{1}{2}\omega\varepsilon_0\varepsilon_r''|\mathbf{E}_0|^2$ (où $|\mathbf{E}_0|$
-        est l’amplitude crête du champ électrique, $\varepsilon_0$ la permittivité du vide et $\omega
-        = 2\pi f$). Pour l’eau liquide à $20\,^\circ\text{C}$, $\varepsilon_r''(f)$ suit une relaxation
-        de Debye sur-amortie centrée vers $18\text{–}20\,\text{GHz}$ ; quant à la grille métallique de
-        la porte, ses trous de diamètre $d \ll \lambda \approx 12,2\,\text{cm}$ forment une cage de Faraday
-        qui confine les ondes.
+        |\mathbf{E}_0|^2 = \frac{1}{2}\omega\varepsilon_0\varepsilon_r''|\mathbf{E}_0|^2$. Pour l’eau
+        liquide à $20\,^\circ\text{C}$, $\varepsilon_r''(f)$ suit une relaxation de Debye sur-amortie
+        centrée vers $18\text{–}20\,\text{GHz}$ ; quant à la grille métallique de la porte, ses trous
+        de diamètre $d \ll \lambda \approx 12,2\,\text{cm}$ forment une cage de Faraday qui confine les
+        ondes.
   safety: Observez sans mettre l'appareil en marche, sans l'ouvrir et sans toucher les parties chaudes
     ou électriques. Un adulte s'occupe de toute utilisation.
   review:
@@ -1217,32 +1217,33 @@ experiences:
       centimètres, puis la conduction réchauffe le cœur et le récipient.
     sharing:
       age_5_7:
-        script: Le four envoie des vagues invisibles qui secouent l’eau dans le plat. En bougeant vite,
-          les aliments deviennent chauds !
+        script: Le micro-ondes envoie des vagues invisibles qui font danser l’eau dans ton plat. Comme
+          quand tu frottes tes mains très vite, ce mouvement crée de la chaleur !
         invitation: Suis sur le dessin le trajet de l’énergie jusqu’aux aliments.
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
       age_8_10:
-        script: Le four envoie des ondes invisibles qui font trembler très vite l’eau dans les aliments.
-          Ce mouvement crée de la chaleur, qui réchauffe ensuite l’assiette.
+        script: Des ondes invisibles secouent l’eau cachée dans les aliments. L’eau s’agite et chauffe
+          vite ; ensuite seulement, le plat chaud réchauffe l’assiette qui le touche.
         invitation: Suis sur le dessin le trajet de l’énergie jusqu’aux aliments.
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
       age_11_13:
         script: Les micro-ondes font pivoter très vite les molécules d’eau des aliments. Cette agitation
-          se transforme en chaleur, puis se transmet au reste du plat.
+          se transforme en chaleur, qui se transmet ensuite au reste du plat et à l’assiette.
         invitation: Suis sur le dessin le trajet de l’énergie jusqu’aux aliments.
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
       high_school:
-        script: La puissance absorbée dépend des propriétés électriques et de la composition de l'aliment.
-          La chauffe n'est pas forcément uniforme.
+        script: À 2,45 GHz, le champ électrique alternatif fait pivoter les molécules polaires d’eau ;
+          leur agitation chauffe les premiers centimètres, puis la conduction réchauffe le cœur et le
+          récipient.
         invitation: Comment raconter le trajet de l'énergie jusqu'aux aliments ?
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
       undergrad:
-        script: La permittivité complexe et la conductivité décrivent les pertes. Le champ dans la cavité
-          et les transferts thermiques rendent la température spatialement variable.
+        script: La permittivité complexe et la conductivité gouvernent les pertes diélectriques ; la distribution
+          du champ en cavité et la conduction thermique rendent l’échauffement non uniforme.
         invitation: Comment raconter le trajet de l'énergie jusqu'aux aliments ?
         support: Si le récipient semble forcément froid, rappelez qu’il peut chauffer lui aussi, notamment
           au contact des aliments. On ne le vérifie pas en le touchant.
@@ -1960,29 +1961,29 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
-        traverse l’air et grille le pain sans le toucher.
+      explanation: L’électricité fait rougir les fils comme des braises. Même sans toucher la tartine,
+        leur chaleur traverse l’air en rayons invisibles — comme le soleil sur tes joues !
     age_8_10:
-      explanation: Le courant chauffe très fort des fils métalliques jusqu’au rouge. Ils envoient alors
-        une chaleur invisible à travers l’air qui dore le pain.
+      explanation: Le courant électrique chauffe des fils métalliques fins jusqu’à les faire rougir. Sans
+        toucher le pain, ces fils brûlants envoient des rayons de chaleur invisibles qui dorent la tartine.
     age_11_13:
-      explanation: Le courant électrique chauffe des fils résistants jusqu’au rouge (effet Joule). Ils
-        dorent ensuite le pain à distance en émettant des rayons infrarouges.
+      explanation: 'Le courant électrique chauffe des fils métalliques résistants jusqu’au rouge : c’est
+        l’effet Joule. Ces fils brûlants transmettent ensuite leur chaleur au pain à distance par rayonnement
+        infrarouge.'
     high_school:
       explanation: 'Lorsqu’un courant électrique $I$ traverse un fil résistant de résistance $R$ (sous
-        une tension $U$), les chocs des électrons dissipent une puissance thermique par effet Joule :
-        $P = U I = R I^2 = U^2 / R$. En chauffant jusqu’à $T \approx 900\,\text{K}$, le filament rayonne
-        une puissance électromagnétique qui croît très vite avec la température selon la loi de Stefan-Boltzmann
-        ($P_{\text{rad}} = \varepsilon \sigma S T^4$) ; d’après la loi de Wien ($\lambda_{\max} T = \text{constante}$),
-        l’essentiel de cette énergie est émis dans l’infrarouge avec une lueur rouge visible.'
+        une tension $U$), les chocs des électrons dissipent une puissance thermique par effet Joule (programme
+        de 1re Spé) : $P = U I = R I^2 = U^2 / R$. En chauffant vers $T \approx 900\,\text{K}$, le filament
+        émet un rayonnement thermique décrit par les lois de Stefan-Boltzmann ($P_{\text{rad}} = \varepsilon
+        \sigma S T^4$) et de Wien ($\lambda_{\max} T = \text{constante}$, Enseignement Scientifique) :
+        l’essentiel de l’énergie est émis dans l’infrarouge avec une lueur rouge visible.'
     undergrad:
       explanation: 'À l’échelle locale dans un conducteur de conductivité $\sigma$, la puissance dissipée
         par unité de volume par collisions électrons-phonons vaut $\mathbf{J}\cdot\mathbf{E} = \sigma
-        |\mathbf{E}|^2$ (où $\mathbf{J}$ est la densité de courant et $\mathbf{E}$ le champ électrique).
-        Le rayonnement thermique émis par le filament chaud suit le spectre du corps noir décrit par la
-        loi de Planck $B_\lambda(T)$ : son maximum d’émission se situe à la longueur d’onde $\lambda_{\max}
-        = b/T$ (loi de déplacement de Wien, $b \approx 2,9\times 10^{-3}\,\text{m}\cdot\text{K}$), soit
-        dans le proche infrarouge avec une lueur rouge-orangée visible.'
+        |\mathbf{E}|^2$. Le rayonnement thermique du filament chaud suit le spectre du corps noir décrit
+        par la loi de Planck $B_\lambda(T)$ : son maximum d’émission se situe à $\lambda_{\max} = b/T$
+        (loi de Wien, $b \approx 2,9\times 10^{-3}\,\text{m}\cdot\text{K}$), dans le proche infrarouge
+        avec une lueur rouge visible.'
   safety: Observez sans mettre l'appareil en marche, sans l'ouvrir et sans toucher les parties chaudes
     ou électriques. Un adulte s'occupe de toute utilisation.
   review:
@@ -2016,32 +2017,32 @@ experiences:
       ces fils émettent un intense rayonnement infrarouge qui dore le pain à distance, sans le toucher.
     sharing:
       age_5_7:
-        script: L’électricité fait chauffer des fils jusqu’à ce qu’ils brillent en rouge. Leur chaleur
-          traverse l’air et grille le pain sans le toucher.
+        script: L’électricité fait rougir les fils comme des braises. Sans toucher la tartine, leur chaleur
+          traverse l’air en rayons invisibles — comme le soleil sur tes joues !
         invitation: Sur le dessin, montre le trajet de l’énergie du fil chauffant vers le pain.
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
       age_8_10:
-        script: Le courant chauffe très fort des fils métalliques jusqu’au rouge. Ils envoient alors une
-          chaleur invisible à travers l’air qui dore le pain.
+        script: Le courant chauffe des fils métalliques fins jusqu’au rouge. Sans toucher le pain, ces
+          fils brûlants envoient des rayons de chaleur invisibles qui dorent la tartine.
         invitation: Sur le dessin, montre le trajet de l’énergie du fil chauffant vers le pain.
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
       age_11_13:
-        script: Le courant électrique chauffe des fils résistants jusqu’au rouge (effet Joule). Ils dorent
-          ensuite le pain à distance en émettant des rayons infrarouges.
+        script: Le courant chauffe des fils résistants jusqu’au rouge (effet Joule). Ils dorent ensuite
+          le pain à distance en émettant un rayonnement infrarouge.
         invitation: Sur le dessin, montre le trajet de l’énergie du fil chauffant vers le pain.
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
       high_school:
-        script: Dans le fil résistant, la puissance dissipée par effet Joule croît comme le carré du courant
-          ; le fil chaud dore le pain surtout par rayonnement thermique.
+        script: Dans le fil résistant, la puissance dissipée par effet Joule croît comme $R I^2$ ; porté
+          au rouge, le fil transfère son énergie au pain surtout par rayonnement infrarouge.
         invitation: La chaleur peut-elle traverser un espace sans contact ?
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
       undergrad:
-        script: L'émissivité, la géométrie, le spectre du rayonnement et les échanges convectifs déterminent
-          le transfert thermique utile.
+        script: L’émissivité du filament, son spectre thermique de Planck, la géométrie de la cavité et
+          la convection interne déterminent le flux thermique reçu par le pain.
         invitation: La chaleur peut-elle traverser un espace sans contact ?
         support: Si un contact semble nécessaire, montrez l’espace traversé par le rayonnement. N’allumez
           pas l’appareil pour chercher les fils.
@@ -2641,27 +2642,26 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
-        même les toucher avant !
+      explanation: Autour de l’aimant, il y a une zone invisible qui attrape le fer et l’acier sans les
+        toucher — mais elle laisse le bois et le plastique tranquilles !
     age_8_10:
-      explanation: Un aimant crée une zone invisible qui attire le fer et l’acier, mais pas le bois ni
-        l’aluminium. Deux aimants peuvent aussi s’attirer ou se repousser.
+      explanation: Un aimant crée une zone magnétique invisible autour de lui. Elle réveille des mini-aimants
+        cachés dans le fer et l’acier, qui s’attirent alors, mais pas dans l’aluminium ni le bois.
     age_11_13:
-      explanation: Un aimant crée un champ magnétique autour de lui. Il oriente les minuscules aimants
-        internes du fer et de l’acier, qui s’aimantent à leur tour et sont attirés.
+      explanation: Un aimant crée un champ magnétique autour de lui. Dans les matériaux ferromagnétiques
+        (fer, acier), il oriente des aimants microscopiques qui s’aimantent temporairement et sont attirés.
     high_school:
       explanation: 'Un aimant crée autour de lui un champ magnétique $\vec{B}$ (mesuré en teslas, $\text{T}$),
-        orienté de son pôle Nord vers son pôle Sud à l’extérieur et d’autant plus intense qu’on est proche
-        de l’aimant. Contrairement à l’aluminium ou au cuivre, les matériaux ferromagnétiques comme le
-        fer ou l’acier s’aimantent temporairement dans ce champ : leurs minuscules aimants microscopiques
-        s’alignent et le métal est fortement attiré vers la zone où le champ est le plus intense.'
+        orienté de son pôle Nord vers son pôle Sud à l’extérieur et d’autant plus intense qu’on est proche.
+        Contrairement à l’aluminium ou au cuivre, les matériaux ferromagnétiques comme le fer ou l’acier
+        s’aimantent temporairement dans ce champ : leurs domaines magnétiques microscopiques s’alignent
+        et le métal est fortement attiré vers la zone où le champ est le plus intense.'
     undergrad:
       explanation: 'Deux équations de Maxwell gouvernent la magnétostatique : $\nabla\cdot\mathbf{B} =
-        0$, qui exprime l’absence de monopôle magnétique (les lignes de champ forment toujours des boucles
-        fermées), et $\nabla\times\mathbf{H} = \mathbf{J}_f$, qui relie le champ d’excitation $\mathbf{H}$
-        aux courants libres $\mathbf{J}_f$. Dans un matériau ferromagnétique, l’aimantation $\mathbf{M}$
-        amplifie fortement le flux ($\mathbf{B} = \mu_0(\mathbf{H} + \mathbf{M})$) avec une perméabilité
-        relative $\mu_r \gg 1$ et un cycle d’hystérésis qui explique les aimants permanents.'
+        0$, qui exprime l’absence de monopôle magnétique (lignes de champ fermées), et $\nabla\times\mathbf{H}
+        = \mathbf{J}_f$, reliant l’excitation $\mathbf{H}$ aux courants libres. Dans un ferromagnétique,
+        l’aimantation $\mathbf{M}$ amplifie fortement le flux ($\mathbf{B} = \mu_0(\mathbf{H} + \mathbf{M})$)
+        avec $\mu_r \gg 1$ et un cycle d’hystérésis expliquant les aimants permanents.'
   safety: Gardez les aimants hors de portée des jeunes enfants (risque grave en cas d’ingestion) et loin
     des dispositifs médicaux implantés.
   review:
@@ -2697,20 +2697,20 @@ experiences:
       donc pas.
     sharing:
       age_5_7:
-        script: Un aimant a un pouvoir invisible tout autour de lui. Il colle au fer et à l’acier sans
-          même les toucher avant !
+        script: Autour de l’aimant, il y a une zone invisible qui attrape le fer et l’acier sans les toucher
+          — mais elle laisse le bois et le plastique tranquilles !
         invitation: Propose deux objets métalliques qui pourraient réagir différemment à un aimant.
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
       age_8_10:
-        script: Un aimant crée une zone invisible qui attire le fer et l’acier, mais pas le bois ni l’aluminium.
-          Deux aimants peuvent aussi s’attirer ou se repousser.
+        script: Un aimant crée une zone invisible autour de lui. Elle réveille des mini-aimants cachés
+          dans le fer et l’acier, mais laisse l’aluminium et le bois tranquilles.
         invitation: Propose deux objets métalliques qui pourraient réagir différemment à un aimant.
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
       age_11_13:
-        script: Un aimant crée un champ magnétique autour de lui. Il oriente les minuscules aimants internes
-          du fer et de l’acier, qui s’aimantent à leur tour et sont attirés.
+        script: 'Un aimant crée un champ magnétique qui oriente les aimants microscopiques du fer et de
+          l’acier : le métal s’aimante temporairement et est attiré.'
         invitation: Propose deux objets métalliques qui pourraient réagir différemment à un aimant.
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
@@ -2721,8 +2721,8 @@ experiences:
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
       undergrad:
-        script: La réponse du matériau dépend de sa susceptibilité, de ses domaines et parfois de son
-          hystérésis ; tous les métaux ne sont pas ferromagnétiques.
+        script: 'La réponse du matériau dépend de sa susceptibilité magnétique, de ses domaines de Weiss
+          et de son hystérésis : seuls les ferromagnétiques sont fortement attirés.'
         invitation: Pourquoi tous les objets métalliques ne réagissent-ils pas de la même façon ?
         support: Si tous les métaux semblent attirés, distinguez les matériaux. Les lignes du champ sont
           des repères dessinés, pas des fils autour de l’aimant.
@@ -3364,28 +3364,30 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu
-        partout dans le ciel !
+      explanation: 'La lumière du Soleil cache toutes les couleurs de l’arc-en-ciel. Dans le ciel, l’air
+        fait rebondir surtout le bleu dans tous les sens : c’est pour ça qu’il est bleu !'
     age_8_10:
-      explanation: La lumière blanche du Soleil mélange toutes les couleurs. En traversant l’air, la lumière
-        bleue rebondit dans toutes les directions et colore tout le ciel.
+      explanation: La lumière blanche du Soleil mélange toutes les couleurs. En heurtant les grains d’air
+        de l’atmosphère, la lumière bleue rebondit bien plus facilement partout que le rouge, colorant
+        tout le ciel.
     age_11_13:
-      explanation: 'Les molécules de l’air diffusent la lumière solaire dans toutes les directions, mais
-        beaucoup plus le bleu que le rouge : c’est ce bleu diffusé qui colore le ciel.'
+      explanation: 'La lumière blanche du Soleil contient tout le spectre visible. Les molécules de l’air
+        diffusent cette lumière dans toutes les directions, mais beaucoup plus le bleu que le rouge :
+        le ciel paraît bleu.'
     high_school:
-      explanation: 'Pourquoi le ciel est-il bleu en plein jour ? Les molécules de l’atmosphère (diazote
-        $\text{N}_2$, dioxygène $\text{O}_2$), bien plus petites que la longueur d’onde $\lambda$ de la
-        lumière visible, diffusent les rayons solaires dans toutes les directions selon la loi de Rayleigh
-        : l’intensité diffusée varie comme $I(\lambda) \propto \lambda^{-4}$. La lumière bleue ($\lambda
-        \approx 450\,\text{nm}$) est ainsi diffusée environ $4,4$ fois plus efficacement que la lumière
-        rouge ($\sim 650\,\text{nm}$).'
+      explanation: 'La lumière blanche du Soleil regroupe tout le spectre visible (programme de Seconde).
+        Les molécules de l’atmosphère ($\text{N}_2$, $\text{O}_2$), bien plus petites que la longueur
+        d’onde $\lambda$ de la lumière visible, diffusent ces rayons dans toutes les directions. En complément
+        post-Seconde, la loi de Rayleigh montre que l’intensité diffusée varie comme $I(\lambda) \propto
+        \lambda^{-4}$ : la lumière bleue ($\lambda \approx 450\,\text{nm}$) est donc diffusée environ
+        $4,4$ fois plus efficacement que le rouge ($\sim 650\,\text{nm}$).'
     undergrad:
       explanation: Lorsque le rayon $a$ d’une particule est très inférieur à la longueur d’onde ($x =
         2\pi a/\lambda \ll 1$), le champ de l’onde incidente induit un dipôle électrique oscillant proportionnel
         à la polarisabilité $\alpha$. La section efficace différentielle de diffusion suit $d\sigma/d\Omega
-        \propto \alpha^2 \omega^4 (1 + \cos^2\theta)/c^4 \propto \lambda^{-4}$, où $\omega$ est la pulsation
-        et $\theta$ l’angle de diffusion. Le facteur $(1 + \cos^2\theta)$ explique non seulement la couleur
-        bleue du ciel, mais aussi sa forte polarisation linéaire à $90^\circ$ du Soleil.
+        \propto \alpha^2 \omega^4 (1 + \cos^2\theta)/c^4 \propto \lambda^{-4}$. Le facteur $(1 + \cos^2\theta)$
+        explique non seulement la couleur bleue du ciel, mais aussi sa forte polarisation linéaire à $90^\circ$
+        du Soleil.
   safety: Ne regardez jamais directement le Soleil, même à travers la caméra. Observez le ciel loin de
     sa direction.
   review:
@@ -3424,32 +3426,32 @@ experiences:
       la sensibilité de l'œil, les aérosols et les nuages contribuent aussi à la couleur perçue.
     sharing:
       age_5_7:
-        script: La lumière du Soleil est faite de plein de couleurs. L’air renvoie surtout le bleu partout
-          dans le ciel !
+        script: 'La lumière du Soleil cache toutes les couleurs de l’arc-en-ciel. L’air fait rebondir
+          surtout le bleu partout : c’est pour ça que le ciel est bleu !'
         invitation: Dessine un trajet de lumière du Soleil vers l’air, puis de l’air vers tes yeux.
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
       age_8_10:
         script: La lumière blanche du Soleil mélange toutes les couleurs. En traversant l’air, la lumière
-          bleue rebondit dans toutes les directions et colore tout le ciel.
+          bleue rebondit bien plus partout que le rouge, colorant tout le ciel.
         invitation: Dessine un trajet de lumière du Soleil vers l’air, puis de l’air vers tes yeux.
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
       age_11_13:
-        script: 'Les molécules de l’air diffusent la lumière solaire dans toutes les directions, mais
-          beaucoup plus le bleu que le rouge : c’est ce bleu diffusé qui colore le ciel.'
+        script: 'Les molécules de l’air diffusent la lumière solaire dans toutes les directions, beaucoup
+          plus dans le bleu que dans le rouge : ce bleu diffusé colore tout le ciel.'
         invitation: Dessine un trajet de lumière du Soleil vers l’air, puis de l’air vers tes yeux.
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
       high_school:
-        script: Selon la loi de Rayleigh, l’intensité diffusée par les molécules d’air varie comme l’inverse
-          de la quatrième puissance de la longueur d’onde, favorisant fortement le bleu.
+        script: Selon la loi de Rayleigh, l’intensité diffusée par les molécules d’air varie comme $\lambda^{-4}$,
+          ce qui favorise nettement le bleu par rapport au rouge.
         invitation: La lumière du ciel arrive-t-elle seulement en ligne droite depuis le Soleil ?
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
       undergrad:
-        script: Cette approximation suppose des diffuseurs petits devant la longueur d'onde ; les aérosols,
-          les nuages et la réponse visuelle demandent d'autres éléments.
+        script: La diffusion de Rayleigh suppose des diffuseurs petits devant $\lambda$ ; les aérosols,
+          les nuages (diffusion de Mie) et la réponse visuelle complètent la couleur perçue.
         invitation: La lumière du ciel arrive-t-elle seulement en ligne droite depuis le Soleil ?
         support: Si le bleu semble venir de la mer, montrez que les molécules de l’air diffusent la lumière.
           L’œil et le spectre solaire comptent aussi.
@@ -3555,29 +3557,28 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que
-        la paille semble cassée alors qu’elle est droite !
+      explanation: La lumière file vite dans l’air, mais elle ralentit dans l’eau, comme quand tu cours
+        dans la mer ! En changeant de vitesse, elle tourne d’un coup et la paille semble cassée.
     age_8_10:
-      explanation: En sortant de l’eau vers l’air, la lumière accélère et change de direction. Ton œil
-        croit qu’elle vient tout droit et voit la paille décalée.
+      explanation: La lumière va moins vite dans l’eau que dans l’air. En sortant du verre, son rayon
+        dévie ; ton cerveau croit qu’elle arrive tout droit et voit la paille décalée.
     age_11_13:
-      explanation: La lumière va moins vite dans l’eau que dans l’air et change de direction à la surface
-        (réfraction). Notre cerveau prolonge les rayons en ligne droite, décalant la paille.
+      explanation: 'À la surface entre l’eau et l’air, la lumière change de vitesse et dévie : c’est la
+        réfraction. Comme notre cerveau prolonge les rayons en ligne droite, la paille immergée paraît
+        décalée.'
     high_school:
       explanation: 'Lorsque la lumière issue de la paille immergée passe de l’eau ($n_1 \approx 1,33$)
         vers l’air ($n_2 \approx 1,00$), elle accélère et s’écarte de la normale selon la loi de Snell-Descartes
-        : $n_1 \sin i_1 = n_2 \sin i_2$. Comme notre cerveau prolonge les rayons reçus en ligne droite,
-        il reconstruit une image virtuelle plus proche de la surface et décalée, donnant l’illusion d’une
-        paille cassée.'
+        (programme de Seconde) : $n_1 \sin i_1 = n_2 \sin i_2$. Comme notre cerveau prolonge les rayons
+        reçus en ligne droite, il reconstruit une image virtuelle plus proche de la surface et décalée,
+        donnant l’illusion d’une paille cassée.'
     undergrad:
       explanation: 'Pourquoi la lumière ralentit-elle dans l’eau ou le verre, et pourquoi l’indice dépend-il
         de la couleur ? À l’échelle microscopique, le champ électrique de l’onde fait osciller les électrons
-        liés du matériau, qui réémettent une onde retardée. Loin des bandes d’absorption, la variation
-        de l’indice $n$ avec la longueur d’onde $\lambda$ suit l’équation de Sellmeier : $n^2(\lambda)
-        = 1 + \sum_i \frac{B_i \lambda^2}{\lambda^2 - C_i}$, où les constantes $B_i$ et $C_i$ caractérisent
-        les résonances du milieu. Enfin, à l’interface entre deux milieux, la continuité des composantes
-        tangentielles des champs électrique $\mathbf{E}$ et magnétique $\mathbf{H}$ impose directement
-        la loi de Snell-Descartes.'
+        liés du matériau, qui réémettent une onde retardée. Loin des bandes d’absorption, la dispersion
+        $n(\lambda)$ suit l’équation de Sellmeier : $n^2(\lambda) = 1 + \sum_i \frac{B_i \lambda^2}{\lambda^2
+        - C_i}$. À l’interface entre deux milieux, la continuité des composantes tangentielles de $\mathbf{E}$
+        et $\mathbf{H}$ impose directement la loi de Snell-Descartes.'
   safety: Utilisez un récipient transparent incassable et gardez l’eau loin des appareils électriques.
   review:
     status: ai_draft
@@ -3617,29 +3618,29 @@ experiences:
       reste droite.'
     sharing:
       age_5_7:
-        script: La lumière change de chemin quand elle sort de l’eau vers l’air. C’est pour ça que la
-          paille semble cassée alors qu’elle est droite !
+        script: La lumière file vite dans l’air, mais ralentit dans l’eau, comme quand tu cours dans la
+          mer ! Elle tourne en sortant, et tes yeux croient la paille cassée.
         invitation: Avant d’ajouter l’eau, prédis l’apparence de la paille. Compare ensuite depuis le
           côté.
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
           trajets de lumière qui modifient sa position apparente.
       age_8_10:
-        script: En sortant de l’eau vers l’air, la lumière accélère et change de direction. Ton œil croit
-          qu’elle vient tout droit et voit la paille décalée.
+        script: La lumière va moins vite dans l’eau que dans l’air. En sortant du verre, son rayon dévie
+          ; ton cerveau croit qu’elle arrive tout droit et décale la paille.
         invitation: Avant d’ajouter l’eau, prédis l’apparence de la paille. Compare ensuite depuis le
           côté.
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
           trajets de lumière qui modifient sa position apparente.
       age_11_13:
-        script: La lumière va moins vite dans l’eau que dans l’air et change de direction à la surface
-          (réfraction). Notre cerveau prolonge les rayons en ligne droite, décalant la paille.
+        script: 'À la surface eau-air, la lumière change de vitesse et dévie : c’est la réfraction. Notre
+          cerveau prolonge les rayons en ligne droite et voit la paille décalée.'
         invitation: Avant d’ajouter l’eau, prédis l’apparence de la paille. Compare ensuite depuis le
           côté.
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
           trajets de lumière qui modifient sa position apparente.
       high_school:
         script: La loi de Snell-Descartes régit la déviation des rayons à l’interface eau-air ; en les
-          prolongeant en ligne droite, l’œil voit une image virtuelle décalée.
+          prolongeant en ligne droite, l’œil reconstruit une image virtuelle décalée.
         invitation: La paille change-t-elle de forme, ou est-ce le trajet de la lumière ?
         support: Si la paille semble cassée, retirez-la doucement pour vérifier sa forme. Ce sont les
           trajets de lumière qui modifient sa position apparente.
@@ -4072,28 +4073,29 @@ experiences:
   min_age: 5
   tiers:
     age_5_7:
-      explanation: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la
-        cuisine !
+      explanation: Le frigo ne fabrique pas du froid ! Il aspire la chaleur des aliments — comme quand
+        ta peau fraîche sèche après le bain — et la renvoie dans la cuisine.
     age_8_10:
-      explanation: Dans des tuyaux, un liquide spécial vole la chaleur des aliments. Une pompe l’envoie
-        ensuite derrière le frigo pour rejeter cette chaleur dans la cuisine.
+      explanation: Dans ses tuyaux, un liquide spécial vole la chaleur des aliments en devenant gaz. Une
+        pompe le serre ensuite derrière le frigo pour libérer toute cette chaleur dans la cuisine.
     age_11_13:
-      explanation: 'À l’intérieur, un liquide s’évapore en prenant la chaleur des aliments. Puis une pompe
-        (le compresseur) serre ce gaz : il chauffe et rejette sa chaleur derrière le frigo.'
+      explanation: 'Dans un circuit fermé, un fluide s’évapore à l’intérieur en absorbant la chaleur des
+        aliments. Un compresseur électrique le comprime alors : le gaz chauffe et se condense derrière
+        le frigo, rejetant cette chaleur.'
     high_school:
       explanation: 'Spontanément, un transfert thermique se fait toujours du corps chaud vers le corps
         froid. Pour transférer une énergie thermique $Q_{\text{froid}}$ depuis l’intérieur froid d’un
         réfrigérateur vers la cuisine plus chaude, le compresseur doit fournir un travail électrique $W$
         au fluide qui circule en boucle fermée (évaporation absorbant $Q = m L_v$ dedans, condensation
         la libérant dehors). D’après le premier principe de la thermodynamique sur un cycle complet ($\Delta
-        U = 0$), l’énergie rejetée dans la pièce vaut $Q_{\text{chaud}} = Q_{\text{froid}} + W$ : un frigo
-        rejette donc toujours plus de chaleur qu’il n’en prélève.'
+        U = 0$, programme de Terminale Spé), l’énergie rejetée dans la pièce vaut $Q_{\text{chaud}} =
+        Q_{\text{froid}} + W$ : un frigo rejette donc toujours plus de chaleur qu’il n’en prélève.'
     undergrad:
-      explanation: 'Un réfrigérateur ou une pompe à chaleur fonctionne selon un cycle de Rankine inversé,
-        souvent tracé dans le diagramme pression-enthalpie $(P, h)$. Le fluide frigorigène subit quatre
-        transformations : compression quasi isentropique (apport de travail $W$), condensation isobare
-        qui cède $Q_H$ à la pièce, détente isenthalpique dans un détendeur (chute de pression et de température),
-        puis évaporation isobare qui absorbe $Q_C$ dans l’enceinte. L’efficacité reste bornée par le cycle
+      explanation: 'Un réfrigérateur fonctionne selon un cycle de Rankine inversé, souvent tracé dans
+        le diagramme pression-enthalpie $(P, h)$. Le fluide frigorigène subit quatre transformations :
+        compression quasi isentropique (apport de travail $W$), condensation isobare qui cède $Q_H$ à
+        la pièce, détente isenthalpique dans un détendeur (chute de pression et de température), puis
+        évaporation isobare qui absorbe $Q_C$ dans l’enceinte. L’efficacité reste bornée par le cycle
         réversible de Carnot : $\text{COP}_{\text{froid}} \le T_C / (T_H - T_C)$ (températures en kelvins).'
   safety: Observez sans mettre l'appareil en marche, sans l'ouvrir et sans toucher les parties chaudes
     ou électriques. Un adulte s'occupe de toute utilisation.
@@ -4176,27 +4178,26 @@ experiences:
       rejetant cette chaleur dans la cuisine.'
     sharing:
       age_5_7:
-        script: Le frigo ne fabrique pas de froid. Il prend la chaleur dedans et la renvoie dans la cuisine
-          !
+        script: Le frigo ne fabrique pas du froid ! Il aspire la chaleur des aliments — comme ta peau
+          qui sèche après le bain — et la rejette dans la cuisine.
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       age_8_10:
-        script: Dans des tuyaux, un liquide spécial vole la chaleur des aliments. Une pompe l’envoie ensuite
-          derrière le frigo pour rejeter cette chaleur dans la cuisine.
+        script: Dans ses tuyaux, un liquide spécial vole la chaleur des aliments en devenant gaz. Une
+          pompe le serre derrière le frigo pour libérer cette chaleur dans la cuisine.
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       age_11_13:
-        script: 'À l’intérieur, un liquide s’évapore en prenant la chaleur des aliments. Puis une pompe
-          (le compresseur) serre ce gaz : il chauffe et rejette sa chaleur derrière le frigo.'
+        script: 'Un fluide s’évapore dedans en prenant la chaleur des aliments. Puis un compresseur serre
+          ce gaz : il chauffe et se condense derrière le frigo en rejetant cette chaleur.'
         invitation: Avec ton doigt, suis sur le dessin la chaleur de l’intérieur du frigo vers la pièce.
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'
       high_school:
-        script: En boucle fermée, le fluide s’évapore dedans en absorbant sa chaleur latente, puis le
-          compresseur le comprime pour qu’il se condense dehors en rejetant cette chaleur et son énergie
-          électrique.
+        script: En boucle fermée, le fluide s’évapore dedans en absorbant de la chaleur, puis le compresseur
+          fournit un travail électrique pour qu’il se condense dehors en rejetant les deux.
         invitation: La chaleur disparaît-elle, ou change-t-elle de place ?
         support: 'Si le frigo « fabrique du froid », demandez où va la chaleur retirée. Ajoutez l’énergie
           électrique au bilan : elle rejoint aussi la pièce.'

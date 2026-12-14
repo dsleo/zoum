@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { GOLD_STORY_IDS, kidStoryForExperience } from "./kidStories.ts";
 import { cleanTextForSpeech, SpeechNarrator, type AudioManifest } from "./speech.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -272,15 +273,19 @@ describe("Speech Sanitizer & Narrator (FR)", () => {
     });
 
     const onEnd = vi.fn();
-    narrator.speakSequence([title, script], { onEnd });
+    const onSegmentStart = vi.fn();
+    narrator.speakSequence([title, script], { onEnd, onSegmentStart });
     const audio = env.getLastAudio()!;
     expect(audio.instance.src).toBe("./audio/title001.mp3");
+    expect(onSegmentStart).toHaveBeenCalledWith(0);
     expect(narrator.isSpeaking).toBe(true);
     expect(onEnd).not.toHaveBeenCalled();
 
     // Segment 1 ends -> same Audio element advances seamlessly to segment 2
     audio.instance.onended?.();
     expect(audio.instance.src).toBe("./audio/script001.mp3");
+    expect(onSegmentStart).toHaveBeenCalledWith(1);
+    expect(onSegmentStart).toHaveBeenCalledTimes(2);
     expect(narrator.isSpeaking).toBe(true);
     expect(onEnd).not.toHaveBeenCalled();
 
@@ -362,6 +367,16 @@ describe("Speech Sanitizer & Narrator (FR)", () => {
         for (const lbl of Object.values(callout.labels ?? {})) {
           checkRaw(lbl);
         }
+      }
+    }
+    for (const sid of GOLD_STORY_IDS) {
+      const story = kidStoryForExperience(sid);
+      if (!story) continue;
+      checkRaw(story.mysteryQuestion);
+      for (const c of story.choices) checkRaw(c.reply);
+      for (const b of story.beats) {
+        checkRaw(b.text);
+        checkRaw(b.textOlder);
       }
     }
     expect(unresolved).toEqual([]);

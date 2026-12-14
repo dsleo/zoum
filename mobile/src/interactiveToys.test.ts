@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { interactiveToyForExperience } from "./interactiveToys.ts";
 
 describe("Interactive 1-slider physics micro-toys", () => {
-  it("provides interactive toys for all 13 flagship experiences and returns null for others", () => {
+  it("provides interactive toys for all 18 flagship experiences (including 10/10 Gold-10) and returns null for others", () => {
     const ids = [
       "sky__blue_sky",
       "sky__red_sunset",
@@ -16,7 +16,12 @@ describe("Interactive 1-slider physics micro-toys", () => {
       "drinking_straw__liquid_rising_when_sipping",
       "bar_magnet__sticking_to_steel_surface",
       "party_balloon__inflated_springy_wall",
-      "hair_dryer__hot_air_nozzle_blast"
+      "hair_dryer__hot_air_nozzle_blast",
+      "refrigerator__warm_rear_panel",
+      "microwave_oven__heating_food_while_plate_stays_cool",
+      "pot_of_water__simmering_convection",
+      "toaster__glowing_red_heating_coils",
+      "sink__draining_water_and_p_trap"
     ];
     for (const id of ids) {
       const toy = interactiveToyForExperience(id);
@@ -30,7 +35,7 @@ describe("Interactive 1-slider physics micro-toys", () => {
       expect(toy!.describeValue(10, true).length).toBeGreaterThan(10);
       expect(toy!.describeValue(90, false).length).toBeGreaterThan(10);
     }
-    expect(interactiveToyForExperience("refrigerator__warm_rear_panel")).toBeNull();
+    expect(interactiveToyForExperience("radio_antenna__wireless_signal_through_wall")).toBeNull();
   });
 
   it("computes Malus law transmission cleanly at 0° and 90° for polarization toy", () => {

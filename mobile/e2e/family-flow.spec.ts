@@ -19,6 +19,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await page.locator('#btn-home-atlas').click();
   // Pure Carousel Atlas: 4 domain maps on top, external pager below, veiled objects waiting to be unlocked
   await expect(page.locator('#atlas-carousel .atlas-island-slide')).toHaveCount(4);
+  await expect(page.locator('#atlas-missions-strip .atlas-mission-pill')).toHaveCount(3);
   await expect(page.locator('[data-atlas-object]')).toHaveCount(37);
   await expect(page.locator('[data-atlas-object="refrigerator"]')).toHaveAttribute('data-unlocked', 'false');
   await expect(page.locator('.atlas-island-sub')).toHaveCount(0);
@@ -26,14 +27,19 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#map-domain-filters')).toHaveCount(0);
   await expect(page.locator('#map-show-all-ages')).toHaveCount(0);
   await expect(page.locator('.search-label')).toHaveCount(0);
+  // Tapping a themed Mission highlights its target objects on the map
+  await page.locator('[data-mission-id="kitchen"]').click();
+  await expect(page.locator('[data-atlas-object="refrigerator"]')).toHaveClass(/is-mission-target/);
+  await page.locator('[data-mission-id="kitchen"]').click();
   const atlasOrder = await page.evaluate(() => ({
     mapTop: document.getElementById('map-sheet-body')!.getBoundingClientRect().top,
     pagerTop: document.getElementById('atlas-pager')!.getBoundingClientRect().top,
   }));
   expect(atlasOrder.mapTop).toBeLessThan(atlasOrder.pagerTop);
-  // Tapping an undiscovered object opens the Exploration Mission modal with Escape/Peek paths
+  // Tapping an undiscovered object opens the Exploration Mission modal with Escape/Demo/Peek paths
   await page.locator('[data-atlas-object="refrigerator"]').click();
   await expect(page.locator('#atlas-mission-modal')).toBeVisible();
+  await expect(page.locator('#btn-mission-demo')).toBeVisible();
   await page.locator('#btn-close-mission-modal').click();
   await expect(page.locator('#atlas-mission-modal')).toBeHidden();
   // External carousel arrows navigate between domain maps cleanly
@@ -221,25 +227,41 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await page.locator('#btn-xray-boost').click();
   await page.locator('#xray-peel-slider').fill('55');
 
-  // Tapping Fiche opens the visual-first, audio-first young kid card with ← Rayons X back button
+  // Tapping Fiche opens the 3-beat interactive young kid story (Mystère -> Coulisses -> Teste !)
   await page.locator('#btn-xray-fiche').click();
   await expect(page.locator('#ar-layer')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeVisible();
   await expect(page.locator('#btn-sheet-back')).toBeVisible();
   await expect(page.locator('#sheet-back-label')).toHaveText('Rayons X');
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-young-kid', 'true');
+  await expect(page.locator('#lesson-reader')).toHaveAttribute('data-kid-story', 'true');
+  await expect(page.locator('#lesson-reader')).toHaveAttribute('data-kid-beat', '0');
   await expect(page.locator('#lesson-heading')).toContainText('refroidit-il');
-  await expect(page.locator('.kid-hero-audio-btn')).toBeVisible();
   await expect(page.locator('.lesson-myth')).toHaveCount(0);
   await expect(page.locator('.lesson-invitation-card')).toHaveCount(0);
 
-  // Diagram sits ABOVE the explanation text for early readers
+  // Beat 1 (Mystère): playful zero-failure prediction reveals warm reply and advances to Coulisses
+  await expect(page.locator('.kid-guess-btn')).toHaveCount(2);
+  await page.locator('.kid-guess-btn').first().click();
+  await expect(page.locator('.kid-guess-reply')).toBeVisible();
+  await page.locator('#lesson-next').click();
+
+  // Beat 2 (Coulisses): diagram sits ABOVE the 3 numbered voice-synced story beats
+  await expect(page.locator('#lesson-reader')).toHaveAttribute('data-kid-beat', '1');
+  await expect(page.locator('.kid-hero-audio-btn')).toBeVisible();
+  await expect(page.locator('.kid-beat-card')).toHaveCount(3);
   const positions = await page.evaluate(() => {
     const diag = document.getElementById('card-diagram-box')!.getBoundingClientRect().top;
     const text = document.querySelector('.lesson-script-card')!.getBoundingClientRect().top;
     return { diag, text };
   });
   expect(positions.diag).toBeLessThan(positions.text);
+
+  // Beat 3 (Teste !): interactive 1-slider fridge heat pump micro-toy
+  await page.locator('#lesson-next').click();
+  await expect(page.locator('#lesson-reader')).toHaveAttribute('data-kid-beat', '2');
+  await expect(page.locator('#lesson-toy-card')).toBeVisible();
+  await expect(page.locator('#lesson-next')).toHaveText('J’ai compris ✓');
 
   // 1-tap switcher cycles directly to the next refrigerator phenomenon (clean generic CTA)
   await expect(page.locator('#btn-next-secret')).toContainText('Voir une autre question');
@@ -287,6 +309,8 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await page.locator('#map-search-input').fill('paille');
   await page.locator('[data-experience="glass_of_water__bent_straw"]').click();
   await expect(page.locator('#inspector-sheet')).toBeVisible();
+  await page.locator('[data-kid-beat="2"]').click();
+  await expect(page.locator('#lesson-toy-card')).toBeVisible();
   await expect(page.locator('#lesson-next')).toHaveText('J’ai compris ✓');
 });
 

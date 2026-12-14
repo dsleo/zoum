@@ -25,6 +25,7 @@ import edge_tts
 ROOT = Path(__file__).resolve().parent.parent
 EXPERIENCES_JSON = ROOT / "mobile" / "public" / "edge-bundle" / "experiences.fr.json"
 HOTSPOTS_JSON = ROOT / "mobile" / "src" / "ar" / "xrayHotspots.json"
+KID_STORIES_JSON = ROOT / "mobile" / "src" / "kidStories.json"
 OUT_DIR = ROOT / "mobile" / "public" / "audio"
 
 DEFAULT_VOICE = "fr-FR-VivienneMultilingualNeural"
@@ -150,6 +151,16 @@ def collect_spoken_strings() -> list[str]:
 
     for extra in EXTRA_XRAY_STRINGS:
         add(extra)
+
+    if KID_STORIES_JSON.exists():
+        stories_payload = json.loads(KID_STORIES_JSON.read_text(encoding="utf-8"))
+        for story in (stories_payload.get("stories") or {}).values():
+            add(story.get("mysteryQuestion"))
+            for choice in story.get("choices") or []:
+                add(choice.get("reply"))
+            for beat in story.get("beats") or []:
+                add(beat.get("text"))
+                add(beat.get("textOlder"))
 
     return ordered
 

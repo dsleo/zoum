@@ -1,0 +1,441 @@
+{
+  "version": 1,
+  "stories": {
+    "refrigerator__warm_rear_panel": {
+      "experienceId": "refrigerator__warm_rear_panel",
+      "mysteryQuestion": "Pourquoi l’arrière du frigo est-il chaud alors que dedans il fait froid ?",
+      "choices": [
+        {
+          "id": "makes_cold",
+          "icon": "snow",
+          "label": "Il fabrique du froid avec de la glace",
+          "reply": "Bonne piste ! En vrai, le frigo ne fabrique pas du froid : il attrape la chaleur dedans et la renvoie dehors !",
+          "isCloser": false
+        },
+        {
+          "id": "moves_heat",
+          "icon": "flame",
+          "label": "Il jette la chaleur dehors",
+          "reply": "Bravo ! Un frigo ne crée pas de froid : il aspire la chaleur des aliments et la rejette dans la cuisine !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "Un liquide vole la chaleur",
+          "text": "Dans les tuyaux cachés au fond du frigo, un liquide spécial devient gaz et vole la chaleur de tes aliments.",
+          "textOlder": "À l’intérieur du frigo, un liquide spécial s’évapore dans un tuyau : pour devenir gaz, il absorbe la chaleur des aliments.",
+          "calloutId": "inside"
+        },
+        {
+          "step": 2,
+          "title": "La pompe pousse le gaz",
+          "text": "En bas, une petite pompe électrique serre fort ce gaz. En le serrant, le gaz devient tout chaud !",
+          "textOlder": "Une pompe électrique, le compresseur, aspire ce gaz et le comprime fortement : sa pression et sa température grimpent.",
+          "calloutId": "compressor"
+        },
+        {
+          "step": 3,
+          "title": "La chaleur sort derrière",
+          "text": "Dans la grille derrière le frigo, le gaz redevient liquide et relâche toute la chaleur dans la cuisine. Et le tour recommence !",
+          "textOlder": "Dans la grille arrière, le gaz chaud cède sa chaleur à la cuisine, redevient liquide, puis retourne chercher encore de la chaleur dedans.",
+          "calloutId": "outside"
+        }
+      ],
+      "playPrompt": "Fais tourner la pompe du frigo et observe où part la chaleur !",
+      "curriculumAnchor": "La Main à la Pâte (Chaleur & changements d’état) · Éduscol Cycle 4 & Tle Spé (transferts thermiques, premier principe sur un cycle)",
+      "pedagogyNotes": "Déconstruit l’idée reçue tenace que le froid est une substance fabriquée par le frigo. L’analogie de la peau fraîche qui sèche après le bain relie évaporation et refroidissement dès 5–7 ans."
+    },
+    "microwave_oven__heating_food_while_plate_stays_cool": {
+      "experienceId": "microwave_oven__heating_food_while_plate_stays_cool",
+      "mysteryQuestion": "Pourquoi le plat chauffe-t-il très vite au micro-ondes, alors que l’air dedans reste frais ?",
+      "choices": [
+        {
+          "id": "hot_air",
+          "icon": "wind",
+          "label": "Il souffle de l’air brûlant",
+          "reply": "On pourrait le croire comme dans un four classique ! Mais ici, pas d’air brûlant : ce sont des vagues invisibles qui secouent l’eau du plat !",
+          "isCloser": false
+        },
+        {
+          "id": "shakes_water",
+          "icon": "waves",
+          "label": "Des ondes secouent l’eau du plat",
+          "reply": "Bien vu ! Les micro-ondes font danser très vite les minuscules gouttes d’eau cachées dans tes aliments !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "Des vagues invisibles",
+          "text": "Le micro-ondes envoie des vagues invisibles dans le four. Elles traversent l’air sans presque le chauffer !",
+          "textOlder": "Le four émet des ondes invisibles (les micro-ondes) qui traversent facilement l’air et la céramique sèche.",
+          "calloutId": "waves"
+        },
+        {
+          "step": 2,
+          "title": "L’eau danse très vite",
+          "text": "Dans tes aliments, il y a plein de minuscules gouttes d’eau. Les vagues les font tourner et se frotter très vite : ça chauffe !",
+          "textOlder": "Ces ondes font pivoter des milliards de fois par seconde les molécules d’eau du plat : cette agitation crée directement de la chaleur.",
+          "calloutId": "food"
+        },
+        {
+          "step": 3,
+          "title": "La chaleur se partage",
+          "text": "L’assiette sèche n’a pas d’eau, alors elle chauffe moins vite. C’est surtout le plat chaud qui la réchauffe en la touchant !",
+          "textOlder": "Ensuite, la chaleur des aliments se propage au centre du plat et réchauffe aussi l’assiette par contact — attention, elle peut devenir très chaude !",
+          "calloutId": "food"
+        }
+      ],
+      "playPrompt": "Compare un bol sec et une soupe pleine d’eau dans le micro-ondes !",
+      "curriculumAnchor": "CEA Jeunes (Ondes électromagnétiques) · Éduscol 1re Spé (molécule polaire H₂O, transferts d’énergie) · FDA Microwave Safety",
+      "pedagogyNotes": "Évite deux idées fausses fréquentes : la prétendue « fréquence de résonance de l’eau » à 2,45 GHz et l’idée que l’assiette resterait toujours froide (elle chauffe par conduction au contact du plat)."
+    },
+    "pot_of_water__simmering_convection": {
+      "experienceId": "pot_of_water__simmering_convection",
+      "mysteryQuestion": "La plaque ne chauffe que le fond de la casserole. Comment l’eau tout en haut devient-elle chaude aussi ?",
+      "choices": [
+        {
+          "id": "stays_still",
+          "icon": "layers",
+          "label": "L’eau reste immobile et attend",
+          "reply": "Pas besoin d’attendre sans bouger ! Dès qu’elle chauffe au fond, l’eau se met à voyager et tourne en manège !",
+          "isCloser": false
+        },
+        {
+          "id": "rises_loops",
+          "icon": "loop",
+          "label": "L’eau chaude monte et tourne en rond",
+          "reply": "Exactement ! L’eau chaude devient plus légère, monte à la surface et l’eau fraîche redescend prendre sa place !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "Le fond chauffe l’eau",
+          "text": "La plaque réchauffe le fond de la casserole. L’eau tout en bas devient chaude en premier.",
+          "textOlder": "La chaleur traverse le métal du fond et réchauffe la couche d’eau du bas, qui se dilate un tout petit peu."
+        },
+        {
+          "step": 2,
+          "title": "L’eau chaude monte",
+          "text": "En chauffant, l’eau prend un peu plus de place : elle devient plus légère et monte comme un petit ballon !",
+          "textOlder": "Devenue légèrement moins dense que l’eau fraîche autour d’elle, cette eau chaude est poussée vers le haut."
+        },
+        {
+          "step": 3,
+          "title": "Le manège continue",
+          "text": "L’eau plus fraîche du dessus redescend au fond pour chauffer à son tour. Ce grand manège réchauffe toute la casserole !",
+          "textOlder": "L’eau plus fraîche redescend sur les bords et se réchauffe à son tour : cette boucle continue s’appelle la convection."
+        }
+      ],
+      "playPrompt": "Monte le feu sous la casserole et regarde le manège de l’eau s’accélérer !",
+      "curriculumAnchor": "La Main à la Pâte (Convection & changements d’état) · Éduscol Cycle 4 & Tle Spé (masse volumique, poussée d’Archimède, convection)",
+      "pedagogyNotes": "Clarifie que l’eau chaude ne monte pas par magie : c’est parce qu’elle se dilate légèrement et que l’eau plus froide et plus dense la pousse vers le haut en prenant sa place."
+    },
+    "glass_of_water__bent_straw": {
+      "experienceId": "glass_of_water__bent_straw",
+      "mysteryQuestion": "Pourquoi la paille dans le verre d’eau a-t-elle l’air cassée en deux ?",
+      "choices": [
+        {
+          "id": "water_bends",
+          "icon": "straw",
+          "label": "L’eau tord vraiment la paille",
+          "reply": "C’est fou, on le jurerait ! Mais si tu sors la paille, elle est toute droite : c’est la lumière qui change de chemin !",
+          "isCloser": false
+        },
+        {
+          "id": "light_bends",
+          "icon": "spark",
+          "label": "C’est la lumière qui dévie",
+          "reply": "Bravo, œil de détective ! La paille reste bien droite, mais la lumière tourne en sortant de l’eau !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "La lumière freine dans l’eau",
+          "text": "La lumière file très vite dans l’air, mais dans l’eau elle doit ralentir un peu, comme toi quand tu cours dans la mer !",
+          "textOlder": "La lumière voyage plus lentement dans l’eau que dans l’air. Quand elle sort du verre, elle accélère d’un coup."
+        },
+        {
+          "step": 2,
+          "title": "Le rayon change de chemin",
+          "text": "En sortant de l’eau vers l’air, le rayon de lumière tourne légèrement de côté au lieu d’aller tout droit.",
+          "textOlder": "Ce changement brutal de vitesse fait dévier le rayon à la surface de l’eau : c’est ce qu’on appelle la réfraction."
+        },
+        {
+          "step": 3,
+          "title": "Nos yeux se font piéger",
+          "text": "Ton cerveau croit toujours que la lumière arrive en ligne droite. Il imagine alors la paille un peu décalée, alors qu’elle est intacte !",
+          "textOlder": "Comme notre cerveau prolonge les rayons reçus en ligne droite, il reconstruit la paille immergée à une place décalée."
+        }
+      ],
+      "playPrompt": "Vide puis remplis le verre d’eau pour voir la paille se décaler en direct !",
+      "curriculumAnchor": "La Main à la Pâte (Lumière et ombres) · Éduscol Seconde (réfraction, loi de Snell-Descartes)",
+      "pedagogyNotes": "L’analogie motrice (« courir sur le sable puis dans l’eau ») fait comprendre le changement de vitesse sans équation, puis relie directement à l’illusion visuelle du cerveau."
+    },
+    "drinking_straw__liquid_rising_when_sipping": {
+      "experienceId": "drinking_straw__liquid_rising_when_sipping",
+      "mysteryQuestion": "Qu’est-ce qui fait vraiment monter le jus dans ta paille quand tu bois ?",
+      "choices": [
+        {
+          "id": "mouth_pulls",
+          "icon": "straw",
+          "label": "Ta bouche tire le jus comme une corde",
+          "reply": "Presque tout le monde pense ça ! Mais en vrai, ta bouche enlève juste l’air, et c’est l’air de la pièce qui pousse le jus !",
+          "isCloser": false
+        },
+        {
+          "id": "air_pushes",
+          "icon": "wind",
+          "label": "L’air dehors pousse le jus vers le haut",
+          "reply": "Champion ! L’air autour du verre appuie comme une main invisible et pousse la boisson dans ta paille !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "L’air appuie partout",
+          "text": "Même si tu ne le vois pas, l’air de la pièce a du poids : il appuie tout le temps sur la surface de ton verre.",
+          "textOlder": "L’air qui nous entoure exerce en permanence une poussée invisible sur tout ce qu’il touche, dont la surface de la boisson."
+        },
+        {
+          "step": 2,
+          "title": "Tu fais de la place",
+          "text": "Quand tu aspires, tu retires de l’air à l’intérieur de la paille. Il y a moins d’air qui pousse dedans !",
+          "textOlder": "En aspirant, tu retires une partie de l’air dans la paille : la pression à l’intérieur devient plus faible qu’à l’extérieur."
+        },
+        {
+          "step": 3,
+          "title": "L’air dehors gagne",
+          "text": "L’air dehors appuie maintenant plus fort sur le verre et pousse la boisson tout en haut de la paille jusqu’à ta bouche !",
+          "textOlder": "L’air extérieur appuie alors plus fort sur le verre que l’air restant dans la paille, ce qui pousse le liquide vers le haut."
+        }
+      ],
+      "playPrompt": "Aspire plus ou moins fort et observe l’air extérieur pousser le jus !",
+      "curriculumAnchor": "La Main à la Pâte (L’air est-il de la matière ?) · Éduscol Cycle 4 & 1re Spé (pression atmosphérique, ΔP = ρgh)",
+      "pedagogyNotes": "Corrige une des idées reçues les plus durables en physique (« la succion tire le liquide »). Montre que l’aspiration crée un déséquilibre de poussée."
+    },
+    "toaster__glowing_red_heating_coils": {
+      "experienceId": "toaster__glowing_red_heating_coils",
+      "mysteryQuestion": "Les fils du grille-pain ne touchent jamais la tartine. Comment arrivent-ils à la faire griller ?",
+      "choices": [
+        {
+          "id": "touches_bread",
+          "icon": "flame",
+          "label": "Ils envoient de la chaleur à distance",
+          "reply": "Oui ! Comme le Soleil réchauffe tes joues de très loin, les fils rouges envoient des rayons de chaleur à travers l’air !",
+          "isCloser": true
+        },
+        {
+          "id": "hot_wind",
+          "icon": "wind",
+          "label": "Un ventilateur souffle sur le pain",
+          "reply": "Pas besoin de ventilateur ! Les fils brûlants brillent en rouge et envoient des rayons de chaleur invisibles jusqu’au pain !",
+          "isCloser": false
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "Le courant passe dans les fils",
+          "text": "Quand on baisse la manette, l’électricité file à travers des fils métalliques très fins sur les côtés.",
+          "textOlder": "Le courant électrique traverse des fils métalliques fins qui lui résistent fortement : c’est l’effet Joule."
+        },
+        {
+          "step": 2,
+          "title": "Les fils deviennent rouges",
+          "text": "L’électricité a du mal à passer dans ces fils : ils chauffent si fort qu’ils se mettent à briller en rouge, comme des braises !",
+          "textOlder": "À force de freiner le courant, les fils chauffent à plusieurs centaines de degrés et se mettent à luire en rouge orangé."
+        },
+        {
+          "step": 3,
+          "title": "Des rayons dorent le pain",
+          "text": "Les fils brûlants envoient des rayons de chaleur invisibles à travers l’air. Sans toucher le pain, ils font dorer la tartine !",
+          "textOlder": "Ces fils brûlants rayonnent une chaleur invisible (des infrarouges) qui traverse l’espace et grille la surface du pain sans contact."
+        }
+      ],
+      "playPrompt": "Fais monter le courant dans les fils et vois la tartine dorer à distance !",
+      "curriculumAnchor": "Éduscol Cycle 4 (énergie électrique -> thermique) & 1re/Tle (effet Joule, rayonnement thermique / infrarouge)",
+      "pedagogyNotes": "Aide les enfants à comprendre qu’un transfert de chaleur peut se faire sans contact ni souffle d’air, exactement comme la chaleur du Soleil ou d’un feu de cheminée."
+    },
+    "sink__draining_water_and_p_trap": {
+      "experienceId": "sink__draining_water_and_p_trap",
+      "mysteryQuestion": "Pourquoi le tuyau sous l’évier fait-il un virage en forme de U au lieu d’aller tout droit ?",
+      "choices": [
+        {
+          "id": "water_door",
+          "icon": "waves",
+          "label": "Pour garder un bouchon d’eau anti-odeurs",
+          "reply": "Gagné ! Une petite flaque reste toujours dans le virage et bloque les mauvaises odeurs des égouts !",
+          "isCloser": true
+        },
+        {
+          "id": "slow_water",
+          "icon": "loop",
+          "label": "Juste pour faire un toboggan à l’eau",
+          "reply": "Ça ressemble bien à un toboggan ! En vrai, ce virage garde un peu d’eau au fond pour faire une porte contre les mauvaises odeurs !",
+          "isCloser": false
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "L’eau file dans le virage",
+          "text": "Quand tu te laves les mains, l’eau descend dans le tuyau courbé en U sous l’évier et continue vers les égouts.",
+          "textOlder": "L’eau qui s’écoule passe par le coude en U du siphon, puis s’évacue dans la canalisation grâce à la gravité."
+        },
+        {
+          "step": 2,
+          "title": "Une petite flaque reste",
+          "text": "Quand tu fermes le robinet, un peu d’eau propre reste toujours piégée au creux du virage.",
+          "textOlder": "Une fois le robinet fermé, le creux du tuyau retient automatiquement une petite réserve d’eau : c’est la garde d’eau."
+        },
+        {
+          "step": 3,
+          "title": "La porte anti-odeurs",
+          "text": "Cette flaque ferme complètement le passage à l’air : les mauvaises odeurs restent coincées côté égouts, mais l’eau suivante pourra toujours passer !",
+          "textOlder": "Cette réserve forme un joint étanche qui empêche les gaz des égouts de remonter dans la maison, tout en laissant passer l’eau."
+        }
+      ],
+      "playPrompt": "Fais baisser ou monter l’eau dans le virage en U pour tester la barrière anti-odeurs !",
+      "curriculumAnchor": "Éduscol Cycle 3/4 (états de la matière, liquides et gaz) & 1re Spé (équilibre hydrostatique ΔP = ρgh)",
+      "pedagogyNotes": "Clarifie que le siphon n’aspire pas comme une ventouse : c’est une barrière liquide (fermeture hydraulique) qui bloque les gaz tout en laissant couler les liquides."
+    },
+    "bar_magnet__sticking_to_steel_surface": {
+      "experienceId": "bar_magnet__sticking_to_steel_surface",
+      "mysteryQuestion": "Si tu approches un aimant d’une cuillère en bois et d’un trombone en acier, que se passe-t-il ?",
+      "choices": [
+        {
+          "id": "all_objects",
+          "icon": "magnet",
+          "label": "Il colle à tous les objets brillants",
+          "reply": "Bonne question ! Mais un aimant est très sélectif : il adore le fer et l’acier, et ignore le bois, le plastique et même l’aluminium !",
+          "isCloser": false
+        },
+        {
+          "id": "steel_only",
+          "icon": "spark",
+          "label": "Il attire seulement le fer et l’acier",
+          "reply": "Bravo ! L’aimant crée une zone invisible autour de lui qui attire le fer et l’acier sans même les toucher !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "Une zone invisible",
+          "text": "Tout autour de l’aimant, il y a une zone invisible — un peu comme une bulle magique qui s’étend dans l’air.",
+          "textOlder": "Un aimant crée tout autour de lui un champ magnétique invisible, plus fort tout près et plus faible en s’éloignant."
+        },
+        {
+          "step": 2,
+          "title": "Le fer se réveille",
+          "text": "Quand du fer ou de l’acier entre dans cette zone, il devient lui aussi un petit aimant et saute vers le grand aimant !",
+          "textOlder": "À l’intérieur du fer et de l’acier, cette zone aligne des milliards de mini-aimants cachés : le métal s’aimante et est attiré."
+        },
+        {
+          "step": 3,
+          "title": "Pas tous les métaux !",
+          "text": "Le bois, le plastique et même l’aluminium n’ont pas ces petits aimants cachés : l’aimant passe à côté sans rien attirer !",
+          "textOlder": "L’aluminium, le cuivre ou le bois ne peuvent pas s’aimanter ainsi : ils restent indifférents, même s’ils brillent comme du métal."
+        }
+      ],
+      "playPrompt": "Rapproche l’aimant du trombone et vois la force invisible grandir !",
+      "curriculumAnchor": "La Main à la Pâte (Aimants et forces à distance) · Éduscol Cycle 3/4 & Lycée (champ magnétique, ferromagnétisme)",
+      "pedagogyNotes": "Évite la confusion « l’aimant attire tous les métaux » en distinguant explicitement fer/acier vs aluminium/bois dès 8–10 ans."
+    },
+    "party_balloon__inflated_springy_wall": {
+      "experienceId": "party_balloon__inflated_springy_wall",
+      "mysteryQuestion": "On ne voit rien dans un ballon gonflé. Est-il vraiment vide à l’intérieur ?",
+      "choices": [
+        {
+          "id": "empty_inside",
+          "icon": "balloon",
+          "label": "Oui, il n’y a rien dedans",
+          "reply": "C’est facile à croire parce que l’air est invisible ! Pourtant le ballon est plein de minuscules grains d’air qui poussent partout !",
+          "isCloser": false
+        },
+        {
+          "id": "full_of_air",
+          "icon": "wind",
+          "label": "Non, il est plein d’air qui pousse",
+          "reply": "Exactement ! L’air est invisible, mais c’est de la vraie matière qui prend de la place et tend le ballon !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "L’air invisible existe",
+          "text": "Quand tu souffles dans un ballon, tu le remplis d’air. On ne le voit pas, mais il est bien là et prend de la place !",
+          "textOlder": "L’air est invisible mais c’est de la matière : il est formé de milliards de minuscules grains qui se déplacent très vite."
+        },
+        {
+          "step": 2,
+          "title": "Ça rebondit partout !",
+          "text": "À l’intérieur, des tas de petits grains d’air filent dans tous les sens et tapent contre la peau du ballon.",
+          "textOlder": "Enfermés dans le ballon, ces grains d’air rebondissent sans arrêt contre le caoutchouc dans toutes les directions."
+        },
+        {
+          "step": 3,
+          "title": "Le ballon reste bien rond",
+          "text": "Tous ces petits coups poussent le caoutchouc vers l’extérieur : c’est ça qui garde le ballon bien rond et rebondissant !",
+          "textOlder": "Plus tu ajoutes d’air, plus il y a de chocs par seconde : la pression augmente et étire la paroi élastique du ballon."
+        }
+      ],
+      "playPrompt": "Souffle plus ou moins d’air dans le ballon et observe les grains d’air rebondir !",
+      "curriculumAnchor": "La Main à la Pâte (L’air, une matière invisible) · Éduscol Cycle 3/4 & 1re Spé (modèle particulaire, pression, PV = nRT)",
+      "pedagogyNotes": "Ancre dès 5–7 ans la notion fondamentale que les gaz sont de la matière qui occupe un volume et exerce une poussée."
+    },
+    "sky__blue_sky": {
+      "experienceId": "sky__blue_sky",
+      "mysteryQuestion": "Pourquoi le ciel est-il bleu en plein jour alors que la lumière du Soleil paraît blanche ?",
+      "choices": [
+        {
+          "id": "sea_mirror",
+          "icon": "waves",
+          "label": "C’est le reflet bleu de la mer",
+          "reply": "Beaucoup d’adultes le croient aussi ! En réalité, même au milieu du désert le ciel est bleu : c’est l’air qui éparpille le bleu du Soleil !",
+          "isCloser": false
+        },
+        {
+          "id": "air_scatters",
+          "icon": "sun",
+          "label": "L’air renvoie surtout le bleu du Soleil",
+          "reply": "Bravo ! La lumière du Soleil cache toutes les couleurs, et l’air fait rebondir surtout le bleu partout dans le ciel !",
+          "isCloser": true
+        }
+      ],
+      "beats": [
+        {
+          "step": 1,
+          "title": "Toutes les couleurs cachées",
+          "text": "La lumière blanche du Soleil n’est pas d’une seule couleur : elle mélange toutes les couleurs de l’arc-en-ciel !",
+          "textOlder": "La lumière blanche qui arrive du Soleil est un mélange de toutes les couleurs, du violet et du bleu jusqu’au rouge."
+        },
+        {
+          "step": 2,
+          "title": "L’air trie les couleurs",
+          "text": "Quand cette lumière traverse l’air du ciel, le rouge continue presque tout droit, mais le bleu rebondit partout !",
+          "textOlder": "En rencontrant les molécules d’air de l’atmosphère, la lumière bleue est diffusée beaucoup plus facilement dans tous les sens que le rouge."
+        },
+        {
+          "step": 3,
+          "title": "Du bleu partout… sauf le soir",
+          "text": "Comme le bleu rebondit dans tous les sens, tout le ciel paraît bleu. Et le soir, le trajet est si long qu’il reste surtout le rouge !",
+          "textOlder": "Ce bleu renvoyé de partout arrive à nos yeux. Au coucher du Soleil, la lumière traverse plus d’air : le bleu s’est dispersé ailleurs et le ciel rougit."
+        }
+      ],
+      "playPrompt": "Fais descendre le Soleil de midi jusqu’au coucher et regarde la couleur du ciel changer !",
+      "curriculumAnchor": "CEA Jeunes (Couleur du ciel) · Éduscol Seconde (spectre lumineux) + complément diffusion de Rayleigh",
+      "pedagogyNotes": "Élimine dès le primaire le mythe très répandu du « reflet de la mer » et prépare intuitivement la transition ciel bleu -> coucher rouge."
+    }
+  }
+}

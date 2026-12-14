@@ -151,7 +151,9 @@ body {
 .dock-capture-btn:focus-visible,
 .section-audio-btn.is-playing:focus-visible,
 .ar-focus-caption button:focus-visible,
-.settings-action-btn:focus-visible {
+.settings-action-btn:focus-visible,
+.kid-step-pill.is-active:focus-visible,
+.atlas-mission-pill.is-active:focus-visible {
   outline: 3px solid var(--ink-dark);
   box-shadow: 0 0 0 2px var(--bg-sheet);
 }
@@ -3221,19 +3223,19 @@ body {
 }
 
 .atlas-node.is-locked .atlas-node-medallion {
-  background: rgba(246, 239, 224, 0.88);
+  background: var(--surface-card);
   border-style: dashed;
-  border-color: var(--border-control);
-  box-shadow: none;
+  border-color: var(--accent-cobalt-border);
+  box-shadow: 0 3px 10px rgba(37, 34, 29, 0.06);
 }
 
 .atlas-node.is-locked .atlas-node-thumb {
-  filter: grayscale(1) contrast(0.85) opacity(0.36);
+  filter: sepia(0.28) saturate(0.65) contrast(0.95) opacity(0.76);
 }
 
 .atlas-node.is-locked .atlas-node-label {
-  color: var(--ink-mid);
-  background: rgba(255, 253, 248, 0.85);
+  color: var(--ink-soft);
+  background: rgba(255, 253, 248, 0.94);
 }
 
 .atlas-node-lock {
@@ -3243,14 +3245,39 @@ body {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: var(--surface-lock-badge);
-  color: var(--ink-dark);
+  background: var(--accent-sunflower-tint);
+  color: var(--accent-sunflower-ink);
   font-size: 0.74rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--surface-card);
+}
+
+.atlas-node.is-mission-target .atlas-node-medallion {
+  border-style: solid;
+  border-width: 2.5px;
+  border-color: var(--accent-sunflower);
+  box-shadow: 0 0 0 4px var(--accent-sunflower-tint), 0 6px 14px rgba(37, 34, 29, 0.12);
+}
+
+.atlas-node-mission-pip {
+  position: absolute;
+  bottom: -6px;
+  left: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent-sunflower);
+  color: var(--ink-dark);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface-card);
+  box-shadow: 0 2px 6px rgba(37, 34, 29, 0.16);
 }
 
 /* ==========================================================================
@@ -3436,6 +3463,359 @@ body {
 @media (min-width: 768px) {
   .phone-shell {
     max-width: 720px;
+  }
+}
+
+/* ==========================================================================
+   3-BEAT SYNCHRONIZED KID STORY (5–7 & 8–10 ENFANT MODE)
+   ========================================================================== */
+.kid-story-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kid-step-pill {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-sheet);
+  background: var(--surface-card);
+  color: var(--ink-mid);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.kid-step-pill:active {
+  transform: scale(0.97);
+}
+
+.kid-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-sheet-card);
+  color: var(--ink-dark);
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kid-step-pill.is-active {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: var(--ink-light);
+  box-shadow: 0 4px 12px rgba(41, 79, 159, 0.22);
+}
+
+.kid-step-pill.is-active .kid-step-num {
+  background: var(--ink-light);
+  color: var(--accent-cobalt);
+}
+
+.kid-mystery-card {
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-sheet);
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 6px 18px rgba(37, 34, 29, 0.06);
+}
+
+.kid-mystery-question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+
+.kid-guess-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.kid-guess-btn {
+  min-height: 58px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-sheet);
+  background: var(--surface-paper);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.16s var(--ease-out), background 0.16s var(--ease-out);
+}
+
+.kid-guess-btn:active {
+  transform: scale(0.985);
+}
+
+.kid-guess-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--accent-cobalt-tint);
+  color: var(--accent-cobalt);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kid-guess-label {
+  line-height: 1.3;
+}
+
+.kid-guess-btn.is-chosen {
+  background: var(--accent-sage-tint);
+  border-color: var(--accent-sage);
+  box-shadow: 0 0 0 2px var(--accent-sage-border);
+}
+
+.kid-guess-btn.is-chosen .kid-guess-icon {
+  background: var(--accent-sage);
+  color: var(--ink-light);
+}
+
+.kid-guess-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-mid);
+  text-align: center;
+}
+
+.kid-guess-reply {
+  background: var(--accent-sunflower-tint);
+  border: 1.5px solid var(--accent-sunflower-border);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kid-guess-reply-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kid-guess-reply p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--ink-dark);
+}
+
+.kid-beats-panel {
+  padding: 12px;
+}
+
+.kid-beats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kid-beat-card {
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-sheet);
+  background: var(--surface-card);
+  color: var(--ink-dark);
+  text-align: left;
+  font-family: var(--font-sans);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease-out), background 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.kid-beat-card:active {
+  transform: scale(0.985);
+}
+
+.kid-beat-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--accent-cobalt-tint);
+  color: var(--accent-cobalt);
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.kid-beat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kid-beat-copy strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+}
+
+.kid-beat-copy span {
+  font-size: 0.91rem;
+  line-height: 1.44;
+  color: var(--ink-soft);
+}
+
+.kid-beat-card.is-speaking-beat {
+  background: var(--accent-cobalt-soft);
+  border-color: var(--accent-cobalt);
+  box-shadow: 0 0 0 3px var(--accent-cobalt-tint);
+}
+
+.kid-beat-card.is-speaking-beat .kid-beat-badge {
+  background: var(--accent-cobalt);
+  color: var(--ink-light);
+}
+
+.kid-play-banner {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--accent-sunflower-tint);
+  border: 1.5px solid var(--accent-sunflower-border);
+  color: var(--ink-dark);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   ATLAS THEMED DISCOVERY MISSIONS STRIP
+   ========================================================================== */
+.atlas-missions-strip {
+  display: flex;
+  gap: 8px;
+  padding: 6px 14px 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.atlas-missions-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.atlas-mission-pill {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-sheet);
+  background: var(--surface-card);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.atlas-mission-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-sheet-card);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.atlas-mission-pill.is-copper.is-active {
+  background: var(--accent-copper);
+  border-color: var(--accent-copper);
+  color: var(--ink-light);
+}
+
+.atlas-mission-pill.is-teal.is-active {
+  background: var(--accent-teal);
+  border-color: var(--accent-teal);
+  color: var(--ink-light);
+}
+
+.atlas-mission-pill.is-cobalt.is-active {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: var(--ink-light);
+}
+
+.atlas-mission-pill.is-active .atlas-mission-count {
+  background: rgba(255, 249, 238, 0.22);
+  color: var(--ink-light);
+}
+
+.atlas-mission-pill.is-complete:not(.is-active) {
+  background: var(--accent-sunflower-tint);
+  border-color: var(--accent-sunflower-border);
+}
+
+.atlas-mission-pill.is-complete:not(.is-active) .atlas-mission-count {
+  background: var(--accent-sunflower);
+  color: var(--ink-dark);
+}
+
+.mission-demo-btn {
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-cobalt-border);
+  background: var(--accent-cobalt-soft);
+  color: var(--accent-cobalt);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .kid-step-pill {
+    font-size: 0.76rem;
+    padding: 6px 5px;
+    gap: 4px;
   }
 }
 
