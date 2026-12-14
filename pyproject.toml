@@ -1,5 +1,5 @@
 [project]
-name = "everyday-mechanism-graph"
+name = "zoum"
 version = "0.1.0"
 description = "Vetted knowledge graph mapping everyday real-world observations to shared scientific mechanisms and multi-depth explanations."
 readme = "README.md"
@@ -14,6 +14,7 @@ dev = [
     "pytest>=8.0",
 ]
 ml = [
+    "edge-tts>=7.0",
     "numpy>=2.0",
     "onnxruntime>=1.19",
     "pillow>=11.0",

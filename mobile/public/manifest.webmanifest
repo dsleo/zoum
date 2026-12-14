@@ -1,6 +1,6 @@
 {
-  "name": "Voir l’invisible",
-  "short_name": "Voir l’invisible",
+  "name": "Zoum",
+  "short_name": "Zoum",
   "description": "Pointez un objet du quotidien pour découvrir comment il fonctionne grâce à la vision Rayons X.",
   "lang": "fr",
   "start_url": "./",

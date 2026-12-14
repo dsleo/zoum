@@ -1,0 +1,103 @@
+name: Deploy Zoum to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup uv & Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install mobile dependencies
+        run: npm --prefix mobile ci
+
+      - name: Cache ML models & HuggingFace artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/mobileclip_s0
+            mobile/public/models
+          key: ml-models-${{ hashFiles('tools/prepare_mobile.py', 'tools/compile_embeddings.py') }}
+          restore-keys: |
+            ml-models-
+
+      - name: Cache pre-rendered French neural audio clips
+        uses: actions/cache@v4
+        with:
+          path: mobile/public/audio
+          key: audio-fr-${{ hashFiles('i18n/experiences.fr.yaml', 'tools/generate_audio.py') }}
+          restore-keys: |
+            audio-fr-
+
+      - name: Prepare runtime ML assets, diagrams & edge bundle
+        run: uv run --group ml tools/prepare_mobile.py
+
+      - name: Restore audio pack from release fallback if cache empty
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f mobile/public/audio/manifest.json ]; then
+            if gh release download audio-pack -p audio-fr.tar.gz -O /tmp/audio-fr.tar.gz 2>/dev/null; then
+              mkdir -p mobile/public/audio
+              tar -xzf /tmp/audio-fr.tar.gz -C mobile/public/audio
+              echo "Restored audio clips from audio-pack release."
+            fi
+          fi
+
+      - name: Synthesize any new or missing French neural audio clips
+        run: uv run --group ml tools/generate_audio.py --concurrency 6
+
+      - name: Run Python & mobile unit tests
+        run: |
+          uv run --group dev pytest -q
+          npm --prefix mobile run test
+
+      - name: Build production mobile PWA & offline pack
+        run: |
+          npm --prefix mobile run build
+          touch mobile/dist/.nojekyll
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: mobile/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

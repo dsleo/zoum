@@ -675,7 +675,7 @@ function applyAgeProfile(idx: number, preserveLesson = false): void {
     b.classList.toggle('is-selected', selected);
     b.setAttribute('aria-pressed', String(selected));
   });
-  el.launchTitle.textContent = "Voir l’invisible";
+  el.launchTitle.textContent = "Zoum";
   el.launchCopy.textContent = learningMode === 'duo'
     ? "Pointez un objet du quotidien pour découvrir comment il fonctionne."
     : "Pointe un objet autour de toi pour voir ce qui se cache dedans.";

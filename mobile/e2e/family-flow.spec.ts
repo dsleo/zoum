@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and preserves Atlas back-stack', async ({ page }) => {
   await page.goto('/');
-  // Clean Home copy & CTAs: "Voir l’invisible", no "ensemble", "Explore le monde", "Découvertes" (no count), zero "Photo" CTA
-  await expect(page.locator('#launch-title')).toHaveText('Voir l’invisible');
+  // Clean Home copy & CTAs: "Zoum", no "ensemble", "Explore le monde", "Découvertes" (no count), zero "Photo" CTA
+  await expect(page.locator('#launch-title')).toHaveText('Zoum');
   await expect(page.locator('#launch-copy')).toHaveText('Pointez un objet du quotidien pour découvrir comment il fonctionne.');
   await expect(page.locator('#btn-start-camera-label')).toHaveText('Explore le monde');
   await expect(page.locator('#btn-home-atlas')).toContainText('Découvertes');
