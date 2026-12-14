@@ -17,6 +17,17 @@ jobs:
       - run: uv sync --group ml --frozen
       - run: npm --prefix mobile ci
       - run: uv run --group ml tools/prepare_mobile.py
+      - name: Restore audio pack from release fallback
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f mobile/public/audio/manifest.json ]; then
+            if gh release download audio-pack -p audio-fr.tar.gz -O /tmp/audio-fr.tar.gz 2>/dev/null; then
+              mkdir -p mobile/public/audio
+              tar -xzf /tmp/audio-fr.tar.gz -C mobile/public/audio
+            fi
+          fi
+      - run: uv run --group ml tools/generate_audio.py --concurrency 6
       - run: uv run pytest -q
       - run: npm --prefix mobile test
       - run: npm --prefix mobile run build
