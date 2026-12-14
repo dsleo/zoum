@@ -24,8 +24,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f mobile/public/audio/manifest.json ]; then
+          if ! grep -q '"bitrate": "28k"' mobile/public/audio/manifest.json 2>/dev/null; then
             if gh release download audio-pack -p audio-fr.tar.gz -O /tmp/audio-fr.tar.gz 2>/dev/null; then
+              rm -rf mobile/public/audio
               mkdir -p mobile/public/audio
               tar -xzf /tmp/audio-fr.tar.gz -C mobile/public/audio
             fi

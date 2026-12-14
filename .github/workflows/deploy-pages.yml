@@ -51,9 +51,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: mobile/public/audio
-          key: audio-fr-${{ hashFiles('i18n/experiences.fr.yaml', 'tools/generate_audio.py', 'mobile/src/ar/xrayHotspots.json') }}
+          key: audio-fr-28k-${{ hashFiles('i18n/experiences.fr.yaml', 'tools/generate_audio.py', 'mobile/src/ar/xrayHotspots.json') }}
           restore-keys: |
-            audio-fr-
+            audio-fr-28k-
 
       - name: Prepare runtime ML assets, diagrams & edge bundle
         run: uv run --group ml tools/prepare_mobile.py
@@ -62,11 +62,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f mobile/public/audio/manifest.json ]; then
+          if ! grep -q '"bitrate": "28k"' mobile/public/audio/manifest.json 2>/dev/null; then
             if gh release download audio-pack -p audio-fr.tar.gz -O /tmp/audio-fr.tar.gz 2>/dev/null; then
+              rm -rf mobile/public/audio
               mkdir -p mobile/public/audio
               tar -xzf /tmp/audio-fr.tar.gz -C mobile/public/audio
-              echo "Restored audio clips from audio-pack release."
+              echo "Restored 28k audio clips from audio-pack release."
             fi
           fi
 

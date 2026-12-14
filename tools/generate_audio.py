@@ -255,7 +255,8 @@ async def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     strings = collect_spoken_strings()
     sem = asyncio.Semaphore(max(1, args.concurrency))
-    effective_bitrate = args.bitrate if shutil.which("ffmpeg") else "48k"
+    # Keep requested bitrate even if ffmpeg is absent so pre-encoded 28k release clips match cache keys
+    effective_bitrate = args.bitrate
 
     manifest_clips: dict[str, str] = {}
     tasks: list[asyncio.Task[tuple[bool, int]]] = []
