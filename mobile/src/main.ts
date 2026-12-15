@@ -241,7 +241,6 @@ const el = {
   settingsAgePills: document.querySelectorAll<HTMLButtonElement>("#settings-age-pills .age-pill"),
   settingsCorpusRow: document.getElementById("settings-corpus-row") as HTMLElement | null,
   btnToggleCorpus: document.getElementById("btn-toggle-corpus") as HTMLButtonElement,
-  btnPrepareOffline: document.getElementById("btn-prepare-offline") as HTMLButtonElement,
   offlineStatus: document.getElementById("offline-status") as HTMLElement,
   abstentionPill: document.getElementById("abstention-pill") as HTMLElement,
   abstentionDetail: document.getElementById("abstention-detail") as HTMLElement,
@@ -421,15 +420,12 @@ function toggleSourcePopover(force?: boolean): void {
   if (nextOpen) syncSourcePopoverActive();
 }
 
-function openSettings(focusOffline = false): void {
+function openSettings(): void {
   toggleSourcePopover(false);
   el.settingsBackdrop.hidden = false;
   el.settingsSheet.hidden = false;
   syncBackgroundInert();
   pushNavHistory("settings");
-  if (focusOffline) {
-    requestAnimationFrame(() => el.btnPrepareOffline.focus({ preventScroll: true }));
-  }
 }
 
 function closeSettings(): void {
@@ -2382,25 +2378,24 @@ async function init(): Promise<void> {
     const ro = new ResizeObserver(() => measureViewfinder());
     ro.observe(el.viewfinder);
   }
-  if (import.meta.env.VITE_CONTENT_MODE === "reviewed" && el.settingsCorpusRow) {
-    el.settingsCorpusRow.hidden = true;
+  const isDevMode = new URLSearchParams(window.location.search).get("dev") === "1";
+  if (el.settingsCorpusRow) {
+    el.settingsCorpusRow.hidden = !isDevMode || import.meta.env.VITE_CONTENT_MODE === "reviewed";
   }
   void loadBundle();
   void isOfflinePackReady().then(({ ready }) => {
     if (!ready) return;
     el.homeOfflineNote.textContent = "100 % sur ton appareil · Prêt hors ligne ✓";
-    el.offlineStatus.textContent = "Toutes les découvertes, les voix et les scans sont prêts hors ligne sur ton appareil.";
-    el.btnPrepareOffline.textContent = "Vérifier la préparation hors ligne";
   });
   document.getElementById('btn-retry-bundle')!.onclick = () => { void loadBundle(); };
-  el.btnPrepareOffline.onclick = () => {
-    void prepareOffline(el.offlineStatus, el.btnPrepareOffline).then(() => {
-      if (el.offlineStatus.textContent?.includes("prêts hors ligne")) {
-        el.homeOfflineNote.textContent = "100 % sur ton appareil · Prêt hors ligne ✓";
-      }
+  el.btnHomeOfflineTrigger.addEventListener("click", () => {
+    el.offlineStatus.hidden = false;
+    void prepareOffline(el.offlineStatus, el.btnHomeOfflineTrigger).then(() => {
+      const done = el.offlineStatus.textContent?.includes("prêts hors ligne");
+      el.btnHomeOfflineTrigger.innerHTML = `<span id="home-offline-note">${done ? "100 % sur ton appareil · Prêt hors ligne ✓" : "100 % sur ton appareil · Reprendre le mode hors ligne"}</span>`;
+      el.homeOfflineNote = document.getElementById("home-offline-note") as HTMLElement;
     });
-  };
-  el.btnHomeOfflineTrigger.addEventListener("click", () => openSettings(true));
+  });
   el.cardSvgImg.onload = () => {
     if (el.cardSvgImg.naturalWidth && el.cardSvgImg.naturalHeight) el.cardSvgImg.parentElement!.style.aspectRatio = `${el.cardSvgImg.naturalWidth}/${el.cardSvgImg.naturalHeight}`;
   };
@@ -2497,10 +2492,10 @@ async function init(): Promise<void> {
   lessonReader.setMode(learningMode);
 
   // Unified Profile & Settings Sheet triggers (Home, Viewfinder HUD, Lesson Sheet, Atlas)
-  el.btnHomeProfile.addEventListener("click", () => openSettings(false));
-  el.btnHudProfile.addEventListener("click", () => openSettings(false));
-  el.btnSheetProfile.addEventListener("click", () => openSettings(false));
-  el.btnMapProfile.addEventListener("click", () => openSettings(false));
+  el.btnHomeProfile.addEventListener("click", () => openSettings());
+  el.btnHudProfile.addEventListener("click", () => openSettings());
+  el.btnSheetProfile.addEventListener("click", () => openSettings());
+  el.btnMapProfile.addEventListener("click", () => openSettings());
   el.btnCloseSettings.addEventListener("click", closeSettings);
   el.settingsBackdrop.addEventListener("click", closeSettings);
 

@@ -16,10 +16,17 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   }));
   expect(topBarOrder.atlasLeft).toBeLessThan(topBarOrder.profileLeft);
 
-  // Set age 5–7 from Home unified Profile sheet (clean: no age summary line, no X-Ray toggle), then open Découvertes
+  // Set age 5–7 from Home unified Profile sheet (clean: vertically centered, no offline row, no age summary, no X-Ray toggle)
   await page.locator('#btn-home-profile').click();
   await expect(page.locator('#settings-age-summary')).toHaveCount(0);
   await expect(page.locator('#btn-sfx-toggle')).toHaveCount(0);
+  await expect(page.locator('#btn-prepare-offline')).toHaveCount(0);
+  await expect(page.locator('#settings-corpus-row')).toBeHidden();
+  const modalCenterDelta = await page.evaluate(() => {
+    const r = document.getElementById('settings-sheet')!.getBoundingClientRect();
+    return Math.abs((r.top + r.height / 2) - window.innerHeight / 2);
+  });
+  expect(modalCenterDelta).toBeLessThan(8);
   await page.locator('#settings-age-pills [data-age-idx="0"]').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
@@ -181,7 +188,9 @@ test('age changes refresh open content in place, reviewed corpus does not retain
   await page.keyboard.press('Escape');
   await expect(page.locator('#map-sheet')).toBeHidden();
 
+  await page.goto('/?dev=1');
   await page.locator('#btn-home-profile').click();
+  await expect(page.locator('#settings-corpus-row')).toBeVisible();
   await page.locator('#btn-toggle-corpus').click();
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
@@ -372,7 +381,6 @@ test('production offline preparation includes untouched lessons and local scan a
   page.on('console', e => { if (e.type() === 'error') diagnostics.push(e.text()); });
   await page.goto('/');
   await page.locator('#btn-home-offline-trigger').click();
-  await page.locator('#btn-prepare-offline').click();
   await expect(page.locator('#offline-status')).toContainText('prêts hors ligne', { timeout: 100000 });
   await context.setOffline(true);
   await page.reload();

@@ -2321,20 +2321,29 @@ body {
    ========================================================================== */
 .settings-sheet {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(calc(100% - 28px), 420px);
   z-index: var(--z-settings);
   max-height: 86dvh;
   display: flex;
   flex-direction: column;
-  border-radius: 28px 28px 0 0;
-  border: 3px solid var(--surface-card);
-  border-bottom: 0;
+  border-radius: 26px;
+  border: 2.5px solid var(--surface-card);
   background: var(--bg-sheet);
   color: var(--ink-dark);
-  box-shadow: 0 -10px 30px rgba(25, 22, 18, 0.24);
+  box-shadow: 0 22px 54px rgba(25, 22, 18, 0.34);
   overflow: hidden;
+}
+
+.launch-offline-status {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-mid);
+  text-align: center;
+  max-width: 34ch;
 }
 
 .settings-head {
@@ -2354,7 +2363,7 @@ body {
 }
 
 .settings-body {
-  padding: 14px max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 14px) + 18px) max(18px, env(safe-area-inset-left, 0px));
+  padding: 16px 18px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

@@ -239,6 +239,7 @@
             <button type="button" class="launch-footnote-btn" id="btn-home-offline-trigger">
               <span id="home-offline-note">100 % sur ton appareil · Préparer le mode hors ligne</span>
             </button>
+            <p class="launch-offline-status" id="offline-status" role="status" hidden></p>
           </footer>
         </section>
 
@@ -323,15 +324,7 @@
             </div>
           </div>
 
-          <div class="settings-group settings-row-card">
-            <div class="settings-row-copy">
-              <strong>Mode hors ligne</strong>
-              <p id="offline-status" role="status">Enregistre les fiches et l’IA sur cet appareil.</p>
-            </div>
-            <button type="button" id="btn-prepare-offline" class="settings-action-btn">Préparer</button>
-          </div>
-
-          <div class="settings-group settings-row-inline" id="settings-corpus-row">
+          <div class="settings-group settings-row-inline" id="settings-corpus-row" hidden>
             <button type="button" class="ar-chip-btn" id="btn-toggle-corpus">Catalogue : toutes les fiches</button>
           </div>
         </div>
