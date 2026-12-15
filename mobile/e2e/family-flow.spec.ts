@@ -315,11 +315,12 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('#ar-layer')).toBeVisible();
   await expect(page.locator('#xray-boost-label')).toHaveText('Chauffer +');
   await expect(page.locator('#ar-focus-caption')).toBeVisible();
-  // Closing direct X-Ray returns straight to the live camera viewfinder
+  // Closing direct X-Ray returns straight to the live demo viewfinder (no camera shutter in Demo; discreet scene switcher at bottom)
   await page.locator('#btn-hide-ar').click();
   await expect(page.locator('#ar-layer')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeHidden();
-  await expect(page.locator('#bottom-dock')).toBeVisible();
+  await expect(page.locator('#bottom-dock')).toBeHidden();
+  await expect(page.locator('#demo-scene-switcher')).toBeVisible();
 
   // New Hero X-Ray engines: Pot of water (convection + steam) & Sky (Rayleigh noon -> sunset)
   await page.locator('.anchor-dot[data-object="pot_of_water"]').click();
@@ -361,16 +362,19 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
   await expect(page.locator('.anchor-dot[data-object="soap_bubble"]')).toBeVisible();
   await page.locator('.anchor-dot[data-object="kite"]').click();
   await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#btn-xray-journal')).toBeHidden();
   await page.locator('#btn-hide-ar').click();
 
-  // Return to Découvertes: Carnet de trouvailles stays empty after demo scenes, and kite offers "Essayer dans le parc démo"
+  // Return to Découvertes: Carnet de trouvailles stays empty after demo scenes (no clutter subtitle), and kite offers "Essayer dans le parc démo"
   await page.locator('#btn-hud-home').click();
   await page.locator('#btn-home-atlas').click();
   await page.locator('#btn-map-journal').click();
   await expect(page.locator('#btn-map-journal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#map-sheet-subtitle')).toBeHidden();
   await expect(page.locator('.journal-empty')).toBeVisible();
   await expect(page.locator('#map-journal-count')).toBeHidden();
-  await page.locator('#btn-map-journal').click();
+  await page.locator('#btn-map-atlas').click();
+  await expect(page.locator('#map-sheet-subtitle')).toBeVisible();
   await expect(page.locator('#atlas-carousel')).toBeVisible();
 
   await page.locator('#btn-atlas-next').click();
@@ -588,16 +592,19 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   await expect(page.locator('#status-text')).toContainText(/IA /, { timeout: 60000 });
   await expect(page.locator('#status-text')).not.toContainText('Err');
 
-  // Switch to Sim and back to Camera via top-left source switcher
+  // Switch to Sim (bottom camera shutter hidden, discreet scene switcher at bottom) and back to Camera
   await page.locator('#btn-source-switcher').click();
   await page.locator('[data-source-action="sim-kitchen"]').click();
   await expect(page.locator('#sim-canvas')).toBeVisible();
   await expect(page.locator('#camera-video')).toBeHidden();
+  await expect(page.locator('#bottom-dock')).toBeHidden();
   await expect(page.locator('#demo-scene-switcher')).toBeVisible();
 
   await page.locator('#btn-source-switcher').click();
   await page.locator('[data-source-action="camera"]').click();
   await expect(page.locator('#camera-video')).toBeVisible();
+  await expect(page.locator('#bottom-dock')).toBeVisible();
+  await expect(page.locator('#demo-scene-switcher')).toBeHidden();
   const resumed = await page.locator('#camera-video').evaluate((v: HTMLVideoElement) => Boolean(v.srcObject) && !v.paused);
   expect(resumed).toBe(true);
 });

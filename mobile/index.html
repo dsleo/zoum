@@ -80,12 +80,19 @@
               </button>
             </div>
 
-            <!-- Primary Action Row (Fiche shown only on direct kid entry) -->
+            <!-- Primary Action Row (Fiche shown only on direct kid entry; Carnet only on live camera) -->
             <div class="xray-action-row">
               <button type="button" class="xray-listen-btn" id="btn-xray-listen" aria-label="Écouter l’explication" aria-pressed="false">
                 <svg class="icon-speak" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
                 <svg class="icon-stop" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" hidden aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span class="kid-audio-label">Écouter</span>
+              </button>
+              <button type="button" class="xray-journal-btn" id="btn-xray-journal" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <circle cx="12.5" cy="9.5" r="2.2"/>
+                </svg>
+                <span id="xray-journal-label">Carnet</span>
               </button>
               <button type="button" class="xray-fiche-btn" id="btn-xray-fiche">
                 <span>Fiche</span>
@@ -426,7 +433,25 @@
         </div>
 
         <p class="audio-status" id="audio-status" role="status" hidden></p>
-        <div class="sheet-scroll" id="sheet-scroll"><div class="lesson-reader" id="lesson-reader"></div></div>
+        <div class="sheet-scroll" id="sheet-scroll">
+          <div class="sheet-journal-bar" id="sheet-journal-bar" hidden>
+            <button type="button" class="sheet-journal-btn" id="btn-sheet-journal" aria-pressed="false">
+              <img class="sheet-journal-thumb" id="sheet-journal-thumb" alt="" aria-hidden="true" hidden />
+              <span class="sheet-journal-icon" id="sheet-journal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <circle cx="12.5" cy="9.5" r="2.2"/>
+                </svg>
+              </span>
+              <span class="sheet-journal-copy">
+                <strong id="sheet-journal-label">Ajouter au carnet</strong>
+                <span id="sheet-journal-hint">Garde ta photo et la date de cette trouvaille</span>
+              </span>
+              <span class="sheet-journal-action" id="sheet-journal-action" aria-hidden="true">+</span>
+            </button>
+          </div>
+          <div class="lesson-reader" id="lesson-reader"></div>
+        </div>
         <footer class="lesson-actions" id="lesson-actions"></footer>
         <div id="lesson-diagram-storage" hidden>
           <div class="card-diagram-box" id="card-diagram-box" hidden>

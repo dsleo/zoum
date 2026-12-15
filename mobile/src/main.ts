@@ -114,6 +114,9 @@ const state = {
   feedMode: "idle" as FeedMode,
   demoScene: "kitchen" as DemoSceneId,
   atlasJournalOpen: false,
+  pendingCameraSnapshot: null as string | null,
+  savedToJournalThisInspect: false,
+  toastOpensJournal: false,
   cameraStream: null as MediaStream | null,
   rafId: null as number | null,
   detectInFlight: false,
@@ -219,7 +222,16 @@ const el = {
   btnXrayBoost: document.getElementById("btn-xray-boost") as HTMLButtonElement,
   xrayBoostLabel: document.getElementById("xray-boost-label") as HTMLElement,
   btnXrayListen: document.getElementById("btn-xray-listen") as HTMLButtonElement,
+  btnXrayJournal: document.getElementById("btn-xray-journal") as HTMLButtonElement,
+  xrayJournalLabel: document.getElementById("xray-journal-label") as HTMLElement,
   btnXrayFiche: document.getElementById("btn-xray-fiche") as HTMLButtonElement,
+  sheetJournalBar: document.getElementById("sheet-journal-bar") as HTMLElement,
+  btnSheetJournal: document.getElementById("btn-sheet-journal") as HTMLButtonElement,
+  sheetJournalThumb: document.getElementById("sheet-journal-thumb") as HTMLImageElement,
+  sheetJournalIcon: document.getElementById("sheet-journal-icon") as HTMLElement,
+  sheetJournalLabel: document.getElementById("sheet-journal-label") as HTMLElement,
+  sheetJournalHint: document.getElementById("sheet-journal-hint") as HTMLElement,
+  sheetJournalAction: document.getElementById("sheet-journal-action") as HTMLElement,
   topHud: document.querySelector(".top-hud") as HTMLElement,
   statusDot: document.getElementById("status-dot") as HTMLElement,
   statusText: document.getElementById("status-text") as HTMLElement,
@@ -363,6 +375,7 @@ function measureViewfinder(): void {
 }
 
 function showUnlockToast(objId: string): void {
+  state.toastOpensJournal = false;
   const eligible = supportedObjectIds();
   const total = eligible.size;
   const unlocked = discoveryProgress.discoveredObjectCount(eligible);
@@ -372,6 +385,18 @@ function showUnlockToast(objId: string): void {
       : `Débloqué : ${objectLabel(objId)}`;
   el.unlockToast.hidden = false;
   xraySound.playHotspotPop(0);
+  if (unlockToastTimer !== null) window.clearTimeout(unlockToastTimer);
+  unlockToastTimer = window.setTimeout(() => {
+    el.unlockToast.hidden = true;
+    unlockToastTimer = null;
+  }, 3200);
+}
+
+function showJournalSavedToast(objId: string): void {
+  state.toastOpensJournal = true;
+  el.unlockToastText.textContent = `${objectLabel(objId)} ajouté à ton carnet\u00A0!`;
+  el.unlockToast.hidden = false;
+  xraySound.playHotspotPop(1);
   if (unlockToastTimer !== null) window.clearTimeout(unlockToastTimer);
   unlockToastTimer = window.setTimeout(() => {
     el.unlockToast.hidden = true;
@@ -432,6 +457,18 @@ function syncSourcePopoverActive(): void {
   syncDemoSceneSwitcher();
 }
 
+function syncBottomDock(): void {
+  // Camera capture shutter belongs ONLY to real live camera mode (hidden in Demo scenes & Home)
+  const canShow =
+    state.feedMode === "camera" &&
+    !state.inspecting &&
+    el.launchCard.hidden &&
+    el.mapSheet.hidden &&
+    el.stage2Sheet.hidden &&
+    el.discoveryModal.hidden;
+  el.bottomDock.hidden = !canShow;
+}
+
 function syncDemoSceneSwitcher(): void {
   const show = state.feedMode === "sim" && !state.inspecting && el.launchCard.hidden;
   el.demoSceneSwitcher.hidden = !show;
@@ -440,6 +477,72 @@ function syncDemoSceneSwitcher(): void {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", String(active));
   });
+}
+
+function syncInspectionJournalButtons(): void {
+  const objId = state.cardObjectId;
+  const canSave = state.feedMode === "camera" && state.inspecting && Boolean(objId);
+  el.btnXrayJournal.hidden = !canSave;
+  el.sheetJournalBar.hidden = !canSave;
+  if (!canSave || !objId) return;
+
+  const alreadyInJournal = Boolean(fieldJournal.get(objId));
+  const savedNow = state.savedToJournalThisInspect;
+  el.btnXrayJournal.classList.toggle("is-saved", savedNow);
+  el.btnXrayJournal.setAttribute("aria-pressed", String(savedNow));
+  el.xrayJournalLabel.textContent = savedNow ? "Ajouté ✓" : "Carnet";
+  el.btnXrayJournal.setAttribute(
+    "aria-label",
+    savedNow ? `${objectLabel(objId)} ajouté au carnet` : `Ajouter ${objectLabel(objId)} au carnet`
+  );
+
+  el.btnSheetJournal.classList.toggle("is-saved", savedNow);
+  el.btnSheetJournal.setAttribute("aria-pressed", String(savedNow));
+  if (state.pendingCameraSnapshot) {
+    el.sheetJournalThumb.src = state.pendingCameraSnapshot;
+    el.sheetJournalThumb.hidden = false;
+    el.sheetJournalIcon.hidden = true;
+  } else {
+    el.sheetJournalThumb.hidden = true;
+    el.sheetJournalIcon.hidden = false;
+  }
+  if (savedNow) {
+    el.sheetJournalLabel.textContent = "Dans ton carnet";
+    el.sheetJournalHint.textContent = "Retrouve ta photo dans Mes découvertes › Carnet";
+    el.sheetJournalAction.textContent = "✓";
+  } else if (alreadyInJournal) {
+    el.sheetJournalLabel.textContent = "Mettre à jour dans le carnet";
+    el.sheetJournalHint.textContent = "Remplace l’ancienne photo par celle-ci";
+    el.sheetJournalAction.textContent = "+";
+  } else {
+    el.sheetJournalLabel.textContent = "Ajouter au carnet";
+    el.sheetJournalHint.textContent = "Garde ta photo et la date de cette trouvaille";
+    el.sheetJournalAction.textContent = "+";
+  }
+}
+
+function saveCurrentToJournal(): void {
+  const objId = state.cardObjectId;
+  const mechId = state.selectedMechanismId;
+  if (state.feedMode !== "camera" || !objId || !mechId) return;
+  const exp = selectedExperience();
+  const photoDataUrl =
+    state.pendingCameraSnapshot ?? captureCameraThumbnail(el.cameraVideo, state.lockedBox);
+  if (photoDataUrl) state.pendingCameraSnapshot = photoDataUrl;
+  state.savedToJournalThisInspect = true;
+  syncInspectionJournalButtons();
+  void fieldJournal
+    .saveEntry({
+      objectId: objId,
+      mechanismId: mechId,
+      experienceId: exp?.id ?? null,
+      capturedAt: Date.now(),
+      photoDataUrl
+    })
+    .then(() => {
+      syncJournalBadge();
+      showJournalSavedToast(objId);
+    });
 }
 
 function syncJournalBadge(): void {
@@ -490,10 +593,9 @@ function closeAtlas(): void {
   lastPushedNavTag = null;
   if (state.feedMode === "idle") {
     el.launchCard.hidden = false;
-    el.bottomDock.hidden = true;
-  } else if (!state.inspecting) {
-    el.bottomDock.hidden = false;
   }
+  syncBottomDock();
+  syncDemoSceneSwitcher();
   syncBackgroundInert();
 }
 
@@ -894,7 +996,7 @@ function startSimulatedStream(autoSelectObjectId?: string | null, scene?: DemoSc
   state.feedMode = "sim";
   el.simCanvas.hidden = false;
   el.launchCard.hidden = true;
-  el.bottomDock.hidden = false;
+  syncBottomDock();
   syncSourcePopoverActive();
   setHudStatus(`Démo · ${DEMO_SCENES[state.demoScene].label}`, "ready");
   if (prevFeed === "idle") pushNavHistory("viewfinder");
@@ -1448,7 +1550,8 @@ function renderTracks(): void {
     const scoreCandidate = (cand: { x1: number; y1: number; x2: number; y2: number }, above: boolean) => {
       let penalty = above ? 1 : 0;
       if (cand.y1 < 74) penalty += 100;
-      if (cand.y2 > viewH - 154) penalty += 100;
+      if (cand.y2 > viewH - 92) penalty += 140;
+      else if (cand.y2 > viewH - 154) penalty += 40;
       for (const other of state.tracks) {
         if (other.trackId === track.trackId) continue;
         const ox = other.centerX * viewW;
@@ -1694,9 +1797,8 @@ async function handleTapAnywhere(tapNormX: number, tapNormY: number): Promise<vo
 function hideStage2Sheet(): void {
   el.stage2Sheet.hidden = true;
   lastPushedNavTag = null;
-  if (state.feedMode !== "idle" && el.inspectorSheet.hidden) {
-    el.bottomDock.hidden = false;
-  }
+  syncBottomDock();
+  syncDemoSceneSwitcher();
   syncBackgroundInert();
 }
 
@@ -1725,9 +1827,8 @@ function closeDiscoveryModal(): void {
     closeInspector("close");
     return;
   }
-  if (state.feedMode !== "idle" && el.inspectorSheet.hidden && el.stage2Sheet.hidden) {
-    el.bottomDock.hidden = false;
-  }
+  syncBottomDock();
+  syncDemoSceneSwitcher();
   syncBackgroundInert();
 }
 
@@ -1921,26 +2022,18 @@ function openInspector(
   renderTracks();
 
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
+  state.pendingCameraSnapshot =
+    state.feedMode === "camera" && objId ? captureCameraThumbnail(el.cameraVideo, anchorBox) : null;
+  state.savedToJournalThisInspect = false;
   const shouldRecordDiscovery = returnTo === "atlas" || state.feedMode !== "sim";
   if (shouldRecordDiscovery) {
     const unlock = discoveryProgress.recordDiscovery(objId, requested.id);
-    if (state.feedMode === "camera" && objId) {
-      const photoDataUrl = captureCameraThumbnail(el.cameraVideo, anchorBox);
-      void fieldJournal
-        .saveEntry({
-          objectId: objId,
-          mechanismId: requested.mechanism_id,
-          experienceId: requested.id,
-          capturedAt: Date.now(),
-          photoDataUrl
-        })
-        .then(() => syncJournalBadge());
-    }
     if (unlock.isNewObject && objId && returnTo !== "atlas") {
       showUnlockToast(objId);
     }
   }
   state.cardObjectId = objId;
+  syncInspectionJournalButtons();
   state.cardSiblings = objId ? getStatesForObject(objId, true) : [];
   state.cardSiblingIndex = Math.max(
     0,
@@ -1994,6 +2087,10 @@ function closeInspector(mode: "back" | "close" = "close"): void {
   state.lastLockedSeenMs = null;
   state.lockedObjectId = null;
   state.lockedBox = null;
+  state.pendingCameraSnapshot = null;
+  state.savedToJournalThisInspect = false;
+  el.btnXrayJournal.hidden = true;
+  el.sheetJournalBar.hidden = true;
 
   if (returnTarget === "atlas") {
     renderMapSheet(el.mapSearchInput.value);
@@ -2013,10 +2110,8 @@ function closeInspector(mode: "back" | "close" = "close"): void {
 
   if (state.feedMode === "idle") {
     el.launchCard.hidden = false;
-    el.bottomDock.hidden = true;
-  } else {
-    el.bottomDock.hidden = false;
   }
+  syncBottomDock();
   syncDemoSceneSwitcher();
   syncBackgroundInert();
   renderTracks();
@@ -2306,10 +2401,11 @@ function renderFieldJournalView(eligible: Experience[]): void {
   const entries = fieldJournal.list();
   el.mapSheetBody.dataset.view = "journal";
   el.atlasBottomControls.hidden = true;
+  el.mapSheetSubtitle.hidden = entries.length === 0;
   el.mapSheetSubtitle.textContent =
     entries.length === 0
-      ? "Carnet de trouvailles · 100 % sur ton appareil"
-      : `${entries.length} trouvaille${entries.length > 1 ? "s" : ""} dans ton carnet`;
+      ? ""
+      : `${entries.length} trouvaille${entries.length > 1 ? "s" : ""}`;
 
   if (entries.length === 0) {
     el.mapSheetBody.innerHTML = `<section class="journal-empty">
@@ -2320,7 +2416,7 @@ function renderFieldJournalView(eligible: Experience[]): void {
         </svg>
       </div>
       <h3>Ton carnet de trouvailles est prêt&#xA0;!</h3>
-      <p>Pointe un objet autour de toi avec la caméra pour enregistrer ta première photo et sa date, 100 % sur ton appareil.</p>
+      <p>Pointe un objet avec la caméra puis appuie sur «\u00A0Ajouter au carnet\u00A0» pour garder ta photo et sa date.</p>
       <button type="button" class="btn-primary journal-empty-cta" id="btn-journal-explore">
         <span>Explore le monde</span>
       </button>
@@ -2400,6 +2496,7 @@ function renderMapSheet(filter = ""): void {
     renderFieldJournalView(eligible);
     return;
   }
+  el.mapSheetSubtitle.hidden = false;
   el.atlasBottomControls.hidden = false;
 
   const nodesMap = corpusNodesMap();
@@ -2854,6 +2951,8 @@ async function init(): Promise<void> {
 
   el.btnFooterAr.addEventListener("click", () => enterXRayFromSheet("sheet"));
   el.btnHideAr.addEventListener("click", () => closeXRayOverlay());
+  el.btnXrayJournal.addEventListener("click", () => saveCurrentToJournal());
+  el.btnSheetJournal.addEventListener("click", () => saveCurrentToJournal());
   el.btnXrayFiche.addEventListener("click", () => openLessonCardFromXRay());
   el.btnXrayBoost.addEventListener("click", () => triggerXRayBoost());
 
@@ -2999,7 +3098,10 @@ async function init(): Promise<void> {
       unlockToastTimer = null;
     }
     el.unlockToast.hidden = true;
+    const openJournal = state.toastOpensJournal;
+    state.toastOpensJournal = false;
     if (state.inspecting) closeInspector("close");
+    state.atlasJournalOpen = openJournal;
     openAtlas();
   });
   el.btnCloseMap.addEventListener("click", closeAtlas);

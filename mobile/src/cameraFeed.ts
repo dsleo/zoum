@@ -72,7 +72,7 @@ export const SIMULATED_GARDEN_OBJECTS: SimulatedStreamObject[] = [
   },
   {
     ontologyObject: "pond_surface",
-    baseBox: { x: 0.56, y: 0.775, w: 0.36, h: 0.13 },
+    baseBox: { x: 0.56, y: 0.74, w: 0.36, h: 0.115 },
     score: 0.89
   }
 ];
