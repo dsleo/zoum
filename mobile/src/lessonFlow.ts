@@ -1,6 +1,7 @@
 import { wikipediaLinksForMechanism } from './deepenLinks.ts';
 import { isYoungAutonomousKid, type Experience } from './experiences.ts';
 import { interactiveToyForExperience } from './interactiveToys.ts';
+import { keyVariablesForMechanism } from './keyVariables.ts';
 import { kidBeatText, kidStoryForExperience, type KidStory } from './kidStories.ts';
 import type { ExplanationTier, MechanismNode } from './types.ts';
 import { ensureKatexLoaded, escapeHtml, formatFrenchPunctuation, isKatexLoaded } from './vision/pipeline.ts';
@@ -348,7 +349,28 @@ export class LessonReader {
     const myth = e.myth ?? n.common_myths[0];
     const deepen = this.tier >= 3 ? e.tiers[TIERS[this.tier][0]].explanation : '';
     const wikiLinks = deepen ? wikipediaLinksForMechanism(e.mechanism_id) : [];
+    const keyVars = deepen ? keyVariablesForMechanism(e.mechanism_id) : null;
     if (!myth && !deepen) return '';
+
+    const keyVarsMarkup = keyVars
+      ? `<section class="lesson-key-vars" aria-label="Variables clés">
+          <div class="lesson-key-vars-title">Variables clés</div>
+          <ul class="lesson-key-vars-list">
+            ${keyVars.variables
+              .map(
+                (v) => `<li class="lesson-key-var-item">
+                  <span class="key-var-symbol">${esc(v.symbol)}</span>
+                  <div class="key-var-copy">
+                    <strong>${escFr(v.label)}</strong>
+                    <span>${escFr(v.effect)}</span>
+                  </div>
+                </li>`
+              )
+              .join('')}
+          </ul>
+          <p class="lesson-key-vars-limit"><strong>Limite du modèle :</strong> ${escFr(keyVars.limit)}</p>
+        </section>`
+      : '';
 
     const wikiMarkup = wikiLinks.length
       ? `<nav class="lesson-deepen-links" aria-label="Articles Wikipédia associés">
@@ -369,7 +391,7 @@ export class LessonReader {
         <div class="lesson-card-eyebrow is-myth">${MYTH_ICON}<span>Idée reçue</span></div>
         <p>${this.hooks.format(myth)}</p>
       </section>` : ''}
-      ${deepen ? `<details class="lesson-deepen"><summary>Approfondir (${esc(TIERS[this.tier][1])})</summary><div class="lesson-math">${this.hooks.format(deepen)}</div>${wikiMarkup}</details>` : ''}
+      ${deepen ? `<details class="lesson-deepen"><summary>Approfondir (${esc(TIERS[this.tier][1])})</summary>${keyVarsMarkup}<div class="lesson-math">${this.hooks.format(deepen)}</div>${wikiMarkup}</details>` : ''}
     </div>`;
   }
 

@@ -1,20 +1,17 @@
 import type { RawDetection, Stage1ObjectEntry } from "./types.ts";
 
+export type DemoSceneId = "kitchen" | "garden";
+
 export interface SimulatedStreamObject {
   ontologyObject: string;
-  /** Exact normalized [0..1] bounding box in `./demo/kitchen-scene.webp` (756x1344) photo space. */
+  /** Exact normalized [0..1] bounding box in 756x1344 demo photo space. */
   baseBox: { x: number; y: number; w: number; h: number };
   score: number;
 }
 
 const DEMO_PHOTO_ASPECT = 756 / 1344;
 
-/**
- * Exact photo-space bounding boxes measured directly on `./demo/kitchen-scene.jpg` (756x1344).
- * Projected at runtime through `computeDemoPhotoRect()` so dots & X-Ray cutaways stay
- * pixel-aligned on every phone screen ratio (iPhone SE, Safari address bar, Pro Max, Android).
- */
-export const SIMULATED_MOBILE_OBJECTS: SimulatedStreamObject[] = [
+export const SIMULATED_KITCHEN_OBJECTS: SimulatedStreamObject[] = [
   {
     ontologyObject: "refrigerator",
     baseBox: { x: 0.005, y: 0.335, w: 0.35, h: 0.62 },
@@ -47,29 +44,105 @@ export const SIMULATED_MOBILE_OBJECTS: SimulatedStreamObject[] = [
   }
 ];
 
-let demoPhotoImg: HTMLImageElement | null = null;
-let demoPhotoReady = false;
+export const SIMULATED_GARDEN_OBJECTS: SimulatedStreamObject[] = [
+  {
+    ontologyObject: "airplane",
+    baseBox: { x: 0.175, y: 0.112, w: 0.20, h: 0.05 },
+    score: 0.92
+  },
+  {
+    ontologyObject: "kite",
+    baseBox: { x: 0.695, y: 0.212, w: 0.145, h: 0.082 },
+    score: 0.91
+  },
+  {
+    ontologyObject: "sky",
+    baseBox: { x: 0.42, y: 0.17, w: 0.20, h: 0.095 },
+    score: 0.93
+  },
+  {
+    ontologyObject: "party_balloon",
+    baseBox: { x: 0.132, y: 0.504, w: 0.106, h: 0.08 },
+    score: 0.90
+  },
+  {
+    ontologyObject: "soap_bubble",
+    baseBox: { x: 0.662, y: 0.448, w: 0.158, h: 0.092 },
+    score: 0.88
+  },
+  {
+    ontologyObject: "pond_surface",
+    baseBox: { x: 0.56, y: 0.74, w: 0.36, h: 0.115 },
+    score: 0.89
+  }
+];
 
-function ensureDemoPhoto(): HTMLImageElement | null {
+/** Backwards-compatible alias for the default kitchen demo objects. */
+export const SIMULATED_MOBILE_OBJECTS = SIMULATED_KITCHEN_OBJECTS;
+
+export const DEMO_SCENES: Readonly<Record<DemoSceneId, {
+  id: DemoSceneId;
+  label: string;
+  ctaLabel: string;
+  photoSrc: string;
+  objects: SimulatedStreamObject[];
+  bgTop: string;
+  bgMid: string;
+  bgBot: string;
+}>> = {
+  kitchen: {
+    id: "kitchen",
+    label: "Cuisine",
+    ctaLabel: "Essayer dans la cuisine démo",
+    photoSrc: "./demo/kitchen-scene.webp",
+    objects: SIMULATED_KITCHEN_OBJECTS,
+    bgTop: "#bbb6ac",
+    bgMid: "#cbc6bc",
+    bgBot: "#7b7468"
+  },
+  garden: {
+    id: "garden",
+    label: "Parc & Jardin",
+    ctaLabel: "Essayer dans le parc démo",
+    photoSrc: "./demo/garden-scene.webp",
+    objects: SIMULATED_GARDEN_OBJECTS,
+    bgTop: "#5a97dd",
+    bgMid: "#82a866",
+    bgBot: "#5c6747"
+  }
+};
+
+export function demoSceneForObject(objectId: string): DemoSceneId | null {
+  if (SIMULATED_KITCHEN_OBJECTS.some((o) => o.ontologyObject === objectId)) return "kitchen";
+  if (SIMULATED_GARDEN_OBJECTS.some((o) => o.ontologyObject === objectId)) return "garden";
+  return null;
+}
+
+const demoPhotoCache = new Map<DemoSceneId, { img: HTMLImageElement; ready: boolean }>();
+
+function ensureDemoPhoto(scene: DemoSceneId): HTMLImageElement | null {
   if (typeof Image === "undefined") return null;
-  if (!demoPhotoImg) {
+  let entry = demoPhotoCache.get(scene);
+  if (!entry) {
     const img = new Image();
     img.decoding = "async";
+    const record = { img, ready: false };
     img.onload = () => {
-      demoPhotoReady = true;
+      record.ready = true;
     };
     img.onerror = () => {
-      demoPhotoImg = null;
-      demoPhotoReady = false;
+      demoPhotoCache.delete(scene);
     };
-    img.src = "./demo/kitchen-scene.webp";
-    demoPhotoImg = img;
+    img.src = DEMO_SCENES[scene].photoSrc;
+    demoPhotoCache.set(scene, record);
+    entry = record;
   }
-  return demoPhotoReady && demoPhotoImg.naturalWidth > 0 ? demoPhotoImg : null;
+  return entry.ready && entry.img.naturalWidth > 0 ? entry.img : null;
 }
 
 export interface SimulatedCameraOptions {
   reducedMotion?: boolean;
+  scene?: DemoSceneId;
 }
 
 export interface RearCameraOptions {
@@ -168,24 +241,25 @@ export function renderSimulatedCameraFrame(
   ctx.save();
   ctx.clearRect(0, 0, w, h);
 
-  const img = ensureDemoPhoto();
+  const sceneId: DemoSceneId = options?.scene ?? "kitchen";
+  const sceneSpec = DEMO_SCENES[sceneId];
+  const img = ensureDemoPhoto(sceneId);
   if (img) {
     const aspect = img.naturalWidth / img.naturalHeight;
     const rect = computeDemoPhotoRect(w, h, effectiveTimeMs, aspect, options);
 
-    // Seamless warm ceiling, wall & tile-floor backdrop around the photo on extra-tall/wide screens
     const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-    bgGrad.addColorStop(0, "#bbb6ac");
-    bgGrad.addColorStop(0.55, "#cbc6bc");
-    bgGrad.addColorStop(1, "#7b7468");
+    bgGrad.addColorStop(0, sceneSpec.bgTop);
+    bgGrad.addColorStop(0.55, sceneSpec.bgMid);
+    bgGrad.addColorStop(1, sceneSpec.bgBot);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
     ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
   } else {
     const fallbackGrad = ctx.createLinearGradient(0, 0, 0, h);
-    fallbackGrad.addColorStop(0, "#d8d3c9");
-    fallbackGrad.addColorStop(1, "#8d867a");
+    fallbackGrad.addColorStop(0, sceneSpec.bgTop);
+    fallbackGrad.addColorStop(1, sceneSpec.bgBot);
     ctx.fillStyle = fallbackGrad;
     ctx.fillRect(0, 0, w, h);
   }
@@ -213,10 +287,12 @@ export function sampleSimulatedDetections(
   const effectiveTimeMs = reducedMotion ? 0 : timeMs;
   const rect = computeDemoPhotoRect(safeW, safeH, effectiveTimeMs, DEMO_PHOTO_ASPECT, { reducedMotion });
 
+  const sceneId: DemoSceneId = options?.scene ?? "kitchen";
+  const sceneObjects = DEMO_SCENES[sceneId].objects;
   const detections: RawDetection[] = [];
   let filteredByAgeCount = 0;
 
-  for (const item of SIMULATED_MOBILE_OBJECTS) {
+  for (const item of sceneObjects) {
     const entry = byId.get(item.ontologyObject);
     if (!entry) continue;
     if (entry.min_age > maxAge) {

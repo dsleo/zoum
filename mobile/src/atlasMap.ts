@@ -78,6 +78,7 @@ export function renderAtlasGraphMap(
     learningMode: "duo" | "kid";
     activeDomain?: string;
     isObjectDiscovered: (objectId: string) => boolean;
+    objectPhoto?: (objectId: string) => string | null;
     onSelectObject: (cluster: AtlasObjectCluster) => void;
     onActiveDomainChange?: (domain: string) => void;
   }
@@ -235,14 +236,16 @@ export function renderAtlasGraphMap(
         const count = p.cluster.experiences.length;
         const labelShort = shortMapLabel(p.cluster.label);
         const unlocked = p.cluster.unlocked;
+        const userPhoto = unlocked ? options.objectPhoto?.(p.cluster.objectId) ?? null : null;
+        const thumbSrc = userPhoto ?? p.cluster.thumb;
         const ariaLabel = unlocked
           ? count > 1
             ? `${p.cluster.label} (${count} découvertes)`
             : `${p.cluster.label} : ${p.cluster.experiences[0].title}`
           : `${p.cluster.label} — à débloquer en explorant`;
-        return `<button type="button" class="atlas-node${p.isHub ? " is-hub" : ""}${unlocked ? " is-unlocked" : " is-locked"}" data-atlas-object="${escapeHtml(p.cluster.objectId)}" data-unlocked="${unlocked ? "true" : "false"}" style="left:${leftPct}%;top:${topPct}%" aria-label="${escapeHtml(ariaLabel)}">
+        return `<button type="button" class="atlas-node${p.isHub ? " is-hub" : ""}${unlocked ? " is-unlocked" : " is-locked"}${userPhoto ? " has-photo" : ""}" data-atlas-object="${escapeHtml(p.cluster.objectId)}" data-unlocked="${unlocked ? "true" : "false"}" style="left:${leftPct}%;top:${topPct}%" aria-label="${escapeHtml(ariaLabel)}">
           <span class="atlas-node-medallion">
-            ${p.cluster.thumb ? `<img class="atlas-node-thumb" src="${escapeHtml(p.cluster.thumb)}" alt="" aria-hidden="true" loading="lazy" />` : `<span class="atlas-node-dot" aria-hidden="true"></span>`}
+            ${thumbSrc ? `<img class="atlas-node-thumb${userPhoto ? " is-user-photo" : ""}" src="${escapeHtml(thumbSrc)}" alt="" aria-hidden="true" loading="lazy" />` : `<span class="atlas-node-dot" aria-hidden="true"></span>`}
             ${unlocked
               ? `${count > 1 ? `<span class="atlas-node-count" aria-hidden="true">${count}</span>` : ""}${p.cluster.hasActivity ? `<span class="atlas-node-star" title="Atelier à deux" aria-hidden="true">★</span>` : ""}`
               : `<span class="atlas-node-lock" aria-hidden="true">?</span>`}
