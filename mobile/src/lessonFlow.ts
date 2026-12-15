@@ -21,6 +21,12 @@ export type LessonStage = 'adult' | 'sharing' | 'practical';
 const SAFETY_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 const MYTH_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".5" fill="currentColor"/></svg>`;
 
+function hasNotableSafetyHazard(safety: string): boolean {
+  return /soleil|aimant|ingestion|chaud|électrique|vapeur|brûl|coupan|verre|laser|aérosol|charnière|démonte|produits ménagers|perce|plomberie/i.test(
+    safety
+  );
+}
+
 function listenBtn(sectionId: string, ariaLabel: string): string {
   return `<button type="button" class="section-audio-btn" data-speak-section="${esc(sectionId)}" aria-label="${esc(ariaLabel)}" aria-pressed="false" title="${esc(ariaLabel)}">
     <svg class="icon-speak" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
@@ -283,10 +289,63 @@ export class LessonReader {
     this.root.querySelector<HTMLElement>('#lesson-heading')?.focus({ preventScroll: true });
   }
 
+  private renderDuoStepper(hasPractical: boolean): string {
+    const shareLabel = hasPractical ? 'Partager' : this.tier < 3 ? 'Avec l’enfant' : 'Ensemble';
+    const steps: Array<{ stage: LessonStage; num: string; label: string }> = [
+      { stage: 'adult', num: '1', label: 'Brief' },
+      { stage: 'sharing', num: '2', label: shareLabel }
+    ];
+    if (hasPractical) {
+      steps.push({ stage: 'practical', num: '3', label: 'Atelier' });
+    }
+    return `<nav class="duo-stage-stepper${hasPractical ? ' is-three' : ' is-two'}" role="tablist" aria-label="Étapes de la fiche Duo">
+      ${steps
+        .map(
+          (s) => `<button type="button" role="tab" class="kid-step-pill${this.stage === s.stage ? ' is-active' : ''}" data-duo-stage="${s.stage}" aria-selected="${this.stage === s.stage ? 'true' : 'false'}">
+            <span class="kid-step-num" aria-hidden="true">${s.num}</span>
+            <span>${esc(s.label)}</span>
+          </button>`
+        )
+        .join('')}
+    </nav>`;
+  }
+
+  private renderDuoMysteryCard(story: KidStory): string {
+    const chosen = story.choices.find((c) => c.id === this.chosenGuessId) ?? null;
+    return `<section class="kid-mystery-card is-duo-mystery" aria-label="Question mystère à poser à l’enfant">
+      <div class="lesson-card-top">
+        <span class="lesson-card-eyebrow is-key">Devinez ensemble</span>
+        ${listenBtn('kid_mystery', 'Écouter la question mystère')}
+      </div>
+      <p class="kid-mystery-question is-duo-q">${escFr(story.mysteryQuestion)}</p>
+      <div class="kid-guess-grid" role="group" aria-label="Choisis l’hypothèse de l’enfant">
+        ${story.choices
+          .map((c) => {
+            const isSelected = this.chosenGuessId === c.id;
+            return `<button type="button" class="kid-guess-btn${isSelected ? ' is-chosen' : ''}" data-guess-choice="${esc(c.id)}" aria-pressed="${isSelected ? 'true' : 'false'}">
+              <span class="kid-guess-icon">${storyChoiceIcon(c.icon)}</span>
+              <span class="kid-guess-label">${escFr(c.label)}</span>
+            </button>`;
+          })
+          .join('')}
+      </div>
+      ${
+        chosen
+          ? `<div class="kid-guess-reply" role="status" aria-live="polite">
+              <div class="kid-guess-reply-row">
+                <p>${escFr(chosen.reply)}</p>
+                ${listenBtn(`kid_choice_${chosen.id}`, 'Réécouter la réponse')}
+              </div>
+            </div>`
+          : ''
+      }
+    </section>`;
+  }
+
   private extras(): string {
     const e = this.experience!;
     const n = this.node!;
-    const myth = n.common_myths[0];
+    const myth = e.myth ?? n.common_myths[0];
     const deepen = this.tier >= 3 ? e.tiers[TIERS[this.tier][0]].explanation : '';
     const wikiLinks = deepen ? wikipediaLinksForMechanism(e.mechanism_id) : [];
     if (!myth && !deepen) return '';
@@ -347,13 +406,16 @@ export class LessonReader {
     this.storage.append(this.diagram);
 
     const youngKid = isYoungAutonomousKid(this.mode, this.tier);
-    const kidStory = youngKid && this.stage === 'sharing' ? kidStoryForExperience(e.id) : null;
-    const totalDuoSteps = a ? 3 : 2;
+    const story = kidStoryForExperience(e.id);
+    const kidStory = youngKid && this.stage === 'sharing' ? story : null;
+    const duoMysteryStory = duo && this.stage === 'sharing' && this.tier <= 1 ? story : null;
+    const hasToy = interactiveToyForExperience(e.id) !== null;
+    const showSafetyBrief = duo && hasNotableSafetyHazard(e.safety);
     let body = '';
 
     if (this.stage === 'adult') {
       body = `
-        <p class="lesson-role">Étape 1 sur ${totalDuoSteps} · Pour vous</p>
+        ${this.renderDuoStepper(Boolean(a))}
         <h2 id="lesson-heading" tabindex="-1">${escFr(e.title)}</h2>
 
         <section class="lesson-key-card">
@@ -365,7 +427,6 @@ export class LessonReader {
         </section>
 
         <div id="lesson-visual"></div>
-        ${this.toyMarkup()}
 
         <section class="lesson-detail-block">
           <div class="lesson-card-top">
@@ -375,7 +436,16 @@ export class LessonReader {
           <p class="lesson-detail">${escFr(flow.adult_detail)}</p>
         </section>
 
-        ${this.extras()}`;
+        ${this.extras()}
+
+        ${
+          showSafetyBrief
+            ? `<div class="lesson-precaution is-compact" role="note">
+                <span class="lesson-card-eyebrow is-safety">${SAFETY_ICON}<span>Précaution</span></span>
+                <p>${escFr(e.safety)}</p>
+              </div>`
+            : ''
+        }`;
     } else if (kidStory) {
       body = this.renderKidStory(e, kidStory);
     } else if (this.stage === 'sharing' && youngKid) {
@@ -401,13 +471,15 @@ export class LessonReader {
 
         ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}`;
     } else if (this.stage === 'sharing') {
-      const stageLabel = this.mode === 'kid'
-        ? 'À toi de jouer'
-        : `Étape 2 sur ${totalDuoSteps} · ${this.tier < 3 ? 'Avec l’enfant' : 'Explorer ensemble'}`;
-      const heading = this.mode === 'kid' ? escFr(e.title) : this.tier < 3 ? 'À raconter avec vos mots' : 'Une idée à discuter';
+      const heading = this.mode === 'kid' ? escFr(e.title) : this.tier < 3 ? 'À raconter avec tes mots' : 'Une idée à discuter';
+      // In Duo mode, Stage 1 already showed the animated diagram: show the interactive micro-toy exclusively on Stage 2
+      // when available (no duplicate visual!), or fall back to the diagram when the object has no micro-toy.
+      const stage2Visual = duo && hasToy ? this.toyMarkup() : `<div id="lesson-visual"></div>${!duo ? this.toyMarkup() : ''}`;
       body = `
-        <p class="lesson-role">${stageLabel}</p>
+        ${duo ? this.renderDuoStepper(Boolean(a)) : '<p class="lesson-role">À toi de jouer</p>'}
         <h2 id="lesson-heading" tabindex="-1">${heading}</h2>
+
+        ${duoMysteryStory ? this.renderDuoMysteryCard(duoMysteryStory) : ''}
 
         <section class="lesson-script-card">
           <div class="lesson-card-top">
@@ -417,26 +489,26 @@ export class LessonReader {
           <p class="lesson-lead">${escFr(child.script)}</p>
         </section>
 
-        <div id="lesson-visual"></div>
-        ${this.toyMarkup()}
+        ${stage2Visual}
 
         ${flow.extension && !a ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
         ${!duo ? this.extras() : ''}`;
     } else if (a) {
       body = `
+        ${this.renderDuoStepper(true)}
         <div class="lesson-card-top lesson-practical-head">
-          <p class="lesson-role">Étape 3 sur 3 · Atelier à deux · ${esc(a.duration)}</p>
+          <p class="lesson-role">Atelier à deux · ${esc(a.duration)}</p>
           ${listenBtn('practical', 'Écouter les étapes de l’activité')}
         </div>
         <h2 id="lesson-heading" tabindex="-1">${escFr(a.title)}</h2>
         <p class="lesson-conditions">${escFr(a.conditions)}</p>
 
-        <div class="lesson-precaution" role="note">
+        ${a.materials.length ? `<section class="lesson-materials is-compact"><h3>À préparer</h3><ul class="lesson-material-chips is-compact">${a.materials.map(s => `<li>${escFr(s)}</li>`).join('')}</ul></section>` : ''}
+
+        <div class="lesson-precaution is-compact" role="note">
           <span class="lesson-card-eyebrow is-safety">${SAFETY_ICON}<span>Précaution</span></span>
           <p>${escFr(a.safety)}</p>
         </div>
-
-        ${a.materials.length ? `<section class="lesson-materials"><h3>À préparer</h3><ul class="lesson-material-chips">${a.materials.map(s => `<li>${escFr(s)}</li>`).join('')}</ul></section>` : ''}
 
         <ol class="lesson-steps">${a.steps.map(s => `<li><span>${escFr(s)}</span></li>`).join('')}</ol>
 
@@ -467,7 +539,7 @@ export class LessonReader {
     // Lazily load KaTeX + stylesheet only when equations are rendered (Lycée / Fac)
     if (!isKatexLoaded() && this.root.querySelector('.katex-pending')) {
       const deepenRaw = this.tier >= 3 ? e.tiers[TIERS[this.tier][0]].explanation : '';
-      const mythRaw = this.node?.common_myths[0] ?? '';
+      const mythRaw = e.myth ?? this.node?.common_myths[0] ?? '';
       void ensureKatexLoaded().then((loaded) => {
         if (!loaded || token !== this.renderToken) return;
         const mathEl = this.root.querySelector<HTMLElement>('.lesson-math');
@@ -510,8 +582,8 @@ export class LessonReader {
     const backLabel = kidStory
       ? (this.kidBeat === 2 ? 'Coulisses' : 'Mystère')
       : this.stage === 'sharing'
-        ? 'Pour vous'
-        : this.tier < 3 ? 'Avec l’enfant' : 'Explorer';
+        ? 'Brief'
+        : this.tier < 3 ? 'Avec l’enfant' : 'Ensemble';
     const isFinal = kidStory
       ? this.kidBeat === 2
       : this.stage === 'practical' || (this.stage === 'sharing' && !a);
@@ -520,8 +592,8 @@ export class LessonReader {
       : this.stage === 'adult'
         ? (this.tier < 3 ? 'Avec l’enfant →' : 'Explorer ensemble →')
         : this.stage === 'sharing' && a
-          ? 'À vous de jouer →'
-          : youngKid ? 'J’ai compris ✓' : 'Fermer';
+          ? 'Atelier à deux →'
+          : youngKid ? 'J’ai compris ✓' : 'Terminer ✓';
 
     this.footer.innerHTML = `
       <button type="button" class="lesson-back" id="lesson-back" ${hideBack ? 'hidden' : ''}>← ${backLabel}</button>
@@ -547,6 +619,16 @@ export class LessonReader {
       this.go(this.stage === 'practical' ? 'sharing' : 'adult');
     });
 
+    if (duo) {
+      this.root.querySelectorAll<HTMLButtonElement>('[data-duo-stage]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const next = tab.dataset.duoStage as LessonStage | undefined;
+          if (next && next !== this.stage) this.go(next);
+        });
+      });
+    }
+
+    const activeGuessStory = kidStory ?? duoMysteryStory;
     if (kidStory) {
       this.root.querySelectorAll<HTMLButtonElement>('[data-kid-beat]').forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -554,13 +636,15 @@ export class LessonReader {
           if (next === 0 || next === 1 || next === 2) this.goKidBeat(next);
         });
       });
+    }
 
+    if (activeGuessStory) {
       this.root.querySelectorAll<HTMLButtonElement>('[data-guess-choice]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const cid = btn.dataset.guessChoice ?? '';
           if (!cid) return;
           this.chosenGuessId = cid;
-          const choice = kidStory.choices.find((c) => c.id === cid);
+          const choice = activeGuessStory.choices.find((c) => c.id === cid);
           this.render();
           if (choice) {
             const replyBtn = this.root.querySelector<HTMLButtonElement>(`[data-speak-section="kid_choice_${cid}"]`);

@@ -86,6 +86,7 @@ class Experience(StrictModel):
     min_age: int = Field(ge=5, le=18)
     tiers: dict[ExplanationTier, LessonTier]
     flow: LessonFlow
+    myth: str | None = Field(default=None, min_length=1, max_length=420)
     safety: str = Field(min_length=1)
     review: ExperienceReview
     claims: dict[str, str] = Field(min_length=1)

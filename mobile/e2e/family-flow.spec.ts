@@ -99,7 +99,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#sheet-profile-label')).toHaveText('8–10');
   await expect(page.locator('.lesson-lead')).toContainText('liquide spécial vole la chaleur');
   // Refrigerator has 3 questions: finishing offers the remaining questions modal or Quitter back to Atlas!
-  await expect(page.locator('#lesson-next')).toHaveText('Fermer');
+  await expect(page.locator('#lesson-next')).toHaveText('Terminer ✓');
   await page.locator('#lesson-next').click();
   await expect(page.locator('#discovery-modal')).toBeVisible();
   await expect(page.locator('#discovery-modal .discovery-option')).toHaveCount(2);
@@ -113,15 +113,21 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   // Verified STEM-sourced "Atelier à deux" Stage 3 opens in Duo mode and returns cleanly to Atlas
   await page.locator('#map-search-input').fill('paille');
   await page.locator('[data-experience="glass_of_water__bent_straw"]').click();
-  // Tactile 1-slider "Teste en direct" micro-toy updates live caption on slider input
+  // Stage 1 (Brief) shows object-specific myth (about straw, never prism!) and no duplicate micro-toy
+  await expect(page.locator('.duo-stage-stepper [data-duo-stage]')).toHaveCount(3);
+  await expect(page.locator('#lesson-toy-card')).toHaveCount(0);
+  await expect(page.locator('.lesson-myth')).toContainText('paille');
+  await expect(page.locator('.lesson-myth')).not.toContainText('prisme');
+  await page.locator('#lesson-next').click();
+  // Stage 2 (Avec l’enfant) shows Devinez ensemble mystery + exclusive 1-slider "Teste en direct" micro-toy
+  await expect(page.locator('.kid-mystery-card.is-duo-mystery')).toBeVisible();
   await expect(page.locator('#lesson-toy-card')).toBeVisible();
   const initialToyCaption = await page.locator('#lesson-toy-caption').textContent();
   await page.locator('#lesson-toy-slider').fill('5');
   await page.locator('#lesson-toy-slider').dispatchEvent('input');
   await expect(page.locator('#lesson-toy-caption')).not.toHaveText(initialToyCaption ?? '');
   await expect(page.locator('#lesson-toy-caption')).toContainText('Sans eau');
-  await page.locator('#lesson-next').click();
-  await expect(page.locator('#lesson-next')).toHaveText('À vous de jouer →');
+  await expect(page.locator('#lesson-next')).toHaveText('Atelier à deux →');
   await page.locator('#lesson-next').click();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'practical');
   await expect(page.locator('.lesson-role')).toContainText('Atelier à deux');
@@ -130,6 +136,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('.lesson-precaution')).not.toBeEmpty();
   // Diagram stays parked in storage on Stage 3 (no detached DOM errors)
   expect(await page.locator('#lesson-diagram-storage #card-diagram-box').count()).toBe(1);
+  await expect(page.locator('#lesson-next')).toHaveText('Terminer ✓');
   await page.locator('#lesson-next').click();
   if (await page.locator('#discovery-modal').isVisible()) {
     await page.locator('#btn-discovery-modal-quit').click();
@@ -418,7 +425,7 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
     const script = await page.locator('.lesson-lead').innerText();
     expect(script.split(/\s+/).length).toBeLessThanOrEqual(32);
     const nextText = await page.locator('#lesson-next').innerText();
-    if (nextText.includes('À vous de jouer')) {
+    if (nextText.includes('Atelier à deux')) {
       practicalCount += 1;
       await page.locator('#lesson-next').click();
       await expect(page.locator('.lesson-role')).toContainText('Atelier à deux');

@@ -3453,11 +3453,52 @@ body {
 /* ==========================================================================
    3-BEAT SYNCHRONIZED KID STORY (5–7 & 8–10 ENFANT MODE)
    ========================================================================== */
-.kid-story-stepper {
+.kid-story-stepper,
+.duo-stage-stepper {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 14px;
+}
+
+.duo-stage-stepper.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kid-mystery-card.is-duo-mystery {
+  margin-bottom: 14px;
+}
+
+.kid-mystery-question.is-duo-q {
+  font-size: 1.02rem;
+}
+
+.lesson-precaution.is-compact {
+  padding: 10px 12px;
+  gap: 4px;
+  margin: 10px 0 12px;
+}
+
+.lesson-precaution.is-compact p {
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.lesson-materials.is-compact {
+  margin: 8px 0 10px;
+}
+
+.lesson-materials.is-compact h3 {
+  margin-bottom: 6px;
+}
+
+.lesson-material-chips.is-compact {
+  gap: 6px;
+}
+
+.lesson-material-chips.is-compact li {
+  padding: 5px 10px;
+  font-size: 0.84rem;
 }
 
 .kid-step-pill {

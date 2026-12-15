@@ -1708,15 +1708,10 @@ function openDiscoveryModal(
   el.bottomDock.hidden = true;
   discoveryModalPostFinish = postFinish;
 
-  const isYoung = learningMode === "kid" || state.ageProfileIndex === 0;
   el.discoveryModalObject.textContent = objectLabel(objectId);
   el.discoveryModalTitle.textContent = postFinish
-    ? isYoung
-      ? "Découvrir une autre question\u00A0?"
-      : "Explorer une autre question\u00A0?"
-    : isYoung
-      ? "Que veux-tu explorer\u00A0?"
-      : "Que souhaitez-vous explorer\u00A0?";
+    ? "Découvrir une autre question\u00A0?"
+    : "Que veux-tu explorer\u00A0?";
   el.btnDiscoveryModalQuit.hidden = !postFinish;
 
   const visibleCandidates = postFinish && currentState

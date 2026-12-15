@@ -22,6 +22,7 @@ export interface Experience {
   min_age: number;
   tiers: Record<ExplanationTier, { explanation: string }>;
   flow: LessonFlow;
+  myth?: string | null;
   safety: string;
   review: { status: AuditStatus; reviewed_by: string | null; reviewed_at: string | null; content_sha256: string | null };
   content_sha256: string;
