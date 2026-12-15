@@ -48,27 +48,27 @@ jobs:
             ml-models-
 
       - name: Cache pre-rendered French neural audio clips
+        id: audio-cache
         uses: actions/cache@v4
         with:
           path: mobile/public/audio
-          key: audio-fr-28k-${{ hashFiles('i18n/experiences.fr.yaml', 'tools/generate_audio.py', 'mobile/src/ar/xrayHotspots.json') }}
+          key: audio-fr-28k-${{ hashFiles('i18n/experiences.fr.yaml', 'tools/generate_audio.py', 'mobile/src/ar/xrayHotspots.json', 'mobile/src/kidStories.json') }}
           restore-keys: |
             audio-fr-28k-
 
       - name: Prepare runtime ML assets, diagrams & edge bundle
         run: uv run --group ml tools/prepare_mobile.py
 
-      - name: Restore audio pack from release fallback if cache empty
+      - name: Restore audio pack from release fallback if cache missed
+        if: steps.audio-cache.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! grep -q '"bitrate": "28k"' mobile/public/audio/manifest.json 2>/dev/null; then
-            if gh release download audio-pack -p audio-fr.tar.gz -O /tmp/audio-fr.tar.gz 2>/dev/null; then
-              rm -rf mobile/public/audio
-              mkdir -p mobile/public/audio
-              tar -xzf /tmp/audio-fr.tar.gz -C mobile/public/audio
-              echo "Restored 28k audio clips from audio-pack release."
-            fi
+          if gh release download audio-pack -p audio-fr.tar.gz -O /tmp/audio-fr.tar.gz 2>/dev/null; then
+            rm -rf mobile/public/audio
+            mkdir -p mobile/public/audio
+            tar -xzf /tmp/audio-fr.tar.gz -C mobile/public/audio
+            echo "Restored 28k audio clips from audio-pack release."
           fi
 
       - name: Synthesize any new or missing French neural audio clips
