@@ -4,6 +4,7 @@ import {
   findReacquiredLockedTrack,
   SteadyReticleMonitor
 } from "./cameraLifecycle.ts";
+import { computeVideoCoverDimensions } from "./cameraFeed.ts";
 import type { TrackedObject } from "./types.ts";
 
 function makeTrack(id: number, obj: string, cx: number, cy: number): TrackedObject {
@@ -68,5 +69,25 @@ describe("cameraLifecycle helpers", () => {
     mon.markTriggered(5900);
     expect(mon.update(shaken, 7200)).toBe(false); // within 3000 ms cooldown
     expect(mon.update(shaken, 9100)).toBe(true);  // cooldown elapsed & still steady
+  });
+
+  it("computes exact cover dimensions matching stream aspect ratio to prevent iOS Safari side bands", () => {
+    // Portrait 720x1280 (9:16 = 0.5625) inside tall iPhone 390x844 (0.462)
+    const portrait = computeVideoCoverDimensions(720, 1280, 390, 844)!;
+    expect(portrait.height).toBe(844);
+    expect(portrait.width).toBe(Math.ceil(844 * (720 / 1280)));
+    expect(portrait.width).toBeGreaterThanOrEqual(390);
+
+    // Landscape 1280x720 (16:9) inside tall iPhone 390x844 -> scales width to match aspect with zero pillarbox
+    const landscape = computeVideoCoverDimensions(1280, 720, 390, 844)!;
+    expect(landscape.height).toBe(844);
+    expect(landscape.width).toBe(Math.ceil(844 * (1280 / 720)));
+
+    // Very tall stream inside landscape viewport -> scales height to cover cleanly
+    const tallInWide = computeVideoCoverDimensions(720, 1280, 844, 390)!;
+    expect(tallInWide.width).toBe(844);
+    expect(tallInWide.height).toBe(Math.ceil(844 / (720 / 1280)));
+
+    expect(computeVideoCoverDimensions(0, 0, 390, 844)).toBeNull();
   });
 });

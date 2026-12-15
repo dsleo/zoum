@@ -200,7 +200,7 @@ test('age changes refresh open content in place, reviewed corpus does not retain
   await expect(page.locator('[data-experience]')).toHaveCount(0);
 });
 
-test('kid mode (Lycée) picks from discovery modal, starts without adult back-leak, and X-Ray from card has single clean exit', async ({ page }) => {
+test('live/demo tap launches straight into X-Ray even in Lycée mode, Fiche reveals Variables clés & Wiki, and finish offers remaining questions', async ({ page }) => {
   await page.goto('/');
   await page.locator('#btn-home-profile').click();
   await page.locator('.mode-choice[data-mode="kid"]').click();
@@ -208,11 +208,18 @@ test('kid mode (Lycée) picks from discovery modal, starts without adult back-le
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-start-sim').click();
   await page.locator('.anchor-dot[data-object="refrigerator"]').click();
-  // Multi-discovery object opens the clean selection modal first
-  await expect(page.locator('#discovery-modal')).toBeVisible();
-  await expect(page.locator('#discovery-modal .discovery-option')).toHaveCount(3);
-  await page.locator('#discovery-modal .discovery-option').first().click();
+  // Tapping an object on the viewfinder goes STRAIGHT into full-screen X-Ray Vision (no modal wall!)
   await expect(page.locator('#discovery-modal')).toBeHidden();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#xray-canvas')).toBeVisible();
+  await expect(page.locator('#btn-xray-boost')).toBeVisible();
+  await expect(page.locator('#btn-xray-fiche')).toBeVisible();
+  await expect(page.locator('#inspector-sheet')).toBeHidden();
+
+  // Open Fiche -> Lycée card with Variables clés, Wikipédia links, and ← Rayons X return
+  await page.locator('#btn-xray-fiche').click();
+  await expect(page.locator('#ar-layer')).toBeHidden();
+  await expect(page.locator('#inspector-sheet')).toBeVisible();
   await expect(page.locator('#lesson-reader')).toHaveAttribute('data-stage', 'sharing');
   await expect(page.locator('#lesson-back')).toBeHidden();
   await expect(page.locator('.lesson-deepen')).toBeVisible();
@@ -225,16 +232,19 @@ test('kid mode (Lycée) picks from discovery modal, starts without adult back-le
   await expect(wikiLinks.first()).toHaveAttribute('href', /^https:\/\/fr\.wikipedia\.org\/wiki\//);
   await expect(wikiLinks.first()).toHaveAttribute('target', '_blank');
 
-  // Toggle Full-Screen Atelier X-Ray Vision on & off from Fiche: single [×] exit (no redundant Fiche → button!)
+  // Toggle X-Ray back from Fiche: single [×] exit returns to Fiche (no redundant Fiche → button!)
   await page.locator('#btn-footer-ar').click();
   await expect(page.locator('#ar-layer')).toBeVisible();
-  await expect(page.locator('#xray-canvas')).toBeVisible();
-  await expect(page.locator('#btn-xray-boost')).toBeVisible();
   await expect(page.locator('#btn-xray-fiche')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeHidden();
   await page.locator('#btn-hide-ar').click();
   await expect(page.locator('#ar-layer')).toBeHidden();
   await expect(page.locator('#inspector-sheet')).toBeVisible();
+
+  // Finishing offers the other 2 questions in the discovery modal!
+  await page.locator('#lesson-next').click();
+  await expect(page.locator('#discovery-modal')).toBeVisible();
+  await expect(page.locator('#discovery-modal .discovery-option')).toHaveCount(2);
 });
 
 test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-Ray vision and navigate cleanly back & forth', async ({ page }) => {
@@ -574,12 +584,16 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   const videoState = await page.locator('#camera-video').evaluate((video: HTMLVideoElement) => {
     const stream = video.srcObject as MediaStream | null;
     const track = stream?.getVideoTracks()[0];
+    const vRect = video.getBoundingClientRect();
+    const fRect = document.getElementById('viewfinder')!.getBoundingClientRect();
     return {
       hasStream: Boolean(stream),
       trackState: track?.readyState ?? null,
       paused: video.paused,
       width: video.videoWidth,
       height: video.videoHeight,
+      coversWidth: vRect.width >= fRect.width - 1,
+      coversHeight: vRect.height >= fRect.height - 1,
     };
   });
   expect(videoState.hasStream).toBe(true);
@@ -587,6 +601,8 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   expect(videoState.paused).toBe(false);
   expect(videoState.width).toBeGreaterThan(0);
   expect(videoState.height).toBeGreaterThan(0);
+  expect(videoState.coversWidth).toBe(true);
+  expect(videoState.coversHeight).toBe(true);
 
   // Even without WebGL, pure-WASM CPU live detection initializes and runs continuously (zero "Err :" crashes)
   await expect(page.locator('#status-text')).toContainText(/IA /, { timeout: 60000 });

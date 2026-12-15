@@ -10,7 +10,6 @@ import "@fontsource/bricolage-grotesque/latin-800.css";
 import "./styles.css";
 import {
   isExperienceEligible,
-  isYoungAutonomousKid,
   orderObjectCandidates,
   searchExperiences,
   shouldShowDiscoveryModalFirst,
@@ -34,7 +33,9 @@ import {
   isCameraStreamLive,
   renderSimulatedCameraFrame,
   requestRearCameraStream,
+  resetVideoCoverLayout,
   sampleSimulatedDetections,
+  syncVideoCoverLayout,
   type DemoSceneId
 } from "./cameraFeed.ts";
 import {
@@ -371,6 +372,9 @@ function measureViewfinder(): void {
     state.viewH = rect.height;
     xrayRenderer.resize(state.viewW, state.viewH);
     state.xrayStaticDrawn = false;
+    if (state.feedMode === "camera" && !el.cameraVideo.hidden) {
+      syncVideoCoverLayout(el.cameraVideo, state.viewW, state.viewH);
+    }
   }
 }
 
@@ -910,8 +914,11 @@ function stopFeed(): void {
     state.cameraStream.getTracks().forEach((t) => t.stop());
     state.cameraStream = null;
   }
+  el.cameraVideo.onloadedmetadata = null;
+  el.cameraVideo.onresize = null;
   el.cameraVideo.srcObject = null;
   el.cameraVideo.hidden = true;
+  resetVideoCoverLayout(el.cameraVideo);
   el.simCanvas.hidden = true;
   el.demoSceneSwitcher.hidden = true;
   tracker.reset();
@@ -950,8 +957,12 @@ async function startLiveCamera(): Promise<void> {
     state.cameraStream = acquiredStream;
     state.feedMode = "camera";
     el.launchCard.hidden = true;
-    el.bottomDock.hidden = state.inspecting;
-    await attachCameraStream(el.cameraVideo, acquiredStream);
+    syncBottomDock();
+    measureViewfinder();
+    await attachCameraStream(el.cameraVideo, acquiredStream, () => {
+      measureViewfinder();
+      syncVideoCoverLayout(el.cameraVideo, state.viewW, state.viewH);
+    });
     if (activeEpoch !== state.feedEpoch) {
       return;
     }
@@ -1623,21 +1634,12 @@ async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<
     return;
   }
 
-  if (candidates.length === 1 || !shouldShowDiscoveryModalFirst(learningMode, state.ageProfileIndex)) {
-    const strongest = candidates[0];
-    openInspector(
-      strongest.mechanism_id,
-      { object: track.ontologyObject, state: strongest.state, visual_cue: strongest.visual_cue },
-      track.box,
-      track.ontologyObject
-    );
-    return;
-  }
-
-  // Adults (Duo) and high school+ learners pick from the clean multi-discovery modal.
-  openDiscoveryModal(
-    track.ontologyObject,
-    candidates,
+  // Pointing & tapping an object in the camera or demo launches STRAIGHT into Full-Screen X-Ray
+  // on the strongest phenomenon; remaining questions are offered after finishing the Fiche.
+  const strongest = candidates[0];
+  openInspector(
+    strongest.mechanism_id,
+    { object: track.ontologyObject, state: strongest.state, visual_cue: strongest.visual_cue },
     track.box,
     track.ontologyObject
   );
@@ -1983,11 +1985,10 @@ function openInspector(
     patchTracker.reset();
   }
 
-  // Young autonomous kids (5–7 & 8–10 in Enfant mode) tapping a live object launch STRAIGHT into Full-Screen X-Ray!
+  // Tapping any live/demo object launches STRAIGHT into Full-Screen X-Ray Vision across all modes & ages!
   const directXRay =
     allowDirectXRay &&
     returnTo === "viewfinder" &&
-    isYoungAutonomousKid(learningMode, state.tierIndex) &&
     anchorBox !== null &&
     (state.feedMode === "camera" || state.feedMode === "sim");
 
@@ -2689,6 +2690,9 @@ async function init(): Promise<void> {
       const node = state.selectedMechanismId ? corpusNodesMap().get(state.selectedMechanismId) ?? null : null;
       syncARLayer(node);
     }
+  });
+  window.visualViewport?.addEventListener("resize", () => {
+    measureViewfinder();
   });
 
   const openLessonCardFromXRay = () => {

@@ -371,14 +371,18 @@ export async function requestRearCameraStream(
     throw new Error("API caméra indisponible dans ce navigateur.");
   }
 
-  // Constrain to 720p ideal so phones don't stream 4K only to downscale to 256–384 px,
-  // with graceful fallbacks if a browser rejects resolution or facingMode constraints.
+  // Request portrait-aligned 720p on portrait phones so iOS Safari delivers a native portrait
+  // track instead of a landscape 16:9 crop, while staying light enough for 256–384 px ML inference.
+  const isPortrait = typeof window !== "undefined" && window.innerHeight > window.innerWidth;
+  const idealW = isPortrait ? 720 : 1280;
+  const idealH = isPortrait ? 1280 : 720;
+
   const constraintTiers: MediaStreamConstraints[] = [
     {
       video: {
         facingMode: { ideal: "environment" },
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
+        width: { ideal: idealW },
+        height: { ideal: idealH }
       },
       audio: false
     },
@@ -413,13 +417,79 @@ export async function requestRearCameraStream(
   throw lastError ?? new Error("Caméra indisponible.");
 }
 
+/**
+ * Computes exact CSS pixel dimensions for a `<video>` element to cover `(viewW, viewH)`
+ * while matching its intrinsic stream aspect ratio 1:1. Sizing the `<video>` box itself to
+ * exact cover bounds bypasses iOS Safari WebKit bugs where `object-fit: cover` on live
+ * `MediaStream` tracks falls back to pillarboxed / shrunken `contain` rendering.
+ */
+export function computeVideoCoverDimensions(
+  videoW: number,
+  videoH: number,
+  viewW: number,
+  viewH: number
+): { width: number; height: number } | null {
+  if (videoW <= 0 || videoH <= 0 || viewW <= 0 || viewH <= 0) return null;
+  const mediaAspect = videoW / videoH;
+  const viewAspect = viewW / viewH;
+  if (mediaAspect > viewAspect) {
+    return {
+      width: Math.ceil(viewH * mediaAspect),
+      height: Math.ceil(viewH)
+    };
+  }
+  return {
+    width: Math.ceil(viewW),
+    height: Math.ceil(viewW / mediaAspect)
+  };
+}
+
+export function syncVideoCoverLayout(
+  videoEl: HTMLVideoElement,
+  viewW: number,
+  viewH: number
+): void {
+  const dims = computeVideoCoverDimensions(videoEl.videoWidth, videoEl.videoHeight, viewW, viewH);
+  if (!dims) {
+    resetVideoCoverLayout(videoEl);
+    return;
+  }
+  videoEl.style.left = "50%";
+  videoEl.style.top = "50%";
+  videoEl.style.right = "auto";
+  videoEl.style.bottom = "auto";
+  videoEl.style.width = `${dims.width}px`;
+  videoEl.style.height = `${dims.height}px`;
+  videoEl.style.transform = "translate(-50%, -50%)";
+}
+
+export function resetVideoCoverLayout(videoEl: HTMLVideoElement): void {
+  videoEl.style.left = "";
+  videoEl.style.top = "";
+  videoEl.style.right = "";
+  videoEl.style.bottom = "";
+  videoEl.style.width = "";
+  videoEl.style.height = "";
+  videoEl.style.transform = "";
+}
+
 export async function attachCameraStream(
   videoEl: HTMLVideoElement,
-  stream: MediaStream
+  stream: MediaStream,
+  onDimensionsChange?: () => void
 ): Promise<void> {
-  videoEl.hidden = false;
   videoEl.muted = true;
+  videoEl.autoplay = true;
   videoEl.playsInline = true;
+  videoEl.setAttribute("playsinline", "");
+  videoEl.setAttribute("webkit-playsinline", "");
+  videoEl.hidden = false;
   videoEl.srcObject = stream;
+  if (onDimensionsChange) {
+    const refresh = () => onDimensionsChange();
+    videoEl.onloadedmetadata = refresh;
+    videoEl.onresize = refresh;
+  }
   await videoEl.play();
+  if (onDimensionsChange) onDimensionsChange();
 }
