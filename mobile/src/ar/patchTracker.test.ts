@@ -46,4 +46,21 @@ describe("HybridPatchTracker", () => {
     expect(cur.x).toBeLessThan(0.24);
     expect(tracker.msSinceLastDetector(1260)).toBe(100);
   });
+
+  it("resists micro-jitter and keeps stable confidence on smooth appliance surfaces", () => {
+    const tracker = new HybridPatchTracker({ gridW: 120, gridH: 160, patchSize: 20, searchRadius: 7 });
+    // Smooth white refrigerator door (zero texture)
+    const smoothFrame: FrameLuma = { width: 120, height: 160, data: new Uint8Array(120 * 160).fill(235) };
+    tracker.lock({ x: 0.25, y: 0.2, w: 0.4, h: 0.55 }, 1000, smoothFrame);
+    for (let i = 0; i < 30; i++) {
+      tracker.step(smoothFrame);
+    }
+    expect(tracker.confidence).toBeGreaterThanOrEqual(0.55);
+
+    // Small <1.8% width/height wobble from detector should not make box size breathe
+    tracker.fuseDetectorBox({ x: 0.252, y: 0.201, w: 0.412, h: 0.541 }, 1200);
+    const afterWobble = tracker.currentBox!;
+    expect(afterWobble.w).toBe(0.4);
+    expect(afterWobble.h).toBe(0.55);
+  });
 });

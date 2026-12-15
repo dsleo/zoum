@@ -1271,11 +1271,14 @@ function bindGyroscopeOnce(): void {
       const gamma = typeof ev.gamma === "number" ? ev.gamma : null;
       if (beta === null || gamma === null) return;
       if (state.xrayGyroLastBeta !== null && state.xrayGyroLastGamma !== null) {
-        const dGamma = Math.max(-8, Math.min(8, gamma - state.xrayGyroLastGamma));
-        const dBeta = Math.max(-8, Math.min(8, beta - state.xrayGyroLastBeta));
+        const rawDGamma = gamma - state.xrayGyroLastGamma;
+        const rawDBeta = beta - state.xrayGyroLastBeta;
+        // Ignore tiny <0.18° MEMS sensor noise so holding the phone naturally never jitters X-Ray
+        const dGamma = Math.abs(rawDGamma) < 0.18 ? 0 : Math.max(-8, Math.min(8, rawDGamma));
+        const dBeta = Math.abs(rawDBeta) < 0.18 ? 0 : Math.max(-8, Math.min(8, rawDBeta));
         // Compensate angular phone turn in normalized viewport space (~60 deg horizontal FOV)
-        state.xrayGyroDeltaX += (-dGamma / 60) * 0.45;
-        state.xrayGyroDeltaY += (dBeta / 80) * 0.45;
+        state.xrayGyroDeltaX += (-dGamma / 60) * 0.32;
+        state.xrayGyroDeltaY += (dBeta / 80) * 0.32;
       }
       state.xrayGyroLastBeta = beta;
       state.xrayGyroLastGamma = gamma;
@@ -1319,16 +1322,19 @@ function renderXRayFrame(nowMs: number): void {
     }
   }
 
-  // Smart look-away detection on live camera (both COCO-locked & tap-scanned optical flow!)
+  // Smart look-away detection on live camera — tolerates natural hand sway & smooth doors
+  // while still dissolving cleanly once you genuinely pan away from the object
   let shouldDissolve = false;
   if (state.feedMode === "camera") {
     if (state.liveTrackAR && state.lastLockedSeenMs !== null) {
       const missedMs = nowMs - state.lastLockedSeenMs;
       const cx = state.lockedBox.x + state.lockedBox.w * 0.5;
       const cy = state.lockedBox.y + state.lockedBox.h * 0.5;
-      const driftedOut = cx < 0.04 || cx > 0.96 || cy < 0.04 || cy > 0.96;
-      const fastLookAway = missedMs > 480 && (patchTracker.confidence < 0.48 || driftedOut);
-      const hardTimeout = missedMs > 1450;
+      const driftedOut = cx < 0.02 || cx > 0.98 || cy < 0.02 || cy > 0.98;
+      const fastLookAway =
+        (missedMs > 700 && driftedOut) ||
+        (missedMs > 1250 && patchTracker.confidence < 0.35);
+      const hardTimeout = missedMs > 2600;
       shouldDissolve = fastLookAway || hardTimeout;
     } else if (!state.liveTrackAR) {
       shouldDissolve = evaluateTapLookAway(
@@ -1341,11 +1347,11 @@ function renderXRayFrame(nowMs: number): void {
   }
 
   if (shouldDissolve) {
-    if (!state.xrayDissolving) {
+    state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 2.4 * dtSec);
+    if (!state.xrayDissolving && state.xrayFadeAlpha < 0.72) {
       state.xrayDissolving = true;
       xraySound.playDeactivate();
     }
-    state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 2.88 * dtSec);
     if (state.xrayFadeAlpha <= 0.02) {
       state.xrayDissolving = false;
       state.xrayFadeAlpha = 1;

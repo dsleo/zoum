@@ -1,4 +1,5 @@
 import type { NormalizedBox } from "../types.ts";
+import { OneEuroFilter } from "../vision/oneEuroFilter.ts";
 import {
   ATELIER_XRAY_PALETTE,
   clamp,
@@ -101,6 +102,10 @@ export class XRayRenderer {
   private dpr = 0;
   private lastPortal: PortalRect = { x: 40, y: 120, w: 300, h: 360, r: 24 };
   private smoothedBox: NormalizedBox | null = null;
+  private readonly cxFilter = new OneEuroFilter(0.55, 2.4, 1.0);
+  private readonly cyFilter = new OneEuroFilter(0.55, 2.4, 1.0);
+  private readonly wFilter = new OneEuroFilter(0.22, 0.6, 1.0);
+  private readonly hFilter = new OneEuroFilter(0.22, 0.6, 1.0);
   private lastNowMs: number | null = null;
   private rippleT = 0;
   private rippleX = 0;
@@ -141,6 +146,10 @@ export class XRayRenderer {
 
   public resetSmoothing(): void {
     this.smoothedBox = null;
+    this.cxFilter.reset();
+    this.cyFilter.reset();
+    this.wFilter.reset();
+    this.hFilter.reset();
     this.lastNowMs = null;
   }
 
@@ -190,15 +199,29 @@ export class XRayRenderer {
       this.lastNowMs === null ? 0 : Math.min(0.05, Math.max(0, (nowMs - this.lastNowMs) / 1000));
     this.lastNowMs = nowMs;
 
-    // Frame-rate-independent spring smoothing on box geometry so tracking feels silky at 60–120 Hz
+    // Velocity-adaptive 1-Euro stabilization with micro-jitter deadband on center & size
+    // Keeps X-Ray rock-steady during natural hand tremor while gliding smoothly during real pans
+    const rawCx = state.box.x + state.box.w * 0.5;
+    const rawCy = state.box.y + state.box.h * 0.5;
     if (!this.smoothedBox) {
-      this.smoothedBox = { ...state.box };
+      const fCx = this.cxFilter.filter(rawCx, nowMs);
+      const fCy = this.cyFilter.filter(rawCy, nowMs);
+      const fW = this.wFilter.filter(state.box.w, nowMs);
+      const fH = this.hFilter.filter(state.box.h, nowMs);
+      this.smoothedBox = { x: fCx - fW * 0.5, y: fCy - fH * 0.5, w: fW, h: fH };
     } else {
-      const k = dt > 0 ? 1 - Math.pow(1 - 0.28, dt * 60) : 0.28;
-      this.smoothedBox.x += (state.box.x - this.smoothedBox.x) * k;
-      this.smoothedBox.y += (state.box.y - this.smoothedBox.y) * k;
-      this.smoothedBox.w += (state.box.w - this.smoothedBox.w) * k;
-      this.smoothedBox.h += (state.box.h - this.smoothedBox.h) * k;
+      const prevCx = this.smoothedBox.x + this.smoothedBox.w * 0.5;
+      const prevCy = this.smoothedBox.y + this.smoothedBox.h * 0.5;
+      const targetCx = Math.abs(rawCx - prevCx) < 0.006 ? prevCx : rawCx;
+      const targetCy = Math.abs(rawCy - prevCy) < 0.006 ? prevCy : rawCy;
+      const targetW = Math.abs(state.box.w - this.smoothedBox.w) < 0.014 ? this.smoothedBox.w : state.box.w;
+      const targetH = Math.abs(state.box.h - this.smoothedBox.h) < 0.014 ? this.smoothedBox.h : state.box.h;
+
+      const fCx = this.cxFilter.filter(targetCx, nowMs);
+      const fCy = this.cyFilter.filter(targetCy, nowMs);
+      const fW = Math.max(0.04, this.wFilter.filter(targetW, nowMs));
+      const fH = Math.max(0.04, this.hFilter.filter(targetH, nowMs));
+      this.smoothedBox = { x: fCx - fW * 0.5, y: fCy - fH * 0.5, w: fW, h: fH };
     }
 
     const portal = this.computePortalRect(this.smoothedBox, state.kind, W, H);

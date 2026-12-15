@@ -46,6 +46,7 @@ export class HybridPatchTracker {
   private readonly cfg: PatchTrackerConfig;
   private template: Uint8Array;
   private hasTemplate = false;
+  private lowTextureSurface = false;
   private box: NormalizedBox | null = null;
   private targetBox: NormalizedBox | null = null;
   private lastConfidence = 0;
@@ -81,6 +82,7 @@ export class HybridPatchTracker {
 
   public reset(): void {
     this.hasTemplate = false;
+    this.lowTextureSurface = false;
     this.box = null;
     this.targetBox = null;
     this.lastConfidence = 0;
@@ -107,15 +109,26 @@ export class HybridPatchTracker {
       return;
     }
     this.targetBox = { ...detBox };
-    // Smoothly blend size and anchor toward detector to cancel optical-flow drift
-    const blend = 0.42;
+    // Smoothly blend anchor toward detector while resisting noisy bounding-box size "breathing"
+    const posBlend = 0.28;
+    const sizeBlend = 0.12;
+    const dw = detBox.w - this.box.w;
+    const dh = detBox.h - this.box.h;
+    const nextW = Math.abs(dw) > 0.018 ? this.box.w + dw * sizeBlend : this.box.w;
+    const nextH = Math.abs(dh) > 0.018 ? this.box.h + dh * sizeBlend : this.box.h;
+    const curCx = this.box.x + this.box.w * 0.5;
+    const curCy = this.box.y + this.box.h * 0.5;
+    const detCx = detBox.x + detBox.w * 0.5;
+    const detCy = detBox.y + detBox.h * 0.5;
+    const nextCx = curCx + (detCx - curCx) * posBlend;
+    const nextCy = curCy + (detCy - curCy) * posBlend;
     this.box = {
-      x: this.box.x + (detBox.x - this.box.x) * blend,
-      y: this.box.y + (detBox.y - this.box.y) * blend,
-      w: this.box.w + (detBox.w - this.box.w) * blend,
-      h: this.box.h + (detBox.h - this.box.h) * blend
+      x: nextCx - nextW * 0.5,
+      y: nextCy - nextH * 0.5,
+      w: nextW,
+      h: nextH
     };
-    this.lastConfidence = Math.max(this.lastConfidence, 0.9);
+    this.lastConfidence = Math.max(this.lastConfidence, 0.92);
     if (luma) {
       this.captureTemplate(luma, this.box);
     }
@@ -175,26 +188,35 @@ export class HybridPatchTracker {
     if (luma) {
       if (!this.hasTemplate) {
         this.captureTemplate(luma, this.box);
+        if (this.lowTextureSurface) {
+          // Smooth surfaces (e.g. white fridge door) lack center texture — don't falsely treat as look-away
+          this.lastConfidence = Math.max(this.lastConfidence * 0.995, 0.58);
+        }
       } else {
         const match = this.matchPatch(luma, this.box);
         if (match.valid) {
-          // Smooth optical-flow displacement (cancels single-pixel quantization noise)
-          this.box.x = clamp(this.box.x + match.dxNorm * 0.72, -0.25, 1.05);
-          this.box.y = clamp(this.box.y + match.dyNorm * 0.72, -0.25, 1.05);
-          this.lastConfidence = clamp(1 - match.mad / this.cfg.maxMad, 0.25, 1);
+          // Deadband 1-grid-pixel quantization buzz so holding the phone still feels rock-solid
+          const isMicroNoise = Math.abs(match.dxPx) <= 1 && Math.abs(match.dyPx) <= 1;
+          if (!isMicroNoise) {
+            this.box.x = clamp(this.box.x + match.dxNorm * 0.56, -0.25, 1.05);
+            this.box.y = clamp(this.box.y + match.dyNorm * 0.56, -0.25, 1.05);
+          }
+          this.lastConfidence = clamp(1 - match.mad / this.cfg.maxMad, 0.35, 1);
           // Gently adapt template to gradual exposure/lighting shifts
-          this.blendTemplate(luma, this.box, 0.08);
+          this.blendTemplate(luma, this.box, 0.06);
         } else {
           this.lastConfidence = Math.max(0.15, this.lastConfidence * 0.94);
         }
       }
     }
 
-    // Gentle attraction to latest detector box when fresh
+    // Gentle attraction to latest detector box size only when meaningfully different
     if (this.targetBox) {
-      const pull = 0.06;
-      this.box.w += (this.targetBox.w - this.box.w) * pull;
-      this.box.h += (this.targetBox.h - this.box.h) * pull;
+      const pull = 0.035;
+      const dw = this.targetBox.w - this.box.w;
+      const dh = this.targetBox.h - this.box.h;
+      if (Math.abs(dw) > 0.018) this.box.w += dw * pull;
+      if (Math.abs(dh) > 0.018) this.box.h += dh * pull;
     }
 
     return { ...this.box };
@@ -234,6 +256,7 @@ export class HybridPatchTracker {
     }
     const texture = dev / (ps * ps);
     this.hasTemplate = texture >= this.cfg.minTexture;
+    this.lowTextureSurface = !this.hasTemplate;
   }
 
   private blendTemplate(luma: FrameLuma, box: NormalizedBox, alpha: number): void {
@@ -269,7 +292,7 @@ export class HybridPatchTracker {
   private matchPatch(
     luma: FrameLuma,
     box: NormalizedBox
-  ): { valid: boolean; dxNorm: number; dyNorm: number; mad: number } {
+  ): { valid: boolean; dxPx: number; dyPx: number; dxNorm: number; dyNorm: number; mad: number } {
     const ps = this.cfg.patchSize;
     const r = this.cfg.searchRadius;
     const { px, py } = this.patchOrigin(luma, box);
@@ -315,10 +338,12 @@ export class HybridPatchTracker {
     }
 
     if (bestMad > this.cfg.maxMad) {
-      return { valid: false, dxNorm: 0, dyNorm: 0, mad: bestMad };
+      return { valid: false, dxPx: 0, dyPx: 0, dxNorm: 0, dyNorm: 0, mad: bestMad };
     }
     return {
       valid: true,
+      dxPx: bestDx,
+      dyPx: bestDy,
       dxNorm: bestDx / luma.width,
       dyNorm: bestDy / luma.height,
       mad: bestMad
