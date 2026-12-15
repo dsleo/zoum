@@ -9,6 +9,12 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#btn-home-atlas')).toContainText('Découvertes');
   await expect(page.locator('#btn-home-atlas')).not.toContainText('37');
   await expect(page.locator('[data-photo-picker]')).toHaveCount(0);
+  // Consistent top bar: Découvertes on top-left, Profile chip on top-right (matching viewfinder HUD)
+  const topBarOrder = await page.evaluate(() => ({
+    atlasLeft: document.getElementById('btn-home-atlas')!.getBoundingClientRect().left,
+    profileLeft: document.getElementById('btn-home-profile')!.getBoundingClientRect().left,
+  }));
+  expect(topBarOrder.atlasLeft).toBeLessThan(topBarOrder.profileLeft);
 
   // Set age 5–7 from Home unified Profile sheet (clean: no age summary line, no X-Ray toggle), then open Découvertes
   await page.locator('#btn-home-profile').click();
