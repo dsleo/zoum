@@ -54,7 +54,6 @@ export class LessonReader {
   private node?: MechanismNode;
   private tier = 0;
   private mode: 'duo' | 'kid' = 'duo';
-  private siblingCount = 1;
   private scrollPositions: Partial<Record<LessonStage, number>> = {};
   private toyValues = new Map<string, number>();
   private toyRafId: number | null = null;
@@ -70,6 +69,7 @@ export class LessonReader {
     private footer: HTMLElement,
     private hooks: {
       close: () => void;
+      finish: () => void;
       stop: () => void;
       speak: (
         sectionId: string,
@@ -78,8 +78,6 @@ export class LessonReader {
         options?: { onSegmentStart?: (index: number) => void; onEnd?: () => void }
       ) => void;
       focusCallout?: (calloutId: string) => void;
-      openPicker: () => void;
-      nextSibling: () => void;
       format: (copy: string) => string;
       label: (id: string) => string;
       mode: 'duo' | 'kid';
@@ -89,11 +87,10 @@ export class LessonReader {
     this.mode = hooks.mode;
   }
 
-  open(experience: Experience, node: MechanismNode, tier: number, siblingCount = 1): void {
+  open(experience: Experience, node: MechanismNode, tier: number, _siblingCount = 1): void {
     this.experience = experience;
     this.node = node;
     this.tier = tier;
-    this.siblingCount = siblingCount;
     this.stage = this.mode === 'duo' ? 'adult' : 'sharing';
     this.kidBeat = 0;
     this.chosenGuessId = null;
@@ -206,14 +203,12 @@ export class LessonReader {
       const chosen = story.choices.find((c) => c.id === this.chosenGuessId) ?? null;
       return `
         ${stepper}
-        <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
-
         <section class="kid-mystery-card" aria-label="Le mystère à deviner">
           <div class="lesson-card-top">
             <span class="lesson-card-eyebrow is-key">Devine avant de regarder</span>
             ${listenBtn('kid_mystery', 'Écouter la question mystère')}
           </div>
-          <p class="kid-mystery-question">${escFr(story.mysteryQuestion)}</p>
+          <h2 id="lesson-heading" class="kid-mystery-question" tabindex="-1">${escFr(story.mysteryQuestion)}</h2>
 
           <div class="kid-guess-grid" role="group" aria-label="Choisis ton hypothèse">
             ${story.choices
@@ -237,8 +232,7 @@ export class LessonReader {
                 </div>`
               : `<p class="kid-guess-hint">Aucune mauvaise réponse — choisis ton idée ou passe directement aux coulisses !</p>`
           }
-        </section>
-        ${this.otherQuestionsFooter()}`;
+        </section>`;
     }
 
     if (this.kidBeat === 1) {
@@ -269,17 +263,14 @@ export class LessonReader {
               })
               .join('')}
           </div>
-        </section>
-        ${this.otherQuestionsFooter()}`;
+        </section>`;
     }
 
     return `
       ${stepper}
-      <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(e.title)}</h2>
-      <p class="kid-play-banner">${escFr(story.playPrompt)}</p>
+      <h2 id="lesson-heading" class="kid-heading" tabindex="-1">${escFr(story.playPrompt)}</h2>
       ${this.toyMarkup()}
-      ${e.flow.extension ? `<details class="lesson-extension"><summary>${escFr(e.flow.extension.question)}</summary><p>${escFr(e.flow.extension.explanation)}</p></details>` : ''}
-      ${this.otherQuestionsFooter()}`;
+      ${e.flow.extension ? `<details class="lesson-extension"><summary>${escFr(e.flow.extension.question)}</summary><p>${escFr(e.flow.extension.explanation)}</p></details>` : ''}`;
   }
 
   private go(stage: LessonStage): void {
@@ -320,24 +311,6 @@ export class LessonReader {
         <p>${this.hooks.format(myth)}</p>
       </section>` : ''}
       ${deepen ? `<details class="lesson-deepen"><summary>Approfondir (${esc(TIERS[this.tier][1])})</summary><div class="lesson-math">${this.hooks.format(deepen)}</div>${wikiMarkup}</details>` : ''}
-    </div>`;
-  }
-
-  private otherQuestionsFooter(): string {
-    if (this.siblingCount <= 1 || !this.experience) return '';
-    if (isYoungAutonomousKid(this.mode, this.tier)) {
-      return `<div class="lesson-other-questions">
-        <button type="button" class="btn-other-questions is-kid-next" id="btn-next-secret">
-          <span>Voir une autre question</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>`;
-    }
-    return `<div class="lesson-other-questions">
-      <button type="button" class="btn-other-questions" id="btn-other-questions">
-        <span>Voir d’autres questions</span>
-        <span aria-hidden="true">→</span>
-      </button>
     </div>`;
   }
 
@@ -402,8 +375,7 @@ export class LessonReader {
           <p class="lesson-detail">${escFr(flow.adult_detail)}</p>
         </section>
 
-        ${this.extras()}
-        ${this.otherQuestionsFooter()}`;
+        ${this.extras()}`;
     } else if (kidStory) {
       body = this.renderKidStory(e, kidStory);
     } else if (this.stage === 'sharing' && youngKid) {
@@ -427,8 +399,7 @@ export class LessonReader {
 
         ${this.toyMarkup()}
 
-        ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
-        ${this.otherQuestionsFooter()}`;
+        ${flow.extension ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}`;
     } else if (this.stage === 'sharing') {
       const stageLabel = this.mode === 'kid'
         ? 'À toi de jouer'
@@ -450,8 +421,7 @@ export class LessonReader {
         ${this.toyMarkup()}
 
         ${flow.extension && !a ? `<details class="lesson-extension"><summary>${escFr(flow.extension.question)}</summary><p>${escFr(flow.extension.explanation)}</p></details>` : ''}
-        ${!duo ? this.extras() : ''}
-        ${!duo ? this.otherQuestionsFooter() : ''}`;
+        ${!duo ? this.extras() : ''}`;
     } else if (a) {
       body = `
         <div class="lesson-card-top lesson-practical-head">
@@ -561,12 +531,12 @@ export class LessonReader {
       if (kidStory) {
         if (this.kidBeat === 0) this.goKidBeat(1);
         else if (this.kidBeat === 1) this.goKidBeat(2);
-        else this.hooks.close();
+        else this.hooks.finish();
         return;
       }
       if (this.stage === 'adult') this.go('sharing');
       else if (this.stage === 'sharing' && a) this.go('practical');
-      else this.hooks.close();
+      else this.hooks.finish();
     });
     this.footer.querySelector('#lesson-back')!.addEventListener('click', () => {
       if (kidStory) {
@@ -625,14 +595,6 @@ export class LessonReader {
         }
         this.hooks.speak(id, text, btn);
       });
-    });
-
-    this.root.querySelector<HTMLButtonElement>('#btn-other-questions')?.addEventListener('click', () => {
-      this.hooks.openPicker();
-    });
-
-    this.root.querySelector<HTMLButtonElement>('#btn-next-secret')?.addEventListener('click', () => {
-      this.hooks.nextSibling();
     });
 
     this.hooks.onStageChange?.(this.stage);

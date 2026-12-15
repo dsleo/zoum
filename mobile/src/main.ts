@@ -1,6 +1,5 @@
 import { frPunct, LessonReader } from './lessonFlow.ts';
 import { renderAtlasGraphMap, type AtlasCarouselHandle, type AtlasObjectCluster } from './atlasMap.ts';
-import { ATLAS_MISSIONS, computeMissionProgress, DEMO_KITCHEN_OBJECTS, missionById, missionTargetObjects } from './atlasMissions.ts';
 import { DiscoveryProgress } from './discoveryProgress.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
@@ -128,7 +127,6 @@ const state = {
   cardObjectId: null as string | null,
   cardSiblings: [] as Stage2StateCandidate[],
   cardSiblingIndex: 0,
-  activeAtlasMissionId: null as string | null,
   activePinIndex: 0,
   tourRunning: false,
   activeSpeakSection: null as string | null,
@@ -261,6 +259,7 @@ const el = {
   discoveryModalObject: document.getElementById("discovery-modal-object") as HTMLElement,
   discoveryModalTitle: document.getElementById("discovery-modal-title") as HTMLElement,
   discoveryModalList: document.getElementById("discovery-modal-list") as HTMLElement,
+  btnDiscoveryModalQuit: document.getElementById("btn-discovery-modal-quit") as HTMLButtonElement,
   btnCloseDiscoveryModal: document.getElementById("btn-close-discovery-modal") as HTMLButtonElement,
   atlasMissionModal: document.getElementById("atlas-mission-modal") as HTMLElement,
   atlasMissionThumb: document.getElementById("atlas-mission-thumb") as HTMLImageElement,
@@ -270,7 +269,6 @@ const el = {
   btnMissionCamera: document.getElementById("btn-mission-camera") as HTMLButtonElement,
   btnMissionDemo: document.getElementById("btn-mission-demo") as HTMLButtonElement,
   btnMissionPeek: document.getElementById("btn-mission-peek") as HTMLButtonElement,
-  atlasMissionsStrip: document.getElementById("atlas-missions-strip") as HTMLElement,
   sheetBackdrop: document.getElementById("sheet-backdrop") as HTMLElement,
   inspectorSheet: document.getElementById("inspector-sheet") as HTMLElement,
   sheetChrome: document.getElementById("sheet-chrome") as HTMLElement,
@@ -494,6 +492,7 @@ const lessonReader = new LessonReader(
   document.getElementById('lesson-actions')!,
   {
     close: closeInspector,
+    finish: finishInspector,
     stop: stopNarrationUI,
     speak: speakSection,
     focusCallout: (calloutId) => {
@@ -502,8 +501,6 @@ const lessonReader = new LessonReader(
       const idx = lessonCallouts(node).findIndex((c) => c.id === calloutId);
       if (idx >= 0) focusAndSpeakPin(node, idx, false);
     },
-    openPicker: openCurrentObjectDiscoveryPicker,
-    nextSibling: openNextSiblingDiscovery,
     format: formatScienceText,
     label: objectLabel,
     mode: learningMode,
@@ -850,7 +847,7 @@ async function startLiveCamera(): Promise<void> {
   }
 }
 
-function startSimulatedStream(): void {
+function startSimulatedStream(autoSelectObjectId?: string | null): void {
   const prevFeed = state.feedMode;
   stopFeed();
   toggleSourcePopover(false);
@@ -865,6 +862,32 @@ function startSimulatedStream(): void {
   setHudStatus("Scène démo", "ready");
   if (prevFeed === "idle") pushNavHistory("viewfinder");
   scheduleFrameLoop();
+
+  if (autoSelectObjectId) {
+    const nowMs = performance.now();
+    const simW = state.viewW;
+    const simH = state.viewH;
+    renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH, {
+      reducedMotion: prefersReducedMotion
+    });
+    const { detections } = sampleSimulatedDetections(
+      nowMs,
+      stage1ObjectsForCorpus(),
+      currentAgeProfile().maxAge,
+      simW,
+      simH,
+      { reducedMotion: prefersReducedMotion }
+    );
+    // Confirm initial demo tracks immediately (IoUTracker requires confirmFrames=2)
+    tracker.update(detections, nowMs);
+    state.tracks = tracker.update(detections, nowMs + 16);
+    state.nearestTrack = findNearestToReticle(state.tracks);
+    renderTracks();
+    const match = state.tracks.find((t) => t.ontologyObject === autoSelectObjectId);
+    if (match) {
+      void handleTrackTap(match);
+    }
+  }
 }
 
 function scheduleFrameLoop(): void {
@@ -1651,9 +1674,18 @@ function hideAbstention(): void {
 
 /* ---------- Multi-Discovery Selection Modal ---------- */
 
+let discoveryModalPostFinish = false;
+
 function closeDiscoveryModal(): void {
+  const wasPostFinish = discoveryModalPostFinish;
+  discoveryModalPostFinish = false;
   el.discoveryModal.hidden = true;
+  el.btnDiscoveryModalQuit.hidden = true;
   lastPushedNavTag = null;
+  if (wasPostFinish) {
+    closeInspector("close");
+    return;
+  }
   if (state.feedMode !== "idle" && el.inspectorSheet.hidden && el.stage2Sheet.hidden) {
     el.bottomDock.hidden = false;
   }
@@ -1666,29 +1698,41 @@ function openDiscoveryModal(
   anchorBox: NormalizedBox | null,
   lockedObjectId: string | null,
   currentState?: string | null,
-  returnToOverride?: CardReturnTarget
+  returnToOverride?: CardReturnTarget,
+  postFinish = false
 ): void {
   hideAbstention();
   hideStage2Sheet();
   toggleSourcePopover(false);
   closeSettings();
   el.bottomDock.hidden = true;
+  discoveryModalPostFinish = postFinish;
 
   const isYoung = learningMode === "kid" || state.ageProfileIndex === 0;
   el.discoveryModalObject.textContent = objectLabel(objectId);
-  el.discoveryModalTitle.textContent = isYoung
-    ? "Que veux-tu explorer\u00A0?"
-    : "Que souhaitez-vous explorer\u00A0?";
+  el.discoveryModalTitle.textContent = postFinish
+    ? isYoung
+      ? "Découvrir une autre question\u00A0?"
+      : "Explorer une autre question\u00A0?"
+    : isYoung
+      ? "Que veux-tu explorer\u00A0?"
+      : "Que souhaitez-vous explorer\u00A0?";
+  el.btnDiscoveryModalQuit.hidden = !postFinish;
+
+  const visibleCandidates = postFinish && currentState
+    ? candidates.filter((c) => c.state !== currentState)
+    : candidates;
+  const shown = visibleCandidates.length > 0 ? visibleCandidates : candidates;
 
   const allExps = eligibleExperiences();
-  el.discoveryModalList.innerHTML = candidates.map((cand, idx) => {
+  el.discoveryModalList.innerHTML = shown.map((cand, idx) => {
     const exp = allExps.find(
       (e) => e.mechanism_id === cand.mechanism_id && e.object === objectId && e.state === cand.state
     );
     const title = exp ? exp.title : cand.mechanism_title;
     const thumb = exp?.visual?.asset ? `./${exp.visual.asset}` : null;
     const activityKind = learningMode === "duo" && exp?.flow.follow_up ? ACTIVITY_KIND_LABELS[exp.flow.follow_up.kind] : null;
-    const isCurrent = Boolean(currentState && cand.state === currentState);
+    const isCurrent = Boolean(!postFinish && currentState && cand.state === currentState);
     return `<button type="button" class="discovery-option${isCurrent ? " is-current" : ""}" data-discovery-idx="${idx}"${isCurrent ? ' aria-current="true"' : ""}>
       ${thumb ? `<img class="discovery-option-thumb" src="${escapeHtml(thumb)}" alt="" aria-hidden="true" loading="lazy" />` : ""}
       <span class="discovery-option-copy">
@@ -1704,8 +1748,10 @@ function openDiscoveryModal(
 
   el.discoveryModalList.querySelectorAll<HTMLButtonElement>(".discovery-option").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const chosen = candidates[Number(btn.dataset.discoveryIdx)];
+      const chosen = shown[Number(btn.dataset.discoveryIdx)];
+      discoveryModalPostFinish = false;
       el.discoveryModal.hidden = true;
+      el.btnDiscoveryModalQuit.hidden = true;
       const preserveReturn: CardReturnTarget = returnToOverride ?? (state.inspecting ? state.cardReturnTo : "viewfinder");
       if (preserveReturn === "atlas") {
         el.mapSheet.hidden = true;
@@ -1726,29 +1772,21 @@ function openDiscoveryModal(
   pushNavHistory("discovery");
 }
 
-function openCurrentObjectDiscoveryPicker(): void {
-  if (!state.cardObjectId || state.cardSiblings.length <= 1) return;
-  openDiscoveryModal(
-    state.cardObjectId,
-    state.cardSiblings,
-    state.lockedBox,
-    state.lockedObjectId,
-    state.selectedTrigger?.state ?? null
-  );
-}
-
-function openNextSiblingDiscovery(): void {
-  if (!state.cardObjectId || state.cardSiblings.length <= 1) return;
-  const nextIdx = (state.cardSiblingIndex + 1) % state.cardSiblings.length;
-  const next = state.cardSiblings[nextIdx];
-  openInspector(
-    next.mechanism_id,
-    { object: state.cardObjectId, state: next.state, visual_cue: next.visual_cue },
-    state.lockedBox,
-    state.lockedObjectId,
-    false,
-    state.cardReturnTo
-  );
+function finishInspector(): void {
+  if (state.cardObjectId && state.cardSiblings.length > 1) {
+    stopNarrationUI();
+    openDiscoveryModal(
+      state.cardObjectId,
+      state.cardSiblings,
+      state.lockedBox,
+      state.lockedObjectId,
+      state.selectedTrigger?.state ?? null,
+      state.cardReturnTo,
+      true
+    );
+    return;
+  }
+  closeInspector("close");
 }
 
 /* ---------- AR Overlay & Mobile Bottom Sheet ---------- */
@@ -2180,6 +2218,15 @@ function setTierIndex(idx: number): void {
 
 /* ---------- Mobile Mechanism Map Sheet ---------- */
 
+const DEMO_KITCHEN_OBJECTS = new Set<string>([
+  "refrigerator",
+  "microwave_oven",
+  "pot_of_water",
+  "glass_of_water",
+  "metal_spoon",
+  "sky"
+]);
+
 const ACTIVITY_KIND_LABELS: Record<string, string> = {
   observation: "Atelier à deux",
   experiment: "Atelier à deux",
@@ -2229,40 +2276,12 @@ function renderMapSheet(filter = ""): void {
     ? `${searched.length} résultat${searched.length > 1 ? "s" : ""} · ${currentAgeProfile().label}`
     : `${unlockedCount} / ${uniqueObjects.size} débloqués · ${currentAgeProfile().label}`;
 
-  el.atlasMissionsStrip.hidden = isSearching;
   if (!isSearching) {
-    el.atlasMissionsStrip.innerHTML = ATLAS_MISSIONS.map((m) => {
-      const prog = computeMissionProgress(m, (objId) => discoveryProgress.isObjectDiscovered(objId));
-      const active = state.activeAtlasMissionId === m.id;
-      return `<button type="button" class="atlas-mission-pill is-${m.accent}${active ? " is-active" : ""}${prog.completed ? " is-complete" : ""}" data-mission-id="${escapeHtml(m.id)}" aria-pressed="${active ? "true" : "false"}">
-        <span class="atlas-mission-name">${escapeHtml(m.shortTitle)}</span>
-        <span class="atlas-mission-count">${prog.unlocked}/${prog.total}${prog.completed ? " ★" : ""}</span>
-      </button>`;
-    }).join("");
-
-    el.atlasMissionsStrip.querySelectorAll<HTMLButtonElement>("[data-mission-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mid = btn.dataset.missionId ?? null;
-        if (!mid) return;
-        const nextActive = state.activeAtlasMissionId === mid ? null : mid;
-        state.activeAtlasMissionId = nextActive;
-        const mission = missionById(nextActive);
-        if (mission) {
-          state.atlasCarouselDomain = mission.primaryDomain;
-        }
-        renderMapSheet(filter);
-        if (mission) {
-          atlasCarouselHandle?.scrollToDomain(mission.primaryDomain, true);
-        }
-      });
-    });
-
     atlasCarouselHandle = renderAtlasGraphMap(el.mapSheetBody, searched, nodesMap, {
       domainNames: state.fr?.domains ?? {},
       objectLabel,
       learningMode,
       activeDomain: state.atlasCarouselDomain,
-      highlightedObjects: missionTargetObjects(state.activeAtlasMissionId),
       isObjectDiscovered: (objId) => discoveryProgress.isObjectDiscovered(objId),
       onActiveDomainChange: (domain) => {
         state.atlasCarouselDomain = domain;
@@ -2586,6 +2605,7 @@ async function init(): Promise<void> {
   el.btnCloseAbstention.addEventListener("click", () => hideAbstention());
   el.btnCloseStage2.addEventListener("click", () => hideStage2Sheet());
   el.btnCloseDiscoveryModal.addEventListener("click", () => closeDiscoveryModal());
+  el.btnDiscoveryModalQuit.addEventListener("click", () => closeDiscoveryModal());
   el.discoveryModal.addEventListener("click", (e) => {
     if (e.target === el.discoveryModal) closeDiscoveryModal();
   });
@@ -2599,9 +2619,10 @@ async function init(): Promise<void> {
     void startLiveCamera();
   });
   el.btnMissionDemo.addEventListener("click", () => {
+    const targetObjId = pendingMissionCluster?.objectId ?? null;
     closeAtlasMissionModal();
     closeAtlas();
-    startSimulatedStream();
+    startSimulatedStream(targetObjId);
   });
   el.btnMissionPeek.addEventListener("click", () => {
     const cluster = pendingMissionCluster;

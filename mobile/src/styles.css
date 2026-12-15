@@ -152,8 +152,7 @@ body {
 .section-audio-btn.is-playing:focus-visible,
 .ar-focus-caption button:focus-visible,
 .settings-action-btn:focus-visible,
-.kid-step-pill.is-active:focus-visible,
-.atlas-mission-pill.is-active:focus-visible {
+.kid-step-pill.is-active:focus-visible {
   outline: 3px solid var(--ink-dark);
   box-shadow: 0 0 0 2px var(--bg-sheet);
 }
@@ -1471,10 +1470,25 @@ body {
 }
 
 .sheet-chrome-actions {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.sheet-left-actions {
+  justify-self: start;
+}
+
+.sheet-chrome-actions > .sheet-object-pill {
+  justify-self: center;
+  max-width: 100%;
+  padding: 0.36rem 11px;
+  font-size: 0.84rem;
+}
+
+.sheet-right-actions {
+  justify-self: end;
 }
 
 .sheet-left-actions,
@@ -1503,11 +1517,6 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.sheet-left-actions .sheet-object-pill {
-  padding: 0.36rem 11px;
-  font-size: 0.82rem;
 }
 
 .sheet-back-btn,
@@ -3255,31 +3264,6 @@ body {
   border: 2px solid var(--surface-card);
 }
 
-.atlas-node.is-mission-target .atlas-node-medallion {
-  border-style: solid;
-  border-width: 2.5px;
-  border-color: var(--accent-sunflower);
-  box-shadow: 0 0 0 4px var(--accent-sunflower-tint), 0 6px 14px rgba(37, 34, 29, 0.12);
-}
-
-.atlas-node-mission-pip {
-  position: absolute;
-  bottom: -6px;
-  left: -6px;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--accent-sunflower);
-  color: var(--ink-dark);
-  font-size: 0.72rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--surface-card);
-  box-shadow: 0 2px 6px rgba(37, 34, 29, 0.16);
-}
-
 /* ==========================================================================
    DISCOVERY UNLOCK CELEBRATION TOAST
    ========================================================================== */
@@ -3707,94 +3691,24 @@ body {
   color: var(--ink-light);
 }
 
-.kid-play-banner {
-  margin: 0 0 12px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--accent-sunflower-tint);
-  border: 1.5px solid var(--accent-sunflower-border);
-  color: var(--ink-dark);
-  font-size: 0.94rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-/* ==========================================================================
-   ATLAS THEMED DISCOVERY MISSIONS STRIP
-   ========================================================================== */
-.atlas-missions-strip {
-  display: flex;
-  gap: 8px;
-  padding: 6px 14px 8px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  flex-shrink: 0;
-}
-
-.atlas-missions-strip::-webkit-scrollbar {
+/* Hide redundant Rayons X button inside Schéma animé for young kids (Coulisses & solo cards) */
+.lesson-reader[data-young-kid="true"] #btn-footer-ar {
   display: none;
 }
 
-.atlas-mission-pill {
-  min-height: 44px;
-  padding: 6px 12px;
+.discovery-modal-quit {
+  min-height: 46px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 16px;
   border-radius: 999px;
-  border: 1.5px solid var(--border-sheet);
+  border: 1.5px solid var(--border-control);
   background: var(--surface-card);
   color: var(--ink-dark);
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  flex-shrink: 0;
   cursor: pointer;
-  transition: background 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
-}
-
-.atlas-mission-count {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--bg-sheet-card);
-  color: var(--ink-soft);
-  font-size: 0.76rem;
-  font-weight: 800;
-}
-
-.atlas-mission-pill.is-copper.is-active {
-  background: var(--accent-copper);
-  border-color: var(--accent-copper);
-  color: var(--ink-light);
-}
-
-.atlas-mission-pill.is-teal.is-active {
-  background: var(--accent-teal);
-  border-color: var(--accent-teal);
-  color: var(--ink-light);
-}
-
-.atlas-mission-pill.is-cobalt.is-active {
-  background: var(--accent-cobalt);
-  border-color: var(--accent-cobalt);
-  color: var(--ink-light);
-}
-
-.atlas-mission-pill.is-active .atlas-mission-count {
-  background: rgba(255, 249, 238, 0.22);
-  color: var(--ink-light);
-}
-
-.atlas-mission-pill.is-complete:not(.is-active) {
-  background: var(--accent-sunflower-tint);
-  border-color: var(--accent-sunflower-border);
-}
-
-.atlas-mission-pill.is-complete:not(.is-active) .atlas-mission-count {
-  background: var(--accent-sunflower);
-  color: var(--ink-dark);
 }
 
 .mission-demo-btn {
@@ -3812,6 +3726,16 @@ body {
 }
 
 @media (max-width: 360px) {
+  .sheet-back-btn {
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  .sheet-chrome-actions > .sheet-object-pill {
+    padding: 0.32rem 8px;
+    font-size: 0.78rem;
+  }
+
   .kid-step-pill {
     font-size: 0.76rem;
     padding: 6px 5px;
