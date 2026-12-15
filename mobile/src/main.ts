@@ -1,6 +1,7 @@
 import { frPunct, LessonReader } from './lessonFlow.ts';
 import { renderAtlasGraphMap, type AtlasCarouselHandle, type AtlasObjectCluster } from './atlasMap.ts';
 import { DiscoveryProgress } from './discoveryProgress.ts';
+import { captureCameraThumbnail, FieldJournal, formatJournalDateFr } from './fieldJournal.ts';
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import "@fontsource/outfit/latin-700.css";
@@ -28,10 +29,13 @@ import { manageOverlayFocus } from './overlayFocus.ts';
 import { isOfflinePackReady, prepareOffline } from './offline.ts';
 import {
   attachCameraStream,
+  DEMO_SCENES,
+  demoSceneForObject,
   isCameraStreamLive,
   renderSimulatedCameraFrame,
   requestRearCameraStream,
-  sampleSimulatedDetections
+  sampleSimulatedDetections,
+  type DemoSceneId
 } from "./cameraFeed.ts";
 import {
   evaluateTapLookAway,
@@ -108,6 +112,8 @@ const state = {
   lockedTrackId: null as number | null,
   ageProfileIndex: initialAgeIdx,
   feedMode: "idle" as FeedMode,
+  demoScene: "kitchen" as DemoSceneId,
+  atlasJournalOpen: false,
   cameraStream: null as MediaStream | null,
   rafId: null as number | null,
   detectInFlight: false,
@@ -176,6 +182,7 @@ const narrator = new SpeechNarrator();
 const patchTracker = new HybridPatchTracker();
 const xraySound = new XRaySoundFX();
 const discoveryProgress = new DiscoveryProgress();
+const fieldJournal = new FieldJournal();
 const steadyReticle = new SteadyReticleMonitor();
 const tapLookAwayState: TapLookAwayState = { lowConfSinceMs: null };
 let reticleAssistInFlight = false;
@@ -219,6 +226,7 @@ const el = {
   btnHudHome: document.getElementById("btn-hud-home") as HTMLButtonElement,
   btnSourceSwitcher: document.getElementById("btn-source-switcher") as HTMLButtonElement,
   sourcePopover: document.getElementById("source-popover") as HTMLElement,
+  demoSceneSwitcher: document.getElementById("demo-scene-switcher") as HTMLElement,
   btnHudProfile: document.getElementById("btn-hud-profile") as HTMLButtonElement,
   hudProfileLabel: document.getElementById("hud-profile-label") as HTMLElement,
   launchCard: document.getElementById("launch-card") as HTMLElement,
@@ -296,11 +304,15 @@ const el = {
   audioStatus: document.getElementById("audio-status") as HTMLElement,
   mapSheet: document.getElementById("map-sheet") as HTMLElement,
   mapSheetSubtitle: document.getElementById("map-sheet-subtitle") as HTMLElement,
+  btnMapAtlas: document.getElementById("btn-map-atlas") as HTMLButtonElement,
+  btnMapJournal: document.getElementById("btn-map-journal") as HTMLButtonElement,
+  mapJournalCount: document.getElementById("map-journal-count") as HTMLElement,
   btnMapProfile: document.getElementById("btn-map-profile") as HTMLButtonElement,
   mapProfileLabel: document.getElementById("map-profile-label") as HTMLElement,
   btnCloseMap: document.getElementById("btn-close-map") as HTMLButtonElement,
   mapSheetTitle: document.getElementById("map-sheet-title") as HTMLElement,
   mapSearchInput: document.getElementById("map-search-input") as HTMLInputElement,
+  atlasBottomControls: document.getElementById("atlas-bottom-controls") as HTMLElement,
   atlasPager: document.getElementById("atlas-pager") as HTMLElement,
   atlasPagerDots: document.getElementById("atlas-pager-dots") as HTMLElement,
   btnAtlasPrev: document.getElementById("btn-atlas-prev") as HTMLButtonElement,
@@ -387,7 +399,12 @@ function openAtlasMissionModal(cluster: AtlasObjectCluster): void {
   } else {
     el.atlasMissionThumb.hidden = true;
   }
-  el.btnMissionDemo.hidden = !DEMO_KITCHEN_OBJECTS.has(cluster.objectId);
+  const demoScene = demoSceneForObject(cluster.objectId);
+  el.btnMissionDemo.hidden = !demoScene;
+  if (demoScene) {
+    el.btnMissionDemo.textContent = DEMO_SCENES[demoScene].ctaLabel;
+    el.btnMissionDemo.dataset.demoScene = demoScene;
+  }
   el.atlasMissionModal.hidden = false;
   syncBackgroundInert();
   pushNavHistory("mission");
@@ -405,12 +422,34 @@ function pushNavHistory(tag: string): void {
 }
 
 function syncSourcePopoverActive(): void {
+  const activeKey = state.feedMode === "sim" ? `sim-${state.demoScene}` : state.feedMode;
   el.sourcePopover.querySelectorAll<HTMLButtonElement>("[data-source-action]").forEach((btn) => {
     const action = btn.dataset.sourceAction;
-    const isActive = action === state.feedMode;
+    const isActive = action === activeKey;
     btn.classList.toggle("is-active", isActive);
     btn.setAttribute("aria-current", isActive ? "true" : "false");
   });
+  syncDemoSceneSwitcher();
+}
+
+function syncDemoSceneSwitcher(): void {
+  const show = state.feedMode === "sim" && !state.inspecting && el.launchCard.hidden;
+  el.demoSceneSwitcher.hidden = !show;
+  el.demoSceneSwitcher.querySelectorAll<HTMLButtonElement>("[data-demo-scene]").forEach((btn) => {
+    const active = btn.dataset.demoScene === state.demoScene;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+}
+
+function syncJournalBadge(): void {
+  const n = fieldJournal.count();
+  el.mapJournalCount.textContent = String(n);
+  el.mapJournalCount.hidden = n === 0;
+  el.btnMapAtlas.classList.toggle("is-active", !state.atlasJournalOpen);
+  el.btnMapAtlas.setAttribute("aria-pressed", String(!state.atlasJournalOpen));
+  el.btnMapJournal.classList.toggle("is-active", state.atlasJournalOpen);
+  el.btnMapJournal.setAttribute("aria-pressed", String(state.atlasJournalOpen));
 }
 
 function toggleSourcePopover(force?: boolean): void {
@@ -772,6 +811,7 @@ function stopFeed(): void {
   el.cameraVideo.srcObject = null;
   el.cameraVideo.hidden = true;
   el.simCanvas.hidden = true;
+  el.demoSceneSwitcher.hidden = true;
   tracker.reset();
   state.tracks = [];
   state.nearestTrack = null;
@@ -843,8 +883,9 @@ async function startLiveCamera(): Promise<void> {
   }
 }
 
-function startSimulatedStream(autoSelectObjectId?: string | null): void {
+function startSimulatedStream(autoSelectObjectId?: string | null, scene?: DemoSceneId): void {
   const prevFeed = state.feedMode;
+  if (scene) state.demoScene = scene;
   stopFeed();
   toggleSourcePopover(false);
   closeSettings();
@@ -855,7 +896,7 @@ function startSimulatedStream(autoSelectObjectId?: string | null): void {
   el.launchCard.hidden = true;
   el.bottomDock.hidden = false;
   syncSourcePopoverActive();
-  setHudStatus("Scène démo", "ready");
+  setHudStatus(`Démo · ${DEMO_SCENES[state.demoScene].label}`, "ready");
   if (prevFeed === "idle") pushNavHistory("viewfinder");
   scheduleFrameLoop();
 
@@ -864,7 +905,8 @@ function startSimulatedStream(autoSelectObjectId?: string | null): void {
     const simW = state.viewW;
     const simH = state.viewH;
     renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH, {
-      reducedMotion: prefersReducedMotion
+      reducedMotion: prefersReducedMotion,
+      scene: state.demoScene
     });
     const { detections } = sampleSimulatedDetections(
       nowMs,
@@ -872,7 +914,7 @@ function startSimulatedStream(autoSelectObjectId?: string | null): void {
       currentAgeProfile().maxAge,
       simW,
       simH,
-      { reducedMotion: prefersReducedMotion }
+      { reducedMotion: prefersReducedMotion, scene: state.demoScene }
     );
     // Confirm initial demo tracks immediately (IoUTracker requires confirmFrames=2)
     tracker.update(detections, nowMs);
@@ -905,7 +947,8 @@ function scheduleFrameLoop(): void {
       // Only repaint simulated camera when visible (not hidden behind opaque lesson backdrop)
       if (!state.inspecting || state.arActive) {
         renderSimulatedCameraFrame(el.simCanvas, nowMs, simW, simH, {
-          reducedMotion: prefersReducedMotion
+          reducedMotion: prefersReducedMotion,
+          scene: state.demoScene
         });
       }
       if (activeDetection && nowMs - state.lastDetectTimeMs >= intervalMs) {
@@ -916,7 +959,7 @@ function scheduleFrameLoop(): void {
           currentAgeProfile().maxAge,
           simW,
           simH,
-          { reducedMotion: prefersReducedMotion }
+          { reducedMotion: prefersReducedMotion, scene: state.demoScene }
         );
         state.tracks = tracker.update(detections, nowMs);
         state.nearestTrack = findNearestToReticle(state.tracks);
@@ -928,7 +971,7 @@ function scheduleFrameLoop(): void {
             const hiddenNote =
               filteredByAgeCount > 0 ? ` · ${filteredByAgeCount} masqué${filteredByAgeCount > 1 ? "s" : ""}` : "";
             setHudStatus(
-              `Scène · ${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}${hiddenNote}`,
+              `${DEMO_SCENES[state.demoScene].label} · ${state.tracks.length} détecté${state.tracks.length > 1 ? "s" : ""}${hiddenNote}`,
               "ready"
             );
           }
@@ -1874,12 +1917,25 @@ function openInspector(
   closeSettings();
   el.discoveryModal.hidden = true;
   el.bottomDock.hidden = true;
+  syncDemoSceneSwitcher();
   renderTracks();
 
   const objId = lockedObjectId ?? trigger?.object ?? node.observables[0]?.object ?? null;
   const shouldRecordDiscovery = returnTo === "atlas" || state.feedMode !== "sim";
   if (shouldRecordDiscovery) {
     const unlock = discoveryProgress.recordDiscovery(objId, requested.id);
+    if (state.feedMode === "camera" && objId) {
+      const photoDataUrl = captureCameraThumbnail(el.cameraVideo, anchorBox);
+      void fieldJournal
+        .saveEntry({
+          objectId: objId,
+          mechanismId: requested.mechanism_id,
+          experienceId: requested.id,
+          capturedAt: Date.now(),
+          photoDataUrl
+        })
+        .then(() => syncJournalBadge());
+    }
     if (unlock.isNewObject && objId && returnTo !== "atlas") {
       showUnlockToast(objId);
     }
@@ -1952,7 +2008,7 @@ function closeInspector(mode: "back" | "close" = "close"): void {
     el.cameraVideo.play().catch(() => {});
     setHudStatus("Caméra", "ready");
   } else if (state.feedMode === "sim") {
-    setHudStatus("Scène démo", "ready");
+    setHudStatus(`Démo · ${DEMO_SCENES[state.demoScene].label}`, "ready");
   }
 
   if (state.feedMode === "idle") {
@@ -1961,6 +2017,7 @@ function closeInspector(mode: "back" | "close" = "close"): void {
   } else {
     el.bottomDock.hidden = false;
   }
+  syncDemoSceneSwitcher();
   syncBackgroundInert();
   renderTracks();
   void mode;
@@ -2209,15 +2266,6 @@ function setTierIndex(idx: number): void {
 
 /* ---------- Mobile Mechanism Map Sheet ---------- */
 
-const DEMO_KITCHEN_OBJECTS = new Set<string>([
-  "refrigerator",
-  "microwave_oven",
-  "pot_of_water",
-  "glass_of_water",
-  "metal_spoon",
-  "sky"
-]);
-
 const ACTIVITY_KIND_LABELS: Record<string, string> = {
   observation: "Atelier à deux",
   experiment: "Atelier à deux",
@@ -2254,10 +2302,109 @@ function openAtlasCluster(cluster: AtlasObjectCluster): void {
   openInspector(chosen.mechanism_id, { object: chosen.object, state: chosen.state, visual_cue: "" }, null, null, false, "atlas");
 }
 
+function renderFieldJournalView(eligible: Experience[]): void {
+  const entries = fieldJournal.list();
+  el.mapSheetBody.dataset.view = "journal";
+  el.atlasBottomControls.hidden = true;
+  el.mapSheetSubtitle.textContent =
+    entries.length === 0
+      ? "Carnet de trouvailles · 100 % sur ton appareil"
+      : `${entries.length} trouvaille${entries.length > 1 ? "s" : ""} dans ton carnet`;
+
+  if (entries.length === 0) {
+    el.mapSheetBody.innerHTML = `<section class="journal-empty">
+      <div class="journal-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          <circle cx="12.5" cy="9.5" r="2.2"/>
+        </svg>
+      </div>
+      <h3>Ton carnet de trouvailles est prêt&#xA0;!</h3>
+      <p>Pointe un objet autour de toi avec la caméra pour enregistrer ta première photo et sa date, 100 % sur ton appareil.</p>
+      <button type="button" class="btn-primary journal-empty-cta" id="btn-journal-explore">
+        <span>Explore le monde</span>
+      </button>
+    </section>`;
+    el.mapSheetBody.querySelector<HTMLButtonElement>("#btn-journal-explore")?.addEventListener("click", () => {
+      state.atlasJournalOpen = false;
+      syncJournalBadge();
+      closeAtlas();
+      void startLiveCamera();
+    });
+    return;
+  }
+
+  el.mapSheetBody.innerHTML = `<div class="journal-grid" role="list" aria-label="Tes trouvailles photographiées">
+    ${entries
+      .map((entry) => {
+        const exp =
+          eligible.find((e) => e.id === entry.experienceId) ??
+          eligible.find((e) => e.object === entry.objectId) ??
+          state.experiences.find((e) => e.object === entry.objectId);
+        const fallbackThumb = exp?.visual?.asset ? `./${exp.visual.asset}` : null;
+        const imgSrc = entry.photoDataUrl ?? fallbackThumb;
+        const dateStr = formatJournalDateFr(entry.capturedAt);
+        const title = exp?.title ?? objectLabel(entry.objectId);
+        return `<article class="journal-card" role="listitem" data-journal-object="${escapeHtml(entry.objectId)}">
+          <button type="button" class="journal-card-open" data-journal-open="${escapeHtml(entry.objectId)}">
+            <div class="journal-photo-wrap">
+              ${imgSrc ? `<img class="journal-photo${entry.photoDataUrl ? " is-real" : ""}" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(objectLabel(entry.objectId))}" loading="lazy" />` : ""}
+              ${dateStr ? `<span class="journal-date-pill">${escapeHtml(dateStr)}</span>` : ""}
+            </div>
+            <div class="journal-card-copy">
+              <strong>${escapeHtml(objectLabel(entry.objectId))}</strong>
+              <span>${escapeHtml(frPunct(title))}</span>
+            </div>
+          </button>
+          <button type="button" class="journal-delete-btn" data-journal-delete="${escapeHtml(entry.objectId)}" aria-label="Retirer ${escapeHtml(objectLabel(entry.objectId))} du carnet" title="Retirer du carnet">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </article>`;
+      })
+      .join("")}
+  </div>`;
+
+  el.mapSheetBody.querySelectorAll<HTMLButtonElement>("[data-journal-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const objId = btn.dataset.journalOpen;
+      if (!objId) return;
+      const entry = fieldJournal.get(objId);
+      const exp =
+        (entry?.experienceId ? eligible.find((e) => e.id === entry.experienceId) : undefined) ??
+        eligible.find((e) => e.object === objId) ??
+        state.experiences.find((e) => e.object === objId);
+      if (!exp) return;
+      el.mapSheet.hidden = true;
+      openInspector(exp.mechanism_id, { object: exp.object, state: exp.state, visual_cue: "" }, null, null, false, "atlas");
+    });
+  });
+
+  el.mapSheetBody.querySelectorAll<HTMLButtonElement>("[data-journal-delete]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const objId = btn.dataset.journalDelete;
+      if (!objId) return;
+      void fieldJournal.removeEntry(objId).then(() => {
+        syncJournalBadge();
+        renderMapSheet(el.mapSearchInput.value);
+      });
+    });
+  });
+}
+
 function renderMapSheet(filter = ""): void {
+  syncJournalBadge();
+  const eligible = eligibleExperiences(false);
+  if (state.atlasJournalOpen && filter.trim().length === 0) {
+    atlasCarouselHandle = null;
+    renderFieldJournalView(eligible);
+    return;
+  }
+  el.atlasBottomControls.hidden = false;
+
   const nodesMap = corpusNodesMap();
   const aliases = new Map(state.stage1Objects.map(o => [o.object, [...o.synonyms, o.display_name, ...(state.fr?.object_aliases?.[o.object] ?? [])]]));
-  const searched = searchExperiences(eligibleExperiences(false), filter, state.fr?.objects ?? {}, aliases, nodesMap);
+  const searched = searchExperiences(eligible, filter, state.fr?.objects ?? {}, aliases, nodesMap);
   const isSearching = filter.trim().length > 0;
 
   const uniqueObjects = new Set(searched.map(e => e.object));
@@ -2274,6 +2421,7 @@ function renderMapSheet(filter = ""): void {
       learningMode,
       activeDomain: state.atlasCarouselDomain,
       isObjectDiscovered: (objId) => discoveryProgress.isObjectDiscovered(objId),
+      objectPhoto: (objId) => fieldJournal.get(objId)?.photoDataUrl ?? null,
       onActiveDomainChange: (domain) => {
         state.atlasCarouselDomain = domain;
         syncCarouselPagerDots(domain);
@@ -2383,6 +2531,7 @@ async function init(): Promise<void> {
     el.settingsCorpusRow.hidden = !isDevMode || import.meta.env.VITE_CONTENT_MODE === "reviewed";
   }
   void loadBundle();
+  void fieldJournal.load().then(() => syncJournalBadge());
   void isOfflinePackReady().then(({ ready }) => {
     if (!ready) return;
     el.homeOfflineNote.textContent = "100 % sur ton appareil · Prêt hors ligne ✓";
@@ -2549,9 +2698,35 @@ async function init(): Promise<void> {
       const action = btn.dataset.sourceAction;
       toggleSourcePopover(false);
       if (action === "camera") void startLiveCamera();
-      else if (action === "sim") startSimulatedStream();
+      else if (action === "sim-kitchen") startSimulatedStream(null, "kitchen");
+      else if (action === "sim-garden") startSimulatedStream(null, "garden");
       else if (action === "home") goHome();
     });
+  });
+
+  el.demoSceneSwitcher.querySelectorAll<HTMLButtonElement>("[data-demo-scene]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const nextScene = btn.dataset.demoScene as DemoSceneId | undefined;
+      if (!nextScene || (state.feedMode === "sim" && state.demoScene === nextScene)) return;
+      startSimulatedStream(null, nextScene);
+    });
+  });
+
+  el.btnMapAtlas.addEventListener("click", () => {
+    if (!state.atlasJournalOpen) return;
+    state.atlasJournalOpen = false;
+    renderMapSheet(el.mapSearchInput.value);
+  });
+
+  el.btnMapJournal.addEventListener("click", () => {
+    if (state.atlasJournalOpen) {
+      state.atlasJournalOpen = false;
+    } else {
+      state.atlasJournalOpen = true;
+      el.mapSearchInput.value = "";
+    }
+    renderMapSheet(el.mapSearchInput.value);
   });
 
   el.btnInspectReticle.addEventListener("click", () => {
@@ -2577,7 +2752,9 @@ async function init(): Promise<void> {
       state.feedMode === "idle" ||
       state.inspecting ||
       target.closest(".anchor-dot") ||
+      target.closest(".ar-layer") ||
       target.closest(".top-hud") ||
+      target.closest(".demo-scene-switcher") ||
       target.closest(".bottom-dock") ||
       target.closest(".source-popover") ||
       target.closest(".stage2-sheet") ||
@@ -2610,9 +2787,10 @@ async function init(): Promise<void> {
   });
   el.btnMissionDemo.addEventListener("click", () => {
     const targetObjId = pendingMissionCluster?.objectId ?? null;
+    const targetScene = (el.btnMissionDemo.dataset.demoScene as DemoSceneId | undefined) ?? "kitchen";
     closeAtlasMissionModal();
     closeAtlas();
-    startSimulatedStream(targetObjId);
+    startSimulatedStream(targetObjId, targetScene);
   });
   el.btnMissionPeek.addEventListener("click", () => {
     const cluster = pendingMissionCluster;

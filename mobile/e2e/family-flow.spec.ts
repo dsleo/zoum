@@ -94,6 +94,9 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#inspector-sheet')).toBeVisible();
   await expect(page.locator('#sheet-profile-label')).toHaveText('Fac');
   await page.locator('.lesson-deepen > summary').click();
+  await expect(page.locator('.lesson-key-vars')).toBeVisible();
+  await expect(page.locator('.lesson-key-var-item')).toHaveCount(3);
+  await expect(page.locator('.lesson-key-vars-limit')).toBeVisible();
   await expect(page.locator('.lesson-math .katex-pending')).toHaveCount(0);
   await expect(page.locator('.lesson-math')).toContainText('Carnot');
   await expect(page.locator('.lesson-math .katex-error')).toHaveCount(0);
@@ -214,6 +217,9 @@ test('kid mode (Lycée) picks from discovery modal, starts without adult back-le
   await expect(page.locator('#lesson-back')).toBeHidden();
   await expect(page.locator('.lesson-deepen')).toBeVisible();
   await page.locator('.lesson-deepen > summary').click();
+  await expect(page.locator('.lesson-key-vars')).toBeVisible();
+  await expect(page.locator('.lesson-key-var-item').first()).toBeVisible();
+  await expect(page.locator('.lesson-key-vars-limit')).toBeVisible();
   const wikiLinks = page.locator('.lesson-deepen .deepen-wiki-link');
   await expect(wikiLinks.first()).toBeVisible();
   await expect(wikiLinks.first()).toHaveAttribute('href', /^https:\/\/fr\.wikipedia\.org\/wiki\//);
@@ -340,10 +346,39 @@ test('young autonomous kids (5–7 & 8–10) launch straight into full-screen X-
 
   // Tapping "Essayer dans la cuisine démo" from Découvertes immediately selects the object in the demo scene!
   await page.locator('[data-atlas-object="refrigerator"]').click();
-  await expect(page.locator('#btn-mission-demo')).toBeVisible();
+  await expect(page.locator('#btn-mission-demo')).toContainText('cuisine démo');
   await page.locator('#btn-mission-demo').click();
   await expect(page.locator('#ar-layer')).toBeVisible();
   await expect(page.locator('#xray-boost-label')).toHaveText('Refroidir +');
+  await page.locator('#btn-hide-ar').click();
+
+  // Switch live to the 2nd Demo Scene "Parc & Jardin" via the floating demo switcher
+  await expect(page.locator('#demo-scene-switcher')).toBeVisible();
+  await page.locator('[data-demo-scene="garden"]').click();
+  await expect(page.locator('[data-demo-scene="garden"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.anchor-dot[data-object="kite"]')).toBeVisible();
+  await expect(page.locator('.anchor-dot[data-object="party_balloon"]')).toBeVisible();
+  await expect(page.locator('.anchor-dot[data-object="soap_bubble"]')).toBeVisible();
+  await page.locator('.anchor-dot[data-object="kite"]').click();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await page.locator('#btn-hide-ar').click();
+
+  // Return to Découvertes: Carnet de trouvailles stays empty after demo scenes, and kite offers "Essayer dans le parc démo"
+  await page.locator('#btn-hud-home').click();
+  await page.locator('#btn-home-atlas').click();
+  await page.locator('#btn-map-journal').click();
+  await expect(page.locator('#btn-map-journal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.journal-empty')).toBeVisible();
+  await expect(page.locator('#map-journal-count')).toBeHidden();
+  await page.locator('#btn-map-journal').click();
+  await expect(page.locator('#atlas-carousel')).toBeVisible();
+
+  await page.locator('#btn-atlas-next').click();
+  await page.locator('#btn-atlas-next').click();
+  await page.locator('[data-atlas-object="kite"]').click();
+  await expect(page.locator('#btn-mission-demo')).toContainText('parc démo');
+  await page.locator('#btn-mission-demo').click();
+  await expect(page.locator('#ar-layer')).toBeVisible();
   await page.locator('#btn-hide-ar').click();
   await page.locator('#btn-hud-home').click();
   await page.locator('#btn-home-atlas').click();
@@ -555,9 +590,10 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
 
   // Switch to Sim and back to Camera via top-left source switcher
   await page.locator('#btn-source-switcher').click();
-  await page.locator('[data-source-action="sim"]').click();
+  await page.locator('[data-source-action="sim-kitchen"]').click();
   await expect(page.locator('#sim-canvas')).toBeVisible();
   await expect(page.locator('#camera-video')).toBeHidden();
+  await expect(page.locator('#demo-scene-switcher')).toBeVisible();
 
   await page.locator('#btn-source-switcher').click();
   await page.locator('[data-source-action="camera"]').click();
