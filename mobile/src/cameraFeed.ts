@@ -371,19 +371,23 @@ export async function requestRearCameraStream(
     throw new Error("API caméra indisponible dans ce navigateur.");
   }
 
-  // Request portrait-aligned 720p on portrait phones so iOS Safari delivers a native portrait
-  // track instead of a landscape 16:9 crop, while staying light enough for 256–384 px ML inference.
+  // On portrait phones (especially iOS Safari), avoid forcing BOTH width & height into a
+  // cropped 16:9 box — letting Safari pick its native 4:3 wide sensor in the device's
+  // natural orientation avoids digital zoom and top/bottom letterboxing.
   const isPortrait = typeof window !== "undefined" && window.innerHeight > window.innerWidth;
-  const idealW = isPortrait ? 720 : 1280;
-  const idealH = isPortrait ? 1280 : 720;
 
   const constraintTiers: MediaStreamConstraints[] = [
     {
-      video: {
-        facingMode: { ideal: "environment" },
-        width: { ideal: idealW },
-        height: { ideal: idealH }
-      },
+      video: isPortrait
+        ? {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 960 }
+          }
+        : {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
       audio: false
     },
     {
@@ -488,6 +492,8 @@ export async function attachCameraStream(
   if (onDimensionsChange) {
     const refresh = () => onDimensionsChange();
     videoEl.onloadedmetadata = refresh;
+    videoEl.onloadeddata = refresh;
+    videoEl.onplaying = refresh;
     videoEl.onresize = refresh;
   }
   await videoEl.play();

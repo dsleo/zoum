@@ -14,8 +14,8 @@ export interface TrackerConfig {
 
 export const DEFAULT_TRACKER_CONFIG: TrackerConfig = {
   iouThreshold: 0.25,
-  confirmFrames: 3,
-  maxMissedFrames: 5,
+  confirmFrames: 4,
+  maxMissedFrames: 3,
   minCutoff: 1.2,
   beta: 4.5
 };
@@ -95,6 +95,41 @@ export class IoUTracker {
       }
     }
 
+    // Secondary proximity match for same-class tracks that shifted slightly during panning
+    // (prevents spawning duplicate pins of the same object nearby when IoU dips below 0.25).
+    for (let di = 0; di < detections.length; di++) {
+      if (matchedDetIndices.has(di)) continue;
+      const det = detections[di];
+      const dCx = det.box.x + det.box.w * 0.5;
+      const dCy = det.box.y + det.box.h * 0.5;
+      let bestTi = -1;
+      let bestDist = 0.35;
+      for (let ti = 0; ti < this.tracks.length; ti++) {
+        if (matchedTrackIds.has(ti)) continue;
+        const tr = this.tracks[ti];
+        if (tr.ontologyObject !== det.ontologyObject) continue;
+        const tCx = tr.box.x + tr.box.w * 0.5;
+        const tCy = tr.box.y + tr.box.h * 0.5;
+        const dist = Math.hypot(dCx - tCx, dCy - tCy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestTi = ti;
+        }
+      }
+      if (bestTi >= 0) {
+        matchedTrackIds.add(bestTi);
+        matchedDetIndices.add(di);
+        const track = this.tracks[bestTi];
+        track.box = track.filter.filter(det.box, timestampMs);
+        track.score = det.score;
+        track.hits += 1;
+        track.missed = 0;
+        if (track.hits >= this.cfg.confirmFrames) {
+          track.confirmed = true;
+        }
+      }
+    }
+
     // Increment missed counter for unmatched tracks and drop expired ones
     for (let ti = 0; ti < this.tracks.length; ti++) {
       if (!matchedTrackIds.has(ti)) {
@@ -130,20 +165,33 @@ export class IoUTracker {
   }
 
   public getConfirmedTracks(): TrackedObject[] {
-    return this.tracks
-      .filter((t) => t.confirmed)
-      .map((t) => ({
-        trackId: t.trackId,
-        ontologyObject: t.ontologyObject,
-        displayName: t.displayName,
-        score: t.score,
-        box: { ...t.box },
-        centerX: t.box.x + t.box.w / 2,
-        centerY: t.box.y + t.box.h / 2,
-        hits: t.hits,
-        missed: t.missed,
-        confirmed: t.confirmed
-      }));
+    // Deduplicate by ontologyObject so at most 1 pin per detected object class is rendered on screen
+    // (preferring actively seen tracks, then higher stability/score).
+    const bestByObject = new Map<string, InternalTrack>();
+    for (const t of this.tracks) {
+      if (!t.confirmed) continue;
+      const prev = bestByObject.get(t.ontologyObject);
+      if (
+        !prev ||
+        (t.missed === 0 && prev.missed > 0) ||
+        (t.missed === prev.missed && (t.score > prev.score || (t.score === prev.score && t.hits > prev.hits)))
+      ) {
+        bestByObject.set(t.ontologyObject, t);
+      }
+    }
+
+    return [...bestByObject.values()].map((t) => ({
+      trackId: t.trackId,
+      ontologyObject: t.ontologyObject,
+      displayName: t.displayName,
+      score: t.score,
+      box: { ...t.box },
+      centerX: t.box.x + t.box.w / 2,
+      centerY: t.box.y + t.box.h / 2,
+      hits: t.hits,
+      missed: t.missed,
+      confirmed: t.confirmed
+    }));
   }
 
   public reset(): void {

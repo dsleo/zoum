@@ -616,6 +616,17 @@ test('live camera attaches and plays the MediaStream both from Home and via the 
   await expect(page.locator('#bottom-dock')).toBeHidden();
   await expect(page.locator('#demo-scene-switcher')).toBeVisible();
 
+  // Tapping directly on the blue ".anchor-dot-tag" label pill must open that exact object into X-Ray
+  // (never falling through pointer-events:none to MobileCLIP Tap-Anywhere!)
+  const fridgeTag = page.locator('.anchor-dot[data-object="refrigerator"] .anchor-dot-tag');
+  await expect(fridgeTag).toBeVisible();
+  await fridgeTag.click();
+  await expect(page.locator('#ar-layer')).toBeVisible();
+  await expect(page.locator('#xray-object-label')).toHaveText('Réfrigérateur');
+  await expect(page.locator('#stage2-sheet')).toBeHidden();
+  await page.locator('#btn-hide-ar').click();
+  await expect(page.locator('#ar-layer')).toBeHidden();
+
   await page.locator('#btn-source-switcher').click();
   await page.locator('[data-source-action="camera"]').click();
   await expect(page.locator('#camera-video')).toBeVisible();

@@ -80,4 +80,24 @@ describe("IoUTracker", () => {
     const nearest = findNearestToReticle(frame2);
     expect(nearest?.ontologyObject).toBe("microwave_oven");
   });
+
+  it("re-associates a shifted same-class box by proximity and never emits duplicate pins for the same object", () => {
+    const tracker = new IoUTracker({ confirmFrames: 1, maxMissedFrames: 3 });
+    const f1 = tracker.update([makeDet("refrigerator", 0.1, 0.2, 0.2, 0.3, 0.88)], 0);
+    expect(f1).toHaveLength(1);
+    const origId = f1[0].trackId;
+
+    // Box shifts past IoU < 0.25 (e.g. panning across fridge door) -> reuses same track instead of duplicating
+    const f2 = tracker.update([makeDet("refrigerator", 0.28, 0.22, 0.2, 0.3, 0.84)], 80);
+    expect(f2).toHaveLength(1);
+    expect(f2[0].trackId).toBe(origId);
+
+    // Even if two disjoint detections of the same class arrive simultaneously, only 1 confirmed pin is emitted
+    const f3 = tracker.update(
+      [makeDet("refrigerator", 0.28, 0.22, 0.2, 0.3, 0.85), makeDet("refrigerator", 0.72, 0.22, 0.2, 0.3, 0.62)],
+      160
+    );
+    expect(f3.filter((t) => t.ontologyObject === "refrigerator")).toHaveLength(1);
+    expect(f3[0].score).toBeCloseTo(0.85, 2);
+  });
 });

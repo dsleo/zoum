@@ -63,14 +63,14 @@ describe("YOLO26n 39-Class Decoder & Letterbox Transform", () => {
     setAnchor(0, 192, 192, 192, 108, fridgeIdx, 0.88);
     // Anchor 1: overlapping lower-confidence duplicate of same refrigerator -> suppressed by NMS
     setAnchor(1, 196, 194, 190, 106, fridgeIdx, 0.72);
-    // Anchor 2: smartphone overlapping same region (different class) -> kept!
-    setAnchor(2, 192, 192, 96, 54, phoneIdx, 0.64);
+    // Anchor 2: smartphone next to fridge (low IoU with fridge) -> kept!
+    setAnchor(2, 320, 192, 64, 54, phoneIdx, 0.64);
     // Anchor 3: below confidence floor -> rejected
     setAnchor(3, 100, 180, 60, 60, phoneIdx, 0.12);
 
     const decoded = decodeYoloOutput(data, [1, channels, numAnchors], lb, {
       confThreshold: 0.25,
-      iouThreshold: 0.45
+      iouThreshold: 0.35
     });
 
     expect(decoded).toHaveLength(2);
@@ -83,6 +83,35 @@ describe("YOLO26n 39-Class Decoder & Letterbox Transform", () => {
 
     expect(decoded[1].label).toBe("smartphone");
     expect(decoded[1].score).toBeCloseTo(0.64, 4);
+  });
+
+  it("suppresses overlapping cross-class false positives and limits same-class duplicates to 1", () => {
+    const numClasses = ZOUM_YOLO_39_CLASSES.length;
+    const channels = 4 + numClasses;
+    const numAnchors = 3;
+    const data = new Float32Array(channels * numAnchors);
+    const lb = computeLetterbox(640, 360, YOLO_INPUT_SIZE);
+    const setAnchor = (a: number, cx: number, cy: number, w: number, h: number, clsId: number, score: number) => {
+      data[a] = cx;
+      data[numAnchors + a] = cy;
+      data[2 * numAnchors + a] = w;
+      data[3 * numAnchors + a] = h;
+      data[(4 + clsId) * numAnchors + a] = score;
+    };
+
+    const fridgeIdx = ZOUM_YOLO_39_CLASSES.indexOf("refrigerator");
+    const tvIdx = ZOUM_YOLO_39_CLASSES.indexOf("tv_screen");
+
+    // Anchor 0: strong refrigerator
+    setAnchor(0, 192, 192, 140, 160, fridgeIdx, 0.86);
+    // Anchor 1: lower-score refrigerator sub-door nearby (low IoU, same class) -> capped by maxPerClass=1
+    setAnchor(1, 192, 120, 130, 50, fridgeIdx, 0.61);
+    // Anchor 2: overlapping tv_screen on the same physical box (high IoU, different class) -> suppressed by cross-class NMS
+    setAnchor(2, 194, 194, 136, 152, tvIdx, 0.54);
+
+    const decoded = decodeYoloOutput(data, [1, channels, numAnchors], lb);
+    expect(decoded).toHaveLength(1);
+    expect(decoded[0].label).toBe("refrigerator");
   });
 
   it("computes IoU cleanly for identical, disjoint, and partial boxes", () => {

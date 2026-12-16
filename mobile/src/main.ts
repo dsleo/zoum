@@ -915,6 +915,8 @@ function stopFeed(): void {
     state.cameraStream = null;
   }
   el.cameraVideo.onloadedmetadata = null;
+  el.cameraVideo.onloadeddata = null;
+  el.cameraVideo.onplaying = null;
   el.cameraVideo.onresize = null;
   el.cameraVideo.srcObject = null;
   el.cameraVideo.hidden = true;
@@ -1110,7 +1112,10 @@ function scheduleFrameLoop(): void {
           )
           .then(({ detections, rawLabels, filteredByAgeCount, latencyMs }) => {
             if (state.feedMode !== "camera" || frameEpoch !== state.feedEpoch) return;
-            const liveTracks = tracker.update(detections, performance.now());
+            const liveTracks = tracker
+              .update(detections, performance.now())
+              .sort((a, b) => (a.missed - b.missed) || (b.score - a.score))
+              .slice(0, 4);
             if (liveTracks.length > 0) {
               reticleAssistTrack = null;
               steadyReticle.reset();
@@ -1323,18 +1328,18 @@ function renderXRayFrame(nowMs: number): void {
   }
 
   // Smart look-away detection on live camera — tolerates natural hand sway & smooth doors
-  // while still dissolving cleanly once you genuinely pan away from the object
+  // while dissolving cleanly (~1 s) once the detected object is genuinely out of frame.
   let shouldDissolve = false;
   if (state.feedMode === "camera") {
     if (state.liveTrackAR && state.lastLockedSeenMs !== null) {
       const missedMs = nowMs - state.lastLockedSeenMs;
       const cx = state.lockedBox.x + state.lockedBox.w * 0.5;
       const cy = state.lockedBox.y + state.lockedBox.h * 0.5;
-      const driftedOut = cx < 0.02 || cx > 0.98 || cy < 0.02 || cy > 0.98;
+      const driftedOut = cx < 0.04 || cx > 0.96 || cy < 0.04 || cy > 0.96;
       const fastLookAway =
-        (missedMs > 700 && driftedOut) ||
-        (missedMs > 1250 && patchTracker.confidence < 0.35);
-      const hardTimeout = missedMs > 2600;
+        (missedMs > 450 && driftedOut) ||
+        (missedMs > 700 && patchTracker.confidence < 0.40);
+      const hardTimeout = missedMs > 1150;
       shouldDissolve = fastLookAway || hardTimeout;
     } else if (!state.liveTrackAR) {
       shouldDissolve = evaluateTapLookAway(
@@ -1347,7 +1352,7 @@ function renderXRayFrame(nowMs: number): void {
   }
 
   if (shouldDissolve) {
-    state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 2.4 * dtSec);
+    state.xrayFadeAlpha = Math.max(0, state.xrayFadeAlpha - 3.2 * dtSec);
     if (!state.xrayDissolving && state.xrayFadeAlpha < 0.72) {
       state.xrayDissolving = true;
       xraySound.playDeactivate();
@@ -1481,7 +1486,7 @@ function syncLiveLockedOverlay(): void {
     state.lockedObjectId,
     state.lockedBox
   );
-  if (match) {
+  if (match && match.missed === 0) {
     state.lockedTrackId = match.trackId;
     const luma = state.arActive ? sampleLiveLuma() : null;
     patchTracker.fuseDetectorBox(match.box, nowMs, luma ?? undefined);
@@ -1490,8 +1495,8 @@ function syncLiveLockedOverlay(): void {
     state.targetInFrame = true;
     state.xrayDissolving = false;
   } else if (!state.arActive) {
-    // When on the card sheet, keep brief 1.8s hysteresis for the "Rayons X" button availability
-    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 1800);
+    // When on the card sheet, keep brief 1.4s hysteresis for the "Rayons X" button availability
+    state.targetInFrame = isLiveARTargetVisible(state.lastLockedSeenMs, nowMs, 1400);
   }
   // Never re-run full syncARLayer() on every 160 ms tick while X-Ray is already active (avoids DOM/VoiceOver thrash)
   if (!state.arActive) {
@@ -1545,9 +1550,12 @@ function renderTracks(): void {
         <span class="anchor-dot-tag"></span>
       `;
       const trackId = track.trackId;
+      const trackObject = track.ontologyObject;
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const latest = state.tracks.find((t) => t.trackId === trackId);
+        const latest =
+          state.tracks.find((t) => t.trackId === trackId) ??
+          state.tracks.find((t) => t.ontologyObject === trackObject);
         if (latest) void handleTrackTap(latest);
       });
       el.anchorLayer.appendChild(btn);

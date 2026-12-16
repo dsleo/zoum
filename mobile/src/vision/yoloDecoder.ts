@@ -112,13 +112,17 @@ export function decodeYoloOutput(
     classes?: readonly string[];
     confThreshold?: number;
     iouThreshold?: number;
+    crossClassIouThreshold?: number;
+    maxPerClass?: number;
     maxDetections?: number;
   } = {}
 ): DecodedYoloDetection[] {
   const classes = options.classes ?? ZOUM_YOLO_39_CLASSES;
-  const confThreshold = options.confThreshold ?? 0.25;
-  const iouThreshold = options.iouThreshold ?? 0.45;
-  const maxDetections = options.maxDetections ?? 10;
+  const confThreshold = options.confThreshold ?? 0.36;
+  const iouThreshold = options.iouThreshold ?? 0.35;
+  const crossClassIouThreshold = options.crossClassIouThreshold ?? 0.50;
+  const maxPerClass = options.maxPerClass ?? 1;
+  const maxDetections = options.maxDetections ?? 6;
 
   if (dims.length !== 3 || dims[0] !== 1) return [];
   const channels = dims[1];
@@ -174,16 +178,27 @@ export function decodeYoloOutput(
   candidates.sort((a, b) => b.score - a.score);
 
   const kept: DecodedYoloDetection[] = [];
+  const countByClass = new Map<number, number>();
   for (const cand of candidates) {
+    if (maxPerClass > 0 && (countByClass.get(cand.classId) ?? 0) >= maxPerClass) {
+      continue;
+    }
     let suppressed = false;
     for (const prev of kept) {
-      if (prev.classId === cand.classId && boxIoU(prev.box, cand.box) > iouThreshold) {
+      const iou = boxIoU(prev.box, cand.box);
+      if (prev.classId === cand.classId) {
+        if (iou > iouThreshold) {
+          suppressed = true;
+          break;
+        }
+      } else if (crossClassIouThreshold > 0 && iou > crossClassIouThreshold) {
         suppressed = true;
         break;
       }
     }
     if (!suppressed) {
       kept.push(cand);
+      countByClass.set(cand.classId, (countByClass.get(cand.classId) ?? 0) + 1);
       if (kept.length >= maxDetections) break;
     }
   }

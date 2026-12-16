@@ -49,9 +49,10 @@ export interface CenterReticleOptions {
 }
 
 const YOLO_MODEL_URL = "./models/zoum_yolo26n_v3_384_fp16.onnx";
-const YOLO_RAW_CONF_FLOOR = 0.25;
-const YOLO_NMS_IOU = 0.45;
-const YOLO_MAX_RESULTS = 10;
+const YOLO_RAW_CONF_FLOOR = 0.36;
+const YOLO_NMS_IOU = 0.35;
+const YOLO_CROSS_CLASS_IOU = 0.50;
+const YOLO_MAX_RESULTS = 6;
 
 function getSourceDimensions(
   source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement
@@ -296,6 +297,8 @@ export class VisionEngine {
     const decoded = decodeYoloOutput(outData, outDims, letterbox, {
       confThreshold: YOLO_RAW_CONF_FLOOR,
       iouThreshold: YOLO_NMS_IOU,
+      crossClassIouThreshold: YOLO_CROSS_CLASS_IOU,
+      maxPerClass: 1,
       maxDetections: YOLO_MAX_RESULTS
     });
 
