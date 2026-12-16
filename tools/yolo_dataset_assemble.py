@@ -221,19 +221,14 @@ def assemble_split() -> None:
                 else:
                     n_val += 1
 
-    # Build balanced training list (2x-3x oversampling for rare classes < 110 images; val stays 100% unmodified)
+    # Build balanced training list (gentle max 2x oversampling for rare classes < 75 images; val stays 100% unmodified)
     train_lines_balanced: list[str] = []
     for img_p in sorted((OUT_DS / "images" / "train").glob("*.jpg")):
         lbl_p = OUT_DS / "labels" / "train" / f"{img_p.stem}.txt"
         lines = [ln.strip() for ln in lbl_p.read_text("utf-8").splitlines() if ln.strip()]
         cids = {int(ln.split()[0]) for ln in lines}
         min_cnt = min((train_counts[ZOUM_39_CLASSES[c]] for c in cids), default=999)
-        if min_cnt < 40:
-            reps = 3
-        elif min_cnt < 85:
-            reps = 2
-        else:
-            reps = 1
+        reps = 2 if min_cnt < 75 else 1
         for _ in range(reps):
             train_lines_balanced.append(str(img_p))
     rng.shuffle(train_lines_balanced)
