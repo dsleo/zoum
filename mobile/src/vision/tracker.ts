@@ -47,6 +47,19 @@ export function computeIoU(a: NormalizedBox, b: NormalizedBox): number {
   return unionArea > 0 ? interArea / unionArea : 0;
 }
 
+export function computeMinOverlap(a: NormalizedBox, b: NormalizedBox): number {
+  const x1 = Math.max(a.x, b.x);
+  const y1 = Math.max(a.y, b.y);
+  const x2 = Math.min(a.x + a.w, b.x + b.w);
+  const y2 = Math.min(a.y + a.h, b.y + b.h);
+  const interW = Math.max(0, x2 - x1);
+  const interH = Math.max(0, y2 - y1);
+  const interArea = interW * interH;
+  if (interArea <= 0) return 0;
+  const minArea = Math.min(a.w * a.h, b.w * b.h);
+  return minArea > 0 ? interArea / minArea : 0;
+}
+
 interface InternalTrack {
   trackId: number;
   ontologyObject: string;
@@ -59,26 +72,47 @@ interface InternalTrack {
   confirmed: boolean;
   /** Per-class EMA score map for temporal label smoothing on this physical object. */
   classEma: Map<string, number>;
+  /** Peak score seen for each competing class on this physical object (prevents silent flip-flops). */
+  seenClasses: Map<string, number>;
   displayNames: Map<string, string>;
+  /** Sticky conflict flag once >= 2 distinct classes have competed at this physical location. */
+  hasConflict: boolean;
   pendingLabel: string | null;
   pendingCount: number;
   /** Set once 1-shot MobileCLIP tiebreaker has been evaluated on this track. */
   clipVerified: boolean;
-  /** Set when MobileCLIP decisively locked this track's label. */
+  /** Set when MobileCLIP or user confirmation decisively locked this track's label. */
   clipLocked: boolean;
 }
 
+interface RecentZoneSnapshot {
+  box: NormalizedBox;
+  ontologyObject: string;
+  displayName: string;
+  classEma: Map<string, number>;
+  seenClasses: Map<string, number>;
+  displayNames: Map<string, string>;
+  hasConflict: boolean;
+  clipVerified: boolean;
+  clipLocked: boolean;
+  expiredAtMs: number;
+}
+
+const RECENT_ZONE_TTL_MS = 4500;
+const CONFLICT_SCORE_FLOOR = 0.28;
+
 /**
  * Class-agnostic spatial IoU tracker with 1-Euro coordinate smoothing, N/M hysteresis,
- * and temporal EMA class voting + label-switch hysteresis.
+ * sticky conflict detection, and recent spatial-zone memory.
  *
  * One physical object in the scene always maps to ONE calm track (preventing competing labels
- * like `air_conditioner` / `radiator` / `microwave_oven` from flickering at the same location).
+ * like `air_conditioner` / `radiator` / `microwave_oven` from flickering or alternating at the same spot).
  */
 export class IoUTracker {
   private readonly cfg: TrackerConfig;
   private nextId = 1;
   private tracks: InternalTrack[] = [];
+  private recentZones: RecentZoneSnapshot[] = [];
 
   constructor(config: Partial<TrackerConfig> = {}) {
     this.cfg = { ...DEFAULT_TRACKER_CONFIG, ...config };
@@ -89,6 +123,24 @@ export class IoUTracker {
       return det.classCandidates;
     }
     return [{ ontologyObject: det.ontologyObject, displayName: det.displayName, score: det.score }];
+  }
+
+  private recordSeenClass(
+    track: Pick<InternalTrack, "seenClasses" | "displayNames" | "hasConflict">,
+    ontologyObject: string,
+    displayName: string,
+    score: number
+  ): void {
+    track.displayNames.set(ontologyObject, displayName);
+    if (score >= CONFLICT_SCORE_FLOOR) {
+      const prevPeak = track.seenClasses.get(ontologyObject) ?? 0;
+      if (score > prevPeak) {
+        track.seenClasses.set(ontologyObject, score);
+      }
+      if (track.seenClasses.size >= 2) {
+        track.hasConflict = true;
+      }
+    }
   }
 
   private updateClassVoting(track: InternalTrack, det: RawDetection): void {
@@ -102,14 +154,14 @@ export class IoUTracker {
       if (cand.score > prev) {
         seenThisFrame.set(cand.ontologyObject, cand.score);
       }
-      track.displayNames.set(cand.ontologyObject, cand.displayName);
+      this.recordSeenClass(track, cand.ontologyObject, cand.displayName, cand.score);
     }
 
     // Decay all existing class votes and fold in this frame's class scores
     for (const [cls, oldScore] of track.classEma.entries()) {
       const frameScore = seenThisFrame.get(cls) ?? 0;
       const nextScore = oldScore * decay + frameScore * alpha;
-      if (nextScore < 0.03 && cls !== track.ontologyObject) {
+      if (nextScore < 0.03 && cls !== track.ontologyObject && !track.seenClasses.has(cls)) {
         track.classEma.delete(cls);
       } else {
         track.classEma.set(cls, nextScore);
@@ -121,7 +173,7 @@ export class IoUTracker {
       }
     }
 
-    // If MobileCLIP already decisively locked this track's identity, keep it rock-solid
+    // If MobileCLIP or the user decisively locked this track's identity, keep it rock-solid
     if (track.clipLocked) {
       track.score = Math.max(track.classEma.get(track.ontologyObject) ?? 0, det.score);
       return;
@@ -133,8 +185,16 @@ export class IoUTracker {
     const top = ranked[0];
     const currentScore = track.classEma.get(track.ontologyObject) ?? 0;
 
+    // Once conflicting classes have appeared on this confirmed physical object, NEVER silently
+    // flip the visible label back and forth; stay calmly uncertain until CLIP or the user locks it.
+    if (track.confirmed && track.hasConflict) {
+      track.score = Math.max(currentScore, top.score * 0.9);
+      track.pendingLabel = null;
+      track.pendingCount = 0;
+      return;
+    }
+
     if (!track.confirmed) {
-      // Before confirmation, freely adopt the highest-EMA label
       track.ontologyObject = top.ontologyObject;
       track.displayName = top.displayName;
       track.score = top.score;
@@ -150,7 +210,7 @@ export class IoUTracker {
       return;
     }
 
-    // Label-switch hysteresis: only flip a confirmed label if a rival wins clearly for K frames
+    // Label-switch hysteresis for non-conflicting edge cases
     if (top.score >= currentScore + this.cfg.labelSwitchMargin) {
       if (track.pendingLabel === top.ontologyObject) {
         track.pendingCount += 1;
@@ -173,7 +233,17 @@ export class IoUTracker {
   }
 
   private getRankedCandidates(track: InternalTrack): ClassCandidate[] {
-    return [...track.classEma.entries()]
+    const merged = new Map<string, number>();
+    for (const [cls, ema] of track.classEma.entries()) {
+      merged.set(cls, ema);
+    }
+    // Preserve previously seen competing classes so alternating frames never drop a rival out of the modal
+    for (const [cls, peak] of track.seenClasses.entries()) {
+      const ema = merged.get(cls) ?? 0;
+      merged.set(cls, Math.max(ema, peak * 0.45));
+    }
+
+    return [...merged.entries()]
       .filter(([, score]) => score >= 0.08)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
@@ -187,13 +257,13 @@ export class IoUTracker {
   private isTrackUncertain(track: InternalTrack, candidates: ClassCandidate[]): boolean {
     if (track.clipLocked) return false;
     if (candidates.length < 2) return false;
+    if (track.hasConflict) return true;
     const top1 = candidates[0];
     const top2 = candidates[1];
-    // Hesitating when runner-up is substantial and margin is narrower than certaintyMargin
     return top2.score >= 0.18 && top1.score - top2.score < this.cfg.certaintyMargin;
   }
 
-  /** Applies the result of a 1-shot MobileCLIP-S0 tiebreaker onto an active track. */
+  /** Applies the result of a 1-shot MobileCLIP-S0 tiebreaker or user selection onto an active track. */
   public applyClipResolution(
     trackId: number,
     resolvedObject: string | null,
@@ -208,28 +278,59 @@ export class IoUTracker {
       track.displayNames.set(resolvedObject, track.displayName);
       track.classEma.set(resolvedObject, Math.max(track.classEma.get(resolvedObject) ?? 0, 0.78));
       track.clipLocked = true;
+      track.hasConflict = false;
       track.pendingLabel = null;
       track.pendingCount = 0;
     }
   }
 
+  private findMatchingRecentZone(box: NormalizedBox, timestampMs: number): RecentZoneSnapshot | null {
+    const dCx = box.x + box.w * 0.5;
+    const dCy = box.y + box.h * 0.5;
+    let bestZone: RecentZoneSnapshot | null = null;
+    let bestScore = -1;
+
+    for (const zone of this.recentZones) {
+      if (timestampMs - zone.expiredAtMs > RECENT_ZONE_TTL_MS) continue;
+      const iou = computeIoU(zone.box, box);
+      const minOv = computeMinOverlap(zone.box, box);
+      const dist = Math.hypot(
+        dCx - (zone.box.x + zone.box.w * 0.5),
+        dCy - (zone.box.y + zone.box.h * 0.5)
+      );
+      if (iou >= 0.15 || minOv >= 0.40 || dist < 0.26) {
+        const score = Math.max(iou, minOv * 0.7, 0.26 - dist);
+        if (score > bestScore) {
+          bestScore = score;
+          bestZone = zone;
+        }
+      }
+    }
+    return bestZone;
+  }
+
   public update(detections: RawDetection[], timestampMs: number): TrackedObject[] {
+    // Expire stale spatial zone snapshots
+    this.recentZones = this.recentZones.filter(
+      (z) => timestampMs - z.expiredAtMs <= RECENT_ZONE_TTL_MS
+    );
+
     const matchedTrackIds = new Set<number>();
     const matchedDetIndices = new Set<number>();
 
-    // 1. Class-agnostic spatial IoU matching (gives slight bonus to same-class when IoUs tie)
-    const pairs: Array<{ trackIdx: number; detIdx: number; iou: number; sortKey: number }> = [];
+    // 1. Class-agnostic spatial IoU / containment matching (gives slight bonus to same-class when overlaps tie)
+    const pairs: Array<{ trackIdx: number; detIdx: number; sortKey: number }> = [];
     for (let ti = 0; ti < this.tracks.length; ti++) {
       for (let di = 0; di < detections.length; di++) {
         const iou = computeIoU(this.tracks[ti].box, detections[di].box);
+        const minOv = computeMinOverlap(this.tracks[ti].box, detections[di].box);
         const sameClass = this.tracks[ti].ontologyObject === detections[di].ontologyObject;
-        const minIou = sameClass ? this.cfg.iouThreshold : Math.max(this.cfg.iouThreshold, 0.30);
-        if (iou >= minIou) {
+        const minIou = sameClass ? this.cfg.iouThreshold : Math.min(this.cfg.iouThreshold, 0.22);
+        if (iou >= minIou || minOv >= 0.45) {
           pairs.push({
             trackIdx: ti,
             detIdx: di,
-            iou,
-            sortKey: iou + (sameClass ? 0.08 : 0)
+            sortKey: Math.max(iou, minOv * 0.65) + (sameClass ? 0.12 : 0)
           });
         }
       }
@@ -257,8 +358,8 @@ export class IoUTracker {
       associate(pair.trackIdx, pair.detIdx);
     }
 
-    // 2. Secondary proximity match (class-agnostic within 0.20, same-class within 0.35)
-    // Prevents spawning duplicate or rival-class pins when a box shifts slightly during panning.
+    // 2. Secondary proximity match (class-agnostic within 0.26, same-class within 0.35)
+    // Catches adjacent bezel/door boxes on the same appliance (e.g., oven top panel vs oven glass).
     for (let di = 0; di < detections.length; di++) {
       if (matchedDetIndices.has(di)) continue;
       const det = detections[di];
@@ -270,7 +371,7 @@ export class IoUTracker {
         if (matchedTrackIds.has(ti)) continue;
         const tr = this.tracks[ti];
         const sameClass = tr.ontologyObject === det.ontologyObject;
-        const maxDist = sameClass ? 0.35 : 0.20;
+        const maxDist = sameClass ? 0.35 : 0.26;
         const tCx = tr.box.x + tr.box.w * 0.5;
         const tCy = tr.box.y + tr.box.h * 0.5;
         const dist = Math.hypot(dCx - tCx, dCy - tCy);
@@ -284,8 +385,7 @@ export class IoUTracker {
       }
     }
 
-    // 3. Absorb any remaining unmatched detections that heavily overlap an already-matched track
-    // (e.g., two slightly offset rival-class boxes on the same appliance in one frame).
+    // 3. Absorb any remaining unmatched detections that overlap or sit right on an already-matched track
     for (let di = 0; di < detections.length; di++) {
       if (matchedDetIndices.has(di)) continue;
       const det = detections[di];
@@ -297,9 +397,11 @@ export class IoUTracker {
         if (!matchedTrackIds.has(ti)) continue;
         const tr = this.tracks[ti];
         const iou = computeIoU(tr.box, det.box);
+        const minOv = computeMinOverlap(tr.box, det.box);
         const dist = Math.hypot(dCx - (tr.box.x + tr.box.w * 0.5), dCy - (tr.box.y + tr.box.h * 0.5));
-        if ((iou >= 0.28 || dist < 0.16) && (iou > bestOverlap || hostIdx < 0)) {
-          bestOverlap = iou;
+        const overlapScore = Math.max(iou, minOv * 0.65);
+        if ((iou >= 0.20 || minOv >= 0.45 || dist < 0.18) && (overlapScore > bestOverlap || hostIdx < 0)) {
+          bestOverlap = overlapScore;
           hostIdx = ti;
         }
       }
@@ -309,27 +411,46 @@ export class IoUTracker {
         if (!host.clipLocked) {
           const alpha = this.cfg.classEmaAlpha;
           for (const cand of this.getIncomingCandidates(det)) {
-            host.displayNames.set(cand.ontologyObject, cand.displayName);
+            this.recordSeenClass(host, cand.ontologyObject, cand.displayName, cand.score);
             const prev = host.classEma.get(cand.ontologyObject) ?? 0;
-            // Blend rival evidence softly without double-decaying other classes
             host.classEma.set(cand.ontologyObject, Math.max(prev, prev * (1 - alpha) + cand.score * alpha));
           }
         }
       }
     }
 
-    // 4. Increment missed counter for unmatched tracks and drop expired ones
+    // 4. Increment missed counter for unmatched tracks and archive expiring confirmed tracks into recentZones
     for (let ti = 0; ti < this.tracks.length; ti++) {
       if (!matchedTrackIds.has(ti)) {
         this.tracks[ti].missed += 1;
       }
     }
-    this.tracks = this.tracks.filter((t) => {
-      if (!t.confirmed) return t.missed === 0; // Require N consecutive frames to appear
-      return t.missed <= this.cfg.maxMissedFrames;
-    });
+    const surviving: InternalTrack[] = [];
+    for (const t of this.tracks) {
+      const keep = !t.confirmed ? t.missed === 0 : t.missed <= this.cfg.maxMissedFrames;
+      if (keep) {
+        surviving.push(t);
+      } else if (t.confirmed) {
+        this.recentZones.push({
+          box: { ...t.box },
+          ontologyObject: t.ontologyObject,
+          displayName: t.displayName,
+          classEma: new Map(t.classEma),
+          seenClasses: new Map(t.seenClasses),
+          displayNames: new Map(t.displayNames),
+          hasConflict: t.hasConflict,
+          clipVerified: t.clipVerified,
+          clipLocked: t.clipLocked,
+          expiredAtMs: timestampMs
+        });
+        if (this.recentZones.length > 8) {
+          this.recentZones.shift();
+        }
+      }
+    }
+    this.tracks = surviving;
 
-    // 5. Spawn new tracks for genuinely separate unmatched detections
+    // 5. Spawn new tracks for genuinely separate unmatched detections, rehydrating any recent spatial zone
     for (let di = 0; di < detections.length; di++) {
       if (matchedDetIndices.has(di)) continue;
       const det = detections[di];
@@ -337,12 +458,9 @@ export class IoUTracker {
       const initialBox = filter.filter(det.box, timestampMs);
       const confirmed = this.cfg.confirmFrames <= 1;
       const classEma = new Map<string, number>();
+      const seenClasses = new Map<string, number>();
       const displayNames = new Map<string, string>();
-      for (const c of this.getIncomingCandidates(det)) {
-        classEma.set(c.ontologyObject, c.score);
-        displayNames.set(c.ontologyObject, c.displayName);
-      }
-      this.tracks.push({
+      const newTrack: InternalTrack = {
         trackId: this.nextId++,
         ontologyObject: det.ontologyObject,
         displayName: det.displayName,
@@ -353,12 +471,46 @@ export class IoUTracker {
         missed: 0,
         confirmed,
         classEma,
+        seenClasses,
         displayNames,
+        hasConflict: false,
         pendingLabel: null,
         pendingCount: 0,
         clipVerified: false,
         clipLocked: false
-      });
+      };
+
+      for (const c of this.getIncomingCandidates(det)) {
+        newTrack.classEma.set(c.ontologyObject, c.score);
+        this.recordSeenClass(newTrack, c.ontologyObject, c.displayName, c.score);
+      }
+
+      // Check if this spot recently held another track (prevents track-death/rebirth flip-flopping!)
+      const zone = this.findMatchingRecentZone(det.box, timestampMs);
+      if (zone) {
+        for (const [cls, name] of zone.displayNames.entries()) {
+          if (!newTrack.displayNames.has(cls)) newTrack.displayNames.set(cls, name);
+        }
+        for (const [cls, peak] of zone.seenClasses.entries()) {
+          this.recordSeenClass(newTrack, cls, newTrack.displayNames.get(cls) ?? cls, peak);
+        }
+        if (zone.clipLocked && (zone.ontologyObject === det.ontologyObject || computeIoU(zone.box, det.box) >= 0.35)) {
+          // Inherit previous CLIP/user lock at the exact same spot
+          newTrack.ontologyObject = zone.ontologyObject;
+          newTrack.displayName = zone.displayName;
+          newTrack.clipLocked = true;
+          newTrack.clipVerified = true;
+          newTrack.hasConflict = false;
+        } else if (zone.hasConflict || zone.ontologyObject !== det.ontologyObject) {
+          // Different class re-appeared at the exact same spot -> immediately sticky uncertain!
+          newTrack.hasConflict = true;
+          // Preserve clipVerified if CLIP already abstained on the exact same candidate set
+          const hadSameSet = [...newTrack.seenClasses.keys()].every((cls) => zone.seenClasses.has(cls));
+          newTrack.clipVerified = zone.clipVerified && hadSameSet;
+        }
+      }
+
+      this.tracks.push(newTrack);
     }
 
     return this.getConfirmedTracks();
@@ -405,6 +557,7 @@ export class IoUTracker {
 
   public reset(): void {
     this.tracks = [];
+    this.recentZones = [];
   }
 }
 

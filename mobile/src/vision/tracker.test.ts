@@ -191,4 +191,68 @@ describe("IoUTracker", () => {
     expect(afterResolve[0].uncertain).toBe(false);
     expect(afterResolve[0].clipVerified).toBe(true);
   });
+
+  it("never flip-flops on alternating single-class bursts (AC <-> microwave) and stays sticky uncertain", () => {
+    const tracker = new IoUTracker({ confirmFrames: 2, maxMissedFrames: 8 });
+    // Burst 1: 3 frames of air_conditioner alone
+    tracker.update([makeDet("air_conditioner", 0.25, 0.30, 0.45, 0.35, 0.52)], 0);
+    const f2 = tracker.update([makeDet("air_conditioner", 0.25, 0.30, 0.45, 0.35, 0.50)], 100);
+    expect(f2).toHaveLength(1);
+    expect(f2[0].ontologyObject).toBe("air_conditioner");
+    expect(f2[0].uncertain).toBe(false);
+    const id = f2[0].trackId;
+
+    // Burst 2: 6 frames of microwave_oven alone at the same location -> MUST become sticky uncertain, NOT silently flip!
+    let latest = f2;
+    for (let i = 0; i < 6; i++) {
+      latest = tracker.update([makeDet("microwave_oven", 0.26, 0.31, 0.44, 0.34, 0.54)], 200 + i * 100);
+      expect(latest).toHaveLength(1);
+      expect(latest[0].trackId).toBe(id);
+      expect(latest[0].uncertain).toBe(true);
+      expect(latest[0].candidates?.map((c) => c.ontologyObject)).toEqual(
+        expect.arrayContaining(["air_conditioner", "microwave_oven"])
+      );
+    }
+  });
+
+  it("remembers a recent spatial zone across brief disappearance so track rebirth never alternates AC <-> microwave", () => {
+    const tracker = new IoUTracker({ confirmFrames: 2, maxMissedFrames: 3 });
+    // Confirm air_conditioner
+    tracker.update([makeDet("air_conditioner", 0.25, 0.30, 0.45, 0.35, 0.50)], 0);
+    const confirmed = tracker.update([makeDet("air_conditioner", 0.25, 0.30, 0.45, 0.35, 0.51)], 100);
+    expect(confirmed).toHaveLength(1);
+    expect(confirmed[0].ontologyObject).toBe("air_conditioner");
+
+    // Miss 4 frames (400 ms) so track expires into recentZones
+    for (let m = 1; m <= 4; m++) {
+      tracker.update([], 100 + m * 100);
+    }
+    expect(tracker.getConfirmedTracks()).toHaveLength(0);
+
+    // 700 ms later, microwave_oven re-appears at nearly the same location -> immediately uncertain with both!
+    tracker.update([makeDet("microwave_oven", 0.27, 0.32, 0.44, 0.34, 0.52)], 1200);
+    const reborn = tracker.update([makeDet("microwave_oven", 0.27, 0.32, 0.44, 0.34, 0.53)], 1300);
+    expect(reborn).toHaveLength(1);
+    expect(reborn[0].uncertain).toBe(true);
+    expect(reborn[0].candidates?.map((c) => c.ontologyObject)).toEqual(
+      expect.arrayContaining(["air_conditioner", "microwave_oven"])
+    );
+  });
+
+  it("merges adjacent upper-panel AC and lower-door microwave boxes on the same vertical oven", () => {
+    const tracker = new IoUTracker({ confirmFrames: 1, maxMissedFrames: 5 });
+    // Upper control bezel detected as air_conditioner
+    const f1 = tracker.update([makeDet("air_conditioner", 0.25, 0.25, 0.50, 0.18, 0.52)], 0);
+    expect(f1).toHaveLength(1);
+    const id = f1[0].trackId;
+
+    // Next frame: main oven door below bezel detected as microwave_oven (low IoU ~0.10, dist ~0.215)
+    const f2 = tracker.update([makeDet("microwave_oven", 0.25, 0.38, 0.50, 0.35, 0.53)], 100);
+    expect(f2).toHaveLength(1);
+    expect(f2[0].trackId).toBe(id);
+    expect(f2[0].uncertain).toBe(true);
+    expect(f2[0].candidates?.map((c) => c.ontologyObject)).toEqual(
+      expect.arrayContaining(["air_conditioner", "microwave_oven"])
+    );
+  });
 });

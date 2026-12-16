@@ -103,9 +103,12 @@ export class VisionEngine {
     if (!fCtx) throw new Error("2D frame canvas unavailable");
     this.frameCtx = fCtx;
 
-    this.clipMatcher = new MobileClipCropMatcher((msg) => {
-      this.onStatus({ stage: "stage2", state: "loading", detail: msg });
-    });
+    this.clipMatcher = new MobileClipCropMatcher(
+      (msg) => {
+        this.onStatus({ stage: "stage2", state: "loading", detail: msg });
+      },
+      (task) => this.enqueueRun(task)
+    );
   }
 
   public async warmupStage1(): Promise<void> {
@@ -449,6 +452,10 @@ export class VisionEngine {
       autoResolveMargin?: number;
     }
   ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
+    // Download model & embeddings outside the WASM lock so live YOLO keeps running smoothly.
+    if (typeof this.clipMatcher.ensureReady === "function") {
+      await this.clipMatcher.ensureReady();
+    }
     return this.enqueueRun(() =>
       this.clipMatcher.matchTapAnywhere(
         source,
@@ -563,9 +570,9 @@ export class VisionEngine {
       maxAge,
       candidateObjectIds,
       {
-        minCosine: 0.19,
-        autoResolveCosine: 0.23,
-        autoResolveMargin: 0.018
+        minCosine: 0.21,
+        autoResolveCosine: 0.255,
+        autoResolveMargin: 0.032
       }
     );
 

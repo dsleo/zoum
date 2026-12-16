@@ -196,11 +196,11 @@ let clipVerifyInFlight = false;
 let unlockToastTimer: number | null = null;
 let pendingMissionCluster: AtlasObjectCluster | null = null;
 
-// N=2 consecutive frame confirmation (~200 ms at ~100 ms/frame CPU SIMD) eliminates single-frame flicker
+// N=2 consecutive frame confirmation (~200 ms) + M=8 hold prevents borderline appliances from blinking out
 const tracker = new IoUTracker({
   iouThreshold: 0.25,
   confirmFrames: 2,
-  maxMissedFrames: 5
+  maxMissedFrames: 8
 });
 
 const el = {

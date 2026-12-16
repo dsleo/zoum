@@ -234,11 +234,16 @@ export class MobileClipCropMatcher {
   /** Reusable 768 KB CHW float32 input buffer (3 × 256 × 256) to avoid per-crop GC churn. */
   private readonly inputTensorData = new Float32Array(3 * 256 * 256);
   private readonly onStatus?: (msg: string) => void;
+  private readonly runOrtExclusive?: <T>(task: () => Promise<T>) => Promise<T>;
 
   public ready = false;
 
-  constructor(onStatus?: (msg: string) => void) {
+  constructor(
+    onStatus?: (msg: string) => void,
+    runOrtExclusive?: <T>(task: () => Promise<T>) => Promise<T>
+  ) {
     this.onStatus = onStatus;
+    this.runOrtExclusive = runOrtExclusive;
     this.cropCanvas = document.createElement("canvas");
     this.cropCanvas.width = 256;
     this.cropCanvas.height = 256;
@@ -257,11 +262,12 @@ export class MobileClipCropMatcher {
       }
       this.onStatus?.("Chargement scan…");
 
-      const [ortModule, meta, binary, manifest] = await Promise.all([
+      const [ortModule, meta, binary, manifest, modelBytes] = await Promise.all([
         import(/* @vite-ignore */ new URL('./ort/ort.wasm.min.mjs', window.location.href).href),
         fetchJson<Stage1EmbeddingMeta>('./edge-bundle/stage1_embeddings.json'),
         fetchBytes('./edge-bundle/stage1_embeddings.bin'),
-        fetchBytes('./edge-bundle/stage1_objects.json')
+        fetchBytes('./edge-bundle/stage1_objects.json'),
+        fetchBytes('./models/mobileclip_s0_vision_fp16.onnx')
       ]);
       const ort = ortModule as typeof ORT;
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', manifest))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -273,10 +279,13 @@ export class MobileClipCropMatcher {
       this.s1Matrix = new Float32Array(binary);
       if (!this.s1Matrix.every(Number.isFinite)) throw new Error('Les données du scan sont incomplètes.');
 
-      this.session = await ort.InferenceSession.create(
-        "./models/mobileclip_s0_vision_fp16.onnx",
-        { executionProviders: ["wasm"] }
-      );
+      const createSession = () =>
+        ort.InferenceSession.create(new Uint8Array(modelBytes), {
+          executionProviders: ["wasm"]
+        });
+      this.session = this.runOrtExclusive
+        ? await this.runOrtExclusive(createSession)
+        : await createSession();
       this.ready = true;
     })();
 
