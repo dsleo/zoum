@@ -4,19 +4,13 @@
 
 # Zoum
 
-### Point your phone at everyday objects and see the hidden physics inside.
+### See inside everything.
 
-**On-device computer vision · Real-time X-Ray overlays · 19-node Physics Knowledge Graph · 100% private & offline-ready PWA**
+**On-device computer vision · Real-time X-Ray overlays · Physics Knowledge Graph · 100% private & offline-ready PWA**
 
 [![Try Zoum Live](https://img.shields.io/badge/Try_Live_App-dsleo.github.io%2Fzoum-1d5ec4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dsleo.github.io/zoum/)
 [![Deploy Pages](https://img.shields.io/github/actions/workflow/status/dsleo/zoum/deploy-pages.yml?style=for-the-badge&label=Pages&logo=github)](https://github.com/dsleo/zoum/actions/workflows/deploy-pages.yml)
 [![Verify CI](https://img.shields.io/github/actions/workflow/status/dsleo/zoum/verify.yml?style=for-the-badge&label=Verify_CI&logo=githubactions)](https://github.com/dsleo/zoum/actions/workflows/verify.yml)
-
-![On-Device WASM](https://img.shields.io/badge/Inference-100%25_On--Device_WASM-0d9488?style=flat-square&logo=webassembly&logoColor=white)
-![Custom YOLO26n](https://img.shields.io/badge/Detector-YOLO26n_39--Class_(4.95_MB)-d97706?style=flat-square)
-![MobileCLIP-S0](https://img.shields.io/badge/Tiebreaker-MobileCLIP--S0_FP16-6366f1?style=flat-square)
-![Offline PWA](https://img.shields.io/badge/PWA-Offline--First_(61_MB_Pack)-059669?style=flat-square)
-![Languages](https://img.shields.io/badge/App_Language-French_(705_Neural_Audio_Clips)-e11d48?style=flat-square)
 
 <br />
 
@@ -118,13 +112,11 @@ Click any section below to expand the engineering details:
 
 <br />
 
-Off-the-shelf COCO detectors (`EfficientDet-Lite0`, standard YOLO) only cover **15 of Zoum's objects** and score **`0.0%` recall** on everyday science staples like *soap bubbles*, *glass prisms*, *bar magnets*, *tea kettles*, *induction cooktops*, *radiators*, *suction cups*, *compact discs*, or *wireless chargers*. Zero-shot open-vocabulary models (`YOLOE-26n-seg`) were tested first and hit only **`45.5%`** recall at **`101 ms`** (`384×384`) with noisy extra boxes.
+Generic COCO detectors don't know everyday science staples like *soap bubbles*, *glass prisms*, *bar magnets*, *tea kettles*, *induction cooktops*, *radiators*, *suction cups*, *compact discs*, or *wireless chargers*. To give all **39 physical objects** first-class live detection within a `5 MB` mobile budget, Zoum ships a custom-trained detector built with a reproducible training pipeline ([`tools/zoum_classes.py`](tools/zoum_classes.py), [`tools/yolo_train_and_export.py`](tools/yolo_train_and_export.py)):
 
-To give all **39 physical objects** first-class live detection without exceeding a `5 MB` mobile budget, we built a reproducible training & distillation pipeline ([`tools/zoum_classes.py`](tools/zoum_classes.py), [`tools/yolo_train_and_export.py`](tools/yolo_train_and_export.py)):
-
-- **Strictly Leak-Free Dataset (`v3_final`)**: `4,266` unique training images + `740` strictly disjoint MD5-locked validation images (`336` train / `64` val hard-negative background scenes with 0 Zoum objects). Combines human-labeled boxes from **OpenImages V7 / COCO** with real Creative Commons photos auto-labeled via a **`YOLOE-26L` + `MobileCLIP-S0` verification filter** for niche science classes.
+- **Strictly Leak-Free Dataset**: `4,266` unique training images + `740` strictly disjoint MD5-locked validation images (`336` train / `64` val hard-negative background scenes with 0 Zoum objects). Combines human-labeled boxes from **OpenImages V7 / COCO** with real Creative Commons photos auto-labeled via a **`YOLOE-26L` + `MobileCLIP-S0` verification filter** for niche science classes.
 - **Detection-Only Export**: Trained from `yolo26n.pt` at `384×384` (MPS on Apple Silicon), exported directly to **FP16 ONNX (`4.95 MB` raw / `4.50 MB` gzip)** with zero text encoder and zero unused segmentation branch. Input: `images [1, 3, 384, 384]` RGB `0..1` letterboxed (`RGB 114`); output: `output0 [1, 43, 3024]`.
-- **Why FP16 over INT8?**: Weight-only `INT8_dyn` shrinks to `2.77 MB`, but degrades `YOLO26n`'s anchor-free DFL box coordinates (`0.744 → 0.590–0.644` Scene IoU) and runs `5.9 ms` *slower* in single-threaded ORT WASM due to runtime dequantization. Static `INT8 QDQ` collapsed precision (`0.306`). **FP16 matched FP32 accuracy identically (`0.586` vs `0.587` Macro F1)** while staying under `5 MB` and cutting **`-10.8 MB`** vs retiring MediaPipe (`15.7 MB`).
+- **FP16 weights**: Half-precision keeps the anchor-free box regression exact (identical accuracy to FP32: `0.586` vs `0.587` Macro F1), avoids runtime dequantization cost in single-threaded ORT WASM, and stays under `5 MB`.
 
 </details>
 
@@ -170,7 +162,7 @@ Every runtime artifact is validated and hash-checked at build time (`npm --prefi
 - **Content Compilation**: [`tools/build.py`](tools/build.py) validates all YAML mechanism files against JSON Schema, enforces DAG acyclicity on prerequisites, and compiles [`mobile/public/edge-bundle/`](mobile/public/edge-bundle/).
 - **Pinned ML Models & Embeddings**: [`tools/prepare_mobile.py`](tools/prepare_mobile.py) verifies SHA-256 checksums for `zoum_yolo26n_v3_384_fp16.onnx` (published via GitHub Release `model-yolo26n-v3`) and `mobileclip_s0_vision_fp16.onnx`, stages `onnxruntime-web` WASM binaries, and compiles L2-normalized 512-dim binary text embeddings (`stage1_embeddings.bin`, `stage2_embeddings.bin`) so **no text encoder ever runs on the phone**.
 - **Pre-Rendered Neural Voice Pack**: [`tools/generate_audio.py`](tools/generate_audio.py) synthesizes **705 French MP3 clips** (`edge-tts`, voice `fr-FR-DeniseNeural`), cached across CI builds and backed up via GitHub Release `audio-pack`.
-- **61 MB Complete Offline Pack**: Tapping *"Télécharger hors ligne"* caches all **811 files** (`61 MB` uncompressed — down from `72 MB` after retiring MediaPipe) through [`mobile/public/sw.js`](mobile/public/sw.js) and only reports ready after every asset verifies.
+- **61 MB Complete Offline Pack**: Tapping *"Télécharger hors ligne"* caches all **811 files** (`61 MB` uncompressed) through [`mobile/public/sw.js`](mobile/public/sw.js) and only reports ready after every asset verifies.
 
 </details>
 
@@ -180,33 +172,32 @@ Every runtime artifact is validated and hash-checked at build time (`npm --prefi
 
 All browser latencies were measured on an idle Apple M2 CPU in headless Playwright Chromium using Zoum's exact production `ort.wasm.min.mjs` with **`numThreads = 1`** (matching iOS Safari / GitHub Pages). Accuracy was evaluated on a strictly held-out suite of **32 real photographs** (`36` labeled object targets across kitchen, garden, and single-object scenes, plus `4` negative distractor scenes) and **`740` strictly disjoint MD5-locked validation photos** (`64` hard negatives).
 
-| Model | Scope | Raw Size *(Gzip)* | WASM Median *(p95)* | Single-Obj Recall *(26)* | All Held-Out *(36 / 33)* | **Non-COCO Recall** | Scene IoU | Neg FP *(4)* |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Legacy `EfficientDet-Lite0` *(+MediaPipe)* | 15 COCO | 4.42 MB *(15.7 MB tot.)* | 57.4 ms *(71.8 ms)* | — | 4/33 (`12.1%`) | **0/22 (`0.0%`)** | — | 0/4 |
-| Zero-shot `YOLOE-26n-seg` @ 320 INT8 | 37 open-vocab | 3.16 MB *(1.98 MB)* | 73.9 ms *(75.3 ms)* | — | 15/33 (`45.5%`) | 9/22 (`40.9%`) | 0.534 | 0/4 |
-| Zero-shot `YOLOE-26n-seg` @ 384 INT8 | 37 open-vocab | 3.17 MB *(1.98 MB)* | 100.7 ms *(105.7 ms)* | — | 15/33 (`45.5%`) | 8/22 (`36.4%`) | 0.578 | 0/4 |
-| `zoum_yolo26n_v3` @ 384 **INT8 dyn** `@0.20` | **39 custom** | **2.77 MB** *(1.75 MB)* | 62.2 ms *(62.7 ms)* | **22/26 (`84.6%`)** | **27/36 (`75.0%`)** | **17/19 (`89.5%`)** | 0.644 | **0/4** |
-| **`zoum_yolo26n_v3` @ 384 FP16 *(Shipped)*** | **39 custom** | **4.95 MB** *(4.50 MB)* | **56.3 ms** *(58.7 ms)* | **21/26 (`80.8%`)** | **26/36 (`72.2%`)** | **16/19 (`84.2%`)** | **0.744** | **0/4** |
+| Metric | Zoum YOLO26n detector (`384×384`, FP16) |
+|---|---:|
+| **Classes** | 39 live-tracked physical objects |
+| **Model size** | **4.95 MB** *(4.50 MB gzip)* |
+| **Browser speed** (WASM, 1 thread) | **56.3 ms** median · 58.7 ms p95 · **17.8 FPS** |
+| **Recall, single-object photos** | **21/26 (80.8%)** |
+| **Recall, all held-out targets** | **26/36 (72.2%)** |
+| **Recall, non-COCO objects** | **16/19 (84.2%)** |
+| **Box alignment** (scene mean IoU) | **0.744** |
+| **Negative distractors** (false positives) | **0/4** |
+| **Validation** (740 disjoint photos) | P `0.637` · R `0.558` · F1 `0.595` |
 
-- **Faster & smaller than before**: Replaces the `15.7 MB` MediaPipe + EfficientDet-Lite0 stack with a **`4.95 MB`** detector that runs **`1.1 ms` faster** (`56.3 ms` = **17.8 FPS** in single-threaded WASM) while jumping from **15 → 39 live-tracked objects** and cutting **`-11 MB`** from the total offline pack (`72 MB → 61 MB`).
 - **Clean background rejection**: Only **`3/64 (4.7%)`** internal hard-negative scenes triggered any detection at `conf = 0.25`, and **`0/4`** negative distractor scenes triggered any false positive (`0.45` live floor in production).
 - **Stage 2 / Tap-Anywhere `MobileCLIP-S0`**: `22.9 MB` FP16 vision-only ONNX (`~160 ms` on tap / 1-shot tiebreak), achieving **`94.7%` (`18/19`)** single-object accuracy on Zoum's benchmark crops.
 
 <details>
-<summary><strong>View all 39 live-tracked classes &amp; v1 → v3_final training gains</strong></summary>
+<summary><strong>View all 39 live-tracked classes &amp; per-class validation F1</strong></summary>
 
 <br />
 
 **39 Live-Tracked Physical Classes (`ZOUM_YOLO_39_CLASSES`)** *(+ `sky` via Tap-Anywhere / Steady-Reticle = 40 total objects)*:
 `aerosol_can`, `air_conditioner`, `airplane`, `bar_magnet`, `bicycle`, `bicycle_pump`, `boat`, `car`, `cast_iron_pan`, `compact_disc`, `drinking_straw`, `flashlight`, `glass_of_water`, `glass_prism`, `hair_dryer`, `heat_pump`, `hot_air_balloon`, `induction_cooktop`, `kite`, `laptop_screen`, `metal_spoon`, `microwave_oven`, `party_balloon`, `plastic_bottle`, `pond_surface`, `pot_of_water`, `radiator`, `radio_antenna`, `refrigerator`, `remote_control`, `sink`, `smartphone`, `soap_bubble`, `sports_ball`, `suction_cup`, `tea_kettle`, `toaster`, `tv_screen`, `wireless_charger`.
 
-**Key `v1` → `v3_final` improvements** (after targeted `+253` verified real photos and strict MD5 deduplication):
-- `aerosol_can` val F1: `0.11 → 0.58` (**5.3×**)
-- `suction_cup` val F1: `0.14 → 0.50` (**3.6×**, held-out `0.948`)
-- `induction_cooktop` val F1: `0.28 → 0.51` (held-out `0 dets → 0.962`)
-- `radiator` val F1: `0.44 → 0.55` (clean separation from `heat_pump`)
-- `Scene Mean IoU`: `0.659 → 0.744` (**+8.5 pts** tighter X-Ray alignment)
-- `Hard-Negative FP`: `7/60 (11.7%) → 3/64 (4.7%)` (**-60%**)
+**Strongest classes** (validation F1): `remote_control` `0.86`, `car` `0.83`, `smartphone` `0.79`, `hair_dryer` `0.77`, `airplane` `0.76`, `refrigerator` `0.71`, `boat` `0.69`, `kite` `0.69`.
+
+**Hardest classes** (validation F1): `bar_magnet` `0.23` (plain silver bars), `wireless_charger` `0.20` (tiny validation sample), `sink` `0.37`, `party_balloon` `0.41`. Tiny objects inside very wide scenes (a spoon or glass in a full kitchen panorama) are the main remaining miss; pointing the camera at them fills enough of the frame to detect them reliably.
 
 </details>
 
