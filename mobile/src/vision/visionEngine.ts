@@ -1,4 +1,4 @@
-import type { ObjectDetector } from "@mediapipe/tasks-vision";
+import type * as ORT from "onnxruntime-web";
 import type {
   NormalizedBox,
   RawDetection,
@@ -16,6 +16,12 @@ import {
   passesDetectionGuard,
   viewportTapToSourceCrop
 } from "./pipeline.ts";
+import {
+  computeLetterbox,
+  decodeYoloOutput,
+  YOLO_INPUT_SIZE,
+  YOLO_LETTERBOX_RGB
+} from "./yoloDecoder.ts";
 
 export interface VisionStatus {
   stage: "stage1" | "stage2";
@@ -42,36 +48,10 @@ export interface CenterReticleOptions {
   autoResolveMargin?: number;
 }
 
-/**
- * Mobile-verified MediaPipe Tasks Vision Stage 1 Engine (`EfficientDet-Lite0` INT8 on CPU XNNPACK SIMD).
- *
- * Why CPU + INT8 (`efficientdet_lite0_int8.tflite`, 4.4 MB):
- * - Benchmarked directly on real kitchen photography: `int8` + WebGL `GPU` delegate fails/stalls (6.7s, 0 detections),
- *   and `fp16` + `GPU` suffers a 6s cold WebGL shader compile freeze & iOS Safari video-texture bugs.
- * - `lite0_int8` + `CPU` (XNNPACK SIMD) initializes cleanly with 117ms cold frame / ~95ms warm frames,
- *   4.4 MB cached locally in Service Worker, and requires validation on supported iOS Safari / Android Chrome devices.
- */
-function createPermissiveWebGLCanvas(): HTMLCanvasElement {
-  const glCanvas = document.createElement("canvas");
-  glCanvas.width = 384;
-  glCanvas.height = 384;
-  // Ensure browsers with software/low-power WebGL (e.g. Firefox, iOS battery saver)
-  // do not reject Emscripten's context creation due to failIfMajorPerformanceCaveat.
-  const origGetContext = glCanvas.getContext.bind(glCanvas);
-  (glCanvas as unknown as { getContext: (id: string, attrs?: Record<string, unknown>) => RenderingContext | null }).getContext = (
-    contextId: string,
-    attrs?: Record<string, unknown>
-  ) => {
-    if (contextId === "webgl2" || contextId === "webgl" || contextId === "experimental-webgl") {
-      return origGetContext(contextId as "webgl2", {
-        ...(attrs ?? {}),
-        failIfMajorPerformanceCaveat: false
-      });
-    }
-    return origGetContext(contextId as "2d", attrs);
-  };
-  return glCanvas;
-}
+const YOLO_MODEL_URL = "./models/zoum_yolo26n_v3_384_fp16.onnx";
+const YOLO_RAW_CONF_FLOOR = 0.25;
+const YOLO_NMS_IOU = 0.45;
+const YOLO_MAX_RESULTS = 10;
 
 function getSourceDimensions(
   source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement
@@ -85,24 +65,26 @@ function getSourceDimensions(
   return { width: source.width, height: source.height, isImage: false };
 }
 
-function isWebGLRuntimeError(err: unknown): boolean {
-  const msg = err instanceof Error ? `${err.message} ${err.stack ?? ""}` : String(err);
-  return /activeTexture|GLctx|webgl|OpenGL|bindTexture/i.test(msg);
-}
-
+/**
+ * Unified Pure-WASM ONNX Stage 1 Engine (`zoum_yolo26n_v3_384_fp16.onnx`, 4.95 MB, 39 Zoum classes).
+ *
+ * Runs single-threaded `onnxruntime-web` WASM SIMD (zero MediaPipe, zero WebGL context-loss hazards):
+ * - ~56 ms median per 384x384 frame on Apple M2 single-threaded Chromium WASM (faster than EfficientDet-Lite0)
+ * - Live bounding-box detection & instant X-Ray tracking across all 39 physical Zoum objects
+ * - Retains lazy-loaded `MobileCLIP-S0` for `sky`, Tap-Anywhere, and Steady-Reticle fallback
+ */
 export class VisionEngine {
-  private detector: ObjectDetector | null = null;
-  private loadingPromise: Promise<ObjectDetector | null> | null = null;
+  private yoloSession: ORT.InferenceSession | null = null;
+  private ortModule: typeof ORT | null = null;
+  private loadingPromise: Promise<ORT.InferenceSession | null> | null = null;
+  private runQueue: Promise<unknown> = Promise.resolve();
   private readonly onStatus: (status: VisionStatus) => void;
   private readonly frameCanvas: HTMLCanvasElement;
   private readonly frameCtx: CanvasRenderingContext2D;
+  /** Reusable 1.77 MB CHW float32 buffer (3 × 384 × 384) to eliminate per-frame GC churn. */
+  private readonly inputTensorData = new Float32Array(3 * YOLO_INPUT_SIZE * YOLO_INPUT_SIZE);
   private readonly clipMatcher: MobileClipCropMatcher;
-  private glCanvas: HTMLCanvasElement | null = null;
-  private glContextLostHandler: ((ev: Event) => void) | null = null;
-  private glContextRestoredHandler: (() => void) | null = null;
-  private contextLostPendingRestore = false;
   private disposed = false;
-  private lastVideoTimestampMs = 0;
 
   public stage1Ready = false;
   public stage1ClipFallback = false;
@@ -113,6 +95,8 @@ export class VisionEngine {
   constructor(onStatus: (status: VisionStatus) => void) {
     this.onStatus = onStatus;
     this.frameCanvas = document.createElement("canvas");
+    this.frameCanvas.width = YOLO_INPUT_SIZE;
+    this.frameCanvas.height = YOLO_INPUT_SIZE;
     const fCtx = this.frameCanvas.getContext("2d", { willReadFrequently: true });
     if (!fCtx) throw new Error("2D frame canvas unavailable");
     this.frameCtx = fCtx;
@@ -130,33 +114,26 @@ export class VisionEngine {
     return this.stage1Ready || (this.stage1ClipFallback && this.clipMatcher.ready);
   }
 
-  private detachGlCanvasListeners(): void {
-    if (this.glCanvas) {
-      if (this.glContextLostHandler) {
-        this.glCanvas.removeEventListener("webglcontextlost", this.glContextLostHandler);
-      }
-      if (this.glContextRestoredHandler) {
-        this.glCanvas.removeEventListener("webglcontextrestored", this.glContextRestoredHandler);
-      }
-    }
-    this.glCanvas = null;
-    this.glContextLostHandler = null;
-    this.glContextRestoredHandler = null;
+  private enqueueRun<T>(task: () => Promise<T>): Promise<T> {
+    const next = this.runQueue.then(task, task);
+    this.runQueue = next.then(() => undefined, () => undefined);
+    return next;
   }
 
-  private activateLiveClipFallback(awaitContextRestore = false): void {
-    this.detector?.close();
-    this.detector = null;
+  private activateLiveClipFallback(): void {
+    const session = this.yoloSession;
+    this.yoloSession = null;
     this.loadingPromise = null;
     this.stage1Ready = false;
     this.stage1ClipFallback = true;
-    this.contextLostPendingRestore = awaitContextRestore;
+    if (session && typeof session.release === "function") {
+      void session.release().catch(() => {});
+    }
     this.onStatus({
       stage: "stage1",
       state: "loading",
       detail: "Chargement IA (CPU)…"
     });
-    // Warm up pure-WASM CPU MobileCLIP-S0 (zero WebGL needed) for continuous live detection!
     void this.clipMatcher
       .ensureReady()
       .then(() => {
@@ -178,105 +155,60 @@ export class VisionEngine {
       });
   }
 
-  private async ensureDetector(): Promise<ObjectDetector | null> {
+  private async ensureDetector(): Promise<ORT.InferenceSession | null> {
     if (this.disposed || this.stage1ClipFallback) return null;
-    if (this.detector) return this.detector;
+    if (this.yoloSession) return this.yoloSession;
     if (this.loadingPromise) return this.loadingPromise;
 
     this.loadingPromise = (async () => {
       this.onStatus({
         stage: "stage1",
         state: "loading",
-        detail: "Chargement IA (4,4 Mo)…"
+        detail: "Chargement IA (5 Mo)…"
       });
 
-      const { FilesetResolver, ObjectDetector: MPObjectDetector } = await import(
-        "@mediapipe/tasks-vision"
-      );
-      const visionFileset = await FilesetResolver.forVisionTasks("./mediapipe");
+      const ortModule = (await import(
+        /* @vite-ignore */ new URL("./ort/ort.wasm.min.mjs", window.location.href).href
+      )) as typeof ORT;
+      ortModule.env.wasm.wasmPaths = new URL("./ort/", window.location.href).href;
+      ortModule.env.wasm.numThreads = 1;
 
-      // Pass an explicit DOM <canvas> with failIfMajorPerformanceCaveat: false instead of
-      // letting MediaPipe create an OffscreenCanvas(1,1) (avoids Firefox & Safari GLctx crashes).
-      this.detachGlCanvasListeners();
-      const glCanvas = createPermissiveWebGLCanvas();
-      const onContextLost = (ev: Event) => {
-        ev.preventDefault();
-        this.activateLiveClipFallback(true);
-      };
-      const onContextRestored = () => {
-        if (this.disposed || !this.contextLostPendingRestore) return;
-        this.contextLostPendingRestore = false;
-        this.stage1ClipFallback = false;
-        this.loadingPromise = null;
-        this.stage1Ready = false;
-        void this.ensureDetector().catch(() => {
-          // If WebGL still cannot bind after restore, ensureDetector handles fallback cleanly.
-        });
-      };
-      glCanvas.addEventListener("webglcontextlost", onContextLost);
-      glCanvas.addEventListener("webglcontextrestored", onContextRestored);
-      this.glCanvas = glCanvas;
-      this.glContextLostHandler = onContextLost;
-      this.glContextRestoredHandler = onContextRestored;
-
-      const created = await MPObjectDetector.createFromOptions(visionFileset, {
-        canvas: glCanvas,
-        baseOptions: {
-          modelAssetPath: "./models/efficientdet_lite0_int8.tflite",
-          delegate: "CPU"
-        },
-        runningMode: "VIDEO",
-        scoreThreshold: 0.30,
-        maxResults: 10
+      const session = await ortModule.InferenceSession.create(YOLO_MODEL_URL, {
+        executionProviders: ["wasm"]
       });
 
-      // Verify WebGL context actually bound before declaring Stage 1 ready
-      // (Emscripten logs & silently returns an uninitialized GLctx when WebGL is completely blocked).
-      try {
-        const testCanvas = this.frameCanvas;
-        testCanvas.width = 32;
-        testCanvas.height = 32;
-        this.frameCtx.fillStyle = "#888";
-        this.frameCtx.fillRect(0, 0, 32, 32);
-        created.detectForVideo(testCanvas, this.monotonicTimestampMs());
-      } catch (err) {
-        created.close();
-        throw err;
+      if (this.disposed) {
+        if (typeof session.release === "function") {
+          void session.release().catch(() => {});
+        }
+        return null;
       }
 
-      this.detector = created;
+      this.ortModule = ortModule;
+      this.yoloSession = session;
       this.stage1Ready = true;
       this.onStatus({
         stage: "stage1",
         state: "ready",
         delegate: "CPU",
-        detail: "IA prête (SIMD)"
+        detail: "IA prête (39 objets)"
       });
-      return created;
+      return session;
     })();
 
     try {
       return await this.loadingPromise;
     } catch (err) {
       this.loadingPromise = null;
-      if (isWebGLRuntimeError(err)) {
-        this.activateLiveClipFallback();
-        return null;
-      }
       const message = err instanceof Error ? err.message : String(err);
       this.onStatus({
         stage: "stage1",
         state: "error",
         detail: `Erreur IA : ${message.slice(0, 28)}`
       });
-      throw err;
+      this.activateLiveClipFallback();
+      return null;
     }
-  }
-
-  private monotonicTimestampMs(): number {
-    const now = Math.floor(performance.now());
-    this.lastVideoTimestampMs = Math.max(now, this.lastVideoTimestampMs + 1);
-    return this.lastVideoTimestampMs;
   }
 
   public async detectFrame(
@@ -291,106 +223,103 @@ export class VisionEngine {
     latencyMs: number;
   }> {
     const totalStart = performance.now();
-    const detector = await this.ensureDetector();
-    if (!detector) {
+    const session = await this.ensureDetector();
+    if (!session || !this.ortModule) {
       if (this.stage1ClipFallback && this.clipMatcher.ready) {
         return this.detectFrameWithClipFallback(source, stage1Objects, viewportRect, maxAge);
       }
       return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
-    const { width: srcW, height: srcH, isImage: isContainPhoto } = getSourceDimensions(source);
 
+    const { width: srcW, height: srcH, isImage: isContainPhoto } = getSourceDimensions(source);
     if (srcW <= 0 || srcH <= 0) {
       return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
     }
 
-    const maxDim = 384;
-    let dstW: number;
-    let dstH: number;
+    // Determine visible source rectangle (full image for contain photos; exact cover viewport for live video)
+    const crop = isContainPhoto
+      ? { sx: 0, sy: 0, sw: srcW, sh: srcH }
+      : computeCoverSourceCrop(srcW, srcH, viewportRect.width, viewportRect.height);
 
-    if (isContainPhoto) {
-      // Analyze the full uploaded photo (displayed with object-fit: contain)
-      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
-      dstW = Math.max(32, Math.round(srcW * scale));
-      dstH = Math.max(32, Math.round(srcH * scale));
-      if (this.frameCanvas.width !== dstW || this.frameCanvas.height !== dstH) {
-        this.frameCanvas.width = dstW;
-        this.frameCanvas.height = dstH;
-      }
-      this.frameCtx.drawImage(source, 0, 0, srcW, srcH, 0, 0, dstW, dstH);
-    } else {
-      // Crop live camera stream to the exact visible object-fit: cover viewport so
-      // 100% of detector pixels match what the user sees on their phone screen!
-      const crop = computeCoverSourceCrop(srcW, srcH, viewportRect.width, viewportRect.height);
-      const scale = Math.min(1, maxDim / Math.max(crop.sw, crop.sh));
-      dstW = Math.max(32, Math.round(crop.sw * scale));
-      dstH = Math.max(32, Math.round(crop.sh * scale));
-      if (this.frameCanvas.width !== dstW || this.frameCanvas.height !== dstH) {
-        this.frameCanvas.width = dstW;
-        this.frameCanvas.height = dstH;
-      }
-      this.frameCtx.drawImage(
-        source,
-        crop.sx,
-        crop.sy,
-        crop.sw,
-        crop.sh,
-        0,
-        0,
-        dstW,
-        dstH
-      );
+    const letterbox = computeLetterbox(crop.sw, crop.sh, YOLO_INPUT_SIZE);
+    if (this.frameCanvas.width !== YOLO_INPUT_SIZE || this.frameCanvas.height !== YOLO_INPUT_SIZE) {
+      this.frameCanvas.width = YOLO_INPUT_SIZE;
+      this.frameCanvas.height = YOLO_INPUT_SIZE;
     }
 
-    const t0 = performance.now();
-    let result;
-    try {
-      result = detector.detectForVideo(this.frameCanvas, this.monotonicTimestampMs());
-    } catch (err) {
-      if (isWebGLRuntimeError(err)) {
-        this.activateLiveClipFallback(this.glCanvas !== null);
-        return { detections: [], rawLabels: [], filteredByAgeCount: 0, latencyMs: 0 };
-      }
-      throw err;
+    // Draw aspect-preserving letterbox with standard YOLO gray padding (114, 114, 114)
+    this.frameCtx.fillStyle = `rgb(${YOLO_LETTERBOX_RGB},${YOLO_LETTERBOX_RGB},${YOLO_LETTERBOX_RGB})`;
+    this.frameCtx.fillRect(0, 0, YOLO_INPUT_SIZE, YOLO_INPUT_SIZE);
+    this.frameCtx.drawImage(
+      source,
+      crop.sx,
+      crop.sy,
+      crop.sw,
+      crop.sh,
+      letterbox.padX,
+      letterbox.padY,
+      letterbox.resizedW,
+      letterbox.resizedH
+    );
+
+    const rgba = this.frameCtx.getImageData(0, 0, YOLO_INPUT_SIZE, YOLO_INPUT_SIZE).data;
+    const chw = this.inputTensorData;
+    const planeSize = YOLO_INPUT_SIZE * YOLO_INPUT_SIZE;
+    for (let i = 0; i < planeSize; i++) {
+      const p = i * 4;
+      chw[i] = rgba[p] * (1 / 255);
+      chw[planeSize + i] = rgba[p + 1] * (1 / 255);
+      chw[2 * planeSize + i] = rgba[p + 2] * (1 / 255);
     }
-    const latencyMs = Math.round(performance.now() - t0);
-    this.lastLatencyMs = latencyMs;
+
+    const ort = this.ortModule;
+    const { outData, outDims, inferMs } = await this.enqueueRun(async () => {
+      if (!this.yoloSession) {
+        return { outData: new Float32Array(0), outDims: [] as number[], inferMs: 0 };
+      }
+      const t0 = performance.now();
+      const inputName = this.yoloSession.inputNames[0] ?? "images";
+      const tensor = new ort.Tensor("float32", chw, [1, 3, YOLO_INPUT_SIZE, YOLO_INPUT_SIZE]);
+      const outputs = await this.yoloSession.run({ [inputName]: tensor });
+      const outName = this.yoloSession.outputNames[0] ?? "output0";
+      const outTensor = outputs[outName];
+      const inferMsLocal = Math.round(performance.now() - t0);
+      return {
+        outData: outTensor.data as Float32Array,
+        outDims: [...outTensor.dims],
+        inferMs: inferMsLocal
+      };
+    });
+
+    this.lastLatencyMs = inferMs;
+
+    const decoded = decodeYoloOutput(outData, outDims, letterbox, {
+      confThreshold: YOLO_RAW_CONF_FLOOR,
+      iouThreshold: YOLO_NMS_IOU,
+      maxDetections: YOLO_MAX_RESULTS
+    });
 
     const rawLabels: string[] = [];
     const detections: RawDetection[] = [];
     let filteredByAgeCount = 0;
 
-    for (const det of result.detections) {
-      const topCat = det.categories?.[0];
-      const bbox = det.boundingBox;
-      if (!topCat || !bbox) continue;
+    for (const det of decoded) {
+      rawLabels.push(`${det.label} ${Math.round(det.score * 100)}%`);
 
-      const label = topCat.categoryName || "";
-      const score = topCat.score ?? 0;
-      rawLabels.push(`${label} ${Math.round(score * 100)}%`);
-
-      const mapped = mapDetectorLabelToOntology(label, stage1Objects);
+      const mapped = mapDetectorLabelToOntology(det.label, stage1Objects);
       if (!mapped || mapped.continuous_detection === false) continue;
-
-      const rawNorm: NormalizedBox = {
-        x: Math.max(0, Math.min(1, bbox.originX / dstW)),
-        y: Math.max(0, Math.min(1, bbox.originY / dstH)),
-        w: Math.max(0.02, Math.min(1, bbox.width / dstW)),
-        h: Math.max(0.02, Math.min(1, bbox.height / dstH))
-      };
 
       const projected = isContainPhoto
         ? mapContainBoxToViewport(
-            rawNorm,
+            det.box,
             srcW,
             srcH,
             viewportRect.width,
             viewportRect.height
           )
-        : rawNorm;
+        : det.box;
 
-      // Run precision & geometry guards in raw image coordinates (including ambiguous COCO alias rules)
-      if (!passesDetectionGuard(mapped.object, score, rawNorm, label)) continue;
+      if (!passesDetectionGuard(mapped.object, det.score, det.box, det.label)) continue;
 
       if (!isObjectAllowedForAge(mapped, maxAge)) {
         filteredByAgeCount += 1;
@@ -398,26 +327,27 @@ export class VisionEngine {
       }
 
       detections.push({
-        rawLabel: label,
+        rawLabel: det.label,
         ontologyObject: mapped.object,
-        displayName: mapped.requires_confirmation ? mapped.detection_name ?? mapped.display_name : mapped.display_name,
-        score,
+        displayName: mapped.requires_confirmation
+          ? mapped.detection_name ?? mapped.display_name
+          : mapped.display_name,
+        score: det.score,
         box: projected
       });
     }
 
-    // Sky/sunset pixel-band detection is intentionally disabled in the live path:
-    // smooth blue indoor ceilings were frequently misclassified as sky. Re-enable
-    // only after it has a semantic signal and passes real indoor/outdoor validation.
-
     this.lastRawLabels = rawLabels;
-    return { detections, rawLabels, filteredByAgeCount, latencyMs: Math.round(performance.now() - totalStart) };
+    return {
+      detections,
+      rawLabels,
+      filteredByAgeCount,
+      latencyMs: Math.round(performance.now() - totalStart)
+    };
   }
 
   /**
-   * Pure-WASM CPU live continuous detection fallback when WebGL is unavailable for MediaPipe.
-   * Scans the centered visible viewport region via MobileCLIP-S0 so automatic live object detection
-   * keeps working across all 37 objects without requiring manual taps.
+   * Pure-WASM CPU live continuous detection fallback if Stage 1 YOLO fails to initialize.
    */
   private async detectFrameWithClipFallback(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
@@ -472,7 +402,9 @@ export class VisionEngine {
         detections.push({
           rawLabel: entry.object,
           ontologyObject: entry.object,
-          displayName: entry.requires_confirmation ? entry.detection_name ?? entry.display_name : entry.display_name,
+          displayName: entry.requires_confirmation
+            ? entry.detection_name ?? entry.display_name
+            : entry.display_name,
           score: decision.score,
           box: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 }
         });
@@ -484,7 +416,7 @@ export class VisionEngine {
   }
 
   /**
-   * Tap-Anywhere Precompiled MobileCLIP-S0 Crop Matcher (all 37 ontology objects + calibrated background abstention).
+   * Tap-Anywhere Precompiled MobileCLIP-S0 Crop Matcher (all 40 ontology objects + calibrated background abstention).
    */
   public async matchTapAnywhere(
     source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
@@ -497,19 +429,19 @@ export class VisionEngine {
       autoResolveMargin?: number;
     }
   ): Promise<{ decision: TapAnywhereDecision; latencyMs: number }> {
-    return this.clipMatcher.matchTapAnywhere(
-      source,
-      sourceCrop,
-      maxAge,
-      allowedObjectIds,
-      rankingOptions
+    return this.enqueueRun(() =>
+      this.clipMatcher.matchTapAnywhere(
+        source,
+        sourceCrop,
+        maxAge,
+        allowedObjectIds,
+        rankingOptions
+      )
     );
   }
 
   /**
-   * Hands-free Steady-Reticle Auto-Assist across all 37 ontology objects.
-   * Classifies a centered `(0.5, 0.5)` crop via MobileCLIP-S0 using strict auto-resolve
-   * thresholds so `main.ts` only surfaces high-confidence matches (never uncertain disambiguations).
+   * Hands-free Steady-Reticle Auto-Assist across all 40 ontology objects (including `sky`).
    */
   public async classifyCenterReticle(
     source: HTMLVideoElement | HTMLCanvasElement | HTMLImageElement,
@@ -563,13 +495,15 @@ export class VisionEngine {
 
   public dispose(): void {
     this.disposed = true;
-    this.contextLostPendingRestore = false;
-    this.detachGlCanvasListeners();
-    this.detector?.close();
-    this.detector = null;
+    const session = this.yoloSession;
+    this.yoloSession = null;
+    this.ortModule = null;
     this.loadingPromise = null;
     this.stage1Ready = false;
     this.stage1ClipFallback = false;
+    if (session && typeof session.release === "function") {
+      void session.release().catch(() => {});
+    }
     this.clipMatcher.dispose();
   }
 }

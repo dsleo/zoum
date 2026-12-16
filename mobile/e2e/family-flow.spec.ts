@@ -7,7 +7,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#launch-copy')).toHaveText('Pointe un objet du quotidien et découvre comment il fonctionne !');
   await expect(page.locator('#btn-start-camera-label')).toHaveText('Explore le monde');
   await expect(page.locator('#btn-home-atlas')).toContainText('Découvertes');
-  await expect(page.locator('#btn-home-atlas')).not.toContainText('37');
+  await expect(page.locator('#btn-home-atlas')).not.toContainText('40');
   await expect(page.locator('[data-photo-picker]')).toHaveCount(0);
   // Consistent top bar: Découvertes on top-left, Profile chip on top-right (matching viewfinder HUD)
   const topBarOrder = await page.evaluate(() => ({
@@ -34,7 +34,7 @@ test('adult brief leads to age-specific sharing, Duo-only Atelier à deux, and p
   await expect(page.locator('#atlas-carousel .atlas-island-slide')).toHaveCount(4);
   await expect(page.locator('#atlas-missions-strip')).toHaveCount(0);
   await expect(page.locator('.atlas-mission-pill')).toHaveCount(0);
-  await expect(page.locator('[data-atlas-object]')).toHaveCount(37);
+  await expect(page.locator('[data-atlas-object]')).toHaveCount(40);
   await expect(page.locator('[data-atlas-object="refrigerator"]')).toHaveAttribute('data-unlocked', 'false');
   await expect(page.locator('.atlas-island-sub')).toHaveCount(0);
   await expect(page.locator('#atlas-view-toggle')).toHaveCount(0);
@@ -434,12 +434,12 @@ test('production offline preparation includes untouched lessons and local scan a
   await context.setOffline(true);
   await page.reload();
   await page.locator('#btn-home-atlas').click();
-  await expect(page.locator('[data-atlas-object]')).toHaveCount(37).catch(async error => {
+  await expect(page.locator('[data-atlas-object]')).toHaveCount(40).catch(async error => {
     await test.info().attach('offline-diagnostics', { body: JSON.stringify(diagnostics, null, 2), contentType: 'application/json' });
     throw error;
   });
   const resources = await page.evaluate(async () => Promise.all([
-    './models/mobileclip_s0_vision_fp16.onnx', './edge-bundle/stage1_embeddings.bin', './ort/ort.wasm.min.mjs', './overlays/scenes/microwave.svg', './audio/manifest.json'
+    './models/zoum_yolo26n_v3_384_fp16.onnx', './models/mobileclip_s0_vision_fp16.onnx', './edge-bundle/stage1_embeddings.bin', './ort/ort.wasm.min.mjs', './overlays/scenes/microwave.svg', './audio/manifest.json'
   ].map(async path => ({ path, ok: (await fetch(path)).ok }))));
   expect(resources.every(r => r.ok)).toBe(true);
 });
@@ -456,7 +456,7 @@ test('tap recognition executes the staged ONNX runtime rather than merely loadin
   await expect(page.locator('#tap-scan-ring')).toBeHidden();
 });
 
-test('all 45 experiences render without repeated panels or KaTeX errors', async ({ page }) => {
+test('all 48 experiences render without repeated panels or KaTeX errors', async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -466,7 +466,7 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
   await page.locator('#btn-close-settings').click();
   await page.locator('#btn-home-atlas').click();
   const objIds = await page.locator('[data-atlas-object]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.atlasObject!));
-  expect(objIds).toHaveLength(37);
+  expect(objIds).toHaveLength(40);
   let visited = 0;
   let practicalCount = 0;
 
@@ -521,9 +521,9 @@ test('all 45 experiences render without repeated panels or KaTeX errors', async 
       await verifyOpenFiche();
     }
   }
-  expect(visited).toBe(45);
-  expect(practicalCount).toBe(7);
-  await expect(page.locator('#map-sheet-subtitle')).toContainText('37 / 37 débloqués');
+  expect(visited).toBe(48);
+  expect(practicalCount).toBe(6);
+  await expect(page.locator('#map-sheet-subtitle')).toContainText('40 / 40 débloqués');
   expect(errors).toEqual([]);
 });
 

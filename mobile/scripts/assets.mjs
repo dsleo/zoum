@@ -7,7 +7,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 const read = p => readFile(path.join(root, p));
 const json = async p => JSON.parse(await read(p));
 async function verify() {
-  const required = ['licenses/outfit.txt', 'edge-bundle/all.json', 'edge-bundle/canon.json', 'edge-bundle/fr.json', 'edge-bundle/observable_index.json', 'edge-bundle/stage1_objects.json', 'edge-bundle/experiences.fr.json', 'edge-bundle/stage1_embeddings.json', 'edge-bundle/stage1_embeddings.bin', 'models/efficientdet_lite0_int8.tflite', 'models/mobileclip_s0_vision_fp16.onnx', 'models/models.lock.json', 'mediapipe/vision_wasm_internal.js', 'mediapipe/vision_wasm_internal.wasm', 'ort/ort.wasm.min.mjs', 'ort/ort-wasm-simd-threaded.mjs', 'ort/ort-wasm-simd-threaded.wasm'];
+  const required = ['licenses/outfit.txt', 'edge-bundle/all.json', 'edge-bundle/canon.json', 'edge-bundle/fr.json', 'edge-bundle/observable_index.json', 'edge-bundle/stage1_objects.json', 'edge-bundle/experiences.fr.json', 'edge-bundle/stage1_embeddings.json', 'edge-bundle/stage1_embeddings.bin', 'models/zoum_yolo26n_v3_384_fp16.onnx', 'models/mobileclip_s0_vision_fp16.onnx', 'models/models.lock.json', 'ort/ort.wasm.min.mjs', 'ort/ort-wasm-simd-threaded.mjs', 'ort/ort-wasm-simd-threaded.wasm'];
   for (const p of required) { if ((await stat(path.join(root, 'public', p))).size === 0) throw new Error(`Empty runtime asset: ${p}`); }
   const lock = await json('public/models/models.lock.json');
   for (const [p, entry] of Object.entries(lock.assets)) if (digest(await read('public/' + p)) !== entry.sha256) throw new Error(`Model hash mismatch: ${p}`);

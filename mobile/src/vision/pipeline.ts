@@ -93,24 +93,24 @@ export function hasCameraCaptureAnchor(
 }
 
 /**
- * Calibrated per-class thresholds and basic geometry priors to suppress
- * common COCO false positives (e.g., mistaking doors/cabinets for fridges or plates for pots).
+ * Calibrated per-class thresholds and basic geometry priors for Zoum's 39-class
+ * custom YOLO26n v3 FP16 detector (default floor 0.28 hits 72.2% held-out / 84.2% non-COCO / 0/4 negFP).
  */
 export const CLASS_DETECTION_GUARDS: Record<string, DetectionGuardRule> = {
-  refrigerator: { minScore: 0.40, minArea: 0.02, maxAspectRatio: 2.2 },
-  microwave_oven: { minScore: 0.40, minArea: 0.008 },
-  glass_of_water: { minScore: 0.42, minArea: 0.003 },
-  plastic_bottle: { minScore: 0.40, minArea: 0.003 },
-  metal_spoon: { minScore: 0.38, minArea: 0.0015 },
-  pot_of_water: { minScore: 0.45, minArea: 0.004 },
-  induction_cooktop: { minScore: 0.40, minArea: 0.01 },
-  toaster: { minScore: 0.42, minArea: 0.008 },
-  hair_dryer: { minScore: 0.42, minArea: 0.006 },
-  tv_screen: { minScore: 0.46, minArea: 0.015 },
-  laptop_screen: { minScore: 0.46, minArea: 0.015 },
-  sink: { minScore: 0.44, minArea: 0.015 },
-  kite: { minScore: 0.42, minArea: 0.006 },
-  airplane: { minScore: 0.42, minArea: 0.006 }
+  refrigerator: { minScore: 0.36, minArea: 0.02, maxAspectRatio: 2.2 },
+  microwave_oven: { minScore: 0.30, minArea: 0.008 },
+  glass_of_water: { minScore: 0.28, minArea: 0.0025 },
+  plastic_bottle: { minScore: 0.28, minArea: 0.0025 },
+  metal_spoon: { minScore: 0.28, minArea: 0.0015 },
+  pot_of_water: { minScore: 0.30, minArea: 0.004 },
+  induction_cooktop: { minScore: 0.28, minArea: 0.008 },
+  toaster: { minScore: 0.30, minArea: 0.006 },
+  hair_dryer: { minScore: 0.30, minArea: 0.005 },
+  tv_screen: { minScore: 0.32, minArea: 0.012 },
+  laptop_screen: { minScore: 0.32, minArea: 0.012 },
+  sink: { minScore: 0.32, minArea: 0.012 },
+  kite: { minScore: 0.28, minArea: 0.004 },
+  airplane: { minScore: 0.28, minArea: 0.004 }
 };
 
 export function passesDetectionGuard(
@@ -119,7 +119,7 @@ export function passesDetectionGuard(
   box: NormalizedBox,
   rawLabel?: string
 ): boolean {
-  const rule = CLASS_DETECTION_GUARDS[ontologyObject] ?? { minScore: 0.44 };
+  const rule = CLASS_DETECTION_GUARDS[ontologyObject] ?? { minScore: 0.28, minArea: 0.002 };
   if (score < rule.minScore) return false;
 
   const area = box.w * box.h;

@@ -29,9 +29,6 @@ observables:
   - object: cast_iron_pan
     state: hot_handle_on_stove
     visual_cue: "A heavy skillet handle far from the burner warms up as the pan heats."
-  - object: tile_floor
-    state: feels_colder_than_rug
-    visual_cue: "Stepping barefoot from a rug onto adjacent ceramic tile feels sharply cold despite identical room temperature."
 
 ar_overlay:
   primitive: thermal_flow

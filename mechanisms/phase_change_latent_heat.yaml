@@ -32,9 +32,6 @@ observables:
   - object: pot_of_water
     state: rolling_boil
     visual_cue: "Vigorous vapor bubbles form throughout boiling water while a thermometer stays pinned near 100 C."
-  - object: wet_skin
-    state: chilly_in_breeze
-    visual_cue: "Damp skin feels sharply cooler as a breeze speeds up evaporation."
   - object: tea_kettle
     state: white_mist_above_spout
     visual_cue: "A clear invisible gap of pure steam leaves the spout, then condenses into a white cloud of tiny liquid droplets."

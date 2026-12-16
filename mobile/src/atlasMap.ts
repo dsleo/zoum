@@ -55,8 +55,7 @@ function shortMapLabel(full: string): string {
     "Disque compact": "CD irisé",
     "Prisme en verre": "Prisme",
     "Aile d’avion": "Avion",
-    "Carrelage froid": "Carrelage",
-    "Flaque d’huile": "Flaque d’huile",
+    "Ballon de sport": "Ballon sport",
     "Casserole d’eau": "Casserole",
     "Verre d’eau": "Verre d’eau"
   };

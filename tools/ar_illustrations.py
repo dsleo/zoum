@@ -13,7 +13,10 @@ SHAPES: dict[str, tuple[str, str]] = {
     "air_conditioner": ("M64 82 Q64 58 88 58 H512 Q536 58 536 82 V276 Q536 300 512 300 H88 Q64 300 64 276 Z", '<path d="M90 104 H510 M106 128 H494 M106 254 H494"/>'),
     "airplane": ("M52 198 Q58 188 86 186 L256 174 L326 84 Q340 70 356 78 Q364 82 360 98 L324 174 L472 164 Q510 162 538 184 Q550 194 538 204 Q510 222 472 220 L324 210 L360 308 Q364 324 352 330 Q336 338 324 320 L256 210 L86 198 Z", '<path d="M254 178 L278 196 L254 206"/>'),
     "bar_magnet": ("M122 108 Q122 86 144 86 H456 Q478 86 478 108 V292 Q478 314 456 314 H144 Q122 314 122 292 Z", '<path d="M300 88 V312"/>'),
+    "bicycle": ("M144 268 A68 68 0 1 0 144.1 268 Z M456 268 A68 68 0 1 0 456.1 268 Z", '<path d="M144 268 L272 152 H404 L456 268 M272 152 L292 268 H144 M404 152 L428 112 H458 M248 134 H296"/>'),
     "bicycle_pump": ("M242 66 Q242 50 258 50 H342 Q358 50 358 66 V294 H386 Q406 294 406 314 V334 H194 V314 Q194 294 214 294 H242 Z", '<path d="M220 72 H380 M300 50 V32 M242 172 H358 M302 296 V344 Q302 356 324 356 H468"/>'),
+    "boat": ("M96 220 H504 L452 316 Q442 332 418 332 H182 Q158 332 148 316 Z", '<path d="M294 74 V220 M298 86 L432 204 H298 Z"/>'),
+    "car": ("M78 242 Q80 186 138 176 L204 114 Q224 98 258 98 H368 Q402 98 424 122 L470 176 Q522 184 524 238 V284 Q524 300 504 300 H96 Q78 300 78 284 Z", '<circle cx="176" cy="296" r="42"/><circle cx="424" cy="296" r="42"/>'),
     "cast_iron_pan": ("M96 152 Q104 88 172 72 Q300 42 428 72 Q496 88 504 152 L484 306 Q480 332 454 336 H146 Q120 332 116 306 Z", '<path d="M484 190 H556 Q570 190 570 206 V226 H490"/>'),
     "compact_disc": ("M300 42 A156 156 0 1 1 299.9 42 Z M300 156 A42 42 0 1 0 300.1 156 Z", '<circle cx="300" cy="198" r="112"/>'),
     "drinking_straw": ("M238 44 L344 44 L314 336 Q312 356 288 356 H262 Q238 356 240 336 Z", '<path d="M282 48 L258 332"/>'),
@@ -28,7 +31,6 @@ SHAPES: dict[str, tuple[str, str]] = {
     "laptop_screen": ("M118 48 Q118 36 132 36 H468 Q482 36 482 50 V284 H118 Z M74 294 H526 L552 338 Q556 350 538 350 H62 Q44 350 48 338 Z", '<rect x="134" y="54" width="332" height="214" rx="8"/>'),
     "metal_spoon": ("M300 206 Q226 206 226 142 Q226 68 300 54 Q374 68 374 142 Q374 206 300 206 L300 344 Q300 364 282 364 Q264 364 264 344 L264 206 Z", '<path d="M250 142 Q300 174 350 142"/>'),
     "microwave_oven": ("M64 80 Q64 56 88 56 H512 Q536 56 536 80 V320 Q536 344 512 344 H88 Q64 344 64 320 Z", '<rect x="90" y="82" width="340" height="236" rx="18"/>'),
-    "oil_puddle": ("M62 246 Q92 204 144 218 Q178 168 238 200 Q284 158 336 196 Q400 170 434 216 Q502 194 542 238 Q554 258 530 274 Q482 304 428 288 Q372 326 312 298 Q246 330 192 298 Q120 316 74 280 Q50 266 62 246 Z", '<path d="M104 248 Q176 218 232 242 T364 242 T498 248"/>'),
     "party_balloon": ("M300 36 Q426 36 448 148 Q466 244 358 296 L300 338 L242 296 Q134 244 152 148 Q174 36 300 36 Z", '<path d="M300 338 Q282 364 306 388"/>'),
     "plastic_bottle": ("M246 42 H354 V76 Q354 94 372 104 Q398 118 402 152 L422 328 Q424 356 396 358 H204 Q176 356 178 328 L198 152 Q202 118 228 104 Q246 94 246 76 Z", '<path d="M248 60 H352 M214 134 Q300 152 386 134 M194 304 Q300 320 406 304"/>'),
     "pond_surface": ("M24 188 Q104 168 184 188 T344 188 T504 188 T580 188 V356 H24 Z", '<path d="M44 224 Q104 202 164 224 T284 224 T404 224 T524 224 M64 276 Q124 256 184 276 T304 276 T424 276 T544 276"/>'),
@@ -36,19 +38,20 @@ SHAPES: dict[str, tuple[str, str]] = {
     "radiator": ("M84 74 H516 Q536 74 536 94 V320 Q536 340 516 340 H84 Q64 340 64 320 V94 Q64 74 84 74 Z", '<path d="M126 84 V330 M184 84 V330 M242 84 V330 M300 84 V330 M358 84 V330 M416 84 V330 M474 84 V330"/>'),
     "radio_antenna": ("M96 184 Q96 156 124 156 H476 Q504 156 504 184 V316 Q504 344 476 344 H124 Q96 344 96 316 Z", '<path d="M188 156 L236 68 M412 156 L364 68 M236 68 Q300 32 364 68"/>'),
     "refrigerator": ("M144 36 Q136 36 136 52 V340 Q136 356 154 356 H446 Q464 356 464 340 V52 Q464 36 456 36 Z", '<path d="M140 166 H460 M424 78 V138 M424 196 V310"/>'),
+    "remote_control": ("M216 42 Q216 32 234 32 H366 Q384 32 384 42 V348 Q384 366 362 366 H238 Q216 366 216 348 Z", '<circle cx="300" cy="116" r="30"/><circle cx="256" cy="212" r="12"/><circle cx="300" cy="212" r="12"/><circle cx="344" cy="212" r="12"/>'),
     "sink": ("M74 108 H526 V146 H506 L482 312 Q478 342 448 342 H152 Q122 342 118 312 L94 146 H74 Z", '<path d="M276 108 V70 Q276 46 300 46 Q324 46 324 70 V108"/>'),
     "sky": ("M0 320 Q140 288 280 314 T600 308 V400 H0 Z", ""),
+    "smartphone": ("M204 38 Q204 28 224 28 H376 Q396 28 396 38 V352 Q396 368 376 368 H224 Q204 368 204 352 Z", '<rect x="220" y="54" width="160" height="278" rx="12"/><line x1="274" y1="42" x2="326" y2="42"/>'),
     "soap_bubble": ("M300 48 A150 150 0 1 1 299.9 48 Z", '<path d="M196 122 Q226 86 270 80"/>'),
+    "sports_ball": ("M300 48 A150 150 0 1 1 299.9 48 Z", '<polygon points="300,146 346,180 328,234 272,234 254,180"/><path d="M300 146 V52 M346 180 L438 150 M328 234 L388 318 M272 234 L212 318 M254 180 L162 150"/>'),
     "suction_cup": ("M122 204 Q122 96 300 80 Q478 96 478 204 L448 240 Q428 256 400 256 H200 Q172 256 152 240 Z M254 256 H346 V328 Q346 354 320 354 H280 Q254 354 254 328 Z", '<path d="M134 204 H466"/>'),
     "tea_kettle": ("M150 144 Q150 82 300 76 Q450 82 450 144 L434 316 Q430 344 402 344 H198 Q170 344 166 316 Z", '<path d="M238 76 Q238 38 300 38 Q362 38 362 76"/>'),
-    "tile_floor": ("M56 76 H544 V340 H56 Z", '<path d="M300 76 V340 M56 208 H544 M178 76 V208 M422 208 V340"/>'),
     "toaster": ("M116 96 Q116 70 146 64 H454 Q484 70 484 96 L498 314 Q498 340 470 344 H130 Q102 340 102 314 Z", ""),
     "tv_screen": ("M74 70 Q74 46 100 46 H500 Q526 46 526 70 V312 Q526 336 500 336 H100 Q74 336 74 312 Z", '<rect x="98" y="68" width="404" height="244" rx="10"/><path d="M236 336 L218 362 M364 336 L382 362 M186 364 H414"/>'),
-    "wet_skin": ("M150 356 Q130 342 140 318 L188 224 Q196 206 188 186 L156 122 Q148 104 164 94 Q178 84 190 100 L236 156 L222 76 Q220 56 238 52 Q256 48 262 68 L284 148 L284 62 Q284 42 302 42 Q322 42 322 62 L326 148 L344 74 Q350 54 368 60 Q386 66 378 88 L354 174 L392 118 Q404 102 420 114 Q436 126 422 146 L364 244 Q348 272 354 306 L368 346 Q370 362 352 366 H172 Z", ""),
     "wireless_charger": ("M116 254 Q116 226 144 226 H456 Q484 226 484 254 V314 Q484 342 456 342 H144 Q116 342 116 314 Z M216 46 H384 Q400 46 400 64 V206 H200 V64 Q200 46 216 46 Z", '<rect x="228" y="64" width="144" height="124" rx="10"/><circle cx="300" cy="284" r="38"/>'),
 }
 
-OUTDOOR_OBJECTS = {"sky", "airplane", "kite", "hot_air_balloon", "pond_surface", "oil_puddle"}
+OUTDOOR_OBJECTS = {"sky", "airplane", "kite", "hot_air_balloon", "pond_surface", "boat", "car", "bicycle", "sports_ball"}
 
 FAMILY_SHELL: dict[str, tuple[str, str]] = {
     "glass": ("url(#glassBody)", "#294f9f"),
@@ -65,9 +68,10 @@ OBJECT_FAMILY: dict[str, str] = {
     "pot_of_water": "metal", "tea_kettle": "metal", "metal_spoon": "metal",
     "sink": "metal", "aerosol_can": "metal", "bicycle_pump": "metal",
     "cast_iron_pan": "iron",
-    "sky": "sky", "oil_puddle": "sky",
+    "sky": "sky",
     "party_balloon": "coral", "suction_cup": "coral", "hot_air_balloon": "coral",
-    "wet_skin": "coral", "kite": "coral",
+    "kite": "coral", "boat": "coral", "car": "coral",
+    "smartphone": "metal", "remote_control": "iron", "bicycle": "metal", "sports_ball": "paper",
 }
 
 
@@ -876,46 +880,6 @@ STATE_SCENES: dict[tuple[str, str], str] = {
         <path d="M438 172 Q432 150 444 132" stroke="#f0be49" opacity="0.78"/>
       </g>''',
 
-    ("tile_floor", "feels_colder_than_rug"): '''
-      <!-- Split comparison divider -->
-      <line x1="300" y1="42" x2="300" y2="348" stroke="#cbb899" stroke-width="3" stroke-dasharray="8 8"/>
-      <!-- LEFT: Icy-blue conductive ceramic tile floor cross-section -->
-      <g filter="url(#paperShadow)">
-        <rect x="44" y="250" width="242" height="92" rx="12" fill="#cde3f2" stroke="#294f9f" stroke-width="4"/>
-        <rect x="54" y="258" width="106" height="36" rx="5" fill="#eef7fc" stroke="#5a94cf" stroke-width="2"/>
-        <rect x="170" y="258" width="106" height="36" rx="5" fill="#96c3f0" stroke="#5a94cf" stroke-width="2"/>
-        <rect x="54" y="302" width="222" height="30" rx="5" fill="#96c3f0" opacity="0.65"/>
-      </g>
-      <!-- RIGHT: Cozy insulated woven coral/cream rug over subfloor -->
-      <g filter="url(#paperShadow)">
-        <rect x="314" y="304" width="242" height="38" rx="10" fill="#c98e46" stroke="#7d5220" stroke-width="3.5"/>
-        <rect x="314" y="250" width="242" height="58" rx="16" fill="#f7d9cf" stroke="#d94f30" stroke-width="4"/>
-        <!-- Woven plush rug yarn loops & insulating air pockets -->
-        <path d="M332 276 Q348 260 364 276 T396 276 T428 276 T460 276 T492 276 T524 276 T544 276" fill="none" stroke="#d94f30" stroke-width="5" stroke-linecap="round"/>
-        <path d="M332 292 Q348 278 364 292 T396 292 T428 292 T460 292 T492 292 T524 292 T544 292" fill="none" stroke="#fffaf0" stroke-width="4.5" stroke-linecap="round"/>
-      </g>
-      <!-- Identical warm bare feet (37C) resting on tile (left) and rug (right) -->
-      <g filter="url(#cutLift)">
-        <!-- Left foot resting on ceramic tile (cooled sole tint!) -->
-        <path d="M114 96 V176 Q114 214 92 232 Q84 248 112 248 H236 Q256 248 256 232 Q256 218 232 214 L182 198 Q170 192 170 172 V96 Z" fill="#f4b99c" stroke="#992f1a" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M126 112 V186 Q126 214 148 224 H216" fill="none" stroke="#d94f30" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-        <rect x="96" y="236" width="152" height="10" rx="5" fill="#96c3f0" opacity="0.85"/>
-        <!-- Right foot resting on cozy rug (stays warm all the way to the sole!) -->
-        <path d="M384 96 V176 Q384 214 362 232 Q354 248 382 248 H506 Q526 248 526 232 Q526 218 502 214 L452 198 Q440 192 440 172 V96 Z" fill="#f4b99c" stroke="#992f1a" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M396 112 V186 Q396 214 418 224 H486" fill="none" stroke="#d94f30" stroke-width="10" stroke-linecap="round" opacity="0.5"/>
-        <rect x="366" y="236" width="152" height="10" rx="5" fill="#f0be49" opacity="0.82"/>
-      </g>
-      <!-- BIG fast downward heat-escape arrows leaving left foot into conductive ceramic tile! -->
-      <g class="anim-flow-fast" fill="none" stroke="#d94f30" stroke-width="8.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
-        <path d="M126 234 V328"/>
-        <path d="M174 234 V332"/>
-        <path d="M222 234 V328"/>
-      </g>
-      <!-- TINY slow heat-escape arrow barely entering insulating rug on right! -->
-      <g class="anim-flow" fill="none" stroke="#e09a1e" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowSun)">
-        <path d="M440 242 V276"/>
-      </g>''',
-
     ("tv_screen", "darkening_through_polarized_glasses"): '''
       <!-- Glowing bright LCD TV screen in background -->
       <g filter="url(#paperShadow)">
@@ -1045,35 +1009,6 @@ STATE_SCENES: dict[tuple[str, str], str] = {
         <circle cx="280" cy="244" r="6" fill="#f0be49" stroke="#fffaf0" stroke-width="2"/>
       </g>''',
 
-    ("wet_skin", "chilly_in_breeze"): '''
-      <!-- Gentle blue breeze arrows sweeping across from left to right -->
-      <g class="anim-flow-fast" fill="none" stroke="#3b6fd8" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowCold)">
-        <path d="M46 116 Q178 96 312 118 T548 112"/>
-        <path d="M46 164 Q196 148 336 168 T548 158" stroke="#5a94cf"/>
-      </g>
-      <!-- Warm arm/skin cross-section with cool blue chilled top surface -->
-      <g filter="url(#paperShadow)">
-        <path d="M64 252 Q296 226 536 252 L536 336 Q536 350 518 350 H82 Q64 350 64 336 Z" fill="#f4b99c" stroke="#992f1a" stroke-width="4" stroke-linejoin="round"/>
-        <!-- Warm inner skin layer -->
-        <path d="M76 286 Q296 266 524 286 V338 H76 Z" fill="#e89a78" opacity="0.65"/>
-        <!-- Chilled cool-blue surface tint right beneath the evaporating droplets -->
-        <path d="M72 252 Q296 228 528 252 L528 272 Q296 248 72 272 Z" fill="#96c3f0" opacity="0.78"/>
-      </g>
-      <!-- Glistening blue water droplets resting on the skin surface -->
-      <g filter="url(#cutLift)">
-        <path d="M158 214 Q138 242 158 248 Q178 242 158 214 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
-        <path d="M258 206 Q238 234 258 240 Q278 234 258 206 Z" fill="#3b6fd8" stroke="#fffaf0" stroke-width="2.5"/>
-        <path d="M358 210 Q340 236 358 242 Q376 236 358 210 Z" fill="#5a94cf" stroke="#fffaf0" stroke-width="2.5"/>
-        <path d="M448 220 Q434 240 448 246 Q462 240 448 220 Z" fill="#5a94cf" stroke="#fffaf0" stroke-width="2.5"/>
-      </g>
-      <!-- Animated heat-carrying vapor wisps lifting upward from evaporating drops -->
-      <g class="anim-rise" fill="none" stroke-linecap="round" filter="url(#cutLift)">
-        <path d="M164 208 Q154 168 184 134 T214 68" stroke="#d94f30" stroke-width="5.5" marker-end="url(#arrowWarm)"/>
-        <path d="M264 200 Q254 160 284 126 T314 60" stroke="#e09a1e" stroke-width="5.5" marker-end="url(#arrowSun)"/>
-        <path d="M364 204 Q354 166 384 132 T414 66" stroke="#d94f30" stroke-width="5.5" marker-end="url(#arrowWarm)"/>
-        <path d="M452 214 Q444 180 472 148 T498 88" stroke="#e09a1e" stroke-width="4.5" marker-end="url(#arrowSun)"/>
-      </g>''',
-
     ("bicycle_pump", "warm_cylinder_after_pumping"): '''
       <!-- Flexible pump hose extending right from base -->
       <path d="M354 328 H474 Q498 328 498 304 V276" fill="none" stroke="#292620" stroke-width="10" stroke-linecap="round"/>
@@ -1111,38 +1046,6 @@ STATE_SCENES: dict[tuple[str, str], str] = {
       <g class="anim-sink" fill="none" stroke="#294f9f" stroke-width="8.5" stroke-linecap="round" marker-end="url(#arrowCold)">
         <path d="M188 94 V196"/>
         <path d="M412 94 V196"/>
-      </g>''',
-
-    ("oil_puddle", "rainbow_sheen_on_wet_asphalt"): '''
-      <!-- Cross-section: dark asphalt + blue water puddle + ultra-thin golden oil film -->
-      <g filter="url(#paperShadow)">
-        <!-- Dark wet asphalt base -->
-        <rect x="46" y="268" width="508" height="82" rx="14" fill="#3a3630" stroke="#292620" stroke-width="4"/>
-        <!-- Blue water puddle layer -->
-        <rect x="74" y="220" width="452" height="52" rx="8" fill="url(#waterFill)" stroke="#294f9f" stroke-width="3.5"/>
-        <!-- Ultra-thin golden oil film floating on water -->
-        <rect x="92" y="186" width="416" height="34" rx="6" fill="#f0be49" fill-opacity="0.62" stroke="#d19821" stroke-width="3"/>
-      </g>
-      <!-- Subtle asphalt pebbles -->
-      <g fill="#615b52" opacity="0.7">
-        <circle cx="102" cy="304" r="4"/><circle cx="186" cy="322" r="5"/><circle cx="278" cy="296" r="4"/>
-        <circle cx="372" cy="318" r="5"/><circle cx="462" cy="300" r="4.5"/><circle cx="510" cy="328" r="4"/>
-      </g>
-      <!-- Shimmering iridescent sheen band across the oil film surface -->
-      <rect x="98" y="188" width="404" height="10" rx="4" fill="url(#spectrumGrad)" opacity="0.72" class="anim-shimmer"/>
-      <!-- Incoming light ray from top-left hitting air-oil interface -->
-      <path class="anim-flow" d="M88 64 L236 186" fill="none" stroke="#f0be49" stroke-width="7.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
-      <!-- Ray 1: reflects immediately off TOP air-oil boundary -->
-      <path class="anim-flow" d="M236 186 L396 58" fill="none" stroke="#e09a1e" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowSun)"/>
-      <!-- Ray 2: refracts into oil film, reflects off BOTTOM oil-water boundary, exits parallel! -->
-      <path d="M236 186 L266 220 L296 186" fill="none" stroke="#d94f30" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path class="anim-flow" d="M296 186 L456 58" fill="none" stroke="#d94f30" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowWarm)"/>
-      <!-- Iridescent rainbow interference fan between & along the two emerging reflected rays -->
-      <g class="anim-shimmer" fill="none" stroke-linecap="round" opacity="0.86">
-        <path d="M268 176 L418 72" stroke="#d94f30" stroke-width="7"/>
-        <path d="M278 178 L442 84" stroke="#f0be49" stroke-width="7"/>
-        <path d="M288 180 L466 96" stroke="#3f7d5b" stroke-width="7"/>
-        <path d="M298 182 L490 108" stroke="#3b6fd8" stroke-width="7"/>
       </g>''',
 
     ("heat_pump", "outdoor_unit_blowing_cold_air"): '''
@@ -1234,6 +1137,171 @@ STATE_SCENES: dict[tuple[str, str], str] = {
         <path d="M504 158 L564 142" stroke="#d94f30" stroke-width="6" marker-end="url(#arrowWarm)"/>
         <path d="M504 196 H570" stroke="#e09a1e" stroke-width="6.5" marker-end="url(#arrowSun)"/>
         <path d="M504 234 L564 250" stroke="#d94f30" stroke-width="6" marker-end="url(#arrowWarm)"/>
+      </g>''',
+
+    ("smartphone", "wireless_signal_through_air"): '''
+      <!-- Left: Smartphone with luminous internal antenna coil -->
+      <g filter="url(#paperShadow)">
+        <rect x="64" y="74" width="154" height="258" rx="26" fill="#292620" stroke="#292620" stroke-width="4"/>
+        <rect x="78" y="96" width="126" height="214" rx="14" fill="#eef4fc"/>
+        <line x1="122" y1="84" x2="160" y2="84" stroke="#8b96a8" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <!-- Speech bubble message on phone screen + glowing internal copper antenna strip -->
+      <rect x="94" y="128" width="94" height="44" rx="12" fill="#3b6fd8" opacity="0.88"/>
+      <line x1="108" y1="146" x2="170" y2="146" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+      <line x1="108" y1="158" x2="152" y2="158" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+      <path class="anim-warm" d="M188 118 V204" fill="none" stroke="#e09a1e" stroke-width="8" stroke-linecap="round"/>
+      <!-- Animated electromagnetic wave arcs radiating from smartphone antenna to relay tower -->
+      <g class="anim-flow" fill="none" stroke-linecap="round">
+        <path d="M236 130 Q268 176 236 222" stroke="#e09a1e" stroke-width="6"/>
+        <path d="M274 106 Q316 176 274 246" stroke="#d94f30" stroke-width="6.5"/>
+        <path d="M316 84 Q368 176 316 268" stroke="#e09a1e" stroke-width="6"/>
+        <path d="M224 176 Q260 132 296 176 T368 176 T436 176" stroke="#3b6fd8" stroke-width="5.5" marker-end="url(#arrowCold)"/>
+      </g>
+      <!-- Right: Distant relay antenna / Wi-Fi mast receiving signal -->
+      <g filter="url(#paperShadow)">
+        <path d="M476 334 L506 116 L536 334" fill="none" stroke="#292620" stroke-width="7" stroke-linejoin="round"/>
+        <line x1="484" y1="266" x2="528" y2="266" stroke="#292620" stroke-width="5"/>
+        <line x1="492" y1="202" x2="520" y2="202" stroke="#292620" stroke-width="5"/>
+        <circle cx="506" cy="108" r="14" fill="#d94f30" stroke="#292620" stroke-width="3.5" class="anim-warm"/>
+      </g>''',
+
+    ("remote_control", "invisible_infrared_beam"): '''
+      <!-- Left: Angled TV remote control with pulsing infrared LED at front tip -->
+      <g filter="url(#paperShadow)">
+        <rect x="48" y="156" width="212" height="92" rx="22" fill="#3a3630" stroke="#292620" stroke-width="4"/>
+        <circle cx="96" cy="202" r="14" fill="#d94f30" stroke="#fffaf0" stroke-width="2.5"/>
+        <rect x="128" y="178" width="24" height="16" rx="5" fill="#d8d1c5"/>
+        <rect x="162" y="178" width="24" height="16" rx="5" fill="#d8d1c5"/>
+        <rect x="196" y="178" width="24" height="16" rx="5" fill="#d8d1c5"/>
+        <rect x="128" y="208" width="24" height="16" rx="5" fill="#d8d1c5"/>
+        <rect x="162" y="208" width="24" height="16" rx="5" fill="#d8d1c5"/>
+        <rect x="196" y="208" width="24" height="16" rx="5" fill="#d8d1c5"/>
+        <!-- Front IR LED dome -->
+        <path d="M260 186 Q280 186 280 202 Q280 218 260 218 Z" fill="#d94f30" stroke="#292620" stroke-width="3" class="anim-warm"/>
+      </g>
+      <!-- Pulsing straight infrared binary light cone traveling to TV sensor -->
+      <polygon points="278,196 462,152 462,252 278,208" fill="#d94f30" opacity="0.16" class="anim-warm"/>
+      <g class="anim-flow-fast" fill="none" stroke-linecap="round">
+        <path d="M284 202 H458" stroke="#d94f30" stroke-width="8" stroke-dasharray="14 10 6 10" marker-end="url(#arrowWarm)"/>
+        <path d="M286 190 L452 164" stroke="#e09a1e" stroke-width="4" stroke-dasharray="10 12"/>
+        <path d="M286 214 L452 240" stroke="#e09a1e" stroke-width="4" stroke-dasharray="10 12"/>
+      </g>
+      <!-- Right: TV bezel with glowing IR receiver eye -->
+      <g filter="url(#paperShadow)">
+        <rect x="466" y="88" width="96" height="224" rx="16" fill="#292620"/>
+        <rect x="480" y="106" width="68" height="170" rx="8" fill="#cde3f2"/>
+        <circle cx="476" cy="202" r="10" fill="#f0be49" stroke="#d94f30" stroke-width="3" class="anim-warm"/>
+      </g>''',
+
+    ("sports_ball", "inflated_bouncy_air_cushion"): '''
+      <!-- Ground floor bounce impact lines -->
+      <path d="M126 338 H474" stroke="#292620" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="300" cy="340" rx="116" ry="11" fill="#cbb899" opacity="0.65"/>
+      <!-- Bouncing cutaway soccer ball slightly compressed on impact -->
+      <g class="anim-bob" filter="url(#paperShadow)">
+        <ellipse cx="300" cy="202" rx="126" ry="120" fill="url(#cardBody)" stroke="#292620" stroke-width="5"/>
+        <!-- Inner translucent air cavity -->
+        <ellipse cx="300" cy="202" rx="102" ry="96" fill="#e8f3fc" stroke="#3b6fd8" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <!-- Iconic pentagon patches around edge -->
+        <polygon points="300,84 328,104 316,126 284,126 272,104" fill="#292620"/>
+        <polygon points="184,182 206,166 220,192 204,218 182,208" fill="#292620"/>
+        <polygon points="416,182 394,166 380,192 396,218 418,208" fill="#292620"/>
+      </g>
+      <!-- Crowded bouncing air molecules pushing outward like springs -->
+      <g class="anim-bob" fill="#f0be49" stroke="#9e6f14" stroke-width="2.2" filter="url(#cutLift)">
+        <circle cx="256" cy="170" r="9"/><circle cx="344" cy="172" r="9"/>
+        <circle cx="300" cy="204" r="10"/><circle cx="252" cy="236" r="9"/>
+        <circle cx="348" cy="238" r="9"/><circle cx="300" cy="264" r="9"/>
+      </g>
+      <!-- Outward pressure arrows + bold upward rebound arrow -->
+      <g class="anim-flow" fill="none" stroke="#3b6fd8" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M254 202 H208"/>
+        <path d="M346 202 H392"/>
+        <path d="M300 242 V284"/>
+      </g>
+      <g class="anim-rise" fill="none" stroke="#d94f30" stroke-width="8.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
+        <path d="M466 286 V112"/>
+        <path d="M134 286 V112"/>
+      </g>''',
+
+    ("bicycle", "firm_pressurized_tires"): '''
+      <!-- Road surface -->
+      <rect x="36" y="330" width="528" height="24" rx="10" fill="#45413b"/>
+      <!-- Bicycle wheel rim & pressurized rubber tire cutaway -->
+      <g filter="url(#paperShadow)">
+        <circle cx="300" cy="194" r="134" fill="#292620"/>
+        <circle cx="300" cy="194" r="98" fill="#e8f3fc" stroke="#3b6fd8" stroke-width="4"/>
+        <circle cx="300" cy="194" r="68" fill="#fffaf0" stroke="#5a6575" stroke-width="6"/>
+      </g>
+      <!-- Spokes & hub -->
+      <g stroke="#5a6575" stroke-width="3" opacity="0.72">
+        <line x1="300" y1="126" x2="300" y2="262"/><line x1="232" y1="194" x2="368" y2="194"/>
+        <line x1="252" y1="146" x2="348" y2="242"/><line x1="348" y1="146" x2="252" y2="242"/>
+        <circle cx="300" cy="194" r="14" fill="#d94f30" stroke="#292620" stroke-width="3"/>
+      </g>
+      <!-- Pressurized golden air particles inside the circular inner tube pushing outward! -->
+      <g class="anim-bob" fill="#f0be49" stroke="#9e6f14" stroke-width="2" filter="url(#cutLift)">
+        <circle cx="300" cy="112" r="7.5"/><circle cx="358" cy="136" r="7.5"/><circle cx="382" cy="194" r="7.5"/>
+        <circle cx="358" cy="252" r="7.5"/><circle cx="300" cy="276" r="7.5"/><circle cx="242" cy="252" r="7.5"/>
+        <circle cx="218" cy="194" r="7.5"/><circle cx="242" cy="136" r="7.5"/>
+      </g>
+      <!-- Radial outward pressure arrows + ground contact support arrows -->
+      <g class="anim-flow" fill="none" stroke="#d94f30" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
+        <path d="M300 120 V80"/>
+        <path d="M374 194 H414"/>
+        <path d="M226 194 H186"/>
+        <path d="M300 268 V308"/>
+      </g>
+      <g class="anim-rise" fill="none" stroke="#294f9f" stroke-width="7.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M244 352 V304"/>
+        <path d="M356 352 V304"/>
+      </g>''',
+
+    ("boat", "hollow_hull_floating_on_water"): '''
+      <!-- Translucent blue water body filling lower half -->
+      <path d="M20 226 Q110 212 200 226 T380 226 T580 226 V366 H20 Z" fill="url(#waterFill)" stroke="#294f9f" stroke-width="3.5"/>
+      <!-- Floating cutaway boat hull with bright airy hollow interior -->
+      <g class="anim-bob" filter="url(#paperShadow)">
+        <!-- Mast and crisp coral sail -->
+        <line x1="296" y1="48" x2="296" y2="206" stroke="#292620" stroke-width="7" stroke-linecap="round"/>
+        <path d="M302 58 L434 186 H302 Z" fill="#f7d9cf" stroke="#d94f30" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M290 86 L204 186 H290 Z" fill="#fffaf0" stroke="#294f9f" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Outer hull shell -->
+        <path d="M126 198 H474 L424 282 Q410 296 384 296 H216 Q190 296 176 282 Z" fill="#d94f30" stroke="#292620" stroke-width="4.5" stroke-linejoin="round"/>
+        <!-- Hollow air-filled inner pocket (why average density < water!) -->
+        <path d="M164 208 H436 L400 272 Q390 280 374 280 H226 Q210 280 200 272 Z" fill="#fffaf0" stroke="#3b6fd8" stroke-width="2.5" stroke-dasharray="6 5"/>
+      </g>
+      <!-- Downward weight arrow (gravity) balanced by BIG upward Archimedes buoyancy arrows! -->
+      <g class="anim-sink" fill="none" stroke="#d94f30" stroke-width="7.5" stroke-linecap="round" marker-end="url(#arrowWarm)">
+        <path d="M300 216 V274"/>
+      </g>
+      <g class="anim-rise" fill="none" stroke="#294f9f" stroke-width="8.5" stroke-linecap="round" marker-end="url(#arrowCold)">
+        <path d="M214 352 V298"/>
+        <path d="M300 356 V300"/>
+        <path d="M386 352 V298"/>
+      </g>''',
+
+    ("car", "headlight_straight_beam"): '''
+      <!-- Dusk road background band -->
+      <rect x="26" y="294" width="548" height="58" rx="12" fill="#3a3630"/>
+      <line x1="60" y1="324" x2="540" y2="324" stroke="#f0be49" stroke-width="4" stroke-dasharray="28 22" opacity="0.72"/>
+      <!-- Luminous golden collimated headlight beam cone -->
+      <polygon points="222,146 566,94 566,306 222,254" fill="#f0be49" opacity="0.28" class="anim-warm"/>
+      <!-- Left: Car front hood & parabolic headlamp cutaway -->
+      <g filter="url(#paperShadow)">
+        <path d="M36 120 H164 Q216 120 228 164 L232 276 Q232 294 212 294 H36 Z" fill="#f7d9cf" stroke="#d94f30" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="116" cy="296" r="46" fill="#292620"/><circle cx="116" cy="296" r="22" fill="#d8d1c5"/>
+        <!-- Parabolic silver mirror inside headlamp housing -->
+        <path d="M214 144 Q124 148 124 200 Q124 252 214 256" fill="#eef7fc" stroke="#294f9f" stroke-width="6" stroke-linecap="round"/>
+        <!-- Glowing bulb right at focal point F -->
+        <circle cx="164" cy="200" r="15" fill="#f0be49" stroke="#d94f30" stroke-width="3.5" class="anim-warm"/>
+      </g>
+      <!-- Straight light rays reflecting off the parabolic mirror into parallel forward beams! -->
+      <g class="anim-flow-fast" fill="none" stroke="#e09a1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowSun)">
+        <path d="M164 200 L144 162 L542 162"/>
+        <path d="M178 200 H552"/>
+        <path d="M164 200 L144 238 L542 238"/>
       </g>''',
 }
 

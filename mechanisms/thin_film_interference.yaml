@@ -26,9 +26,6 @@ observables:
   - object: soap_bubble
     state: swirling_iridescent_colors
     visual_cue: "Shifting magenta, cyan, and gold bands swirl across a floating soap bubble and turn dark right before it pops."
-  - object: oil_puddle
-    state: rainbow_sheen_on_wet_asphalt
-    visual_cue: "A paper-thin film of oil floating on rainwater displays vivid iridescent rings."
 
 ar_overlay:
   primitive: ray_path

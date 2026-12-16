@@ -1,7 +1,7 @@
-model: efficientdet_lite0_int8
+model: zoum_yolo26n_v3_384_fp16
 objects:
   aerosol_can:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Aerosol Can
@@ -9,7 +9,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   air_conditioner:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Air Conditioner
@@ -25,23 +25,47 @@ objects:
     validation_devices: []
     validation_dataset: null
   bar_magnet:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Magnet
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
+  bicycle:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Bicycle
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
   bicycle_pump:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Bicycle Pump
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
+  boat:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Boat
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  car:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Car
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
   cast_iron_pan:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Cast-Iron Pan
@@ -49,7 +73,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   compact_disc:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Compact Disc
@@ -57,7 +81,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   drinking_straw:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Drinking Straw
@@ -65,7 +89,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   flashlight:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Flashlight
@@ -75,13 +99,13 @@ objects:
   glass_of_water:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Verre ou tasse
+    requires_confirmation: false
+    detection_name: Glass of Water
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
   glass_prism:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Glass Prism
@@ -97,7 +121,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   heat_pump:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Heat Pump
@@ -105,7 +129,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   hot_air_balloon:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Hot Air Balloon
@@ -115,8 +139,8 @@ objects:
   induction_cooktop:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Four ou plaque
+    requires_confirmation: false
+    detection_name: Induction Cooktop
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
@@ -131,16 +155,16 @@ objects:
   laptop_screen:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Ordinateur
+    requires_confirmation: false
+    detection_name: Laptop Screen
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
   metal_spoon:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Cuillère
+    requires_confirmation: false
+    detection_name: Metal Spoon
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
@@ -152,16 +176,8 @@ objects:
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
-  oil_puddle:
-    continuous_detection: false
-    tap_to_scan: true
-    requires_confirmation: false
-    detection_name: Oil Puddle
-    recognition_review: unvalidated
-    validation_devices: []
-    validation_dataset: null
   party_balloon:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Balloon
@@ -171,13 +187,13 @@ objects:
   plastic_bottle:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Bouteille
+    requires_confirmation: false
+    detection_name: Plastic Bottle
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
   pond_surface:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Pond Surface
@@ -187,13 +203,13 @@ objects:
   pot_of_water:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Récipient
+    requires_confirmation: false
+    detection_name: Pot of Water
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
   radiator:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Room Radiator
@@ -201,7 +217,7 @@ objects:
     validation_devices: []
     validation_dataset: null
   radio_antenna:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Radio & Wi-Fi Router
@@ -213,6 +229,14 @@ objects:
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Refrigerator
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
+  remote_control:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Remote Control
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
@@ -232,16 +256,32 @@ objects:
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
+  smartphone:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Smartphone
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
   soap_bubble:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Soap Bubble
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
+  sports_ball:
+    continuous_detection: true
+    tap_to_scan: true
+    requires_confirmation: false
+    detection_name: Sports Ball
+    recognition_review: unvalidated
+    validation_devices: []
+    validation_dataset: null
   suction_cup:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Suction Cup
@@ -249,18 +289,10 @@ objects:
     validation_devices: []
     validation_dataset: null
   tea_kettle:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Tea Kettle
-    recognition_review: unvalidated
-    validation_devices: []
-    validation_dataset: null
-  tile_floor:
-    continuous_detection: false
-    tap_to_scan: true
-    requires_confirmation: false
-    detection_name: Tile Floor
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
@@ -275,21 +307,13 @@ objects:
   tv_screen:
     continuous_detection: true
     tap_to_scan: true
-    requires_confirmation: true
-    detection_name: Écran
-    recognition_review: unvalidated
-    validation_devices: []
-    validation_dataset: null
-  wet_skin:
-    continuous_detection: false
-    tap_to_scan: true
     requires_confirmation: false
-    detection_name: Wet Skin
+    detection_name: TV & Monitor
     recognition_review: unvalidated
     validation_devices: []
     validation_dataset: null
   wireless_charger:
-    continuous_detection: false
+    continuous_detection: true
     tap_to_scan: true
     requires_confirmation: false
     detection_name: Wireless Charger

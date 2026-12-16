@@ -28,6 +28,12 @@ observables:
   - object: plastic_bottle
     state: capped_resists_crushing
     visual_cue: "An apparently empty capped plastic bottle stays firm when squeezed."
+  - object: sports_ball
+    state: inflated_bouncy_air_cushion
+    visual_cue: "A properly inflated soccer or basketball rebounds briskly off the floor while a half-flat ball thuds."
+  - object: bicycle
+    state: firm_pressurized_tires
+    visual_cue: "Narrow bicycle tires pumped with compressed air feel rock-firm and support a rider smoothly over bumps."
 
 audit:
   status: ai_draft

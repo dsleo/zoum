@@ -49,7 +49,9 @@ export function resolveXRaySceneKind(node: MechanismNode | null, exp: Experience
   if (
     exp.object === "party_balloon" ||
     exp.object === "suction_cup" ||
-    exp.object === "bicycle_pump"
+    exp.object === "bicycle_pump" ||
+    exp.object === "sports_ball" ||
+    exp.object === "bicycle"
   ) {
     return "balloon_pressure";
   }

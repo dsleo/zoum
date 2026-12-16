@@ -26,6 +26,9 @@ observables:
   - object: flashlight
     state: straight_beam_in_dust
     visual_cue: "A bright flashlight beam forms a crisp straight cone through dusty or misty air."
+  - object: car
+    state: headlight_straight_beam
+    visual_cue: "Car headlights project twin straight cones of light far ahead down the road at night or in mist."
 
 audit:
   status: ai_draft

@@ -393,11 +393,11 @@ def build_repository(
         lesson_ages[item["object"]] = min(lesson_ages.get(item["object"], 99), item["min_age"])
     for item in stage1_manifest["objects"]:
         item["min_age"] = lesson_ages.get(item["object"], item["min_age"])
-        item["continuous_detection"] = item["object"] not in {"cast_iron_pan", "tea_kettle", "sky"} and bool(item["detector_aliases"])
+        item["continuous_detection"] = item["object"] != "sky"
         item["tap_to_scan"] = True
         item["recognition_review"] = "unvalidated"
-        item["requires_confirmation"] = item["object"] in {"induction_cooktop", "pot_of_water", "glass_of_water", "plastic_bottle", "metal_spoon", "tv_screen", "laptop_screen"}
-        item["detection_name"] = {"induction_cooktop": "Four ou plaque", "pot_of_water": "Récipient", "glass_of_water": "Verre ou tasse", "plastic_bottle": "Bouteille", "metal_spoon": "Cuillère", "tv_screen": "Écran", "laptop_screen": "Ordinateur"}.get(item["object"], item["display_name"])
+        item["requires_confirmation"] = False
+        item["detection_name"] = item["display_name"]
 
     capture_path = root / 'vocabulary/capture.yaml'
     if capture_path.exists():

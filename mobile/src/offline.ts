@@ -101,7 +101,7 @@ export async function prepareOffline(status: HTMLElement, button: HTMLButtonElem
     };
 
     const isLargeAsset = (a: OfflineManifest['assets'][number]) =>
-      a.bytes > 2_000_000 || ['/models/', '/mediapipe/', '/ort/'].some(part => a.url.includes(part));
+      a.bytes > 2_000_000 || ['/models/', '/ort/'].some(part => a.url.includes(part));
     const smallAssets = manifest.assets.filter(a => !isLargeAsset(a));
     const largeAssets = manifest.assets.filter(isLargeAsset);
 

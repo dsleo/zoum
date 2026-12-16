@@ -11,7 +11,7 @@ def test_catalog_retains_all_object_states_and_all_five_tiers():
     report = validate_repository(ROOT)
     compiled = compile_experiences(ROOT, list(report.nodes.values()))['experiences']
     assert len(compiled) == sum(len(n.observables) for n in report.nodes.values())
-    assert len({e['object'] for e in compiled}) == 37
+    assert len({e['object'] for e in compiled}) == 40
     assert all(len(e['tiers']) == 5 and e['flow']['adult_detail'] and e['safety'] for e in compiled)
     for key in ['microwave_oven__heating_food_while_plate_stays_cool', 'refrigerator__warm_rear_panel']:
         item = next(e for e in compiled if e['id'] == key)
@@ -35,8 +35,8 @@ def test_approval_is_invalidated_by_content_change():
 def test_shared_reader_materials_are_concise_and_activities_are_reviewable():
     report = validate_repository(ROOT)
     compiled = compile_experiences(ROOT, list(report.nodes.values()))['experiences']
-    assert len(compiled) == 45
-    assert sum(bool(e['flow']['follow_up']) for e in compiled) == 7
+    assert len(compiled) == 48
+    assert sum(bool(e['flow']['follow_up']) for e in compiled) == 6
     for e in compiled:
         f = e['flow']
         assert len(f['sharing']) == 5

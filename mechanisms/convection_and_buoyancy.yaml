@@ -36,6 +36,9 @@ observables:
   - object: refrigerator
     state: cold_air_sinking_bottom
     visual_cue: "Denser cold air sinks toward the bottom crisper drawer and spills down toward your feet when the fridge door opens."
+  - object: boat
+    state: hollow_hull_floating_on_water
+    visual_cue: "A heavy hull floats effortlessly because its hollow shape pushes aside a large volume of water whose upward buoyant push balances its weight."
 
 ar_overlay:
   primitive: thermal_flow

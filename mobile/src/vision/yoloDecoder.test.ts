@@ -1,0 +1,94 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  boxIoU,
+  computeLetterbox,
+  decodeYoloOutput,
+  YOLO_INPUT_SIZE,
+  ZOUM_YOLO_39_CLASSES
+} from "./yoloDecoder.ts";
+
+describe("YOLO26n 39-Class Decoder & Letterbox Transform", () => {
+  it("matches tools/zoum_classes.py ZOUM_39_CLASSES ordering bit-for-bit", () => {
+    const pySource = readFileSync(resolve(process.cwd(), "../tools/zoum_classes.py"), "utf-8");
+    const match = pySource.match(/ZOUM_39_CLASSES:\s*list\[str\]\s*=\s*\[([\s\S]*?)\]/);
+    expect(match).not.toBeNull();
+    const pyClasses = [...match![1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]);
+    expect(pyClasses).toHaveLength(39);
+    expect(ZOUM_YOLO_39_CLASSES).toEqual(pyClasses);
+  });
+
+  it("computes aspect-preserving letterbox padding accurately for landscape and portrait crops", () => {
+    const landscape = computeLetterbox(640, 360, 384);
+    expect(landscape.resizedW).toBe(384);
+    expect(landscape.resizedH).toBe(216);
+    expect(landscape.padX).toBe(0);
+    expect(landscape.padY).toBe(84);
+
+    const portrait = computeLetterbox(390, 844, 384);
+    expect(portrait.resizedH).toBe(384);
+    expect(portrait.resizedW).toBe(177);
+    expect(portrait.padY).toBe(0);
+    expect(portrait.padX).toBe(103);
+  });
+
+  it("decodes transposed [1, 43, N] tensors, reverses letterbox padding, and applies class-aware NMS", () => {
+    const numClasses = ZOUM_YOLO_39_CLASSES.length;
+    const channels = 4 + numClasses;
+    const numAnchors = 4;
+    const data = new Float32Array(channels * numAnchors);
+    const lb = computeLetterbox(640, 360, YOLO_INPUT_SIZE); // scale=0.6, padY=84
+
+    const setAnchor = (
+      a: number,
+      cx: number,
+      cy: number,
+      w: number,
+      h: number,
+      clsId: number,
+      score: number
+    ) => {
+      data[a] = cx;
+      data[numAnchors + a] = cy;
+      data[2 * numAnchors + a] = w;
+      data[3 * numAnchors + a] = h;
+      data[(4 + clsId) * numAnchors + a] = score;
+    };
+
+    const fridgeIdx = ZOUM_YOLO_39_CLASSES.indexOf("refrigerator");
+    const phoneIdx = ZOUM_YOLO_39_CLASSES.indexOf("smartphone");
+
+    // Anchor 0: centered refrigerator covering middle 50% of 640x360 image
+    setAnchor(0, 192, 192, 192, 108, fridgeIdx, 0.88);
+    // Anchor 1: overlapping lower-confidence duplicate of same refrigerator -> suppressed by NMS
+    setAnchor(1, 196, 194, 190, 106, fridgeIdx, 0.72);
+    // Anchor 2: smartphone overlapping same region (different class) -> kept!
+    setAnchor(2, 192, 192, 96, 54, phoneIdx, 0.64);
+    // Anchor 3: below confidence floor -> rejected
+    setAnchor(3, 100, 180, 60, 60, phoneIdx, 0.12);
+
+    const decoded = decodeYoloOutput(data, [1, channels, numAnchors], lb, {
+      confThreshold: 0.25,
+      iouThreshold: 0.45
+    });
+
+    expect(decoded).toHaveLength(2);
+    expect(decoded[0].label).toBe("refrigerator");
+    expect(decoded[0].score).toBeCloseTo(0.88, 4);
+    expect(decoded[0].box.x).toBeCloseTo(0.25, 2);
+    expect(decoded[0].box.y).toBeCloseTo(0.25, 2);
+    expect(decoded[0].box.w).toBeCloseTo(0.5, 2);
+    expect(decoded[0].box.h).toBeCloseTo(0.5, 2);
+
+    expect(decoded[1].label).toBe("smartphone");
+    expect(decoded[1].score).toBeCloseTo(0.64, 4);
+  });
+
+  it("computes IoU cleanly for identical, disjoint, and partial boxes", () => {
+    const a = { x: 0.1, y: 0.1, w: 0.4, h: 0.4 };
+    expect(boxIoU(a, a)).toBeCloseTo(1, 5);
+    expect(boxIoU(a, { x: 0.6, y: 0.6, w: 0.2, h: 0.2 })).toBe(0);
+    expect(boxIoU(a, { x: 0.3, y: 0.1, w: 0.4, h: 0.4 })).toBeCloseTo(1 / 3, 4);
+  });
+});

@@ -15,9 +15,6 @@ objects:
   - id: cast_iron_pan
     display_name: "Cast-Iron Pan"
     synonyms: ["skillet", "frying pan", "metal pan"]
-  - id: tile_floor
-    display_name: "Tile Floor"
-    synonyms: ["ceramic floor", "stone tile", "bathroom tile"]
   - id: pot_of_water
     display_name: "Pot of Water"
     synonyms: ["saucepan", "boiling pot", "cooking pot"]
@@ -30,9 +27,6 @@ objects:
   - id: glass_of_water
     display_name: "Glass of Water"
     synonyms: ["drinking glass", "tumbler", "iced water glass"]
-  - id: wet_skin
-    display_name: "Wet Skin"
-    synonyms: ["damp hand", "sweaty arm", "swimmer exiting pool"]
   - id: tea_kettle
     display_name: "Tea Kettle"
     synonyms: ["stovetop kettle", "electric kettle", "boiling kettle"]
@@ -51,9 +45,6 @@ objects:
   - id: soap_bubble
     display_name: "Soap Bubble"
     synonyms: ["bubble", "dish soap film", "floating bubble"]
-  - id: oil_puddle
-    display_name: "Oil Puddle"
-    synonyms: ["wet asphalt sheen", "gasoline slick", "rainbow puddle"]
   - id: compact_disc
     display_name: "Compact Disc"
     synonyms: ["CD", "DVD", "optical disc"]
@@ -111,3 +102,21 @@ objects:
   - id: airplane
     display_name: "Airplane"
     synonyms: ["aircraft", "jet plane", "airliner wing"]
+  - id: smartphone
+    display_name: "Smartphone"
+    synonyms: ["mobile phone", "cell phone", "iPhone"]
+  - id: remote_control
+    display_name: "Remote Control"
+    synonyms: ["TV remote", "infrared remote", "clicker"]
+  - id: sports_ball
+    display_name: "Sports Ball"
+    synonyms: ["soccer ball", "basketball", "football"]
+  - id: boat
+    display_name: "Boat"
+    synonyms: ["sailboat", "ship", "rowboat"]
+  - id: car
+    display_name: "Car"
+    synonyms: ["automobile", "sedan", "car headlights"]
+  - id: bicycle
+    display_name: "Bicycle"
+    synonyms: ["bike", "cycling bike", "bicycle tire"]

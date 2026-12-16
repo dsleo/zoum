@@ -11,7 +11,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = '757d59c9c6870a76a4b0306f05f5061bca15c39f'
 MODELS = {
-    'models/efficientdet_lite0_int8.tflite': ('https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite', '0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb'),
+    'models/zoum_yolo26n_v3_384_fp16.onnx': ('https://github.com/dsleo/zoum/releases/download/model-yolo26n-v3/zoum_yolo26n_v3_384_fp16.onnx', '9e36b4100f6597ba9d3b89d66e14a8288d94d338a584f9d6c8f7b20ad99cf2e9'),
     'models/mobileclip_s0_vision_fp16.onnx': (f'https://huggingface.co/Xenova/mobileclip_s0/resolve/{REVISION}/onnx/vision_model_fp16.onnx', '22b1d36ecc6837e8205aee05003440a25e1c1ee0c7e2945dbb9dd597211c59dc'),
 }
 
@@ -35,14 +35,13 @@ def main() -> None:
         raise RuntimeError('Run npm --prefix mobile ci first')
     (public / 'licenses').mkdir(exist_ok=True)
     shutil.copy2(node / '@fontsource/outfit/LICENSE', public / 'licenses/outfit.txt')
+    # Clean up retired MediaPipe WASM & EfficientDet artifacts if present
     mp_dir = public / 'mediapipe'
-    mp_dir.mkdir(exist_ok=True)
-    mp_files = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']
-    for existing in mp_dir.glob('*'):
-        if existing.name not in mp_files and existing.is_file():
-            existing.unlink()
-    for name in mp_files:
-        shutil.copy2(node / '@mediapipe/tasks-vision/wasm' / name, mp_dir / name)
+    if mp_dir.exists():
+        shutil.rmtree(mp_dir)
+    old_edet = public / 'models/efficientdet_lite0_int8.tflite'
+    if old_edet.exists():
+        old_edet.unlink()
     (public / 'ort').mkdir(exist_ok=True)
     for name in ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']:
         shutil.copy2(node / 'onnxruntime-web/dist' / name, public / 'ort' / name)

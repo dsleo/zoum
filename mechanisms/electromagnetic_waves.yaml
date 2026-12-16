@@ -30,6 +30,12 @@ observables:
   - object: microwave_oven
     state: perforated_door_mesh
     visual_cue: "A fine metal grid embedded in the glass door lets visible light out while trapping 12 cm microwaves safely inside."
+  - object: smartphone
+    state: wireless_signal_through_air
+    visual_cue: "A smartphone sends messages, voice, and video through open air without any wire using tiny hidden antennas."
+  - object: remote_control
+    state: invisible_infrared_beam
+    visual_cue: "Pressing a button on a TV remote flashes rapid pulses of invisible infrared light from its front emitter."
 
 audit:
   status: ai_draft
