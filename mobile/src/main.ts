@@ -192,6 +192,7 @@ const tapLookAwayState: TapLookAwayState = { lowConfSinceMs: null };
 let reticleAssistInFlight = false;
 let reticleAssistTrack: TrackedObject | null = null;
 let reticleAssistExpiresMs = 0;
+let clipVerifyInFlight = false;
 let unlockToastTimer: number | null = null;
 let pendingMissionCluster: AtlasObjectCluster | null = null;
 
@@ -903,7 +904,7 @@ function stopFeed(): void {
   steadyReticle.reset();
   reticleAssistTrack = null;
   reticleAssistExpiresMs = 0;
-  tapLookAwayState.lowConfSinceMs = null;
+  clipVerifyInFlight = false;
   el.discoveryModal.hidden = true;
   state.feedEpoch += 1;
   if (state.rafId !== null) {
@@ -1145,7 +1146,66 @@ function scheduleFrameLoop(): void {
                 setHudStatus(`IA ${latencyMs} ms · ${summary}`, "ready");
               }
 
-              // Hands-free Steady-Reticle Auto-Assist for all 37 objects when EfficientDet finds no hit
+              // 1-Shot MobileCLIP-S0 background tiebreaker for any hesitating YOLO track
+              if (
+                !tapScanInFlight &&
+                !clipVerifyInFlight &&
+                !reticleAssistInFlight &&
+                el.stage2Sheet.hidden &&
+                el.abstentionPill.hidden
+              ) {
+                const uncertainTrack = liveTracks.find(
+                  (t) =>
+                    t.uncertain &&
+                    !t.clipVerified &&
+                    t.candidates &&
+                    t.candidates.length >= 2
+                );
+                if (uncertainTrack && uncertainTrack.candidates) {
+                  clipVerifyInFlight = true;
+                  const verifyEpoch = state.feedEpoch;
+                  const targetTrackId = uncertainTrack.trackId;
+                  const candidateIds = uncertainTrack.candidates.map((c) => c.ontologyObject);
+                  void vision
+                    .verifyTrackCandidates(
+                      el.cameraVideo,
+                      uncertainTrack.box,
+                      candidateIds,
+                      { width: state.viewW, height: state.viewH },
+                      currentAgeProfile().maxAge
+                    )
+                    .then((resolved) => {
+                      if (verifyEpoch !== state.feedEpoch || state.feedMode !== "camera") {
+                        return;
+                      }
+                      tracker.applyClipResolution(
+                        targetTrackId,
+                        resolved?.object ?? null,
+                        resolved ? objectLabel(resolved.object) : undefined
+                      );
+                      state.tracks = tracker
+                        .getConfirmedTracks()
+                        .sort((a, b) => (a.missed - b.missed) || (b.score - a.score))
+                        .slice(0, 4);
+                      state.nearestTrack = findNearestToReticle(state.tracks);
+                      if (!state.inspecting) {
+                        renderTracks();
+                      }
+                    })
+                    .catch(() => {
+                      if (verifyEpoch === state.feedEpoch) {
+                        tracker.applyClipResolution(targetTrackId, null);
+                      }
+                    })
+                    .finally(() => {
+                      if (verifyEpoch === state.feedEpoch) {
+                        clipVerifyInFlight = false;
+                      }
+                    });
+                }
+              }
+
+              // Hands-free Steady-Reticle Auto-Assist for all 40 objects when YOLO finds no hit
               if (
                 liveTracks.length === 0 &&
                 !tapScanInFlight &&
@@ -1534,7 +1594,17 @@ function renderTracks(): void {
   state.tracks.forEach((track) => {
     const states = getStatesForObject(track.ontologyObject, true);
     const isMulti = states.length > 1;
-    const dotLabel = state.stage1Objects.find(e => e.object === track.ontologyObject)?.requires_confirmation ? track.displayName : objectLabel(track.ontologyObject);
+    const isUncertain = Boolean(
+      track.uncertain &&
+      track.candidates &&
+      track.candidates.length >= 2 &&
+      state.feedMode !== "sim"
+    );
+    const dotLabel = isUncertain
+      ? "Objet détecté\u00A0?"
+      : state.stage1Objects.find((e) => e.object === track.ontologyObject)?.requires_confirmation
+        ? track.displayName
+        : objectLabel(track.ontologyObject);
     let btn = el.anchorLayer.querySelector<HTMLButtonElement>(
       `.anchor-dot[data-track="${track.trackId}"]`
     );
@@ -1550,16 +1620,14 @@ function renderTracks(): void {
         <span class="anchor-dot-tag"></span>
       `;
       const trackId = track.trackId;
-      const trackObject = track.ontologyObject;
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const latest =
-          state.tracks.find((t) => t.trackId === trackId) ??
-          state.tracks.find((t) => t.ontologyObject === trackObject);
+        const latest = state.tracks.find((t) => t.trackId === trackId);
         if (latest) void handleTrackTap(latest);
       });
       el.anchorLayer.appendChild(btn);
     }
+    btn.dataset.object = track.ontologyObject;
 
     const dotPxX = track.centerX * viewW;
     const dotPxY = track.centerY * viewH;
@@ -1606,10 +1674,10 @@ function renderTracks(): void {
     }
     placedTags.push({ x1: best.x1 - 8, y1: best.y1 - 8, x2: best.x2 + 8, y2: best.y2 + 8 });
 
-    btn.className = `anchor-dot${isMulti ? " is-multi" : ""}${best.above ? " tag-above" : ""}`;
+    btn.className = `anchor-dot${isMulti && !isUncertain ? " is-multi" : ""}${isUncertain ? " is-uncertain" : ""}${best.above ? " tag-above" : ""}`;
     btn.style.left = `${track.centerX * 100}%`;
     btn.style.top = `${track.centerY * 100}%`;
-    btn.setAttribute("aria-label", dotLabel);
+    btn.setAttribute("aria-label", isUncertain ? "Objet détecté, toucher pour choisir" : dotLabel);
     const tagEl = btn.querySelector<HTMLElement>(".anchor-dot-tag");
     if (tagEl) {
       tagEl.textContent = dotLabel;
@@ -1618,8 +1686,77 @@ function renderTracks(): void {
   });
 }
 
+function showUncertainTrackDisambiguation(track: TrackedObject): void {
+  const candidates = (track.candidates ?? []).slice(0, 3);
+  if (candidates.length < 2) {
+    void handleTrackTap({ ...track, uncertain: false }, true);
+    return;
+  }
+
+  hideAbstention();
+  toggleSourcePopover(false);
+  closeSettings();
+
+  el.stage2Badge.textContent = "Plusieurs pistes proches";
+  el.stage2Heading.textContent = "Quel objet vois-tu\u00A0?";
+  el.stage2List.innerHTML =
+    candidates
+      .map(
+        (cand, idx) => `
+      <button type="button" class="stage2-option" data-uncertain-idx="${idx}">
+        <div class="stage2-option-top">
+          <strong>${escapeHtml(objectLabel(cand.ontologyObject))}</strong>
+        </div>
+        <p>Touche pour explorer en Rayons X</p>
+      </button>`
+      )
+      .join("") +
+    `<button type="button" class="stage2-option stage2-option-cancel" id="uncertain-cancel">Un autre objet · continuer</button>`;
+
+  el.stage2List.querySelectorAll<HTMLButtonElement>("[data-uncertain-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const chosen = candidates[Number(btn.dataset.uncertainIdx)];
+      if (!chosen) return;
+      hideStage2Sheet();
+      const chosenLabel = objectLabel(chosen.ontologyObject);
+      if (track.trackId >= 0) {
+        tracker.applyClipResolution(track.trackId, chosen.ontologyObject, chosenLabel);
+      }
+      void handleTrackTap(
+        {
+          ...track,
+          ontologyObject: chosen.ontologyObject,
+          displayName: chosenLabel,
+          uncertain: false,
+          clipVerified: true
+        },
+        true
+      );
+    });
+  });
+
+  document.getElementById("uncertain-cancel")?.addEventListener("click", () => {
+    hideStage2Sheet();
+    showAbstention("Approche-toi un peu plus de l’objet, ou touche-le directement à l’écran.");
+  });
+
+  el.stage2Sheet.hidden = false;
+  el.bottomDock.hidden = true;
+  syncBackgroundInert();
+}
+
 async function handleTrackTap(track: TrackedObject, confirmed = false): Promise<void> {
   bindGyroscopeOnce();
+  if (
+    !confirmed &&
+    track.uncertain &&
+    track.candidates &&
+    track.candidates.length >= 2 &&
+    state.feedMode !== "sim"
+  ) {
+    showUncertainTrackDisambiguation(track);
+    return;
+  }
   const capture = state.stage1Objects.find(e => e.object === track.ontologyObject);
   if (!confirmed && capture?.requires_confirmation && state.feedMode !== 'sim') {
     el.stage2Heading.textContent = 'Quel objet veux-tu comprendre\u00A0?';

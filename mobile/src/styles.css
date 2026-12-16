@@ -428,8 +428,18 @@ body {
   animation: dotPulse 2.3s ease-out infinite;
 }
 
-.anchor-dot.is-multi .anchor-dot-ring {
+.anchor-dot.is-multi .anchor-dot-ring,
+.anchor-dot.is-uncertain .anchor-dot-ring {
   border-style: dashed;
+}
+
+.anchor-dot.is-uncertain .anchor-dot-core {
+  background: var(--accent-sunflower);
+}
+
+.anchor-dot.is-uncertain .anchor-dot-tag {
+  background: var(--accent-copper);
+  color: var(--ink-light);
 }
 
 .anchor-dot-core {
@@ -980,6 +990,17 @@ body {
   margin: 3px 0 0;
   font-size: 0.88rem;
   color: var(--ink-mid);
+}
+
+.stage2-option-cancel {
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-mid);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* ==========================================================================

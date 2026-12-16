@@ -112,6 +112,38 @@ describe("YOLO26n 39-Class Decoder & Letterbox Transform", () => {
     const decoded = decodeYoloOutput(data, [1, channels, numAnchors], lb);
     expect(decoded).toHaveLength(1);
     expect(decoded[0].label).toBe("refrigerator");
+    // Suppressed overlapping rival class (tv_screen) is preserved in topClasses for temporal EMA voting
+    expect(decoded[0].topClasses.map((c) => c.label)).toEqual(["refrigerator", "tv_screen"]);
+    expect(decoded[0].topClasses[1].score).toBeCloseTo(0.54, 4);
+  });
+
+  it("collects up to top-3 competing classes on a single anchor for uncertainty detection", () => {
+    const numClasses = ZOUM_YOLO_39_CLASSES.length;
+    const channels = 4 + numClasses;
+    const numAnchors = 1;
+    const data = new Float32Array(channels * numAnchors);
+    const lb = computeLetterbox(640, 360, YOLO_INPUT_SIZE);
+
+    data[0] = 192;
+    data[1] = 192;
+    data[2] = 160;
+    data[3] = 120;
+    const mwIdx = ZOUM_YOLO_39_CLASSES.indexOf("microwave_oven");
+    const acIdx = ZOUM_YOLO_39_CLASSES.indexOf("air_conditioner");
+    const radIdx = ZOUM_YOLO_39_CLASSES.indexOf("radiator");
+    const fridgeIdx = ZOUM_YOLO_39_CLASSES.indexOf("refrigerator");
+    data[4 + mwIdx] = 0.56;
+    data[4 + acIdx] = 0.51;
+    data[4 + radIdx] = 0.44;
+    data[4 + fridgeIdx] = 0.30; // 4th candidate -> trimmed to top-3
+
+    const decoded = decodeYoloOutput(data, [1, channels, numAnchors], lb);
+    expect(decoded).toHaveLength(1);
+    expect(decoded[0].topClasses.map((c) => c.label)).toEqual([
+      "microwave_oven",
+      "air_conditioner",
+      "radiator"
+    ]);
   });
 
   it("computes IoU cleanly for identical, disjoint, and partial boxes", () => {

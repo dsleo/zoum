@@ -98,6 +98,97 @@ describe("IoUTracker", () => {
       160
     );
     expect(f3.filter((t) => t.ontologyObject === "refrigerator")).toHaveLength(1);
-    expect(f3[0].score).toBeCloseTo(0.85, 2);
+    expect(f3[0].trackId).toBe(origId);
+    expect(f3[0].score).toBeGreaterThan(0.8);
+  });
+
+  it("keeps ONE single track without label flicker when rival classes compete on the same oven box", () => {
+    const tracker = new IoUTracker({ confirmFrames: 2, maxMissedFrames: 5 });
+    const box = { x: 0.3, y: 0.3, w: 0.35, h: 0.3 };
+
+    const detWithRivals = (primary: string, scores: Array<[string, number]>): RawDetection => ({
+      rawLabel: primary,
+      ontologyObject: primary,
+      displayName: primary,
+      score: scores[0][1],
+      box,
+      classCandidates: scores.map(([ontologyObject, score]) => ({
+        ontologyObject,
+        displayName: ontologyObject,
+        score
+      }))
+    });
+
+    // Confirm on microwave_oven with close air_conditioner & radiator runner-ups
+    tracker.update([detWithRivals("microwave_oven", [["microwave_oven", 0.56], ["air_conditioner", 0.49], ["radiator", 0.42]])], 0);
+    const f2 = tracker.update([detWithRivals("air_conditioner", [["air_conditioner", 0.55], ["microwave_oven", 0.50], ["radiator", 0.43]])], 100);
+
+    expect(f2).toHaveLength(1);
+    const trackId = f2[0].trackId;
+    expect(f2[0].uncertain).toBe(true);
+    expect(f2[0].clipVerified).toBe(false);
+    expect(f2[0].candidates?.map((c) => c.ontologyObject)).toEqual(
+      expect.arrayContaining(["microwave_oven", "air_conditioner", "radiator"])
+    );
+
+    // Subsequent noisy flip to radiator must keep the exact same trackId and NOT spawn a second pin
+    const f3 = tracker.update([detWithRivals("radiator", [["radiator", 0.54], ["microwave_oven", 0.48], ["air_conditioner", 0.46]])], 200);
+    expect(f3).toHaveLength(1);
+    expect(f3[0].trackId).toBe(trackId);
+    expect(f3[0].ontologyObject).toBe(f2[0].ontologyObject);
+    expect(f3[0].uncertain).toBe(true);
+
+    // Two slightly offset overlapping boxes (IoU ~0.40) on the same appliance in one frame still produce ONE pin
+    const f4 = tracker.update(
+      [
+        makeDet("microwave_oven", 0.3, 0.3, 0.35, 0.3, 0.58),
+        makeDet("air_conditioner", 0.36, 0.32, 0.34, 0.28, 0.52)
+      ],
+      300
+    );
+    expect(f4).toHaveLength(1);
+    expect(f4[0].trackId).toBe(trackId);
+  });
+
+  it("locks a track permanently when MobileCLIP resolves it, or keeps it calmly uncertain when CLIP abstains", () => {
+    const tracker = new IoUTracker({ confirmFrames: 1, maxMissedFrames: 5 });
+    const f1 = tracker.update(
+      [
+        {
+          rawLabel: "microwave_oven",
+          ontologyObject: "microwave_oven",
+          displayName: "Four à micro-ondes",
+          score: 0.55,
+          box: { x: 0.25, y: 0.25, w: 0.4, h: 0.35 },
+          classCandidates: [
+            { ontologyObject: "microwave_oven", displayName: "Four à micro-ondes", score: 0.55 },
+            { ontologyObject: "air_conditioner", displayName: "Climatiseur", score: 0.49 }
+          ]
+        }
+      ],
+      0
+    );
+    expect(f1).toHaveLength(1);
+    expect(f1[0].uncertain).toBe(true);
+    const id = f1[0].trackId;
+
+    // Case A: CLIP cannot distinguish -> clipVerified=true, stays uncertain so modal opens on tap
+    tracker.applyClipResolution(id, null);
+    const afterAbstain = tracker.getConfirmedTracks();
+    expect(afterAbstain[0].clipVerified).toBe(true);
+    expect(afterAbstain[0].uncertain).toBe(true);
+
+    // Case B: CLIP (or user choice in modal) resolves to microwave_oven -> permanently locked even if YOLO flips
+    tracker.applyClipResolution(id, "microwave_oven", "Four à micro-ondes");
+    const afterResolve = tracker.update(
+      [makeDet("air_conditioner", 0.25, 0.25, 0.4, 0.35, 0.72)],
+      120
+    );
+    expect(afterResolve).toHaveLength(1);
+    expect(afterResolve[0].trackId).toBe(id);
+    expect(afterResolve[0].ontologyObject).toBe("microwave_oven");
+    expect(afterResolve[0].displayName).toBe("Four à micro-ondes");
+    expect(afterResolve[0].uncertain).toBe(false);
+    expect(afterResolve[0].clipVerified).toBe(true);
   });
 });

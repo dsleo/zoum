@@ -60,11 +60,19 @@ export interface LetterboxTransform {
   padY: number;
 }
 
+export interface YoloClassScore {
+  classId: number;
+  label: string;
+  score: number;
+}
+
 export interface DecodedYoloDetection {
   classId: number;
   label: string;
   score: number;
   box: NormalizedBox;
+  /** Top competing classes (up to 3) emitted for this same anchor box. */
+  topClasses: YoloClassScore[];
 }
 
 /**
@@ -134,6 +142,7 @@ export function decodeYoloOutput(
 
   const candidates: DecodedYoloDetection[] = [];
   const invScale = 1 / letterbox.scale;
+  const runnerUpFloor = Math.min(0.22, confThreshold * 0.6);
 
   for (let a = 0; a < numAnchors; a++) {
     let bestClass = -1;
@@ -147,6 +156,20 @@ export function decodeYoloOutput(
       }
     }
     if (bestClass < 0 || bestClass >= classes.length) continue;
+
+    // Collect top-3 competing classes for this same spatial anchor so temporal EMA smoothing
+    // can track close runner-ups (e.g., microwave_oven vs air_conditioner vs radiator).
+    const topClasses: YoloClassScore[] = [{ classId: bestClass, label: classes[bestClass], score: bestScore }];
+    for (let c = 0; c < numClasses; c++) {
+      if (c === bestClass || c >= classes.length) continue;
+      const s = data[(4 + c) * numAnchors + a];
+      if (s < runnerUpFloor) continue;
+      if (topClasses.length < 3 || s > topClasses[topClasses.length - 1].score) {
+        topClasses.push({ classId: c, label: classes[c], score: s });
+        topClasses.sort((u, v) => v.score - u.score);
+        if (topClasses.length > 3) topClasses.length = 3;
+      }
+    }
 
     const cx = data[a];
     const cy = data[numAnchors + a];
@@ -171,7 +194,8 @@ export function decodeYoloOutput(
       classId: bestClass,
       label: classes[bestClass],
       score: bestScore,
-      box: { x: x1, y: y1, w, h }
+      box: { x: x1, y: y1, w, h },
+      topClasses
     });
   }
 
@@ -192,6 +216,18 @@ export function decodeYoloOutput(
           break;
         }
       } else if (crossClassIouThreshold > 0 && iou > crossClassIouThreshold) {
+        // Fold competing class scores from the suppressed overlapping anchor into `prev.topClasses`
+        // so downstream temporal EMA voting sees close rivals even across neighboring anchors.
+        for (const rival of cand.topClasses) {
+          const existing = prev.topClasses.find((entry) => entry.classId === rival.classId);
+          if (existing) {
+            if (rival.score > existing.score) existing.score = rival.score;
+          } else {
+            prev.topClasses.push({ ...rival });
+          }
+        }
+        prev.topClasses.sort((u, v) => v.score - u.score);
+        if (prev.topClasses.length > 3) prev.topClasses.length = 3;
         suppressed = true;
         break;
       }

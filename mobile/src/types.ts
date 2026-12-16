@@ -195,12 +195,20 @@ export interface NormalizedBox {
   h: number; // height
 }
 
+export interface ClassCandidate {
+  ontologyObject: string;
+  displayName: string;
+  score: number;
+}
+
 export interface RawDetection {
   rawLabel: string;
   ontologyObject: string;
   displayName: string;
   score: number;
   box: NormalizedBox;
+  /** Optional top-k competing ontology class scores emitted for this same spatial box. */
+  classCandidates?: ClassCandidate[];
 }
 
 export interface TrackedObject {
@@ -214,6 +222,12 @@ export interface TrackedObject {
   hits: number;
   missed: number;
   confirmed: boolean;
+  /** Top smoothed competing candidates on this physical object (used for tiebreak / modal). */
+  candidates?: ClassCandidate[];
+  /** True when the tracker is hesitating between 2+ close classes and needs verification/choice. */
+  uncertain?: boolean;
+  /** True once 1-shot MobileCLIP verification has already been attempted on this track. */
+  clipVerified?: boolean;
 }
 
 export interface ScoredStage2Candidate {

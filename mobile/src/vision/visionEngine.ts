@@ -1,5 +1,6 @@
 import type * as ORT from "onnxruntime-web";
 import type {
+  ClassCandidate,
   NormalizedBox,
   RawDetection,
   Stage1ObjectEntry
@@ -329,6 +330,21 @@ export class VisionEngine {
         continue;
       }
 
+      const classCandidates: ClassCandidate[] = [];
+      for (const tc of det.topClasses) {
+        const candEntry = mapDetectorLabelToOntology(tc.label, stage1Objects);
+        if (!candEntry || candEntry.continuous_detection === false) continue;
+        if (!isObjectAllowedForAge(candEntry, maxAge)) continue;
+        if (classCandidates.some((existing) => existing.ontologyObject === candEntry.object)) continue;
+        classCandidates.push({
+          ontologyObject: candEntry.object,
+          displayName: candEntry.requires_confirmation
+            ? candEntry.detection_name ?? candEntry.display_name
+            : candEntry.display_name,
+          score: tc.score
+        });
+      }
+
       detections.push({
         rawLabel: det.label,
         ontologyObject: mapped.object,
@@ -336,7 +352,8 @@ export class VisionEngine {
           ? mapped.detection_name ?? mapped.display_name
           : mapped.display_name,
         score: det.score,
-        box: projected
+        box: projected,
+        classCandidates: classCandidates.length > 0 ? classCandidates : undefined
       });
     }
 
@@ -494,6 +511,72 @@ export class VisionEngine {
       latencyMs,
       decision
     };
+  }
+
+  /**
+   * 1-Shot MobileCLIP-S0 tiebreaker for a hesitating tracked bounding box.
+   * Restricted strictly to the track's 2–3 competing candidate classes so inference is
+   * decisive when visual cues distinguish them, and abstains cleanly when genuinely ambiguous.
+   */
+  public async verifyTrackCandidates(
+    source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
+    viewportBox: NormalizedBox,
+    candidateObjectIds: readonly string[],
+    viewportRect: { width: number; height: number },
+    maxAge: number
+  ): Promise<{ object: string; score: number; latencyMs: number } | null> {
+    if (candidateObjectIds.length < 2) return null;
+
+    const { width: srcW, height: srcH, isImage: isContainPhoto } = getSourceDimensions(source);
+    if (srcW <= 0 || srcH <= 0) return null;
+
+    // Expand crop slightly (+10% margin) around the tracked box so CLIP sees appliance context
+    const padX = viewportBox.w * 0.1;
+    const padY = viewportBox.h * 0.1;
+    const vx1 = Math.max(0, viewportBox.x - padX);
+    const vy1 = Math.max(0, viewportBox.y - padY);
+    const vx2 = Math.min(1, viewportBox.x + viewportBox.w + padX);
+    const vy2 = Math.min(1, viewportBox.y + viewportBox.h + padY);
+    const vw = Math.max(0.05, vx2 - vx1);
+    const vh = Math.max(0.05, vy2 - vy1);
+
+    let sourceCrop: NormalizedBox;
+    if (isContainPhoto) {
+      sourceCrop = { x: vx1, y: vy1, w: vw, h: vh };
+    } else {
+      const cover = computeCoverSourceCrop(srcW, srcH, viewportRect.width, viewportRect.height);
+      const sx1 = Math.max(0, Math.min(srcW, cover.sx + vx1 * cover.sw));
+      const sy1 = Math.max(0, Math.min(srcH, cover.sy + vy1 * cover.sh));
+      const sx2 = Math.max(0, Math.min(srcW, cover.sx + (vx1 + vw) * cover.sw));
+      const sy2 = Math.max(0, Math.min(srcH, cover.sy + (vy1 + vh) * cover.sh));
+      sourceCrop = {
+        x: sx1 / srcW,
+        y: sy1 / srcH,
+        w: Math.max(0.04, (sx2 - sx1) / srcW),
+        h: Math.max(0.04, (sy2 - sy1) / srcH)
+      };
+    }
+
+    const { decision, latencyMs } = await this.matchTapAnywhere(
+      source,
+      sourceCrop,
+      maxAge,
+      candidateObjectIds,
+      {
+        minCosine: 0.19,
+        autoResolveCosine: 0.23,
+        autoResolveMargin: 0.018
+      }
+    );
+
+    if (decision.kind === "resolved") {
+      return {
+        object: decision.entry.object,
+        score: decision.score,
+        latencyMs
+      };
+    }
+    return null;
   }
 
   public dispose(): void {
