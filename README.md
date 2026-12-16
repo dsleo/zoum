@@ -161,7 +161,7 @@ Every runtime artifact is validated and hash-checked at build time (`npm --prefi
 
 - **Content Compilation**: [`tools/build.py`](tools/build.py) validates all YAML mechanism files against JSON Schema, enforces DAG acyclicity on prerequisites, and compiles [`mobile/public/edge-bundle/`](mobile/public/edge-bundle/).
 - **Pinned ML Models & Embeddings**: [`tools/prepare_mobile.py`](tools/prepare_mobile.py) verifies SHA-256 checksums for `zoum_yolo26n_v3_384_fp16.onnx` (published via GitHub Release `model-yolo26n-v3`) and `mobileclip_s0_vision_fp16.onnx`, stages `onnxruntime-web` WASM binaries, and compiles L2-normalized 512-dim binary text embeddings (`stage1_embeddings.bin`, `stage2_embeddings.bin`) so **no text encoder ever runs on the phone**.
-- **Pre-Rendered Neural Voice Pack**: [`tools/generate_audio.py`](tools/generate_audio.py) synthesizes **705 French MP3 clips** (`edge-tts`, voice `fr-FR-DeniseNeural`), cached across CI builds and backed up via GitHub Release `audio-pack`.
+- **Pre-Rendered Neural Voice Pack**: see [Voice-over](#-voice-over) below — **705 French MP3 clips**, cached across CI builds and backed up via GitHub Release `audio-pack`.
 - **61 MB Complete Offline Pack**: Tapping *"Télécharger hors ligne"* caches all **811 files** (`61 MB` uncompressed) through [`mobile/public/sw.js`](mobile/public/sw.js) and only reports ready after every asset verifies.
 
 </details>
@@ -303,6 +303,20 @@ ar_overlay:              # X-Ray cutaway with age-tiered callout labels
 ```
 
 </details>
+
+---
+
+## 🎙️ Voice-over
+
+Every explanation, X-Ray hotspot and kid story can be listened to, so pre-readers can use the app on their own. Browser text-to-speech sounds robotic and varies by device, so Zoum ships **pre-rendered neural French clips** instead.
+
+- **How they're made**: [`tools/generate_audio.py`](tools/generate_audio.py) collects every spoken string (lessons for all 5 age tiers, X-Ray hotspots, kid stories), cleans it for speech (LaTeX such as `\frac{1}{2}` is rewritten into words), and synthesizes it with Microsoft neural voice `fr-FR-VivienneMultilingualNeural` (via [`edge-tts`](https://github.com/rany2/edge-tts), rate `-4%`).
+- **Small by design**: clips are transcoded with `ffmpeg` to voice-grade `28 kbps` MP3, giving **705 clips in ~16 MB**.
+- **Incremental**: each clip is named by a hash of `(voice, rate, bitrate, text)`, so only new or edited texts are re-synthesized. A `manifest.json` maps each spoken text to its file.
+- **In the app**: [`speech.ts`](mobile/src/speech.ts) looks the text up in the manifest and plays the local MP3 (works offline, included in the offline pack). If a text has no clip, it falls back to the device's Web Speech voice.
+- **In CI**: clips are cached between builds and restored from the `audio-pack` release if the cache misses.
+
+To re-render after editing lessons: `uv run --group ml tools/generate_audio.py` (add `--voice <id>` to try another Edge voice). Synthesis uses Microsoft's online Edge TTS service, so it needs a network connection.
 
 ---
 
