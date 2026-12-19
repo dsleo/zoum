@@ -9,8 +9,6 @@
 **On-device computer vision · Real-time X-Ray overlays · Physics Knowledge Graph · 100% private & offline-ready PWA**
 
 [![Try Zoum Live](https://img.shields.io/badge/Try_Live_App-dsleo.github.io%2Fzoum-1d5ec4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dsleo.github.io/zoum/)
-[![Deploy Pages](https://img.shields.io/github/actions/workflow/status/dsleo/zoum/deploy-pages.yml?style=for-the-badge&label=Pages&logo=github)](https://github.com/dsleo/zoum/actions/workflows/deploy-pages.yml)
-[![Verify CI](https://img.shields.io/github/actions/workflow/status/dsleo/zoum/verify.yml?style=for-the-badge&label=Verify_CI&logo=githubactions)](https://github.com/dsleo/zoum/actions/workflows/verify.yml)
 
 <br />
 
