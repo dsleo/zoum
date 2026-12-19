@@ -121,6 +121,36 @@ Generic COCO detectors don't know everyday science staples like *soap bubbles*, 
 </details>
 
 <details>
+<summary><strong>1b. How the detector was trained &amp; the dataset built</strong></summary>
+
+<br />
+
+The detector is a full fine-tune of the pretrained `YOLO26n` weights with a new 39-class head. It uses **real photos only** (no synthetic images), from three sources, all scripted in [`tools/`](tools/):
+
+1. **Human-labeled boxes (27 classes)** — [`yolo_dataset_openimages.py`](tools/yolo_dataset_openimages.py) streams OpenImages V7 boxes for objects in its taxonomy (fridge, microwave, kettle, car, bicycle, kite, phone, ...), resized to max 640 px, plus a few COCO classes.
+2. **Auto-labeled boxes (niche classes)** — soap bubble, glass prism, bar magnet, compact disc, wireless charger, induction cooktop, suction cup and radio antenna are not in OpenImages. [`yolo_dataset_niche.py`](tools/yolo_dataset_niche.py) collects Creative Commons photos (Openverse/Flickr, Wikimedia Commons fallback) and labels them with two teachers: **`YOLOE-26L`** proposes boxes from text prompts and **`MobileCLIP-S0`** verifies the crop. A photo is kept only if both agree.
+3. **Hard negatives** — about 400 indoor/outdoor backgrounds with none of our objects, so the model stays quiet on ordinary scenes.
+
+[`yolo_dataset_assemble.py`](tools/yolo_dataset_assemble.py) merges everything into one 39-class set (it also splits OpenImages "Balloon" boxes into party vs. hot-air balloons with MobileCLIP) and builds the train/validation split. Targeted top-ups added verified photos for the weakest classes.
+
+**Leak prevention**: MD5 hashing removes duplicates and keeps validation strictly disjoint from training, and the 26 benchmark photos are excluded from training by hash. Final set: `4,266` training and `740` validation images (including `64` hard-negative validation scenes).
+
+**Training** ([`yolo_train_and_export.py`](tools/yolo_train_and_export.py)):
+
+| Setting | Value |
+|---|---|
+| Base | `yolo26n.pt`, all layers trained |
+| Input | `384×384` |
+| Hardware | Apple M2 `mps`, `batch=16`, `workers=2`, `cache=False` (fits 8 GB unified memory) |
+| Optimizer | `lr0=0.01`, 3 warmup epochs, early stopping (patience 15) |
+| Augmentation | mosaic `0.9` (off for the last 10 epochs), HSV jitter (`s 0.65`, `v 0.40`), horizontal flip `0.5` |
+| Export | detection-only ONNX, FP16 |
+
+**Known limits**: auto-labeled boxes can be looser than human ones, and a few classes (`bar_magnet`, `wireless_charger`) still need more data. See issues [#4](https://github.com/dsleo/zoum/issues/4) and [#5](https://github.com/dsleo/zoum/issues/5).
+
+</details>
+
+<details>
 <summary><strong>2. Anti-Flicker Class-Agnostic Tracking &amp; 1-Shot MobileCLIP-S0 Tiebreaker</strong></summary>
 
 <br />
